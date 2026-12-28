@@ -9,7 +9,7 @@ import { s } from '../ui';
 export type Line = { id: number; me: boolean; text: string };
 const EXAMPLES = ['Probudi me sutra u 7', 'Kakvo je vreme sutra', 'Dodaj sutra u 18h trening', 'Šta imam danas', 'Otvori YouTube'];
 
-export function Assistant({ lines, push, run }: { lines: Line[]; push: (me: boolean, text: string) => void; run: (text: string) => Promise<string> }) {
+export function Assistant({ lines, push, clear, run }: { lines: Line[]; clear: () => void; push: (me: boolean, text: string) => void; run: (text: string) => Promise<string> }) {
   const [draft, setDraft] = useState(''), [busy, setBusy] = useState(false);
   const send = async (text: string, loud: boolean) => {
     if (!text.trim() || busy) return;
@@ -33,6 +33,7 @@ export function Assistant({ lines, push, run }: { lines: Line[]; push: (me: bool
         <Pressable onPress={typed} style={x.send} accessibilityRole="button" accessibilityLabel="Pošalji"><Icon name="strelica" color={C.ink} /></Pressable></View>
       {busy && <ActivityIndicator color={C.lime} style={{ marginTop: 16 }} />}
       {[...lines].reverse().map(l => <View key={l.id} style={[x.line, l.me ? x.me : x.it]}><Text style={[x.lineText, l.me && { color: C.ink }]}>{l.text}</Text></View>)}
+      {lines.length > 0 && <Pressable onPress={clear} style={{ height: 48, justifyContent: 'center', marginTop: 8 }} accessibilityRole="button"><Text style={s.link}>Obriši razgovor</Text></Pressable>}
       {!lines.length && <View style={{ marginTop: 18, gap: 8 }}><Text style={s.sub}>Probaj na primer</Text>
         {EXAMPLES.map(e => <Pressable key={e} onPress={() => send(e, false)} style={x.example} accessibilityRole="button"><Text style={s.itemText}>{e}</Text></Pressable>)}</View>}
     </View>);

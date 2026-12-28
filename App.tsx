@@ -48,8 +48,9 @@ function Home() {
   const [wx, setWx, r3] = useStored<Cached<Weather>>('weather', null);
   const [nw, setNw, r4] = useStored<Cached<News[]>>('news', null);
   const [alarmAt, setAlarmAt, r5] = useStored<number | null>('alarm', null);
-  const ready = r1 && r2 && r3 && r4 && r5;
-  const [alarmOpen, setAlarmOpen] = useState(false), [lines, setLines] = useState<Line[]>([]);
+  const [lines, setLines, r6] = useStored<Line[]>('razgovor', []);
+  const ready = r1 && r2 && r3 && r4 && r5 && r6;
+  const [alarmOpen, setAlarmOpen] = useState(false);
   const [events, setEvents] = useState<CalEvent[] | null>(DEMO ? demoEvents() : null);
   const [now, setNow] = useState(() => new Date());
   const [picked, setPicked] = useState<Slot | null>(null);
@@ -179,7 +180,7 @@ function Home() {
           news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={load} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={() => setAlarmOpen(true)} ring={at => { ring(at).then(m => ToastAndroid?.show?.(m, ToastAndroid.LONG)); }} go={go} connect={later} demo={DEMO} toggle={toggle} remove={remove} />}
         {tab === 'vreme' && <WeatherScreen w={weather} now={now} place={settings.place.name} top={inset.top + 14} failed={failed.weather} reload={load}
           has={(d, r) => tasks.some(t => t.date === d.key && t.title === r.title)} remind={(d, r) => push({ ...r, date: d.key, done: false })} />}
-        {tab === 'asistent' && <Assistant lines={lines} push={(me, text) => setLines(l => [...l.slice(-19), { id: (l.at(-1)?.id ?? 0) + 1, me, text }])} run={command} />}
+        {tab === 'asistent' && <Assistant lines={lines} push={(me, text) => setLines(l => [...l.slice(-99), { id: (l.at(-1)?.id ?? 0) + 1, me, text }])} clear={() => setLines([])} run={command} />}
         {tab === 'obaveze' && <Agenda now={now} events={events ?? []} tasks={tasks} add={add} connect={later} toggle={toggle} remove={remove} />}
         {tab === 'vesti' && <NewsScreen news={news} failed={failed.news} source={settings.source} setSource={source => setSettings(s => ({ ...s, source }))} open={openNews} />}
       </ScrollView>
