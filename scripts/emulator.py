@@ -41,12 +41,12 @@ shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(4); 
 
 added = 0
 def picker():
-    for _ in range(3):
+    for y in (1000, 1790, 1790):  # niže je prazno i kad su widgeti već postavljeni
         shell('input keyevent HOME'); time.sleep(2)
-        shell('input swipe 540 1000 540 1000 1500'); time.sleep(2)
+        shell(f'input swipe 540 {y} 540 {y} 1500'); time.sleep(2)
         if tap('^Widgets$', tries=2): time.sleep(3); return True
     return False
-for k, name in enumerate(['Vreme sada', 'Vreme po satima', 'Vreme po danima', 'Pregled']):
+for k, name in enumerate(['Vreme sada', 'Pregled', 'Vreme po satima', 'Vreme po danima']):
     if not picker(): shot(f'x_meni_{k}'); continue
     if tap('^Search', tries=3): shell('input text Pregled'); time.sleep(3)
     tap('^Pregled$', tries=3); time.sleep(3)  # poslednji je polje za pretragu
@@ -65,6 +65,7 @@ for k, name in enumerate(['Vreme sada', 'Vreme po satima', 'Vreme po danima', 'P
     added += ok; time.sleep(6)
 shell('input keyevent HOME'); time.sleep(8); shot('9_pocetni_1')
 shell('input swipe 900 1100 150 1100 200'); time.sleep(3); shot('9_pocetni_2')
+for i in (3, 4): shell('input swipe 150 1790 950 1790 200'); time.sleep(3); shot(f'9_pocetni_{i}')
 log = shell('logcat -d'); open('proba/log.txt', 'w').write('\n'.join(l for l in log.splitlines() if re.search(r'ReactNativeJS|AndroidRuntime|Glance|ExpoWidgets|expo\.modules|pregled', l)))
 open('proba/widgeti.txt', 'w').write(shell('dumpsys appwidget | grep -A12 mrrobot'))
 print(f'Dodato widgeta: {added}/4')

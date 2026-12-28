@@ -61,7 +61,7 @@ const shot = async (file, name, props, W, H) => {
 if (out) {
   fs.mkdirSync(out, { recursive: true });
   const none = { place: '', hours: [], days: [] };
-  for (const [n, p, W, H] of [['VremeSada', wx, 165, 165], ['VremeSada', wx, 120, 110], ['VremeSada', none, 165, 165], ['VremeSati', wx, 350, 165], ['VremeSati', wx, 270, 115], ['VremeSati', none, 350, 165], ['VremeDani', wx, 350, 260], ['VremeDani', wx, 270, 180], ['VremeDani', none, 350, 260], ['PregledWidget', brief, 350, 165], ['PregledWidget', brief, 270, 115], ['PregledWidget', brief, 350, 260], ['PregledWidget', { entries: [] }, 350, 166]])
+  for (const [n, p, W, H] of [['VremeSada', wx, 165, 165], ['VremeSada', wx, 120, 110], ['VremeSada', none, 165, 165], ['VremeSati', wx, 350, 165], ['VremeSati', wx, 270, 115], ['VremeSati', none, 350, 165], ['VremeSati', wx, 336, 210], ['PregledWidget', brief, 336, 210], ['VremeSada', wx, 160, 210], ['VremeDani', wx, 350, 260], ['VremeDani', wx, 270, 180], ['VremeDani', none, 350, 260], ['PregledWidget', brief, 350, 165], ['PregledWidget', brief, 270, 115], ['PregledWidget', brief, 350, 260], ['PregledWidget', { entries: [] }, 350, 166]])
     await shot(path.join(out, `${n}_${W}_${H}_${p === none ? 'prazno' : 'puno'}.png`), n, p, W, H);
 } else {
   await shot('assets/widget/preview_vreme_sada.png', 'VremeSada', wx, 165, 165); await shot('assets/widget/preview_vreme_sati.png', 'VremeSati', wx, 350, 165);
