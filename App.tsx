@@ -14,6 +14,9 @@ import { addDays, agenda, agendaLine, CalEvent, dayKey, feed, parseTask, Row, sl
 import { startBackground } from './src/background';
 import { calendarSupported, fetchEvents, fetchNews, fetchWeather, myPlace, News } from './src/data';
 import { DEMO, demoEvents, demoNews, demoTasks, demoWeather } from './src/demo';
+import { Etcode } from './src/etcode/Etcode';
+import { router, usePath } from './src/etcode/router';
+import { useKeyboard } from './src/etcode/screens/chat';
 import { Icon } from './src/icons';
 import { askNotify, plan, reschedule } from './src/notify';
 import { askModel, openCalculator, setAlarm, showAlarms } from './src/phone';
@@ -31,8 +34,8 @@ import { weatherWidget } from './src/widgetWeather';
 import { C, F, Slot } from './src/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
-const TABS = [['pregled', 'Pregled'], ['vreme', 'Vreme'], ['asistent', 'Asistent'], ['obaveze', 'Obaveze'], ['vesti', 'Vesti']] as const;
-type Tab = (typeof TABS)[number][0];
+const TABS = [['pregled', 'Pregled'], ['vreme', 'Vreme'], ['etcode', 'Etcode'], ['obaveze', 'Obaveze'], ['vesti', 'Vesti']] as const;
+type Tab = (typeof TABS)[number][0] | 'asistent'; // glasovne komande se otvaraju mikrofonom na pregledu
 type Cached<T> = { id: string; at: number; v: T } | null;
 
 export default function App() {
@@ -56,6 +59,7 @@ function Home() {
   const [picked, setPicked] = useState<Slot | null>(null);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState({ weather: false, news: false });
   const [open, setOpen] = useState(false), [tab, setTab] = useState<Tab>('pregled');
+  const path = usePath(), typing = useKeyboard();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const go = useCallback((t: Tab) => { setTab(t); scroll.current?.scrollTo({ y: 0, animated: false }); }, []);
 
@@ -88,14 +92,14 @@ function Home() {
     return () => { clearInterval(t); sub.remove(); };
   }, [ready, load]);
   useEffect(() => { // widget sa vremenom otvara pregled://vreme
-    const route = (u?: string | null) => { if (u?.startsWith('pregled:')) go(TABS.find(([k]) => u.includes(`//${k}`))?.[0] ?? 'pregled'); };
+    const route = (u?: string | null) => { if (u?.startsWith('pregled:')) go(([...TABS.map(([k]) => k), 'asistent'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); };
     Linking.getInitialURL().then(route).catch(() => {});
     const sub = Linking.addEventListener('url', e => route(e.url));
     return () => sub.remove();
   }, [go]);
   useEffect(() => {
     if (tab === 'pregled') return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => { go('pregled'); return true; });
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (tab !== 'etcode' || !router.back()) go('pregled'); return true; });
     return () => sub.remove();
   }, [tab, go]);
   const today = dayKey(now);
@@ -173,8 +177,8 @@ function Home() {
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.ground }} />;
   if (!settings.started) return <Welcome start={start} />;
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: C.ground }}>
-      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: tab === 'vreme' ? 0 : inset.top + 14, paddingBottom: inset.bottom + 116 }}
+    <KeyboardAvoidingView behavior="padding" enabled={tab !== 'etcode'} style={{ flex: 1, backgroundColor: C.ground }}>
+      {tab === 'etcode' ? <Etcode navSpace={80} /> : <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: tab === 'vreme' ? 0 : inset.top + 14, paddingBottom: inset.bottom + 116 }}
         refreshControl={<RefreshControl refreshing={busy} onRefresh={load} colors={[C.ink]} progressBackgroundColor={C.lime} progressViewOffset={inset.top} />}>
         {tab === 'pregled' && <Brief name={settings.name} place={settings.place.name} slot={slot} pick={k => setPicked(k === auto ? null : k)} now={now} isToday={isToday} day={day} rows={rows} cards={cards}
           news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={load} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={() => setAlarmOpen(true)} ring={at => { ring(at).then(m => ToastAndroid?.show?.(m, ToastAndroid.LONG)); }} go={go} connect={later} demo={DEMO} toggle={toggle} remove={remove} />}
@@ -183,10 +187,10 @@ function Home() {
         {tab === 'asistent' && <Assistant lines={lines} push={(me, text) => setLines(l => [...l.slice(-99), { id: (l.at(-1)?.id ?? 0) + 1, me, text }])} clear={() => setLines([])} run={command} />}
         {tab === 'obaveze' && <Agenda now={now} events={events ?? []} tasks={tasks} add={add} connect={later} toggle={toggle} remove={remove} />}
         {tab === 'vesti' && <NewsScreen news={news} failed={failed.news} source={settings.source} setSource={source => setSettings(s => ({ ...s, source }))} open={openNews} />}
-      </ScrollView>
-      <View style={[x.nav, { bottom: inset.bottom + 16 }]} accessibilityRole="tablist">{TABS.map(([k, label]) => (
+      </ScrollView>}
+      {!(tab === 'etcode' && (typing || path !== '/')) && <View style={[x.nav, { bottom: inset.bottom + 16 }]} accessibilityRole="tablist">{TABS.map(([k, label]) => (
         <Pressable key={k} onPress={() => go(k)} style={[x.tab, tab === k && x.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} accessibilityLabel={label}>
-          <Icon name={k} color={tab === k ? C.ink : C.text} />{tab === k && <Text style={x.tabText}>{label}</Text>}</Pressable>))}</View>
+          <Icon name={k} color={tab === k ? C.ink : C.text} />{tab === k && <Text style={x.tabText}>{label}</Text>}</Pressable>))}</View>}
       <AlarmSheet open={alarmOpen} close={() => setAlarmOpen(false)} last={alarmAt} ring={ring} all={allAlarms} />
       <SettingsSheet open={open} close={() => setOpen(false)} value={settings} set={setSettings} calendarOn={events !== null} connectCalendar={connect} />
     </KeyboardAvoidingView>);

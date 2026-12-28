@@ -11,7 +11,7 @@ const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'V
 type Props = TaskActions & {
   name: string; place: string; slot: Slot; pick: (s: Slot) => void; now: Date; isToday: boolean; day?: Day; rows: Row[]; cards: Feed[];
   news: News[] | null; newsFailed: boolean; weatherFailed: boolean; stale?: number; reload: () => void; openNews: (n: News) => void;
-  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti') => void; connect?: () => void; demo: boolean;
+  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent') => void; connect?: () => void; demo: boolean;
 };
 
 export function Brief(p: Props) {
@@ -58,7 +58,7 @@ export function Brief(p: Props) {
         <Pressable onPress={p.alarm} style={x.round} accessibilityRole="button" accessibilityLabel="Alarm"><Icon name="alarm" /></Pressable>
         <Pressable onPress={p.settings} style={x.round} accessibilityRole="button" accessibilityLabel="Podešavanja"><Icon name="podesi" /></Pressable>
       </View>
-      <AddBar onAdd={p.add} />
+      <AddBar onAdd={p.add} mic={() => p.go('asistent')} />
       <View style={x.chips} accessibilityRole="tablist">{SLOTS.map(([k, l]) => <Chip key={k} label={l} on={slot === k} onPress={() => p.pick(k)}
         icon={slot === k ? <WxIcon name={k === 'vece' ? 'mesec' : k === 'dan' ? 'oblak' : 'sunce'} size={18} color={C.ink} /> : undefined} />)}</View>
 

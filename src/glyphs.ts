@@ -23,6 +23,7 @@ export const UI = {
   kap: '<path d="M12 3.5c3.4 4 5.6 6.9 5.6 10a5.6 5.6 0 0 1-11.2 0c0-3.1 2.2-6 5.6-10z" fill="C"/>',
   kisobran: '<path d="M3.5 12a8.5 8.5 0 0 1 17 0z" fill="C"/><path d="M12 12v6.2a2 2 0 0 0 4 0"/>',
   asistent: '<rect x="8.7" y="3" width="6.6" height="11" rx="3.3" fill="C"/><path d="M5.5 11.500a6.5 6.5 0 0 0 13 0M12 18v3"/>',
+  etcode: '<path d="M8.5 6.500 3 12l5.500 5.500M15.500 6.500 21 12l-5.500 5.500"/>',
   alarm: '<circle cx="12" cy="13" r="7"/><path d="M12 9.500V13l2.5 1.500M4 6.5 6.8 4M20 6.5 17.2 4"/>',
   minus: '<path d="M5 12h14"/>',
   strelica: '<path d="M9 5.5 15.5 12 9 18.5"/>',

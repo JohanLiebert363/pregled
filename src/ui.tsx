@@ -19,12 +19,13 @@ export const Chip = ({ label, on, onPress, icon }: { label: string; on: boolean;
 export const Lime = ({ label, onPress, wide }: { label: string; onPress: () => void; wide?: boolean }) => (
   <Pressable onPress={onPress} style={({ pressed }) => [s.lime, wide && { height: 56, borderRadius: 28 }, pressed && { opacity: 0.8 }]} accessibilityRole="button"><Text style={[s.limeText, wide && { fontSize: 17 }]}>{label}</Text></Pressable>);
 
-export function AddBar({ onAdd }: { onAdd: (text: string) => boolean }) {
+export function AddBar({ onAdd, mic }: { onAdd: (text: string) => boolean; mic?: () => void }) {
   const [draft, setDraft] = useState('');
   const add = () => { if (onAdd(draft)) setDraft(''); };
   return (
     <View style={s.add}>
       <TextInput style={s.input} value={draft} onChangeText={setDraft} onSubmitEditing={add} returnKeyType="done" submitBehavior="submit" placeholder="Dodaj: sutra u 18h trening" placeholderTextColor={C.soft} accessibilityLabel="Nova obaveza" />
+      {mic && <Pressable onPress={mic} style={s.micBtn} accessibilityRole="button" accessibilityLabel="Glasovna komanda"><Icon name="asistent" /></Pressable>}
       <Pressable onPress={add} style={s.addBtn} accessibilityRole="button" accessibilityLabel="Dodaj obavezu"><Icon name="plus" color={C.ink} /></Pressable>
     </View>);
 }
@@ -52,6 +53,7 @@ export const s = StyleSheet.create({
   chip: { flexDirection: 'row', gap: 7, height: 44, borderRadius: 22, paddingHorizontal: 18, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }, chipText: { color: C.text, fontFamily: F.strong, fontSize: 15 },
   lime: { height: 46, borderRadius: 23, paddingHorizontal: 20, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }, limeText: { color: C.ink, fontFamily: F.strong, fontSize: 15 },
   add: { flexDirection: 'row', alignItems: 'center', height: 54, borderRadius: 27, backgroundColor: C.raised, paddingRight: 5 },
+  micBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, minWidth: 0, height: 54, color: C.text, paddingLeft: 20, paddingRight: 8, fontFamily: F.body, fontSize: 16 },
   addBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
   item: { flexDirection: 'row', alignItems: 'center', minHeight: 54 },

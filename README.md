@@ -32,6 +32,16 @@ Svaka promena na grani `main` (i na granama `claude/`) pokreće build na GitHub-
 
 Prognozu daje Open-Meteo. Besplatan pristup je za nekomercijalnu upotrebu, pa za prodaju aplikacije treba njihov plaćeni plan.
 
+## Etcode
+
+Kartica Etcode je aplikacija Etcode Mobile: AI koji radi na tvojim GitHub projektima preko Claude, OpenAI, Gemini ili Ollama modela. Izmene vidiš pre nego što ih primeniš.
+
+- `src/etcode/core`, `state`, `components`, `screens`: kod iz Etcode Mobile, sa Pregledovim bojama i fontom (`components/theme.ts`)
+- `src/etcode/Etcode.tsx`, `router.ts`: veza sa ostatkom aplikacije
+- Razgovori i izmene se čuvaju u bazi na telefonu, a ključevi i GitHub token u bezbednom skladištu telefona. Brišu se samo ručno, brisanjem podataka aplikacije ili deinstaliranjem.
+
+Glasovne komande i alarm otvara mikrofon na kartici Pregled.
+
 ## Fotografije
 
 Fotografije u `assets/photos` i `assets/widget` su sa Unsplash-a, pod [Unsplash licencom](https://unsplash.com/license) (besplatna upotreba u aplikacijama, bez prodaje samih fotografija). Oznake na `images.unsplash.com/photo-…`:
