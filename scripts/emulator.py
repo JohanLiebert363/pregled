@@ -48,7 +48,7 @@ def sakrij():
     time.sleep(2)
 def upisi(polje, tekst): tap(polje); shell(f"input text '{tekst}'"); shell('input keyevent ENTER'); time.sleep(1); sakrij()
 def u_podesavanja():
-    tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2)
+    tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2)
     for _ in range(9):
         if find('^Vrati iz kopije$', tries=1) is not None: return
         shell('input swipe 540 1800 540 900 300'); time.sleep(1)
@@ -63,7 +63,7 @@ open('proba/kopija.txt', 'w').write(shell('cat /sdcard/Download/pregled-*.json /
 
 # Teme: senzor svetla (emulator ume da ga glumi), pa svetla tema koja ostaje i za widgete.
 def tema(ime):
-    tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2)
+    tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2)
     if find('^Tamna$', tries=1) is None: shell('input swipe 540 1700 540 1100 300'); time.sleep(1)
     ok = tap(f'^{ime}$', tries=3); return ok
 sh('emu', 'sensor', 'set', 'light', '2')

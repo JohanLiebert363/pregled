@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Modal, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { type Backup, summary } from './backup';
@@ -26,6 +26,9 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
   const [q, setQ] = useState(''), [found, setFound] = useState<(Place & { region: string })[] | null>(null);
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState('');
   const [copy, setCopy] = useState<Backup | null>(null), [copyMsg, setCopyMsg] = useState('');
+  // Potvrda i poruka o kopiji ispadnu ispod ivice ekrana, pa se dokliže do njih.
+  const list = useRef<ComponentRef<typeof ScrollView>>(null), copyY = useRef(0);
+  useEffect(() => { if (!copy && !copyMsg) return; const t = setTimeout(() => list.current?.scrollTo({ y: copyY.current - 20 }), 200); return () => clearTimeout(t); }, [copy, copyMsg]);
   const [bar, setBar] = useState(barState);
   useEffect(() => { if (!open) return; setBar(barState()); const sub = AppState.addEventListener('change', st => { if (st === 'active') setBar(barState()); }); return () => sub.remove(); }, [open]);
   const patch = (p: Partial<Settings>) => set(s => ({ ...s, ...p }));
@@ -38,7 +41,7 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
       <SafeAreaView style={s.page}>
         <View style={s.top}><Text style={s.title}>{tr('Podešavanja')}</Text>
           <Pressable onPress={close} style={s.btn} accessibilityRole="button"><Text style={s.btnText}>{tr('Gotovo')}</Text></Pressable></View>
-        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={list} contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
           <Text style={s.label}>{tr('Kako da te oslovljavam')}</Text>
           <TextInput style={s.input} value={value.name} onChangeText={name => patch({ name })} placeholder={tr('Ime')} placeholderTextColor={C.soft} maxLength={24} />
 
@@ -96,7 +99,7 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
           <Text style={s.note}>{tr('Komande rade i bez ovoga. Ako na računaru imaš Ollamu, upiši njegovu adresu, pa asistent odgovara i na druga pitanja dok ste na istoj mreži.')}</Text>
           <TextInput style={[s.input, { marginTop: 10 }]} value={value.ollama} onChangeText={ollama => patch({ ollama })} placeholder={tr('npr. 192.168.1.5')} placeholderTextColor={C.soft} autoCapitalize="none" autoCorrect={false} keyboardType="url" accessibilityLabel={tr('Adresa računara sa Ollamom')} />
 
-          {backupSupported && <><Text style={[s.h, { marginTop: 32 }]}>{tr('Rezervna kopija')}</Text>
+          {backupSupported && <><Text onLayout={e => { copyY.current = e.nativeEvent.layout.y; }} style={[s.h, { marginTop: 32 }]}>{tr('Rezervna kopija')}</Text>
             <Text style={s.note}>{tr('Fajl sa obavezama, datumima, spiskom, podešavanjima i razgovorima. Sačuvaj ga van telefona, na primer na Google Drive. Nije šifrovan. AI ključevi i GitHub token nisu u njemu, pa ih posle vraćanja upisuješ ponovo.')}</Text>
             {copy ? <><Text style={[s.note, { color: C.text }]}>{tr`Kopija od ${dayMonth(dayKey(new Date(copy.at)))}: ${plural(summary(copy).tasks, 'obaveza', 'obaveze', 'obaveza')} i ${plural(summary(copy).chats, 'razgovor', 'razgovora', 'razgovora')}. Zameniće sadašnje obaveze, datume, spisak i podešavanja. Etcode razgovori ostaju i dopunjuju se.`}</Text>
               <View style={[s.row, { marginTop: 12 }]}><Pressable style={s.btn} accessibilityRole="button" onPress={() => { applyBackup(copy).catch(() => { setCopy(null); setCopyMsg(tr('Vraćanje nije uspelo. Pokušaj ponovo.')); }); }}><Text style={s.btnText}>{tr('Vrati ovu kopiju')}</Text></Pressable>
