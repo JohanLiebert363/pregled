@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advice, agenda, agendaLine, atTime, type Day, parseTask, plural, slotFor, targetDate, weatherLine } from './brief.ts';
+import { advice, agenda, agendaLine, atTime, type Day, feed, iconKey, parseTask, photoKey, plural, slotFor, targetDate, umbrella, type Weather, weatherLine } from './brief.ts';
+import { weatherWidget } from './widgetWeather.ts';
 const now = new Date(2026, 11, 28, 17, 24), K = '2026-12-28';
 const day = (code: (h: number) => number, temp = 5): Day => ({ key: K, min: 0, max: 7.6, code: 3, rain: 0, sunrise: 0, sunset: 0,
   hours: Array.from({ length: 24 }, (_, h) => ({ t: atTime(K, `${h}:00`), temp, feels: temp, rain: code(h) > 50 ? 80 : 0, code: code(h) })) });
@@ -33,4 +34,37 @@ test('delovi dana i množina', () => {
   assert.equal(slotFor(now), 'vece'); assert.equal(targetDate('vece', now).getDate(), 29);
   assert.equal(targetDate('vece', new Date(2026, 11, 29, 1)).getDate(), 29);
   assert.deepEqual([1, 2, 5, 11, 12, 21, 22].map(n => plural(n, 'a', 'b', 'c')), ['1 a', '2 b', '5 c', '11 c', '12 c', '21 a', '22 b']);
+});
+const all = { sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, vesti: true };
+const wx = (hiToday: number, hiNext: number): Weather => ({ fetched: 0, days: [{ ...day(h => (h >= 20 ? 61 : 2)), max: hiToday }, { ...day(() => 2), key: '2026-12-29', max: hiNext }] });
+test('večernji pregled: sledeće, kiša večeras, rezime, sutra', () => {
+  const ev = [{ id: '1', title: 'Trening', start: atTime(K, '18:00'), end: atTime(K, '19:00'), allDay: false }, { id: '2', title: 'Voz', start: atTime('2026-12-31', '08:00'), end: atTime('2026-12-31', '09:00'), allDay: false }];
+  const ts = [{ id: 'a', title: 'Hleb', date: K, done: false }, { id: 'b', title: 'Račun', date: K, done: true }];
+  const f = feed('vece', now, wx(8, 2), ev, ts, all);
+  assert.deepEqual(f.map(c => c.id), ['sledece', 'padavine', 'rezime', 'obaveze', 'promena', 'nedelja', 'vesti']);
+  const by = (id: string) => f.find(c => c.id === id) as any;
+  assert.equal(by('sledece').text, 'Za 36 min, u 18:00');
+  assert.equal(by('padavine').text, 'Počinje oko 20:00.');
+  assert.equal(by('rezime').text, 'Završeno: 1 obaveza. Ostalo: Hleb.');
+  assert.equal(by('promena').title, 'Sutra je hladnije za 6°');
+  assert.equal(by('nedelja').rows[0].day, 'Čet');
+});
+test('kartica bez sadržaja ili isključena se ne prikazuje', () => {
+  const noon = new Date(2026, 11, 28, 12);
+  assert.deepEqual(feed('dan', noon, wx(8, 7), [], [], all).map(c => c.id), ['obaveze', 'vesti']);
+  assert.deepEqual(feed('dan', noon, null, [], [], { ...all, vesti: false }).map(c => c.id), ['obaveze']);
+  assert.equal(feed('vece', new Date(2026, 11, 29, 1), wx(8, 7), [], [], all).some(c => c.id === 'rezime'), false);
+});
+test('slike, ikone i kišobran', () => {
+  const d = { ...day(h => (h >= 14 ? 61 : 0)), sunrise: atTime(K, '7:14'), sunset: atTime(K, '16:04') };
+  assert.equal(photoKey(0, d, atTime(K, '12:00')), 'vedro_dan'); assert.equal(photoKey(0, d, atTime(K, '16:30')), 'vedro_zora');
+  assert.equal(photoKey(0, d, atTime(K, '22:00')), 'vedro_noc'); assert.equal(photoKey(73, d, atTime(K, '22:00')), 'sneg_noc');
+  assert.equal(iconKey(0, true), 'mesec'); assert.equal(iconKey(95), 'grom');
+  assert.deepEqual(umbrella(d, atTime(K, '9:00')), { title: 'Ponesi kišobran', time: '13:00' });
+  assert.equal(umbrella(d, atTime(K, '13:30')), null); assert.equal(umbrella(d, atTime(K, '15:00')), null);
+});
+test('podaci za widgete sa vremenom', () => {
+  const p = weatherWidget({ fetched: 0, days: [day(() => 2), { ...day(() => 2), key: '2026-12-29', hours: day(() => 0).hours.map(h => ({ ...h, t: h.t + 864e5 })) }] }, 'Beograd', now);
+  assert.equal(p.hours[0].h, '17h'); assert.equal(p.hours.length, 31); assert.equal(p.days[0].n, 'Pon');
+  assert.equal(p.hours[0].hi, 8); assert.deepEqual(weatherWidget(null, 'Beograd', now), { place: 'Beograd', hours: [], days: [] });
 });

@@ -1,0 +1,70 @@
+// Crta widgete iz pravog koda (isti skup koji ide u APK) u slike za birač widgeta. Prvo: npx expo prebuild -p android --no-install
+// Pokretanje: node --experimental-strip-types scripts/widgeti.mjs [folder za probne slike]
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import vm from 'node:vm';
+import { createRequire } from 'node:module';
+import { addDays, dayKey } from '../src/brief.ts';
+import { weatherWidget } from '../src/widgetWeather.ts';
+import { widgetEntries } from '../src/widgetData.ts';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const root = process.cwd(), lib = path.join(root, 'node_modules/expo-widgets'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'w-')), out = process.argv[2];
+execFileSync('node', [`${lib}/scripts/build-bundle.mjs`, root, 'android', `${tmp}/b.js`]); execFileSync('node', [`${lib}/scripts/build-layout-registry.mjs`, root, 'android', `${tmp}/r.json`]);
+const reg = JSON.parse(fs.readFileSync(`${tmp}/r.json`)).widgets, code = fs.readFileSync(`${tmp}/b.js`, 'utf8');
+
+const now = new Date(2026, 11, 28, 13, 10), at = (n, h, m = 0) => { const d = addDays(now, n); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m).getTime(); };
+const day = (n, lo, hi, code) => ({ key: dayKey(addDays(now, n)), min: lo, max: hi, code: code(12), rain: code(12) > 50 ? 75 : 10, sunrise: at(n, 7, 14), sunset: at(n, 16, 4),
+  hours: Array.from({ length: 24 }, (_, h) => ({ t: at(n, h), temp: lo + (hi - lo) * Math.max(0, Math.sin(((h - 6) / 17) * Math.PI)), feels: 0, rain: code(h) > 50 ? 75 : 10, code: code(h) })) });
+const w = { fetched: 0, days: [day(0, 1, 8, h => (h >= 15 && h < 21 ? 61 : 2)), day(1, -2, 3, () => 73), day(2, -4, 2, () => 0), day(3, 0, 5, () => 45), day(4, 3, 9, () => 63), day(5, 4, 11, () => 1), day(6, 2, 7, () => 95)] };
+const ev = [{ id: '1', title: 'Trening', start: at(0, 18), end: at(0, 19), allDay: false }];
+const S = { name: '', place: { name: 'Beograd' } };
+const wx = weatherWidget(w, 'Beograd', now), brief = { entries: widgetEntries(S, w, ev, [{ id: 'a', title: 'Kupi hleb i mleko', date: dayKey(now), done: false }], now) };
+
+function render(name, props, width, height) {
+  class D extends Date { constructor(...a) { a.length ? super(...a) : super(now); } static now() { return now.getTime(); } }
+  const g = vm.createContext({ console, Date: D }); g.globalThis = g; g.global = g;
+  vm.runInContext(code, g); vm.runInContext(`globalThis.__expoWidgetLayout = (${reg[name].layout})`, g);
+  return g.__expoWidgetRender(props, { colorScheme: 'dark', configuration: {}, widthDp: width, heightDp: height });
+}
+const img = u => { const f = ['png', 'jpg'].map(e => `assets/widget/${u}.${e}`).find(fs.existsSync); if (!f) throw new Error(`Nema slike ${u}`); return `data:image/${f.endsWith('g') && f.includes('.jpg') ? 'jpeg' : 'png'};base64,${fs.readFileSync(f, 'base64')}`; };
+const known = new Set();
+function html(n) {
+  if (!n || typeof n !== 'object') return ''; if (Array.isArray(n)) return n.map(html).join('');
+  const p = n.props ?? {}, c = { 'box-sizing': 'border-box', 'flex-shrink': 0 };
+  for (const m of p.modifiers ?? []) switch (m.$type) {
+    case 'fillMaxSize': c.width = '100%'; c.flex = '1 1 0'; c['min-height'] = 0; c.height = '100%'; break; case 'fillMaxWidth': c.width = '100%'; break;
+    case 'width': c.width = `${m.width}px`; break; case 'height': c.height = `${m.height}px`; break; case 'size': c.width = `${m.width}px`; c.height = `${m.height}px`; break;
+    case 'padding': c.padding = `${m.top}px ${m.end}px ${m.bottom}px ${m.start}px`; break; case 'background': c.background = m.color; break;
+    case 'cornerRadius': c['border-radius'] = `${m.radius}px`; c.overflow = 'hidden'; break; case 'openURL': break; default: known.add(m.$type);
+  }
+  const al = { start: 'flex-start', top: 'flex-start', center: 'center', end: 'flex-end', bottom: 'flex-end' }, kids = html(p.children);
+  const st = () => Object.entries(c).map(([k, v]) => `${k}:${v}`).join(';');
+  switch (n.type) {
+    case 'ColumnView': case 'RowView': c.display = 'flex'; c['flex-direction'] = n.type === 'RowView' ? 'row' : 'column';
+      if (n.type === 'RowView') { c['align-items'] = al[p.verticalAlignment] ?? 'flex-start'; c['justify-content'] = al[p.horizontalArrangement] ?? 'flex-start'; } else { c['align-items'] = al[p.horizontalAlignment] ?? 'flex-start'; c['justify-content'] = al[p.verticalArrangement] ?? 'flex-start'; }
+      return `<div style="${st()}">${kids}</div>`;
+    case 'BoxView': c.display = 'grid'; c['grid-template'] = '100% / 100%'; return `<div class="b" style="${st()}">${kids}</div>`;
+    case 'SpacerView': return `<div style="${st()}"></div>`;
+    case 'ImageView': if (p.tint) { c['-webkit-mask'] = `url(${img(p.source.uri)}) center/contain no-repeat`; c.background = p.tint; return `<div style="${st()}"></div>`; }
+      c['object-fit'] = p.contentScale === 'crop' ? 'cover' : 'contain'; return `<img src="${img(p.source.uri)}" style="${st()}">`;
+    case 'TextView': { const f = p.style ?? p; c.color = p.color; c['font-size'] = `${f.fontSize}px`; c['font-weight'] = f.fontWeight === 'bold' ? 700 : 400; c['text-align'] = f.textAlign ?? 'start'; c['line-height'] = 1.17; c['max-width'] = '100%';
+      Object.assign(c, { overflow: 'hidden', display: '-webkit-box', '-webkit-box-orient': 'vertical', '-webkit-line-clamp': p.maxLines ?? 99 }); return `<div style="${st()}">${p.text ?? kids}</div>`; }
+    case 'react.fragment': return kids;
+    default: return `<b style="color:red">${n.type}</b>`;
+  }
+}
+const b = await chromium.launch(), page = await b.newPage({ deviceScaleFactor: 2 });
+const shot = async (file, name, props, W, H) => {
+  await page.setViewportSize({ width: W, height: H });
+  await page.setContent(`<style>.b>*{grid-area:1/1}body{margin:0;font-family:Roboto,sans-serif}</style><div style="width:${W}px;height:${H}px;display:flex;flex-direction:column">${html(render(name, props, W, H))}</div>`);
+  await page.screenshot({ path: file, omitBackground: true });
+};
+if (out) {
+  fs.mkdirSync(out, { recursive: true });
+  const none = { place: '', hours: [], days: [] };
+  for (const [n, p, W, H] of [['VremeSada', wx, 165, 165], ['VremeSada', wx, 120, 110], ['VremeSada', none, 165, 165], ['VremeSati', wx, 350, 165], ['VremeSati', wx, 270, 115], ['VremeSati', none, 350, 165], ['VremeDani', wx, 350, 260], ['VremeDani', wx, 270, 180], ['VremeDani', none, 350, 260], ['PregledWidget', brief, 350, 165]])
+    await shot(path.join(out, `${n}_${W}_${H}_${p === none ? 'prazno' : 'puno'}.png`), n, p, W, H);
+} else {
+  await shot('assets/widget/preview_vreme_sada.png', 'VremeSada', wx, 165, 165); await shot('assets/widget/preview_vreme_sati.png', 'VremeSati', wx, 350, 165);
+  await shot('assets/widget/preview_vreme_dani.png', 'VremeDani', wx, 350, 260); await shot('assets/widget/preview_pregled_widget.png', 'PregledWidget', brief, 350, 165);
+}
+await b.close(); if (known.size) console.log('Android ovo zanemaruje:', [...known]);

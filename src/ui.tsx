@@ -1,0 +1,63 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { ReactNode, useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { Row } from './brief';
+import { Icon } from './icons';
+import { C, F } from './theme';
+
+/** Tamni preliv preko fotografije, da beli tekst ostane čitljiv i na snegu. */
+export const Scrim = ({ top = 0.25, bottom = 0.86 }: { top?: number; bottom?: number }) =>
+  <LinearGradient colors={[`rgba(8,9,10,${top})`, 'rgba(8,9,10,0.18)', `rgba(8,9,10,${bottom})`]} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} />;
+
+export const Card = ({ children }: { children: ReactNode }) => <View style={s.card}>{children}</View>;
+export const Heading = ({ title, link, onLink }: { title: string; link?: string; onLink?: () => void }) => (
+  <View style={s.heading}><Text style={s.h} accessibilityRole="header">{title}</Text>
+    {link && <Pressable onPress={onLink} hitSlop={14} accessibilityRole="button"><Text style={s.link}>{link}</Text></Pressable>}</View>);
+export const Chip = ({ label, on, onPress, icon }: { label: string; on: boolean; onPress: () => void; icon?: ReactNode }) => (
+  <Pressable onPress={onPress} style={[s.chip, on && { backgroundColor: C.lime }]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+    {icon}<Text style={[s.chipText, on && { color: C.ink }]}>{label}</Text></Pressable>);
+export const Lime = ({ label, onPress, wide }: { label: string; onPress: () => void; wide?: boolean }) => (
+  <Pressable onPress={onPress} style={({ pressed }) => [s.lime, wide && { height: 56, borderRadius: 28 }, pressed && { opacity: 0.8 }]} accessibilityRole="button"><Text style={[s.limeText, wide && { fontSize: 17 }]}>{label}</Text></Pressable>);
+
+export function AddBar({ onAdd }: { onAdd: (text: string) => boolean }) {
+  const [draft, setDraft] = useState('');
+  const add = () => { if (onAdd(draft)) setDraft(''); };
+  return (
+    <View style={s.add}>
+      <TextInput style={s.input} value={draft} onChangeText={setDraft} onSubmitEditing={add} returnKeyType="done" submitBehavior="submit" placeholder="Dodaj: sutra u 18h trening" placeholderTextColor={C.soft} accessibilityLabel="Nova obaveza" />
+      <Pressable onPress={add} style={s.addBtn} accessibilityRole="button" accessibilityLabel="Dodaj obavezu"><Icon name="plus" color={C.ink} /></Pressable>
+    </View>);
+}
+
+export type TaskActions = { toggle: (r: Row) => void; remove: (r: Row) => void };
+export function Item({ r, past, lead, toggle, remove }: { r: Row; past?: boolean; lead?: string } & TaskActions) {
+  const t = r.task, dim = t?.done || (!t && past);
+  return (
+    <View style={s.item}>
+      <Text style={[s.time, dim && { color: C.soft }]}>{lead ?? r.time ?? (r.allDay ? 'Ceo dan' : '')}</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={[s.itemText, dim && { color: C.soft }, t?.done && { textDecorationLine: 'line-through' }]}>{r.title}</Text>
+        {(r.sub || (lead && r.time)) && <Text style={s.sub} numberOfLines={1}>{[lead && r.time, r.sub].filter(Boolean).join(', ')}</Text>}
+      </View>
+      {t?.done && <Pressable onPress={() => remove(r)} style={s.hit} accessibilityRole="button" accessibilityLabel={`Obriši: ${r.title}`}><Text style={s.sub}>Obriši</Text></Pressable>}
+      {t && <Pressable onPress={() => toggle(r)} style={s.hit} accessibilityRole="checkbox" accessibilityState={{ checked: t.done }} accessibilityLabel={r.title}>
+        <View style={[s.check, t.done && { backgroundColor: C.lime, borderColor: C.lime }]}>{t.done && <Icon name="kvaka" size={18} color={C.ink} />}</View></Pressable>}
+    </View>);
+}
+
+export const s = StyleSheet.create({
+  card: { backgroundColor: C.raised, borderRadius: 26, paddingHorizontal: 18, paddingVertical: 14, marginTop: 12 },
+  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 22, gap: 12 },
+  h: { color: C.text, fontFamily: F.head, fontSize: 20, flexShrink: 1 }, link: { color: C.lime, fontFamily: F.strong, fontSize: 15 },
+  chip: { flexDirection: 'row', gap: 7, height: 44, borderRadius: 22, paddingHorizontal: 18, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }, chipText: { color: C.text, fontFamily: F.strong, fontSize: 15 },
+  lime: { height: 46, borderRadius: 23, paddingHorizontal: 20, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }, limeText: { color: C.ink, fontFamily: F.strong, fontSize: 15 },
+  add: { flexDirection: 'row', alignItems: 'center', height: 54, borderRadius: 27, backgroundColor: C.raised, paddingRight: 5 },
+  input: { flex: 1, minWidth: 0, height: 54, color: C.text, paddingLeft: 20, paddingRight: 8, fontFamily: F.body, fontSize: 16 },
+  addBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
+  item: { flexDirection: 'row', alignItems: 'center', minHeight: 54 },
+  time: { width: 64, color: C.lime, fontFamily: F.head, fontSize: 16 }, itemText: { color: C.text, fontFamily: F.body, fontSize: 17, lineHeight: 23 },
+  sub: { color: C.soft, fontFamily: F.body, fontSize: 14, marginTop: 1 }, hit: { minWidth: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: C.soft, alignItems: 'center', justifyContent: 'center' },
+  title: { color: C.text, fontFamily: F.head, fontSize: 17, lineHeight: 23 }, text: { color: C.soft, fontFamily: F.body, fontSize: 15, lineHeight: 21, marginTop: 2 },
+  note: { color: C.soft, fontFamily: F.body, fontSize: 16, lineHeight: 23, paddingVertical: 8 }, warn: { color: C.lime, fontFamily: F.strong, fontSize: 15, paddingVertical: 12 },
+});

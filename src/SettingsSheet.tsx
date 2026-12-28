@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { pad } from './brief';
+import { type CardId, pad } from './brief';
 import { calendarSupported, myPlace, Place, searchPlace, SourceId, SOURCES } from './data';
 import { askNotify } from './notify';
 import type { Settings } from './store';
@@ -9,6 +9,7 @@ import { widgetSupported } from './widget';
 import { C, F, Slot } from './theme';
 
 const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'Veče']];
+const CARDS: [CardId, string][] = [['sledece', 'Sledeća obaveza'], ['vreme', 'Promene vremena'], ['rezime', 'Večernji rezime dana'], ['obaveze', 'Obaveze za dan'], ['nedelja', 'Narednih dana'], ['vesti', 'Vesti']];
 const shift = (t: string, by: number) => { const [h, m] = t.split(':').map(Number), x = (h * 60 + m + by + 1440) % 1440; return `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; };
 
 export function SettingsSheet({ open, close, value, set, calendarOn, connectCalendar }: {
@@ -19,7 +20,7 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
   const patch = (p: Partial<Settings>) => set(s => ({ ...s, ...p }));
   const run = async (f: () => Promise<void>, fail: string) => { setBusy(true); setMsg(''); try { await f(); } catch { setMsg(fail); } setBusy(false); };
   const pick = (p: Place) => { patch({ place: { name: p.name, lat: p.lat, lon: p.lon } }); setFound(null); setQ(''); };
-  const sw = (v: boolean, f: (v: boolean) => void, label: string) => <Switch accessibilityLabel={label} value={v} onValueChange={f} trackColor={{ true: C.ember, false: C.line }} thumbColor={C.text} {...(Platform.OS === 'web' ? { activeThumbColor: C.text } : {})} />;
+  const sw = (v: boolean, f: (v: boolean) => void, label: string) => <Switch accessibilityLabel={label} value={v} onValueChange={f} trackColor={{ true: C.lime, false: C.line }} thumbColor={v ? C.text : C.soft} {...(Platform.OS === 'web' ? { activeThumbColor: C.text } : {})} />;
 
   return (
     <Modal visible={open} animationType="slide" onRequestClose={close}>
@@ -37,7 +38,7 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
             <Pressable style={s.btn} accessibilityRole="button" onPress={() => run(async () => { const p = await myPlace(); p ? pick(p) : setMsg('Lokacija nije dozvoljena. Upiši grad ručno.'); }, 'Lokacija nije pronađena. Uključi GPS ili upiši grad.')}>
               <Text style={s.btnText}>Lociraj me</Text></Pressable>
           </View>
-          {busy && <ActivityIndicator color={C.ember} style={{ marginTop: 12 }} />}
+          {busy && <ActivityIndicator color={C.lime} style={{ marginTop: 12 }} />}
           {!!msg && <Text style={s.note}>{msg}</Text>}
           {found?.length === 0 && <Text style={s.note}>Nema mesta sa tim imenom.</Text>}
           {found?.map(p => <Pressable key={`${p.lat},${p.lon}`} style={s.result} onPress={() => pick(p)}><Text style={s.text}>{p.name}</Text><Text style={s.sub}>{p.region}</Text></Pressable>)}
@@ -57,13 +58,17 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
             {calendarOn ? <Text style={s.sub}>Povezan</Text> : calendarSupported && <Pressable style={s.btn} onPress={connectCalendar}><Text style={s.btnText}>Poveži</Text></Pressable>}</View>
           {!calendarSupported && !calendarOn && <Text style={s.note}>Kalendar radi u instaliranoj aplikaciji, ne u Expo Go.</Text>}
 
-          {widgetSupported && <><Text style={[s.h, { marginTop: 32 }]}>Widget</Text>
-            <Text style={s.note}>Zadrži prst na početnom ekranu, otvori Widgets i izaberi Pregled.</Text></>}
+          {widgetSupported && <><Text style={[s.h, { marginTop: 32 }]}>Widgeti</Text>
+            <Text style={s.note}>Zadrži prst na početnom ekranu, otvori Widgets i izaberi Pregled. Ima ih četiri: dnevni pregled, vreme sada, vreme po satima i vreme po danima.</Text></>}
 
-          <View style={[s.between, { marginTop: 24 }]}><Text style={s.h}>Vesti</Text>{sw(value.showNews, showNews => patch({ showNews }), 'Vesti')}</View>
-          {value.showNews && (Object.keys(SOURCES) as SourceId[]).map(id => (
+          <Text style={[s.h, { marginTop: 32 }]}>Šta pregled prikazuje</Text>
+          <Text style={s.note}>Kartica se pojavi samo kada ima šta da kaže.</Text>
+          {CARDS.map(([k, name]) => <View key={k} style={s.between}><Text style={s.text}>{name}</Text>{sw(value.cards[k], v => patch({ cards: { ...value.cards, [k]: v } }), name)}</View>)}
+
+          <Text style={[s.h, { marginTop: 32 }]}>Izvor vesti</Text>
+          {(Object.keys(SOURCES) as SourceId[]).map(id => (
             <Pressable key={id} style={s.between} accessibilityRole="radio" accessibilityState={{ checked: value.source === id }} onPress={() => patch({ source: id })}>
-              <Text style={s.text}>{SOURCES[id].name}</Text><View style={[s.radio, value.source === id && { borderColor: C.ember, borderWidth: 7 }]} /></Pressable>))}
+              <Text style={s.text}>{SOURCES[id].name}</Text><View style={[s.radio, value.source === id && { borderColor: C.lime, borderWidth: 7 }]} /></Pressable>))}
         </ScrollView>
       </SafeAreaView>
     </Modal>);
@@ -71,14 +76,14 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: C.ground },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 12 },
-  title: { fontFamily: F.head, fontSize: 36, color: C.text }, h: { fontFamily: F.head, fontSize: 27, color: C.text },
+  title: { fontFamily: F.head, fontSize: 30, color: C.text }, h: { fontFamily: F.head, fontSize: 20, color: C.text },
   label: { fontFamily: F.strong, fontSize: 15, color: C.text, marginBottom: 8, marginTop: 20 },
-  input: { backgroundColor: C.raised, color: C.text, fontFamily: F.body, fontSize: 17, borderRadius: 10, paddingHorizontal: 14, height: 48 },
+  input: { backgroundColor: C.raised, color: C.text, fontFamily: F.body, fontSize: 17, borderRadius: 24, paddingHorizontal: 18, height: 48 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 52 },
-  btn: { backgroundColor: C.raised, borderRadius: 10, height: 48, paddingHorizontal: 16, justifyContent: 'center' }, btnText: { color: C.sun, fontFamily: F.strong, fontSize: 16 },
-  step: { width: 44, height: 44, borderRadius: 10, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' },
-  time: { fontFamily: F.head, fontSize: 24, color: C.text, width: 52, textAlign: 'center' },
+  btn: { backgroundColor: C.raised, borderRadius: 24, height: 48, paddingHorizontal: 16, justifyContent: 'center' }, btnText: { color: C.lime, fontFamily: F.strong, fontSize: 16 },
+  step: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' },
+  time: { fontFamily: F.head, fontSize: 18, color: C.text, width: 52, textAlign: 'center' },
   text: { fontFamily: F.body, fontSize: 17, color: C.text }, sub: { fontFamily: F.body, fontSize: 14, color: C.soft }, note: { fontFamily: F.body, fontSize: 15, color: C.soft, marginTop: 10, lineHeight: 21 },
   result: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.line }, radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.soft },
 });

@@ -1,5 +1,5 @@
 // Šta piše na widgetu u narednih 48 sati. Widget sam bira stavku po satu, pa se menja i bez otvaranja aplikacije.
-import { agenda, agendaLine, atTime, type CalEvent, dayKey, greeting, slotFor, targetDate, type Task, type Weather, weatherLine } from './brief';
+import { agenda, agendaLine, atTime, type CalEvent, dayKey, greeting, slotFor, targetDate, type Task, type Weather, weatherLine } from './brief.ts';
 import type { Settings } from './store';
 import type { Slot } from './theme';
 

@@ -1,14 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useRef, useState } from 'react';
+import type { Shown } from './brief';
 import type { Slot } from './theme';
 import type { Place, SourceId } from './data';
 
 export type Settings = {
-  name: string; place: Place; source: SourceId; showNews: boolean; notify: boolean;
+  name: string; place: Place; source: SourceId; notify: boolean; cards: Shown; started: boolean;
   times: Record<Slot, string>; on: Record<Slot, boolean>;
 };
 export const DEFAULTS: Settings = {
-  name: '', place: { name: 'Beograd', lat: 44.804, lon: 20.465 }, source: 'n1', showNews: true, notify: false,
+  name: '', place: { name: 'Beograd', lat: 44.804, lon: 20.465 }, source: 'n1', notify: false, started: false,
+  cards: { sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, vesti: true },
   times: { jutro: '07:00', dan: '13:00', vece: '20:00' }, on: { jutro: true, dan: true, vece: true },
 };
 

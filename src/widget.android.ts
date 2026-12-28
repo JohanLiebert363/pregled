@@ -1,8 +1,12 @@
 import { isRunningInExpoGo } from 'expo';
 import type { WidgetProps } from './widgetData';
+import type { WeatherWidgetProps } from './widgetWeather';
 export const widgetSupported: boolean = !isRunningInExpoGo();
-export function updateWidget(props: WidgetProps) {
+const safely = (f: () => void) => { try { f(); } catch (e) { console.warn('Widget nije osvežen', e); } };
+export function updateWidgets(brief: WidgetProps, weather: WeatherWidgetProps) {
   if (!widgetSupported) return;
-  try { (require('./PregledWidget') as typeof import('./PregledWidget')).default.updateSnapshot(props); }
-  catch (e) { console.warn('Widget nije osvežen', e); }
+  safely(() => (require('./PregledWidget') as typeof import('./PregledWidget')).default.updateSnapshot(brief));
+  safely(() => (require('./VremeSada') as typeof import('./VremeSada')).default.updateSnapshot(weather));
+  safely(() => (require('./VremeSati') as typeof import('./VremeSati')).default.updateSnapshot(weather));
+  safely(() => (require('./VremeDani') as typeof import('./VremeDani')).default.updateSnapshot(weather));
 }

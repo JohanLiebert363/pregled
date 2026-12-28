@@ -1,0 +1,92 @@
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { agendaLine, type Card as Feed, type Day, greeting, hourAt, hhmm, iconKey, isNight, longDate, photoKey, type Row, type Task, weatherLine, word } from '../brief';
+import type { News } from '../data';
+import { Icon, WxIcon } from '../icons';
+import { PHOTOS } from '../photos';
+import { C, F, Slot } from '../theme';
+import { AddBar, Card, Chip, Heading, Item, Lime, s, Scrim, TaskActions } from '../ui';
+import { NewsRow } from './News';
+
+const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'Veče']];
+type Props = TaskActions & {
+  name: string; place: string; slot: Slot; pick: (s: Slot) => void; now: Date; isToday: boolean; day?: Day; rows: Row[]; cards: Feed[];
+  news: News[] | null; newsFailed: boolean; weatherFailed: boolean; stale?: number; reload: () => void; openNews: (n: News) => void;
+  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; go: (t: 'vreme' | 'obaveze' | 'vesti') => void; connect?: () => void; demo: boolean;
+};
+
+export function Brief(p: Props) {
+  const { day, slot, isToday } = p, t = p.now.getTime();
+  // Za sutra prikazujemo podne, a za danas tekući sat.
+  const h = day && (isToday ? hourAt(day, t) : day.hours.find(x => new Date(x.t).getHours() === 12) ?? day.hours[0]);
+  const code = day && h ? (isToday ? h.code : day.code) : 3;
+  const photo = day && h ? PHOTOS[photoKey(code, day, h.t)] : PHOTOS.oblacno_noc;
+  const name = p.name.trim();
+
+  const card = (c: Feed) => {
+    switch (c.id) {
+      case 'sledece': return (
+        <View key={c.id} style={[x.next]}><View style={x.nextIcon}><Icon name="sat" color={C.lime} size={24} /></View>
+          <View style={{ flex: 1 }}><Text style={x.nextTitle}>{c.title}</Text><Text style={x.nextText}>{c.text}{c.row.sub ? `, ${c.row.sub}` : ''}</Text></View></View>);
+      case 'padavine': case 'promena': return (
+        <Card key={c.id}><View style={x.line}><View style={x.dot}><WxIcon name={c.icon} color={C.ink} size={22} /></View>
+          <View style={{ flex: 1 }}><Text style={s.title}>{c.title}</Text><Text style={s.text}>{c.text}</Text></View></View></Card>);
+      case 'rezime': return (
+        <Card key={c.id}><Text style={s.title}>{c.title}</Text><Text style={s.text}>{c.text}</Text>
+          {c.left.length > 0 && <View style={{ flexDirection: 'row', marginTop: 12 }}><Lime label="Prebaci na sutra" onPress={() => p.move(c.left)} /></View>}</Card>);
+      case 'obaveze': return (
+        <View key={c.id}><Heading title={c.title} link="Sve obaveze" onLink={() => p.go('obaveze')} />
+          <Card>{c.rows.map(r => <Item key={r.id} r={r} past={isToday && !!r.time && r.at < t} toggle={p.toggle} remove={p.remove} />)}
+            {!c.rows.length && <Text style={s.note}>Još ništa nije upisano.</Text>}
+            {p.connect && <Pressable onPress={p.connect} accessibilityRole="button"><Text style={s.warn}>Poveži kalendar telefona</Text></Pressable>}</Card></View>);
+      case 'nedelja': return (
+        <View key={c.id}><Heading title="Narednih dana" /><Card>{c.rows.map(r => <Item key={r.id} r={r} lead={r.day} toggle={p.toggle} remove={p.remove} />)}</Card></View>);
+      case 'vesti': return (
+        <View key={c.id}><Heading title="Vesti" link="Sve vesti" onLink={() => p.go('vesti')} />
+          {p.news?.slice(0, 3).map(n => <NewsRow key={n.link + n.title} n={n} open={p.openNews} />)}
+          {!p.news && <Text style={s.note}>{p.newsFailed ? 'Vesti nisu učitane. Povuci nadole da pokušaš ponovo.' : 'Učitavam vesti.'}</Text>}</View>);
+    }
+  };
+
+  return (
+    <View style={x.page}>
+      <View style={x.top}>
+        <View style={x.avatar}>{name ? <Text style={x.initial}>{name[0].toUpperCase()}</Text> : <WxIcon name="sunce" color={C.ink} />}</View>
+        <View style={{ flex: 1 }}><Text style={x.date}>{longDate(p.now)}</Text><Text style={x.hello} numberOfLines={1} accessibilityRole="header">{greeting[slot]}{name ? `, ${name}` : ''}</Text></View>
+        <Pressable onPress={p.settings} style={x.round} accessibilityRole="button" accessibilityLabel="Podešavanja"><Icon name="podesi" /></Pressable>
+      </View>
+      <AddBar onAdd={p.add} />
+      <View style={x.chips} accessibilityRole="tablist">{SLOTS.map(([k, l]) => <Chip key={k} label={l} on={slot === k} onPress={() => p.pick(k)}
+        icon={slot === k ? <WxIcon name={k === 'vece' ? 'mesec' : k === 'dan' ? 'oblak' : 'sunce'} size={18} color={C.ink} /> : undefined} />)}</View>
+
+      <Heading title={isToday ? 'Tvoj dan' : 'Sutra te čeka'} link="Cela prognoza" onLink={() => p.go('vreme')} />
+      <Pressable onPress={() => p.go('vreme')} style={x.hero} accessibilityRole="button">
+        <Image source={photo} style={x.photo} resizeMode="cover" /><Scrim />
+        <View style={x.heroTop}><Text style={x.place}>{p.place}</Text>
+          {day && h && <View style={x.badge}><WxIcon name={iconKey(code, isNight(day, h.t))} size={20} /><Text style={x.badgeText}>{word(code)}</Text></View>}</View>
+        <View>
+          {day && h && <Text style={x.temp}>{Math.round(isToday ? h.temp : day.max)}°</Text>}
+          <Text style={x.lead}>{day ? weatherLine(day, isToday ? t : 0, !isToday) : p.weatherFailed ? 'Prognoza nije učitana.' : 'Učitavam prognozu.'} {agendaLine(p.rows, slot, t)}</Text>
+        </View>
+      </Pressable>
+      {p.demo && <Text style={s.note}>Ovo je proba sa izmišljenim podacima.</Text>}
+      {p.weatherFailed && <Pressable onPress={p.reload} accessibilityRole="button"><Text style={s.warn}>{p.stale ? `Nema veze, prognoza je od ${hhmm(p.stale)}.` : 'Proveri internet.'} Pokušaj ponovo</Text></Pressable>}
+      {p.cards.map(card)}
+    </View>);
+}
+
+const x = StyleSheet.create({
+  page: { paddingHorizontal: 18 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 18 },
+  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }, initial: { color: C.ink, fontFamily: F.head, fontSize: 21 },
+  date: { color: C.soft, fontFamily: F.body, fontSize: 14 }, hello: { color: C.text, fontFamily: F.head, fontSize: 20 },
+  round: { width: 48, height: 48, borderRadius: 24, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' },
+  chips: { flexDirection: 'row', gap: 8, marginTop: 14 },
+  hero: { height: 340, borderRadius: 30, overflow: 'hidden', marginTop: 12, padding: 20, justifyContent: 'space-between', backgroundColor: C.raised },
+  photo: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' },
+  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, place: { color: C.text, fontFamily: F.strong, fontSize: 16 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, borderRadius: 19, paddingHorizontal: 13, backgroundColor: 'rgba(12,12,13,0.6)' }, badgeText: { color: C.text, fontFamily: F.strong, fontSize: 14 },
+  temp: { color: C.lime, fontFamily: F.head, fontSize: 64, lineHeight: 70 }, lead: { color: C.text, fontFamily: F.head, fontSize: 23, lineHeight: 29 },
+  next: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.lime, borderRadius: 26, padding: 14, marginTop: 12 }, nextIcon: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' },
+  nextTitle: { color: C.ink, fontFamily: F.head, fontSize: 18 }, nextText: { color: C.ink, fontFamily: F.body, fontSize: 15 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 14 }, dot: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
+});

@@ -1,0 +1,55 @@
+"""Proba na emulatoru: slike ekrana i widgeta idu u folder proba/."""
+import os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+PKG = 'rs.mrrobot.pregled'
+os.makedirs('proba', exist_ok=True)
+def sh(*a, **k): return subprocess.run(['adb', *a], capture_output=True, timeout=90, **k).stdout
+def shell(c): return sh('shell', c).decode(errors='replace')
+def shot(n): open(f'proba/{n}.png', 'wb').write(sh('exec-out', 'screencap', '-p')); print('slika', n, flush=True)
+def nodes():
+    shell('uiautomator dump /sdcard/u.xml')
+    try: return list(ET.fromstring(sh('exec-out', 'cat', '/sdcard/u.xml')).iter('node'))
+    except ET.ParseError: return []
+def mid(n):
+    a = list(map(int, re.findall(r'\d+', n.get('bounds')))); return (a[0] + a[2]) // 2, (a[1] + a[3]) // 2
+def find(rx, tries=6, last=False):
+    for _ in range(tries):
+        hit = [n for n in nodes() if re.search(rx, n.get('text') or '') or re.search(rx, n.get('content-desc') or '')]
+        if hit: return hit[-1 if last else 0]
+        time.sleep(2)
+def tap(rx, **k):
+    n = find(rx, **k); print('dodir', rx, 'ok' if n is not None else 'NIJE NAĐENO', flush=True)
+    if n is None: return False
+    x, y = mid(n); shell(f'input tap {x} {y}'); time.sleep(2); return True
+
+print(sh('install', '-r', 'android/app/build/outputs/apk/release/app-release.apk').decode())
+for p in ['ACCESS_COARSE_LOCATION', 'READ_CALENDAR', 'WRITE_CALENDAR', 'POST_NOTIFICATIONS']: shell(f'pm grant {PKG} android.permission.{p}')
+shell('logcat -c'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12)
+shot('1_dobrodoslica'); started = tap('^Kreni$'); time.sleep(25); shot('2_pregled')
+shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
+for i, t in enumerate(['Vreme', 'Obaveze', 'Vesti']): tap(f'^{t}$', last=True); time.sleep(3); shot(f'{4 + i}_{t.lower()}')
+shell(f"am start -a android.intent.action.VIEW -d pregled://vreme {PKG}"); time.sleep(3); shot('7_link_sa_widgeta')
+
+added = 0
+for k, name in enumerate(['Vreme sada', 'Vreme po satima', 'Vreme po danima', 'Pregled']):
+    shell('input keyevent HOME'); time.sleep(2)
+    shell('input swipe 540 1100 540 1100 1500'); time.sleep(2)
+    if not tap('^Widgets$'): shot(f'x_meni_{k}'); continue
+    time.sleep(3)
+    if tap('^Search', tries=3): shell('input text Pregled'); time.sleep(3); shell('input keyevent 111'); time.sleep(2)
+    if k == 0: shot('8_birac')
+    tap('^Pregled', tries=3, last=True); time.sleep(2)
+    for _ in range(5):
+        if find(f'^{name}', tries=1) is not None: break
+        shell('input swipe 540 1800 540 1200 400'); time.sleep(1)
+    tap(f'^{name}', tries=2, last=True); time.sleep(1)
+    ok = tap('^Add', tries=3); added += ok
+    if not ok: shot(f'x_dodaj_{k}')
+    time.sleep(6)
+shell('input keyevent HOME'); time.sleep(8); shot('9_pocetni_1')
+shell('input swipe 900 1100 150 1100 200'); time.sleep(3); shot('9_pocetni_2')
+log = shell('logcat -d'); open('proba/log.txt', 'w').write('\n'.join(l for l in log.splitlines() if re.search(r'ReactNativeJS|AndroidRuntime|Glance|ExpoWidgets|expo\.modules|pregled', l)))
+open('proba/widgeti.txt', 'w').write(shell('dumpsys appwidget | grep -A12 mrrobot'))
+print(f'Dodato widgeta: {added}/4')
+if 'FATAL EXCEPTION' in log and PKG in log.split('FATAL EXCEPTION')[1][:600]: sys.exit('Aplikacija je pukla')
+if not started: sys.exit('Početni ekran se nije prikazao')

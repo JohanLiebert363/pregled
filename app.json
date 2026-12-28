@@ -2,15 +2,15 @@
   "expo": {
     "name": "Pregled",
     "slug": "pregled",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#1B1310",
+    "backgroundColor": "#0C0C0D",
     "android": {
       "package": "rs.mrrobot.pregled",
       "adaptiveIcon": {
-        "backgroundColor": "#C96A1B",
+        "backgroundColor": "#0C0C0D",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -20,7 +20,7 @@
         "WRITE_CALENDAR",
         "POST_NOTIFICATIONS"
       ],
-      "versionCode": 2
+      "versionCode": 3
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -31,7 +31,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
-          "backgroundColor": "#1B1310"
+          "backgroundColor": "#0C0C0D"
         }
       ],
       [
@@ -50,7 +50,7 @@
         "expo-notifications",
         {
           "icon": "./assets/android-icon-monochrome.png",
-          "color": "#F47B20"
+          "color": "#E4F91C"
         }
       ],
       "expo-font",
@@ -75,6 +75,57 @@
                 "minWidth": 250,
                 "minHeight": 110,
                 "initialLayout": "./src/PregledWidget.tsx"
+              }
+            },
+            {
+              "name": "VremeSada",
+              "displayName": "Vreme sada",
+              "description": "Trenutna temperatura preko fotografije",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "minWidth": 110,
+                "minHeight": 110,
+                "initialLayout": "./src/VremeSada.tsx"
+              }
+            },
+            {
+              "name": "VremeSati",
+              "displayName": "Vreme po satima",
+              "description": "Narednih sati, sa šansom za padavine",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "minWidth": 250,
+                "minHeight": 110,
+                "initialLayout": "./src/VremeSati.tsx"
+              }
+            },
+            {
+              "name": "VremeDani",
+              "displayName": "Vreme po danima",
+              "description": "Danas i naredni dani",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 4,
+                "targetCellHeight": 3,
+                "minWidth": 250,
+                "minHeight": 180,
+                "initialLayout": "./src/VremeDani.tsx"
               }
             }
           ]

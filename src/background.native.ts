@@ -5,8 +5,9 @@ import type { CalEvent, Task, Weather } from './brief';
 import { fetchEvents, fetchWeather } from './data';
 import { plan, reschedule } from './notify';
 import { DEFAULTS, loadStored, Settings } from './store';
-import { updateWidget } from './widget';
+import { updateWidgets } from './widget';
 import { widgetEntries } from './widgetData';
+import { weatherWidget } from './widgetWeather';
 
 const TASK = 'pregled-osvezi';
 // Mora biti van komponenti: sistem ovo pokreće i kada aplikacija nije otvorena.
@@ -20,7 +21,7 @@ TaskManager.defineTask(TASK, async () => {
     let ev: CalEvent[];
     try { ev = (await fetchEvents(false)) ?? []; } catch { ev = await loadStored<CalEvent[]>('events', []); }
     const now = new Date();
-    updateWidget({ entries: widgetEntries(s, w, ev, tasks, now) });
+    updateWidgets({ entries: widgetEntries(s, w, ev, tasks, now) }, weatherWidget(w, s.place.name, now));
     await reschedule(s.notify ? plan(s, w, ev, tasks, now) : []);
     return ok ? BackgroundTask.BackgroundTaskResult.Success : BackgroundTask.BackgroundTaskResult.Failed;
   } catch { return BackgroundTask.BackgroundTaskResult.Failed; }

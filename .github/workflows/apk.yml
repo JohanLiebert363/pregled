@@ -1,7 +1,7 @@
 name: APK
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,4 +24,4 @@ jobs:
       - run: cp android/app/build/outputs/apk/release/app-release.apk Pregled.apk
       - name: Objavi za preuzimanje
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "apk-${{ github.run_number }}" Pregled.apk --title "Pregled ${{ github.run_number }}" --notes "Otvori Pregled.apk na telefonu i instaliraj."
+        run: gh release create "apk-${{ github.run_number }}" Pregled.apk --target "$GITHUB_SHA" --title "Pregled ${{ github.run_number }}" --notes "Otvori Pregled.apk na telefonu i instaliraj."

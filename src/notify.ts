@@ -23,8 +23,7 @@ export function plan(s: Settings, w: Weather | null, events: CalEvent[], tasks: 
     const target = targetDate(slot, new Date(at)), key = dayKey(target), day = w?.days.find(d => d.key === key);
     const parts = [];
     if (day) parts.push(weatherLine(day, slot === 'vece' ? 0 : at, slot === 'vece'));
-    // Kalendar čitamo za tri dana, pa o obavezama govorimo samo za danas i sutra.
-    if (i < 2 && !(i === 1 && slot === 'vece')) parts.push(agendaLine(agenda(events, tasks, key, slot !== 'vece'), slot, at));
+    parts.push(agendaLine(agenda(events, tasks, key, slot !== 'vece'), slot, at));
     out.push({ at, title: greeting[slot], body: parts.join(' ') || 'Tvoj pregled je spreman.' });
   }
   for (const t of tasks) if (!t.done && t.time) {

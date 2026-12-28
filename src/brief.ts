@@ -1,7 +1,7 @@
 // Čista logika pregleda: bez mreže i bez React-a, pa se lako testira.
 import type { Slot } from './theme';
 
-export type Hour = { t: number; temp: number; feels: number; rain: number; code: number };
+export type Hour = { t: number; temp: number; feels: number; rain: number; code: number; wind?: number; hum?: number };
 export type Day = { key: string; min: number; max: number; code: number; rain: number; sunrise: number; sunset: number; hours: Hour[] };
 export type Weather = { fetched: number; days: Day[] };
 export type Task = { id: string; title: string; date: string; time?: string; done: boolean };
@@ -19,6 +19,8 @@ export const atTime = (key: string, time: string) => {
 
 const DAYS = ['nedelja', 'ponedeljak', 'utorak', 'sreda', 'četvrtak', 'petak', 'subota'];
 const MONTHS = ['januar', 'februar', 'mart', 'april', 'maj', 'jun', 'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar'];
+export const dayName = (key: string) => { const s = DAYS[new Date(atTime(key, '12:00')).getDay()]; return s[0].toUpperCase() + s.slice(1); };
+export const shortDay = (key: string) => dayName(key).slice(0, 3);
 export const longDate = (d: Date) => { const s = `${DAYS[d.getDay()]}, ${d.getDate()}. ${MONTHS[d.getMonth()]}`; return s[0].toUpperCase() + s.slice(1); };
 
 export const slotFor = (d: Date): Slot => { const h = d.getHours(); return h >= 4 && h < 11 ? 'jutro' : h >= 11 && h < 17 ? 'dan' : 'vece'; };
@@ -110,4 +112,96 @@ export function parseTask(input: string, now: Date, fallbackKey: string): Omit<T
   if (m) { time = `${pad(+m[1])}:${m[2] ?? '00'}`; s = s.replace(m[0], ' '); }
   const title = s.replace(/\s+/g, ' ').replace(/^[\s,.]+|[\s,]+$/g, '');
   return title ? { title: cap(title), date, time, done: false } : null;
+}
+
+/** Koja sličica i koja fotografija idu uz vreme u datom trenutku. */
+export type IconKey = 'sunce' | 'mesec' | 'oblak' | 'magla' | 'kisa' | 'sneg' | 'grom';
+export type PhotoKey = 'vedro_dan' | 'vedro_zora' | 'vedro_noc' | 'oblacno_dan' | 'oblacno_noc' | 'magla' | 'kisa_dan' | 'kisa_noc' | 'sneg_dan' | 'sneg_noc' | 'grom';
+export const isNight = (day: Day, t: number) => t < day.sunrise || t >= day.sunset;
+export function iconKey(code: number, night = false): IconKey {
+  const k = kind(code);
+  return k === 'vedro' ? (night ? 'mesec' : 'sunce') : ({ oblačno: 'oblak', magla: 'magla', kiša: 'kisa', sneg: 'sneg', grmljavina: 'grom' } as const)[k];
+}
+export function photoKey(code: number, day: Day, t: number): PhotoKey {
+  const k = kind(code), part = isNight(day, t) ? 'noc' : 'dan';
+  if (k === 'magla') return 'magla';
+  if (k === 'grmljavina') return 'grom';
+  if (k === 'vedro') return Math.min(Math.abs(t - day.sunrise), Math.abs(t - day.sunset)) <= 3600e3 ? 'vedro_zora' : `vedro_${part}`;
+  return `${({ oblačno: 'oblacno', kiša: 'kisa', sneg: 'sneg' } as const)[k]}_${part}`;
+}
+export const word = (code: number) => cap(kind(code));
+export const hourAt = (day: Day, t: number) => day.hours.find(h => h.t <= t && t < h.t + 3600e3) ?? day.hours[0];
+
+export function inTime(ms: number): string {
+  const m = Math.max(1, Math.round(ms / 60e3));
+  if (m < 60) return `za ${m} min`;
+  const h = Math.floor(m / 60), r = m % 60;
+  return r ? `za ${h} h ${r} min` : `za ${h} h`;
+}
+
+/** Kartice pregleda. Kartica postoji samo kada ima šta da kaže, a redosled zavisi od doba dana. */
+export type CardId = 'sledece' | 'vreme' | 'rezime' | 'obaveze' | 'nedelja' | 'vesti';
+export type Card =
+  | { id: 'sledece'; row: Row; title: string; text: string }
+  | { id: 'padavine' | 'promena'; icon: IconKey; title: string; text: string }
+  | { id: 'rezime'; title: string; text: string; left: Task[] }
+  | { id: 'obaveze'; title: string; rows: Row[] }
+  | { id: 'nedelja'; rows: (Row & { day: string })[] }
+  | { id: 'vesti' };
+export type Shown = Record<CardId, boolean>;
+
+export function feed(slot: Slot, now: Date, w: Weather | null, events: CalEvent[], tasks: Task[], on: Shown): Card[] {
+  const t = now.getTime(), today = dayKey(now), target = targetDate(slot, now), key = dayKey(target), isToday = key === today;
+  const out: Partial<Record<Card['id'], Card>> = {};
+  const todayRows = agenda(events, tasks, today, true);
+
+  const next = todayRows.find(r => r.time && !r.task?.done && r.at > t && r.at - t <= 4 * 3600e3);
+  if (on.sledece && next) out.sledece = { id: 'sledece', row: next, title: next.title, text: `${cap(inTime(next.at - t))}, u ${next.time}` };
+
+  const day = w?.days.find(d => d.key === key), nowDay = w?.days.find(d => d.key === today);
+  if (on.vreme) {
+    // Naslov već govori o prikazanom danu, pa kiša za večeras dobija svoju karticu samo uveče.
+    const s = !isToday && nowDay ? wetSpell(nowDay, t) : null;
+    if (s) out.padavine = { id: 'padavine', icon: s.kind === 'sneg' ? 'sneg' : s.kind === 'grmljavina' ? 'grom' : 'kisa',
+      title: s.now ? `Večeras još traje ${s.kind}` : `Večeras stiže ${s.kind}`,
+      text: s.now ? (s.untilNight ? 'Do kraja dana neće stati.' : `Trebalo bi da stane oko ${hhmm(s.end)}.`) : `Počinje oko ${hhmm(s.start)}.` };
+    const before = w?.days.find(d => d.key === dayKey(addDays(target, -1)));
+    const diff = day && before ? Math.round(day.max) - Math.round(before.max) : 0;
+    if (day && before && Math.abs(diff) >= 4) out.promena = { id: 'promena', icon: diff > 0 ? 'sunce' : 'sneg',
+      title: `${isToday ? 'Danas' : 'Sutra'} je ${diff > 0 ? 'toplije' : 'hladnije'} za ${Math.abs(diff)}°`,
+      text: `Najviše ${Math.round(day.max)}°, a ${isToday ? 'juče je bilo' : 'danas je'} ${Math.round(before.max)}°.` };
+  }
+
+  if (on.rezime && slot === 'vece' && !isToday) {
+    const done = tasks.filter(x => x.done && x.date === today).length;
+    const held = events.filter(e => !e.allDay && e.end <= t && e.start >= atTime(today, '00:00')).length;
+    const left = tasks.filter(x => !x.done && (x.date < today || (x.date === today && (!x.time || atTime(x.date, x.time) <= t))));
+    if (done || held || left.length) out.rezime = { id: 'rezime', title: left.length ? 'Tvoj dan do sada' : 'Sve je završeno', left, text: [
+      done ? `Završeno: ${plural(done, 'obaveza', 'obaveze', 'obaveza')}.` : '',
+      held ? `Iza tebe: ${plural(held, 'događaj', 'događaja', 'događaja')}.` : '',
+      left.length ? `Ostalo: ${left.map(x => x.title).slice(0, 3).join(', ')}${left.length > 3 ? ` i još ${left.length - 3}` : ''}.` : ''].filter(Boolean).join(' ') };
+  }
+
+  if (on.obaveze) out.obaveze = { id: 'obaveze', title: isToday ? 'Danas' : 'Sutra', rows: agenda(events, tasks, key, isToday) };
+
+  if (on.nedelja && slot !== 'dan') {
+    const rows = Array.from({ length: 6 }, (_, i) => dayKey(addDays(target, i + 1)))
+      .flatMap(k => agenda(events, tasks, k, false).filter(r => !r.task?.done).map(r => ({ ...r, id: `${k}${r.id}`, day: shortDay(k) })));
+    if (rows.length) out.nedelja = { id: 'nedelja', rows: rows.slice(0, 4) };
+  }
+  if (on.vesti) out.vesti = { id: 'vesti' };
+
+  const order: Record<Slot, Card['id'][]> = {
+    jutro: ['sledece', 'promena', 'obaveze', 'nedelja', 'vesti'],
+    dan: ['sledece', 'obaveze', 'promena', 'vesti'],
+    vece: ['sledece', 'padavine', 'rezime', 'obaveze', 'promena', 'nedelja', 'vesti'],
+  };
+  return order[slot].flatMap(id => out[id] ?? []);
+}
+
+/** Podsetnik za kišobran ide sat pre padavina, ako za to još ima vremena. */
+export function umbrella(day: Day, now: number): { title: string; time: string } | null {
+  const s = wetSpell(day, Math.max(now, day.hours[0]?.t ?? 0));
+  if (!s || s.now || s.start - 3600e3 <= now || new Date(s.start - 3600e3).getHours() < 6) return null;
+  return { title: s.kind === 'sneg' ? 'Spremi se za sneg' : 'Ponesi kišobran', time: hhmm(s.start - 3600e3) };
 }

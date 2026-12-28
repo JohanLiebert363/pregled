@@ -25,8 +25,8 @@ async function get(url: string) {
 export async function fetchWeather(p: Place): Promise<Weather> {
   const j = JSON.parse(await get(
     `https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}` +
-    '&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code' +
-    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7'));
+    '&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m,relative_humidity_2m' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7&past_days=1'));
   return toWeather(j);
 }
 export function toWeather(j: any): Weather {
@@ -36,7 +36,7 @@ export function toWeather(j: any): Weather {
     key, min: d.temperature_2m_min[i], max: d.temperature_2m_max[i], code: d.weather_code[i],
     rain: d.precipitation_probability_max[i] ?? 0, sunrise: ms(d.sunrise[i]), sunset: ms(d.sunset[i]),
     hours: h.time.flatMap((t: string, k: number) => t.startsWith(key) && h.temperature_2m[k] != null
-      ? [{ t: ms(t), temp: h.temperature_2m[k], feels: h.apparent_temperature[k], rain: h.precipitation_probability[k] ?? 0, code: h.weather_code[k] }] : []),
+      ? [{ t: ms(t), temp: h.temperature_2m[k], feels: h.apparent_temperature[k], rain: h.precipitation_probability[k] ?? 0, code: h.weather_code[k], wind: h.wind_speed_10m?.[k] ?? undefined, hum: h.relative_humidity_2m?.[k] ?? undefined }] : []),
   })).filter((x: Day) => x.hours.length > 1);
   return { fetched: Date.now(), days };
 }
@@ -88,7 +88,7 @@ export async function fetchEvents(ask: boolean): Promise<CalEvent[] | null> {
   const cals = (await Cal.getCalendars(Cal.EntityTypes.EVENT)).filter(c => c.isVisible !== false);
   if (!cals.length) return [];
   const n = new Date(), from = new Date(n.getFullYear(), n.getMonth(), n.getDate());
-  const evs = await Cal.listEvents(cals.map(c => c.id), from, addDays(from, 3));
+  const evs = await Cal.listEvents(cals.map(c => c.id), from, addDays(from, 8));
   return evs.map(e => {
     let start = new Date(e.startDate).getTime(), end = new Date(e.endDate).getTime();
     if (e.allDay) { // celodnevni događaji su zapisani u UTC ponoć

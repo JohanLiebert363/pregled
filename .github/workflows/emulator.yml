@@ -1,0 +1,38 @@
+# Proba na Android emulatoru: instalira aplikaciju, prođe kroz ekrane i postavi widgete na početni ekran. Pokreće se ručno ili kad se promeni ova proba.
+name: Emulator
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+permissions:
+  contents: write
+jobs:
+  proba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: npx expo prebuild -p android --no-install
+      - working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: python3 scripts/emulator.py
+      - name: Sačuvaj slike
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          [ -d proba ] || exit 0
+          tar czf proba.tgz proba
+          gh release create "proba-${{ github.run_number }}" proba.tgz --prerelease --target "$GITHUB_SHA" --title "Slike sa emulatora ${{ github.run_number }}" --notes "Automatska proba, nije za instaliranje."
