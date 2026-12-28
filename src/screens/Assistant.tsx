@@ -5,6 +5,7 @@ import { useListen } from '../listen';
 import { hush, say } from '../phone';
 import { C, F, sheet } from '../theme';
 import { s } from '../ui';
+import { tr } from '../i18n';
 
 export type Line = { id: number; me: boolean; text: string };
 const EXAMPLES = ['Probudi me sutra u 7', 'Kakvo je vreme sutra', 'Dodaj sutra u 18h trening', 'Šta imam danas', 'Otvori YouTube'];
@@ -14,7 +15,7 @@ export function Assistant({ lines, push, clear, run }: { lines: Line[]; clear: (
   const send = async (text: string, loud: boolean) => {
     if (!text.trim() || busy) return;
     push(true, text.trim()); setBusy(true);
-    const answer = await run(text).catch(() => 'Nije uspelo. Pokušaj ponovo.');
+    const answer = await run(text).catch(() => tr('Nije uspelo. Pokušaj ponovo.'));
     push(false, answer); setBusy(false);
     if (loud) say(answer); // na kucanu komandu ne odgovara glasom
   };
@@ -22,20 +23,20 @@ export function Assistant({ lines, push, clear, run }: { lines: Line[]; clear: (
   const typed = () => { const t = draft; setDraft(''); send(t, false); };
   return (
     <View style={{ paddingHorizontal: 18 }}>
-      <Text style={x.big} accessibilityRole="header">Asistent</Text>
+      <Text style={x.big} accessibilityRole="header">{tr('Asistent')}</Text>
       <View style={x.stage}>
-        <Pressable onPress={() => { hush(); mic.start(); }} style={({ pressed }) => [x.mic, mic.on && x.micOn, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel={mic.on ? 'Prestani da slušaš' : 'Govori'}>
+        <Pressable onPress={() => { hush(); mic.start(); }} style={({ pressed }) => [x.mic, mic.on && x.micOn, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel={mic.on ? tr('Prestani da slušaš') : tr('Govori')}>
           <Icon name="asistent" size={58} color={mic.on ? C.accent : C.ink} /></Pressable>
-        <Text style={x.state} accessibilityLiveRegion="polite">{mic.on ? mic.heard || 'Slušam' : 'Dodirni i reci šta ti treba'}</Text>
+        <Text style={x.state} accessibilityLiveRegion="polite">{mic.on ? mic.heard || tr('Slušam') : tr('Dodirni i reci šta ti treba')}</Text>
       </View>
       <View style={x.bar}>
-        <TextInput style={x.input} value={draft} onChangeText={setDraft} onSubmitEditing={typed} returnKeyType="send" submitBehavior="submit" placeholder="Ili upiši komandu" placeholderTextColor={C.soft} accessibilityLabel="Komanda" />
-        <Pressable onPress={typed} style={x.send} accessibilityRole="button" accessibilityLabel="Pošalji"><Icon name="strelica" color={C.ink} /></Pressable></View>
+        <TextInput style={x.input} value={draft} onChangeText={setDraft} onSubmitEditing={typed} returnKeyType="send" submitBehavior="submit" placeholder={tr('Ili upiši komandu')} placeholderTextColor={C.soft} accessibilityLabel={tr('Komanda')} />
+        <Pressable onPress={typed} style={x.send} accessibilityRole="button" accessibilityLabel={tr('Pošalji')}><Icon name="strelica" color={C.ink} /></Pressable></View>
       {busy && <ActivityIndicator color={C.accent} style={{ marginTop: 16 }} />}
       {[...lines].reverse().map(l => <View key={l.id} style={[x.line, l.me ? x.me : x.it]}><Text style={[x.lineText, l.me && { color: C.ink }]}>{l.text}</Text></View>)}
-      {lines.length > 0 && <Pressable onPress={clear} style={{ height: 48, justifyContent: 'center', marginTop: 8 }} accessibilityRole="button"><Text style={s.link}>Obriši razgovor</Text></Pressable>}
-      {!lines.length && <View style={{ marginTop: 18, gap: 8 }}><Text style={s.sub}>Probaj na primer</Text>
-        {EXAMPLES.map(e => <Pressable key={e} onPress={() => send(e, false)} style={x.example} accessibilityRole="button"><Text style={s.itemText}>{e}</Text></Pressable>)}</View>}
+      {lines.length > 0 && <Pressable onPress={clear} style={{ height: 48, justifyContent: 'center', marginTop: 8 }} accessibilityRole="button"><Text style={s.link}>{tr('Obriši razgovor')}</Text></Pressable>}
+      {!lines.length && <View style={{ marginTop: 18, gap: 8 }}><Text style={s.sub}>{tr('Probaj na primer')}</Text>
+        {EXAMPLES.map(e => tr(e)).map(e => <Pressable key={e} onPress={() => send(e, false)} style={x.example} accessibilityRole="button"><Text style={s.itemText}>{e}</Text></Pressable>)}</View>}
     </View>);
 }
 const x = sheet(() => ({

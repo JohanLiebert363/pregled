@@ -3,6 +3,7 @@ import { hhmm } from '../brief';
 import { News, SourceId, SOURCES } from '../data';
 import { C, F, sheet } from '../theme';
 import { Chip, s } from '../ui';
+import { tr } from '../i18n';
 
 export const NewsRow = ({ n, open }: { n: News; open: (n: News) => void }) => (
   <Pressable style={x.row} accessibilityRole="link" onPress={() => open(n)}>
@@ -13,11 +14,11 @@ export const NewsRow = ({ n, open }: { n: News; open: (n: News) => void }) => (
 export function NewsScreen({ news, failed, source, setSource, open }: { news: News[] | null; failed: boolean; source: SourceId; setSource: (s: SourceId) => void; open: (n: News) => void }) {
   return (
     <View style={{ paddingHorizontal: 18 }}>
-      <Text style={x.big} accessibilityRole="header">Vesti</Text>
+      <Text style={x.big} accessibilityRole="header">{tr('Vesti')}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
         {(Object.keys(SOURCES) as SourceId[]).map(id => <Chip key={id} label={SOURCES[id].name} on={id === source} onPress={() => setSource(id)} />)}</ScrollView>
       {news?.map(n => <NewsRow key={n.link + n.title} n={n} open={open} />)}
-      {!news && <Text style={s.note}>{failed ? 'Vesti nisu učitane. Povuci nadole da pokušaš ponovo.' : 'Učitavam vesti.'}</Text>}
+      {!news && <Text style={s.note}>{failed ? tr('Vesti nisu učitane. Povuci nadole da pokušaš ponovo.') : tr('Učitavam vesti.')}</Text>}
     </View>);
 }
 const x = sheet(() => ({

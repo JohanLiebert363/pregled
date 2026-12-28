@@ -3,7 +3,7 @@ export type Buy = { id: string; title: string; done: boolean };
 const same = (a: string, b: string) => a.toLocaleLowerCase('sr') === b.toLocaleLowerCase('sr');
 
 /** "mleko, hleb i jaja" → tri stavke. */
-export const splitItems = (text: string) => text.split(/\s*[,;\n]\s*|\s+i\s+/i).map(s => s.replace(/^\s*(?:i\s+)?|[\s.]+$/g, '')).filter(Boolean).map(s => s[0].toUpperCase() + s.slice(1));
+export const splitItems = (text: string) => text.split(/\s*[,;\n]\s*|\s+(?:i|and|und|és)\s+/i).map(s => s.replace(/^\s*(?:(?:i|and|und|és)\s+)?|[\s.]+$/g, '')).filter(Boolean).map(s => s[0].toUpperCase() + s.slice(1));
 
 /** Stavka koja već postoji se ne duplira, nego se vraća među one koje treba kupiti. */
 export function addItems(list: Buy[], items: string[], stamp: number): Buy[] {

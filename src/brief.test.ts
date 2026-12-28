@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advice, agenda, agendaLine, atTime, type Day, feed, iconKey, parseTask, photoKey, plural, slotFor, targetDate, umbrella, type Weather, weatherLine } from './brief.ts';
+import { advice, agenda, agendaLine, atTime, type Day, feed, iconKey, parseTask, photoKey, slotFor, targetDate, umbrella, type Weather, weatherLine } from './brief.ts';
+import { plural } from './i18n.ts';
 import { weatherWidget } from './widgetWeather.ts';
 const now = new Date(2026, 11, 28, 17, 24), K = '2026-12-28';
 const day = (code: (h: number) => number, temp = 5): Day => ({ key: K, min: 0, max: 7.6, code: 3, rain: 0, sunrise: 0, sunset: 0,

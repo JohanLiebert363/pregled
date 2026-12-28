@@ -8,6 +8,7 @@ import { barEntries } from './bar';
 import { plan, reschedule } from './notify';
 import { expand } from './repeat';
 import { accentOf, widgetLook } from './look';
+import { setLang } from './i18n';
 import { DEFAULTS, loadStored, Settings } from './store';
 import { updateBar } from './telefon';
 import { updateWidgets } from './widget';
@@ -20,6 +21,7 @@ TaskManager.defineTask(TASK, async () => {
   try {
     const s = await loadStored<Settings>('settings', DEFAULTS), tasks = expand(await loadStored<Task[]>('tasks', []), new Date());
     const id = `${s.place.lat},${s.place.lon}`;
+    setLang(s.lang);
     let w: Weather | null = null, ok = true;
     try { w = await fetchWeather(s.place); await AsyncStorage.setItem('weather', JSON.stringify({ id, at: Date.now(), v: w })); }
     catch { ok = false; const c = await loadStored<{ id: string; v: Weather } | null>('weather', null); if (c?.id === id) w = c.v; }

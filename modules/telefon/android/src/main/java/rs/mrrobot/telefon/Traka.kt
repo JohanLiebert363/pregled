@@ -94,13 +94,13 @@ object Traka {
   private fun build(c: Context, e: JSONObject): Notification {
     // Zvuk i vibracija su isključeni, ali važnost ostaje obična: tiha obaveštenja telefon ume da sakrije sa zaključanog ekrana.
     c.getSystemService(NotificationManager::class.java).createNotificationChannel(
-      NotificationChannel(CHANNEL, "Traka na zaključanom ekranu", NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null); enableVibration(false); setShowBadge(false) })
+      NotificationChannel(CHANNEL, e.optString("channel").ifEmpty { "Traka na zaključanom ekranu" }, NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null); enableVibration(false); setShowBadge(false) })
     val b = base(c, e)
       .setContentText(e.optString("text"))
       .setStyle(NotificationCompat.BigTextStyle().bigText(e.optString("more").ifEmpty { e.optString("text") }))
       .setDeleteIntent(broadcast(c, CLOSED))
-      .addAction(0, "Obaveze", open(c, "obaveze"))
-      .addAction(0, "Pitaj AI", open(c, "etcode"))
+      .addAction(0, e.optString("tasks").ifEmpty { "Obaveze" }, open(c, "obaveze"))
+      .addAction(0, e.optString("ask").ifEmpty { "Pitaj AI" }, open(c, "etcode"))
       // Ako telefon krije osetljiva obaveštenja, na zaključanom ekranu ostaje samo vreme, bez obaveza.
       .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
       .setPublicVersion(base(c, e).build())

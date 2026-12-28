@@ -4,6 +4,7 @@ import { Image, type ImageSourcePropType, Pressable, StyleSheet, Text, TextInput
 import type { Row } from './brief';
 import { Icon } from './icons';
 import { C, F, sheet } from './theme';
+import { tr } from './i18n';
 
 /** Tamni preliv preko fotografije, da beli tekst ostane čitljiv i na snegu. */
 export const Scrim = ({ top = 0.25, bottom = 0.86 }: { top?: number; bottom?: number }) =>
@@ -23,14 +24,14 @@ export const Chip = ({ label, on, onPress, icon, raised }: { label: string; on: 
 export const Lime = ({ label, onPress, wide }: { label: string; onPress: () => void; wide?: boolean }) => (
   <Pressable onPress={onPress} style={({ pressed }) => [s.lime, wide && { height: 56, borderRadius: 28 }, pressed && { opacity: 0.8 }]} accessibilityRole="button"><Text style={[s.limeText, wide && { fontSize: 17 }]}>{label}</Text></Pressable>);
 
-export function AddBar({ onAdd, mic, label = 'Nova obaveza', hint = 'Dodaj: sutra u 18h trening' }: { onAdd: (text: string) => boolean; mic?: () => void; label?: string; hint?: string }) {
+export function AddBar({ onAdd, mic, label = tr('Nova obaveza'), hint = tr('Dodaj: sutra u 18h trening') }: { onAdd: (text: string) => boolean; mic?: () => void; label?: string; hint?: string }) {
   const [draft, setDraft] = useState('');
   const add = () => { if (onAdd(draft)) setDraft(''); };
   return (
     <View style={s.add}>
       <TextInput style={s.input} value={draft} onChangeText={setDraft} onSubmitEditing={add} returnKeyType="done" submitBehavior="submit" placeholder={hint} placeholderTextColor={C.soft} accessibilityLabel={label} />
-      {mic && <Pressable onPress={mic} style={s.micBtn} accessibilityRole="button" accessibilityLabel="Glasovna komanda"><Icon name="asistent" /></Pressable>}
-      <Pressable onPress={add} style={s.addBtn} accessibilityRole="button" accessibilityLabel="Dodaj"><Icon name="plus" color={C.ink} /></Pressable>
+      {mic && <Pressable onPress={mic} style={s.micBtn} accessibilityRole="button" accessibilityLabel={tr('Glasovna komanda')}><Icon name="asistent" /></Pressable>}
+      <Pressable onPress={add} style={s.addBtn} accessibilityRole="button" accessibilityLabel={tr('Dodaj')}><Icon name="plus" color={C.ink} /></Pressable>
     </View>);
 }
 
@@ -39,12 +40,12 @@ export function Item({ r, past, lead, toggle, remove, edit }: { r: Row; past?: b
   const t = r.task, dim = t?.done || (!t && past);
   return (
     <View style={s.item}>
-      <Text style={[s.time, dim && { color: C.soft }]}>{lead ?? r.time ?? (r.allDay ? 'Ceo dan' : '')}</Text>
-      <Pressable style={{ flex: 1, minHeight: 48, justifyContent: 'center' }} disabled={!t} onPress={() => edit(r)} accessibilityRole={t ? 'button' : undefined} accessibilityHint={t ? 'Otvara izmenu' : undefined}>
+      <Text style={[s.time, dim && { color: C.soft }]}>{lead ?? r.time ?? (r.allDay ? tr('Ceo dan') : '')}</Text>
+      <Pressable style={{ flex: 1, minHeight: 48, justifyContent: 'center' }} disabled={!t} onPress={() => edit(r)} accessibilityRole={t ? 'button' : undefined} accessibilityHint={t ? tr('Otvara izmenu') : undefined}>
         <Text style={[s.itemText, dim && { color: C.soft }, t?.done && { textDecorationLine: 'line-through' }]}>{r.title}</Text>
         {(r.sub || (lead && r.time)) && <Text style={s.sub} numberOfLines={1}>{[lead && r.time, r.sub].filter(Boolean).join(', ')}</Text>}
       </Pressable>
-      {t?.done && !t.every?.length && <Pressable onPress={() => remove(r)} style={s.hit} accessibilityRole="button" accessibilityLabel={`Obriši: ${r.title}`}><Text style={s.sub}>Obriši</Text></Pressable>}
+      {t?.done && !t.every?.length && <Pressable onPress={() => remove(r)} style={s.hit} accessibilityRole="button" accessibilityLabel={tr`Obriši: ${r.title}`}><Text style={s.sub}>{tr('Obriši')}</Text></Pressable>}
       {t && <Pressable onPress={() => toggle(r)} style={s.hit} accessibilityRole="checkbox" accessibilityState={{ checked: t.done }} accessibilityLabel={r.title}>
         <View style={[s.check, t.done && { backgroundColor: C.lime, borderColor: C.accent }]}>{t.done && <Icon name="kvaka" size={18} color={C.ink} />}</View></Pressable>}
     </View>);

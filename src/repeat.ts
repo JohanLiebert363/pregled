@@ -1,13 +1,13 @@
 // Obaveze koje se ponavljaju. Čuva se jedna, a za svaki dan se pravi njen primerak, pa ostatak aplikacije radi samo sa običnim obavezama.
-import { addDays, dayKey, type Task } from './brief.ts';
+import { addDays, dayKey, type Task, weekdayName } from './brief.ts';
+import { low, tr } from './i18n.ts';
 
-const SHORT = ['ned', 'pon', 'uto', 'sre', 'čet', 'pet', 'sub'];
 /** Nedelja počinje ponedeljkom. */
 export const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
 export function everyLabel(every: number[]): string {
   const set = WEEK.filter(d => every.includes(d)), is = (...d: number[]) => set.length === d.length && d.every(x => set.includes(x));
-  const s = set.length === 7 ? 'svaki dan' : is(1, 2, 3, 4, 5) ? 'radnim danima' : is(6, 0) ? 'vikendom' : set.map(d => SHORT[d]).join(', ');
+  const s = set.length === 7 ? tr('svaki dan') : is(1, 2, 3, 4, 5) ? tr('radnim danima') : is(6, 0) ? tr('vikendom') : set.map(d => low(weekdayName(d).slice(0, 3))).join(', ');
   return s[0].toUpperCase() + s.slice(1);
 }
 export const baseId = (id: string) => id.split('@')[0];

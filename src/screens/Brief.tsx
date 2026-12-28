@@ -9,6 +9,7 @@ import { PHOTOS } from '../photos';
 import { C, F, Slot, sheet } from '../theme';
 import { AddBar, Card, Chip, Heading, Item, Lime, s, Scrim, TaskActions } from '../ui';
 import { NewsRow } from './News';
+import { tr } from '../i18n';
 
 const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'Veče']];
 type Props = TaskActions & {
@@ -36,24 +37,24 @@ export function Brief(p: Props) {
           <View style={{ flex: 1 }}><Text style={s.title}>{c.title}</Text><Text style={s.text}>{c.text}</Text></View></View></Card>);
       case 'alarm': return (
         <Card key={c.id}><View style={x.line}><View style={x.dot}><Icon name="alarm" color={C.ink} size={22} /></View>
-          <View style={{ flex: 1 }}><Text style={s.title}>{c.title}</Text><Text style={s.text}>{c.text}</Text></View><Lime label="Navij" onPress={() => p.ring(c.at)} /></View></Card>);
+          <View style={{ flex: 1 }}><Text style={s.title}>{c.title}</Text><Text style={s.text}>{c.text}</Text></View><Lime label={tr('Navij')} onPress={() => p.ring(c.at)} /></View></Card>);
       case 'rezime': return (
         <Card key={c.id}><Text style={s.title}>{c.title}</Text><Text style={s.text}>{c.text}</Text>
-          {c.left.length > 0 && <View style={{ flexDirection: 'row', marginTop: 12 }}><Lime label="Prebaci na sutra" onPress={() => p.move(c.left)} /></View>}</Card>);
+          {c.left.length > 0 && <View style={{ flexDirection: 'row', marginTop: 12 }}><Lime label={tr('Prebaci na sutra')} onPress={() => p.move(c.left)} /></View>}</Card>);
       case 'obaveze': return (
-        <View key={c.id}><Heading title={c.title} link="Sve obaveze" onLink={() => p.go('obaveze')} />
+        <View key={c.id}><Heading title={c.title} link={tr('Sve obaveze')} onLink={() => p.go('obaveze')} />
           <Card>{c.rows.map(r => <Item key={r.id} r={r} past={isToday && !!r.time && r.at < t} toggle={p.toggle} remove={p.remove} edit={p.edit} />)}
-            {!c.rows.length && <Text style={s.note}>Još ništa nije upisano.</Text>}
-            {p.connect && <Pressable onPress={p.connect} accessibilityRole="button"><Text style={s.warn}>Poveži kalendar telefona</Text></Pressable>}</Card></View>);
+            {!c.rows.length && <Text style={s.note}>{tr('Još ništa nije upisano.')}</Text>}
+            {p.connect && <Pressable onPress={p.connect} accessibilityRole="button"><Text style={s.warn}>{tr('Poveži kalendar telefona')}</Text></Pressable>}</Card></View>);
       case 'nedelja': return (
-        <View key={c.id}><Heading title="Narednih dana" /><Card>{c.rows.map(r => <Item key={r.id} r={r} lead={r.day} toggle={p.toggle} remove={p.remove} edit={p.edit} />)}</Card></View>);
+        <View key={c.id}><Heading title={tr('Narednih dana')} /><Card>{c.rows.map(r => <Item key={r.id} r={r} lead={r.day} toggle={p.toggle} remove={p.remove} edit={p.edit} />)}</Card></View>);
       case 'datum': return (
-        <View key={c.id}><Heading title="Važni datumi" link="Svi datumi" onLink={() => p.go('datumi')} />
+        <View key={c.id}><Heading title={tr('Važni datumi')} link={tr('Svi datumi')} onLink={() => p.go('datumi')} />
           <Card>{c.rows.map(r => <View key={r.id} style={x.special}><View style={{ flex: 1 }}><Text style={s.itemText}>{r.title}</Text><Text style={s.sub}>{r.text}</Text></View><Text style={x.when}>{r.when}</Text></View>)}</Card></View>);
       case 'vesti': return (
-        <View key={c.id}><Heading title="Vesti" link="Sve vesti" onLink={() => p.go('vesti')} />
+        <View key={c.id}><Heading title={tr('Vesti')} link={tr('Sve vesti')} onLink={() => p.go('vesti')} />
           {p.news?.slice(0, 3).map(n => <NewsRow key={n.link + n.title} n={n} open={p.openNews} />)}
-          {!p.news && <Text style={s.note}>{p.newsFailed ? 'Vesti nisu učitane. Povuci nadole da pokušaš ponovo.' : 'Učitavam vesti.'}</Text>}</View>);
+          {!p.news && <Text style={s.note}>{p.newsFailed ? tr('Vesti nisu učitane. Povuci nadole da pokušaš ponovo.') : tr('Učitavam vesti.')}</Text>}</View>);
     }
   };
 
@@ -61,26 +62,26 @@ export function Brief(p: Props) {
     <View style={x.page}>
       <View style={x.top}>
         <View style={x.avatar}>{name ? <Text style={x.initial}>{name[0].toUpperCase()}</Text> : <WxIcon name="sunce" color={C.ink} />}</View>
-        <View style={{ flex: 1 }}><Text style={x.date}>{longDate(p.now)}</Text><Text style={x.hello} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} accessibilityRole="header">{greeting[slot]}{name ? `, ${name}` : ''}</Text></View>
-        <Pressable onPress={p.alarm} style={x.round} accessibilityRole="button" accessibilityLabel="Alarm"><Icon name="alarm" /></Pressable>
-        <Pressable onPress={p.settings} style={x.round} accessibilityRole="button" accessibilityLabel="Podešavanja"><Icon name="podesi" /></Pressable>
+        <View style={{ flex: 1 }}><Text style={x.date}>{longDate(p.now)}</Text><Text style={x.hello} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} accessibilityRole="header">{tr(greeting[slot])}{name ? `, ${name}` : ''}</Text></View>
+        <Pressable onPress={p.alarm} style={x.round} accessibilityRole="button" accessibilityLabel={tr('Alarm')}><Icon name="alarm" /></Pressable>
+        <Pressable onPress={p.settings} style={x.round} accessibilityRole="button" accessibilityLabel={tr('Podešavanja')}><Icon name="podesi" /></Pressable>
       </View>
       <AddBar onAdd={p.add} mic={() => p.go('asistent')} />
-      <View style={x.chips} accessibilityRole="tablist">{SLOTS.map(([k, l]) => <Chip key={k} label={l} on={slot === k} onPress={() => p.pick(k)}
+      <View style={x.chips} accessibilityRole="tablist">{SLOTS.map(([k, l]) => <Chip key={k} label={tr(l)} on={slot === k} onPress={() => p.pick(k)}
         icon={slot === k ? <WxIcon name={k === 'vece' ? 'mesec' : k === 'dan' ? 'oblak' : 'sunce'} size={18} color={C.ink} /> : undefined} />)}</View>
 
-      <Heading title={isToday ? 'Tvoj dan' : 'Sutra te čeka'} link="Cela prognoza" onLink={() => p.go('vreme')} />
+      <Heading title={isToday ? tr('Tvoj dan') : tr('Sutra te čeka')} link={tr('Cela prognoza')} onLink={() => p.go('vreme')} />
       <Pressable onPress={() => p.go('vreme')} style={x.hero} accessibilityRole="button">
         <Sky photo={photo} kind={kind} h={340} motion={p.motion} /><Scrim />
         <View style={x.heroTop}><Text style={x.place}>{p.place}</Text>
           {day && h && <View style={x.badge}><WxIcon name={iconKey(code, isNight(day, h.t))} size={20} color={C.photo} /><Text style={x.badgeText}>{word(code)}</Text></View>}</View>
         <View>
           {day && h && <Text style={x.temp}>{Math.round(isToday ? h.temp : day.max)}°</Text>}
-          <Text style={x.lead}>{day ? weatherLine(day, isToday ? t : 0, !isToday) : p.weatherFailed ? 'Prognoza nije učitana.' : 'Učitavam prognozu.'} {agendaLine(p.rows, slot, t)}</Text>
+          <Text style={x.lead}>{day ? weatherLine(day, isToday ? t : 0, !isToday) : p.weatherFailed ? tr('Prognoza nije učitana.') : tr('Učitavam prognozu.')} {agendaLine(p.rows, slot, t)}</Text>
         </View>
       </Pressable>
-      {p.demo && <Text style={s.note}>Ovo je proba sa izmišljenim podacima.</Text>}
-      {p.weatherFailed && <Pressable onPress={p.reload} accessibilityRole="button"><Text style={s.warn}>{p.stale ? `Nema veze, prognoza je od ${hhmm(p.stale)}.` : 'Proveri internet.'} Pokušaj ponovo</Text></Pressable>}
+      {p.demo && <Text style={s.note}>{tr('Ovo je proba sa izmišljenim podacima.')}</Text>}
+      {p.weatherFailed && <Pressable onPress={p.reload} accessibilityRole="button"><Text style={s.warn}>{p.stale ? tr`Nema veze, prognoza je od ${hhmm(p.stale)}.` : tr('Proveri internet.')} {tr('Pokušaj ponovo')}</Text></Pressable>}
       {p.cards.map(card)}
     </View>);
 }

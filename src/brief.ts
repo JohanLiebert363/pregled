@@ -1,5 +1,7 @@
 // Čista logika pregleda: bez mreže i bez React-a, pa se lako testira.
-import { dayMonth, findDate, inDays, MONTHS, nextKey, type Special, upcoming } from './dates.ts';
+import { dayMonth, findDate, inDays, nextKey, type Special, upcoming } from './dates.ts';
+import { toSerbian } from './govor.ts';
+import { plural, tr } from './i18n.ts';
 import { everyLabel, firstDay } from './repeat.ts';
 import type { Slot } from './theme';
 
@@ -20,19 +22,18 @@ export const atTime = (key: string, time: string) => {
 };
 
 const DAYS = ['nedelja', 'ponedeljak', 'utorak', 'sreda', 'četvrtak', 'petak', 'subota'];
-export const dayName = (key: string) => { const s = DAYS[new Date(atTime(key, '12:00')).getDay()]; return s[0].toUpperCase() + s.slice(1); };
+/** Ime dana u nedelji, 0 je nedelja. */
+export const weekdayName = (d: number) => { const s = tr(DAYS[d]); return s[0].toUpperCase() + s.slice(1); };
+export const dayName = (key: string) => weekdayName(new Date(atTime(key, '12:00')).getDay());
+/** Oznaka sata u nizu: 14h, 14:00 ili 14 Uhr. */
+export const hourLabel = (t: number) => tr`${new Date(t).getHours()}h`;
 export const shortDay = (key: string) => dayName(key).slice(0, 3);
-export const longDate = (d: Date) => { const s = `${DAYS[d.getDay()]}, ${d.getDate()}. ${MONTHS[d.getMonth()]}`; return s[0].toUpperCase() + s.slice(1); };
+export const longDate = (d: Date) => { const s = tr`${tr(DAYS[d.getDay()])}, ${dayMonth(dayKey(d))}`; return s[0].toUpperCase() + s.slice(1); };
 
 export const slotFor = (d: Date): Slot => { const h = d.getHours(); return h >= 4 && h < 11 ? 'jutro' : h >= 11 && h < 17 ? 'dan' : 'vece'; };
 export const greeting: Record<Slot, string> = { jutro: 'Dobro jutro', dan: 'Dobar dan', vece: 'Dobro veče' };
 /** Uveče gledamo naredni dan. Posle ponoći je to već današnji datum. */
 export const targetDate = (slot: Slot, now: Date) => (slot === 'vece' && now.getHours() >= 4 ? addDays(now, 1) : now);
-
-export const plural = (n: number, one: string, few: string, many: string) => {
-  const a = n % 10, b = n % 100;
-  return `${n} ${a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many}`;
-};
 
 type Kind = 'vedro' | 'oblačno' | 'magla' | 'kiša' | 'sneg' | 'grmljavina';
 export const kind = (code: number): Kind =>
@@ -53,42 +54,40 @@ export function wetSpell(day: Day, from: number) {
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 export function weatherLine(day: Day, from: number, tomorrow = false): string {
-  const s = wetSpell(day, from), when = tomorrow ? 'Sutra ' : '';
-  const h = (ms: number) => `${new Date(ms).getHours()}h`;
-  if (!s) {
-    const word = kind(day.code) === 'magla' ? 'magla' : ['kiša', 'sneg', 'grmljavina'].includes(kind(day.code)) ? 'suvo' : kind(day.code);
-    return cap(`${when}${word}, najviše ${Math.round(day.max)}°.`);
+  const s = wetSpell(day, from), h = (ms: number) => new Date(ms).getHours(), k = kind(day.code);
+  let what: string;
+  if (!s) what = tr(['kiša', 'sneg', 'grmljavina'].includes(k) ? 'suvo' : k);
+  else {
+    const w = tr(s.kind);
+    what = s.untilNight ? (s.now ? tr`${w} do kraja dana` : tr`${w} od ${h(s.start)}h`) : s.now ? tr`${w} do ${h(s.end)}h` : tr`${w} od ${h(s.start)}h do ${h(s.end)}h`;
   }
-  const span = s.untilNight
-    ? s.now ? 'do kraja dana' : `od ${h(s.start)}`
-    : s.now ? `do ${h(s.end)}` : `od ${h(s.start)} do ${h(s.end)}`;
-  return cap(`${when}${s.kind} ${span}, najviše ${Math.round(day.max)}°.`);
+  return cap(tr`${tomorrow ? tr`Sutra ${what}` : what}, najviše ${Math.round(day.max)}°.`);
 }
 
 export function advice(day: Day, from: number): string {
   const s = wetSpell(day, from);
   const feel = Math.min(...day.hours.filter(h => h.t + 3600e3 > from && new Date(h.t).getHours() >= 7).map(h => h.feels));
   const out: string[] = [];
-  if (s) out.push(s.kind === 'sneg' ? 'Obuj nepromočivu obuću.' : 'Ponesi kišobran.');
+  if (s) out.push(s.kind === 'sneg' ? tr('Obuj nepromočivu obuću.') : tr('Ponesi kišobran.'));
   if (Number.isFinite(feel)) {
-    if (feel < 0) out.push(`Subjektivni osećaj pada na ${Math.round(feel)}°, obuci se slojevito.`);
-    else if (feel < 10) out.push('Treba ti topla jakna.');
+    if (feel < 0) out.push(tr`Subjektivni osećaj pada na ${Math.round(feel)}°, obuci se slojevito.`);
+    else if (feel < 10) out.push(tr('Treba ti topla jakna.'));
   }
-  if (day.max >= 32) out.push('Biće vrelo, ponesi vodu.');
-  if ((day.uv ?? 0) >= 6 && from < day.sunset) out.push('Sunce je jako, nanesi kremu.');
+  if (day.max >= 32) out.push(tr('Biće vrelo, ponesi vodu.'));
+  if ((day.uv ?? 0) >= 6 && from < day.sunset) out.push(tr('Sunce je jako, nanesi kremu.'));
   return out.join(' ');
 }
 
 export function agenda(events: CalEvent[], tasks: Task[], key: string, isToday: boolean): Row[] {
   const start = atTime(key, '00:00'), [y, m, d] = key.split('-').map(Number), end = new Date(y, m - 1, d + 1).getTime();
   const rows: Row[] = events.filter(e => e.start < end && e.end > start).map(e => ({
-    id: 'e' + e.id, title: e.title || 'Bez naslova', allDay: e.allDay, at: e.allDay ? start : e.start,
+    id: 'e' + e.id, title: e.title || tr('Bez naslova'), allDay: e.allDay, at: e.allDay ? start : e.start,
     time: e.allDay || e.start < start ? undefined : hhmm(e.start), sub: e.place,
   }));
   for (const t of tasks) {
     const late = isToday && !t.done && t.date < key;
     if (t.date !== key && !late) continue;
-    rows.push({ id: 't' + t.id, title: t.title, time: late ? undefined : t.time, task: t, at: t.time && !late ? atTime(key, t.time) : end, sub: late ? 'Ostalo od ranije' : t.every?.length ? everyLabel(t.every) : undefined });
+    rows.push({ id: 't' + t.id, title: t.title, time: late ? undefined : t.time, task: t, at: t.time && !late ? atTime(key, t.time) : end, sub: late ? tr('Ostalo od ranije') : t.every?.length ? everyLabel(t.every) : undefined });
   }
   return rows.sort((a, b) => a.at - b.at);
 }
@@ -97,13 +96,13 @@ export function agendaLine(rows: Row[], slot: Slot, now: number): string {
   const open = rows.filter(r => !r.task?.done);
   const timed = open.filter(r => r.time && (slot === 'vece' || r.at > now));
   if (timed.length) {
-    const first = timed[0], lead = slot === 'dan' ? 'Sledeće' : 'Prva obaveza';
-    return slot === 'dan' ? `${lead}: ${first.title} u ${first.time}.` : `${lead} je u ${first.time}.`;
+    const first = timed[0];
+    return slot === 'dan' ? tr`Sledeće: ${first.title} u ${first.time}.` : tr`Prva obaveza je u ${first.time}.`;
   }
   const whole = open.find(r => r.allDay), left = open.filter(r => !r.time && !r.allDay), lead = whole ? `${whole.title}.` : '';
   if (whole && !left.length) return lead;
-  if (left.length) return `${lead && `${lead} `}Na spisku ${left.length === 1 ? 'je' : left.length % 10 >= 2 && left.length % 10 <= 4 && (left.length % 100 < 12 || left.length % 100 > 14) ? 'su' : 'je'} ${plural(left.length, 'stavka', 'stavke', 'stavki')}.`;
-  return slot === 'vece' ? 'Dan ti je slobodan.' : slot === 'dan' ? 'Do kraja dana si slobodan.' : 'Nemaš zakazanih obaveza.';
+  if (left.length) return `${lead && `${lead} `}${tr`Na spisku ${plural(left.length, 'je', 'su', 'je').split(' ')[1]} ${plural(left.length, 'stavka', 'stavke', 'stavki')}.`}`;
+  return slot === 'vece' ? tr('Dan ti je slobodan.') : slot === 'dan' ? tr('Do kraja dana si slobodan.') : tr('Nemaš zakazanih obaveza.');
 }
 
 const DAY_RE = '(?:ponedelj(?:ak|ka|kom)|utor(?:ak|ka|kom)|sred(?:a|e|u|om)|[čc]etvrt(?:ak|ka|kom)|pet(?:ak|ka|kom)|subot(?:a|e|u|om)|nedelj(?:a|e|u|om))';
@@ -122,7 +121,7 @@ function repeats(s: string): { every: number[]; rest: string } | null {
 
 /** "sutra u 18:30 trening", "u petak zubar", "12. marta zubar", "svaki dan u 8 h vitamini" → naslov, datum, vreme i ponavljanje. */
 export function parseTask(input: string, now: Date, fallbackKey: string): Omit<Task, 'id'> | null {
-  let s = ` ${input.trim()} `, date = fallbackKey, time: string | undefined;
+  let s = ` ${toSerbian(input.trim())} `, date = fallbackKey, time: string | undefined;
   const word = (re: RegExp, n: number) => { if (re.test(s)) { date = dayKey(addDays(now, n)); s = s.replace(re, ' '); } };
   const rep = repeats(s); if (rep) s = rep.rest;
   word(/\sprekosutra(?=\s)/i, 2); word(/\ssutra(?=\s)/i, 1); word(/\sdanas(?=\s)/i, 0);
@@ -152,19 +151,19 @@ export function photoKey(code: number, day: Day, t: number): PhotoKey {
   if (k === 'vedro') return Math.min(Math.abs(t - day.sunrise), Math.abs(t - day.sunset)) <= 3600e3 ? 'vedro_zora' : `vedro_${part}`;
   return `${({ oblačno: 'oblacno', kiša: 'kisa', sneg: 'sneg' } as const)[k]}_${part}`;
 }
-export const word = (code: number) => cap(kind(code));
+export const word = (code: number) => cap(tr(kind(code)));
 export const hourAt = (day: Day, t: number) => day.hours.find(h => h.t <= t && t < h.t + 3600e3) ?? day.hours[0];
 
 export function inTime(ms: number): string {
   const m = Math.max(1, Math.round(ms / 60e3));
-  if (m < 60) return `za ${m} min`;
+  if (m < 60) return tr`za ${m} min`;
   const h = Math.floor(m / 60), r = m % 60;
-  return r ? `za ${h} h ${r} min` : `za ${h} h`;
+  return r ? tr`za ${h} h ${r} min` : tr`za ${h} h`;
 }
 
 /** Evropski indeks kvaliteta vazduha: opis po zvaničnim granicama. */
-export const airWord = (aqi: number) => ['dobar', 'prihvatljiv', 'umeren', 'loš', 'veoma loš', 'izuzetno loš'][Math.min(5, Math.max(0, Math.ceil(aqi / 20) - 1))];
-export const uvWord = (uv: number) => (uv < 3 ? 'slabo' : uv < 6 ? 'umereno' : uv < 8 ? 'jako' : uv < 11 ? 'veoma jako' : 'ekstremno');
+export const airWord = (aqi: number) => tr(['dobar', 'prihvatljiv', 'umeren', 'loš', 'veoma loš', 'izuzetno loš'][Math.min(5, Math.max(0, Math.ceil(aqi / 20) - 1))]);
+export const uvWord = (uv: number) => tr(uv < 3 ? 'slabo' : uv < 6 ? 'umereno' : uv < 8 ? 'jako' : uv < 11 ? 'veoma jako' : 'ekstremno');
 
 /** Kartice pregleda. Kartica postoji samo kada ima šta da kaže, a redosled zavisi od doba dana. */
 export type CardId = 'ai' | 'alarm' | 'sledece' | 'vreme' | 'rezime' | 'obaveze' | 'nedelja' | 'datum' | 'vesti';
@@ -186,7 +185,7 @@ export function feed(slot: Slot, now: Date, w: Weather | null, events: CalEvent[
   const todayRows = agenda(events, tasks, today, true);
 
   const next = todayRows.find(r => r.time && !r.task?.done && r.at > t && r.at - t <= 4 * 3600e3);
-  if (on.sledece && next) out.sledece = { id: 'sledece', row: next, title: next.title, text: `${cap(inTime(next.at - t))}, u ${next.time}` };
+  if (on.sledece && next) out.sledece = { id: 'sledece', row: next, title: next.title, text: tr`${cap(inTime(next.at - t))}, u ${next.time}` };
 
   if (on.ai) out.ai = { id: 'ai' };
   const day = w?.days.find(d => d.key === key), nowDay = w?.days.find(d => d.key === today);
@@ -194,36 +193,37 @@ export function feed(slot: Slot, now: Date, w: Weather | null, events: CalEvent[
     // Naslov već govori o prikazanom danu, pa kiša za večeras dobija svoju karticu samo uveče.
     const s = !isToday && nowDay ? wetSpell(nowDay, t) : null;
     if (s) out.padavine = { id: 'padavine', icon: s.kind === 'sneg' ? 'sneg' : s.kind === 'grmljavina' ? 'grom' : 'kisa',
-      title: s.now ? `Večeras još traje ${s.kind}` : `Večeras stiže ${s.kind}`,
-      text: s.now ? (s.untilNight ? 'Do kraja dana neće stati.' : `Trebalo bi da stane oko ${hhmm(s.end)}.`) : `Počinje oko ${hhmm(s.start)}.` };
+      title: s.now ? tr`Večeras još traje ${tr(s.kind)}` : tr`Večeras stiže ${tr(s.kind)}`,
+      text: s.now ? (s.untilNight ? tr('Do kraja dana neće stati.') : tr`Trebalo bi da stane oko ${hhmm(s.end)}.`) : tr`Počinje oko ${hhmm(s.start)}.` };
     const before = w?.days.find(d => d.key === dayKey(addDays(target, -1)));
     const diff = day && before ? Math.round(day.max) - Math.round(before.max) : 0;
     if (day && before && Math.abs(diff) >= 4) out.promena = { id: 'promena', icon: diff > 0 ? 'sunce' : 'sneg',
-      title: `${isToday ? 'Danas' : 'Sutra'} je ${diff > 0 ? 'toplije' : 'hladnije'} za ${Math.abs(diff)}°`,
-      text: `Najviše ${Math.round(day.max)}°, a ${isToday ? 'juče je bilo' : 'danas je'} ${Math.round(before.max)}°.` };
+      title: isToday ? (diff > 0 ? tr`Danas je toplije za ${diff}°` : tr`Danas je hladnije za ${-diff}°`) : diff > 0 ? tr`Sutra je toplije za ${diff}°` : tr`Sutra je hladnije za ${-diff}°`,
+      text: isToday ? tr`Najviše ${Math.round(day.max)}°, a juče je bilo ${Math.round(before.max)}°.` : tr`Najviše ${Math.round(day.max)}°, a danas je ${Math.round(before.max)}°.` };
   }
 
   const aqi = on.vreme && nowDay?.hours.length ? hourAt(nowDay, t).aqi : undefined;
-  if (aqi !== undefined && aqi > 60) out.vazduh = { id: 'vazduh', icon: 'magla', title: `Vazduh je ${airWord(aqi)}`, text: `Indeks je ${Math.round(aqi)}. Zatvori prozore${aqi > 80 ? ' i ne treniraj napolju' : ''}.` };
+  if (aqi !== undefined && aqi > 60) out.vazduh = { id: 'vazduh', icon: 'magla', title: tr`Vazduh je ${airWord(aqi)}`, text: aqi > 80 ? tr`Indeks je ${Math.round(aqi)}. Zatvori prozore i ne treniraj napolju.` : tr`Indeks je ${Math.round(aqi)}. Zatvori prozore.` };
 
   if (on.rezime && slot === 'vece' && !isToday) {
     const done = tasks.filter(x => x.done && x.date === today).length;
     const held = events.filter(e => !e.allDay && e.end <= t && e.start >= atTime(today, '00:00')).length;
     const left = tasks.filter(x => !x.done && !x.every?.length && (x.date < today || (x.date === today && (!x.time || atTime(x.date, x.time) <= t))));
-    if (done || held || left.length) out.rezime = { id: 'rezime', title: left.length ? 'Tvoj dan do sada' : 'Sve je završeno', left, text: [
-      done ? `Završeno: ${plural(done, 'obaveza', 'obaveze', 'obaveza')}.` : '',
-      held ? `Iza tebe: ${plural(held, 'događaj', 'događaja', 'događaja')}.` : '',
-      left.length ? `Ostalo: ${left.map(x => x.title).slice(0, 3).join(', ')}${left.length > 3 ? ` i još ${left.length - 3}` : ''}.` : ''].filter(Boolean).join(' ') };
+    const names = left.map(x => x.title).slice(0, 3).join(', ');
+    if (done || held || left.length) out.rezime = { id: 'rezime', title: left.length ? tr('Tvoj dan do sada') : tr('Sve je završeno'), left, text: [
+      done ? tr`Završeno: ${plural(done, 'obaveza', 'obaveze', 'obaveza')}.` : '',
+      held ? tr`Iza tebe: ${plural(held, 'događaj', 'događaja', 'događaja')}.` : '',
+      left.length ? tr`Ostalo: ${left.length > 3 ? tr`${names} i još ${left.length - 3}` : names}.` : ''].filter(Boolean).join(' ') };
   }
 
   if (on.alarm && slot === 'vece') { // predlog alarma pred prvu jutarnju obavezu
     const first = agenda(events, tasks, key, isToday).find(r => r.time && !r.task?.done && r.at > t), at = first ? first.at - alarm.lead * 60e3 : 0;
     const set = alarm.last !== null && alarm.last > t && first && alarm.last <= first.at;
     if (first && !set && new Date(first.at).getHours() < 12 && at > t && at - t < 24 * 3600e3)
-      out.alarm = { id: 'alarm', at, title: `Alarm za ${hhmm(at)}?`, text: `Prva obaveza je ${first.title} u ${first.time}.` };
+      out.alarm = { id: 'alarm', at, title: tr`Alarm za ${hhmm(at)}?`, text: tr`Prva obaveza je ${first.title} u ${first.time}.` };
   }
 
-  if (on.obaveze) out.obaveze = { id: 'obaveze', title: isToday ? 'Danas' : 'Sutra', rows: agenda(events, tasks, key, isToday) };
+  if (on.obaveze) out.obaveze = { id: 'obaveze', title: tr(isToday ? 'Danas' : 'Sutra'), rows: agenda(events, tasks, key, isToday) };
 
   if (on.nedelja && slot !== 'dan') {
     const rows = Array.from({ length: 6 }, (_, i) => dayKey(addDays(target, i + 1)))
@@ -249,5 +249,5 @@ export function feed(slot: Slot, now: Date, w: Weather | null, events: CalEvent[
 export function umbrella(day: Day, now: number): { title: string; time: string } | null {
   const s = wetSpell(day, Math.max(now, day.hours[0]?.t ?? 0));
   if (!s || s.now || s.start - 3600e3 <= now || new Date(s.start - 3600e3).getHours() < 6) return null;
-  return { title: s.kind === 'sneg' ? 'Spremi se za sneg' : 'Ponesi kišobran', time: hhmm(s.start - 3600e3) };
+  return { title: s.kind === 'sneg' ? tr('Spremi se za sneg') : tr('Ponesi kišobran'), time: hhmm(s.start - 3600e3) };
 }

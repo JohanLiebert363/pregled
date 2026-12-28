@@ -1,5 +1,7 @@
 // Rođendani, godišnjice i odbrojavanja. U ostatak dana ulaze kao celodnevni događaji, pa ih vide i widgeti, traka i obaveštenja.
-import { addDays, atTime, type CalEvent, dayKey, pad, plural } from './brief.ts';
+import { addDays, atTime, type CalEvent, dayKey, pad } from './brief.ts';
+import { plural, tr } from './i18n.ts';
+import { toSerbian } from './govor.ts';
 
 export const MONTHS = ['januar', 'februar', 'mart', 'april', 'maj', 'jun', 'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar'];
 /** `md` je "MM-DD". Kod rođendana je `year` godina rođenja (ne mora da postoji), a kod odbrojavanja godina tog dana. */
@@ -23,14 +25,15 @@ export const nextKey = (md: string, now: Date) => { const k = keyOf(now.getFullY
 /** Dan na koji pada. Odbrojavanje može da bude i prošlo. */
 export const dateOf = (s: Special, now: Date) => (s.yearly ? nextKey(s.md, now) : keyOf(s.year ?? now.getFullYear(), s.md));
 export const daysTo = (key: string, now: Date) => Math.round((atTime(key, '12:00') - atTime(dayKey(now), '12:00')) / 864e5);
-export const inDays = (n: number) => (n === 0 ? 'danas' : n === 1 ? 'sutra' : `za ${plural(n, 'dan', 'dana', 'dana')}`);
-export const dayMonth = (key: string) => `${+key.slice(8)}. ${MONTHS[+key.slice(5, 7) - 1]}`;
+export const inDays = (n: number) => (n === 0 ? tr('danas') : n === 1 ? tr('sutra') : tr`za ${plural(n, 'dan', 'dana', 'dana')}`);
+export const dayMonth = (key: string) => tr`${+key.slice(8)}. ${tr(MONTHS[+key.slice(5, 7) - 1])}`;
 
-const BIRTH = /rođendan|rodjendan|rodendan/i, YEARLY = /rođendan|rodjendan|rodendan|godišnjic|godisnjic|(?:^|\s)slava(?=\s|$)|svake\s+godine/i, COUNT = /^\s*odbroj(?:avanje|avaj|)\s+(?:dane\s+)?(?:do\s+)?/i;
-export const isSpecial = (text: string) => YEARLY.test(text) || COUNT.test(`${text} `);
+const BIRTH = /rođendan|rodjendan|rodendan|birthday|geburtstag|születésnap/i, YEARLY = /rođendan|rodjendan|rodendan|birthday|anniversary|geburtstag|jahrestag|születésnap|évforduló|godišnjic|godisnjic|(?:^|\s)slava(?=\s|$)|svake\s+godine/i, COUNT = /^\s*odbroj(?:avanje|avaj|)\s+(?:dane\s+)?(?:do\s+)?/i;
+export const isSpecial = (said: string) => { const text = toSerbian(said); return YEARLY.test(text) || COUNT.test(`${text} `); };
 
 /** "rođendan Ane 12. marta 1998", "odbrojavaj do 15. jula more". Bez datuma vraća null. */
-export function parseSpecial(text: string, now: Date): Omit<Special, 'id'> | null {
+export function parseSpecial(said: string, now: Date): Omit<Special, 'id'> | null {
+  const text = toSerbian(said);
   const yearly = YEARLY.test(text), f = findDate(` ${text.trim().replace(/^odbroj(?:avanje|avaj|)\s+(?:dane\s+)?(?=do\s)/i, '')} `);
   if (!f) return null;
   const title = f.rest.replace(COUNT, ' ').replace(/svake\s+godine/i, ' ').replace(/\s+(?:je|u|na)\s*$/i, ' ').replace(/\s+/g, ' ').replace(/^[\s,.:]+|[\s,.:]+$/g, '');
@@ -41,7 +44,7 @@ export function parseSpecial(text: string, now: Date): Omit<Special, 'id'> | nul
 
 export function detail(s: Special, now: Date): string {
   const n = s.yearly && s.year ? +dateOf(s, now).slice(0, 4) - s.year : 0;
-  return n > 0 ? (BIRTH.test(s.title) ? `puni ${plural(n, 'godinu', 'godine', 'godina')}` : plural(n, 'godina', 'godine', 'godina')) : '';
+  return n > 0 ? (BIRTH.test(s.title) ? tr`puni ${plural(n, 'godinu', 'godine', 'godina')}` : plural(n, 'godina', 'godine', 'godina')) : '';
 }
 /** Datumi od danas pa nadalje, najbliži prvi. */
 export const upcoming = (list: Special[], now: Date) => list.map(s => { const key = dateOf(s, now); return { s, key, days: daysTo(key, now), detail: detail(s, now) }; })

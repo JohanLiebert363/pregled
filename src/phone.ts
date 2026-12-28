@@ -1,7 +1,8 @@
 // Ono što asistent radi na telefonu: alarm, kalkulator, glas i pitanje modelu na računaru.
 import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
-import { type Action, askPrompt, byName, ollamaBase } from './assistant';
+import { lang, tr } from './i18n';
+import { type Action, askPrompt, byName, latin, ollamaBase } from './assistant';
 
 const intent = async (action: string, params = {}) => {
   if (Platform.OS !== 'android') throw new Error('Samo Android');
@@ -18,14 +19,14 @@ export function setAlarm(at: number, label: string) {
 export const showAlarms = () => intent('android.intent.action.SHOW_ALARMS');
 export const openCalculator = () => intent('android.intent.action.MAIN', { category: 'android.intent.category.APP_CALCULATOR' });
 
-let voice: Promise<string | null> | null = null;
+const voices: Record<string, Promise<string | null>> = {};
 /** Srpski glas nema svaki telefon. Hrvatski i bosanski čitaju isti tekst razumljivo. */
-const pickVoice = () => (voice ??= Speech.getAvailableVoicesAsync().then(vs => ['sr', 'hr', 'bs'].map(l => vs.find(v => v.language.toLowerCase().startsWith(l))?.language).find(Boolean) ?? null).catch(() => null));
+const pickVoice = () => (voices[lang()] ??= Speech.getAvailableVoicesAsync().then(vs => (lang().startsWith('sr') ? ['sr', 'hr', 'bs'] : [lang()]).map(l => vs.find(v => v.language.toLowerCase().startsWith(l))?.language).find(Boolean) ?? null).catch(() => null));
 export async function say(text: string) {
   const language = await pickVoice();
   if (!language) return;
   await Speech.stop().catch(() => {});
-  Speech.speak(text.replace(/(\d)°/g, '$1 stepeni'), { language });
+  Speech.speak(latin(text).replace(/(\d+)°/g, (_, n) => tr`${n} stepeni`), { language });
 }
 export const hush = () => { Speech.stop().catch(() => {}); };
 

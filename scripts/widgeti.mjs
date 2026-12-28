@@ -6,6 +6,8 @@ import { createRequire } from 'node:module';
 import { addDays, dayKey } from '../src/brief.ts';
 import { weatherWidget } from '../src/widgetWeather.ts';
 import { widgetEntries } from '../src/widgetData.ts';
+import { setLang } from '../src/i18n.ts';
+import { DEFAULT_LOOK, DEFAULT_WIDGET, widgetLook } from '../src/look.ts';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = process.cwd(), lib = path.join(root, 'node_modules/expo-widgets'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'w-')), out = process.argv[2];
 execFileSync('node', [`${lib}/scripts/build-bundle.mjs`, root, 'android', `${tmp}/b.js`]); execFileSync('node', [`${lib}/scripts/build-layout-registry.mjs`, root, 'android', `${tmp}/r.json`]);
@@ -59,7 +61,14 @@ const shot = async (file, name, props, W, H) => {
   await page.setContent(`<style>.b>*{grid-area:1/1}body{margin:0;font-family:Roboto,sans-serif}</style><div style="width:${W}px;height:${H}px;display:flex;flex-direction:column">${html(render(name, props, W, H))}</div>`);
   await page.screenshot({ path: file, omitBackground: true });
 };
-if (out) {
+if (process.argv[3]) { // sve veličine na izabranom jeziku: node … scripts/widgeti.mjs folder en
+  setLang(process.argv[3]);
+  const look = widgetLook({ look: DEFAULT_LOOK, widget: { ...DEFAULT_WIDGET, photo: process.argv[4] !== 'boja' } }), all = { PregledWidget: { ...{ entries: widgetEntries(S, w, ev, [{ id: 'a', title: 'Kupi hleb i mleko', date: dayKey(now), done: false }], now) }, look } };
+  const sizes = { VremeMini: [[57, 50], [73, 100], [110, 50], [165, 72], [250, 72], [350, 72], [165, 165], [350, 165]], VremeSada: [[57, 50], [73, 100], [110, 72], [165, 72], [110, 110], [165, 165], [165, 260], [350, 165], [350, 350]],
+    VremeSati: [[110, 50], [110, 110], [165, 72], [350, 50], [350, 90], [350, 110], [350, 165], [350, 260], [560, 260]], VremeDani: [[110, 50], [110, 110], [110, 260], [165, 165], [250, 165], [350, 50], [350, 165], [350, 260], [350, 440]],
+    PregledWidget: [[110, 50], [110, 165], [165, 110], [250, 50], [250, 110], [350, 72], [350, 165], [350, 260], [350, 440], [560, 260]] };
+  for (const [n, list] of Object.entries(sizes)) for (const [W, H] of list) await shot(path.join(out, `${n}_${W}x${H}.png`), n, all[n] ?? weatherWidget(w, 'Beograd', now, look), W, H);
+} else if (out) {
   fs.mkdirSync(out, { recursive: true });
   const none = { place: '', hours: [], days: [] };
   for (const [n, p, W, H] of [['VremeSada', wx, 165, 165], ['VremeSada', wx, 120, 110], ['VremeSada', none, 165, 165], ['VremeSati', wx, 350, 165], ['VremeSati', wx, 270, 115], ['VremeSati', none, 350, 165], ['VremeSati', wx, 336, 210], ['PregledWidget', brief, 336, 210], ['VremeSada', wx, 160, 210], ['VremeDani', wx, 350, 260], ['VremeDani', wx, 270, 180], ['VremeDani', none, 350, 260], ['PregledWidget', brief, 350, 165], ['PregledWidget', brief, 270, 115], ['PregledWidget', brief, 350, 260], ['PregledWidget', { entries: [] }, 350, 166]])

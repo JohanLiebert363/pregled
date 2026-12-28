@@ -10,6 +10,7 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 
 - [Šta aplikacija ume](#šta-aplikacija-ume)
 - [Izgled](#izgled)
+- [Jezici](#jezici)
 - [Rezervna kopija](#rezervna-kopija)
 - [Instaliranje](#instaliranje)
 - [Prvo pokretanje](#prvo-pokretanje)
@@ -55,6 +56,10 @@ U podešavanjima, pod *Izgled*:
 
 Traka na zaključanom ekranu dobija sličicu vremena, fotografiju i boju. Njenu pozadinu crta telefon, pa ne može da bude pokretna.
 
+## Jezici
+
+U podešavanjima, pod *Jezik*, ili na prvom ekranu: srpski (latinica i ćirilica), engleski, nemački i mađarski. Jezik važi za aplikaciju, obaveštenja, widgete, traku, glas i AI rezime. I komande i zapisi rade na njemu, na primer „training tomorrow at 18:30“ ili „jeden Montag um 19 Uhr Yoga“. Uz jezik se menja i izvor vesti. Etcode ostaje na engleskom, a imena widgeta u spisku telefona na srpskom.
+
 ## Rezervna kopija
 
 U podešavanjima *Sačuvaj kopiju* pravi fajl `pregled-datum.json` na mestu koje izabereš, a *Vrati iz kopije* ga učitava. U njemu su obaveze, datumi, spisak, podešavanja, razgovor sa asistentom i Etcode razgovori. Pri vraćanju se podaci Pregleda zamenjuju, a Etcode razgovori spajaju. AI ključevi i GitHub token nisu u fajlu. Fajl nije šifrovan, pa ga čuvaj kao i druge lične stvari.
@@ -90,7 +95,7 @@ U podešavanjima (dugme gore desno) menjaš ime, mesto, izvor vesti, vreme obave
 | Vreme po satima | 4×2 | naredne sate kao krivu temperature, sa šansom za padavine |
 | Vreme po danima | 4×3 | danas i naredne dane, sa trakom od najniže do najviše temperature |
 
-Zadrži prst na početnom ekranu, izaberi Widgeti, pa Pregled. Prikaz se osvežava na oko 30 minuta, a nova prognoza se u pozadini preuzima otprilike na sat. Android to može da odloži kad štedi bateriju.
+Zadrži prst na početnom ekranu, izaberi Widgeti, pa Pregled. Za drugu veličinu zadrži prst na widgetu i povuci ivicu: svaki može da se smanji na jedan red i raširi preko celog ekrana, a sadržaj se prilagođava. Prikaz se osvežava na oko 30 minuta, a nova prognoza se u pozadini preuzima otprilike na sat. Android to može da odloži kad štedi bateriju.
 
 ## Traka na zaključanom ekranu
 
@@ -247,6 +252,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/AiCard.tsx` | rezime uz AI |
 | `src/screens/`, `src/ui.tsx` | ekrani i zajednički delovi |
 | `src/look.ts`, `src/theme.ts`, `src/light.ts` | teme, naglasci, senzor svetla, boje i fontovi |
+| `src/i18n.ts`, `src/words.ts`, `src/govor.ts` | jezici, prevodi i razumevanje komandi na drugim jezicima |
 | `src/Sky.tsx`, `src/LookSettings.tsx` | pokretna pozadina i podešavanja izgleda |
 | `src/data.ts` | prognoza, vesti (novi izvor dodaješ u `SOURCES`) i kalendar |
 | `src/store.ts` | podešavanja i čuvanje na telefonu |

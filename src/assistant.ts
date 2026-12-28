@@ -1,6 +1,8 @@
 // Razume komande, isto kao naš glasovni agent za računar (agent.py): prvo po ključnim rečima, a tek onda pita model.
 // Čista logika bez mreže i React-a, pa se lako testira.
 import { shopCommand } from './shop.ts';
+import { toSerbian } from './govor.ts';
+import { inLanguage } from './i18n.ts';
 import { pad, parseTask, type Task } from './brief.ts';
 import { isSpecial, parseSpecial, type Special } from './dates.ts';
 import { isPrivateHost } from './etcode/core/providers/ollama.ts';
@@ -69,7 +71,7 @@ export function alarmTime(text: string, now: Date): { at: number | null; late?: 
 }
 
 export function understand(input: string, now: Date, today: string): Action | null {
-  const text = latin(input).trim(), words: string[] = plain(text).match(/[a-z0-9]+/g) ?? [];
+  const text = toSerbian(latin(input).trim(), true), words: string[] = plain(text).match(/[a-z0-9]+/g) ?? [];
   const has = (...p: string[]) => words.some(w => p.some(x => w.startsWith(x)));
   const tomorrow = words.includes('sutra');
   if (has('alarm', 'budilnik', 'probud', 'navij')) return { id: 'alarm', ...alarmTime(text, now) };
@@ -99,5 +101,5 @@ export function ollamaBase(v: string): string {
   if (m && m[1]?.toLowerCase() !== 'https://' && !isPrivateHost(m[2])) return '';
   return m ? `${m[1]?.toLowerCase() ?? 'http://'}${m[2]}${m[3] ?? (m[1]?.toLowerCase() === 'https://' ? '' : ':11434')}` : '';
 }
-export const askPrompt = (text: string) => `Korisnik je rekao: ${JSON.stringify(text)}\nKomande:\n${Object.entries(MODEL_COMMANDS).map(([k, v]) => `- ${k}: ${v}`).join('\n')}\n- nista: ako nijedna ne odgovara\nAko nijedna komanda ne odgovara, kratko odgovori na pitanje na srpskom, latinicom.\nOdgovori samo JSON-om: {"komanda": "ime", "odgovor": "tekst ili prazno"}`;
+export const askPrompt = (text: string) => `Korisnik je rekao: ${JSON.stringify(text)}\nKomande:\n${Object.entries(MODEL_COMMANDS).map(([k, v]) => `- ${k}: ${v}`).join('\n')}\n- nista: ako nijedna ne odgovara\nAko nijedna komanda ne odgovara, kratko odgovori na pitanje ${inLanguage()}.\nOdgovori samo JSON-om: {"komanda": "ime", "odgovor": "tekst ili prazno"}`;
 export const clock = (t: number) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };

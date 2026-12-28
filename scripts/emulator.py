@@ -70,6 +70,14 @@ sh('emu', 'sensor', 'set', 'light', '2')
 print('Senzor svetla:', tema('Po osvetljenju')); time.sleep(4); shot('b1_mrak'); sh('emu', 'sensor', 'set', 'light', '900'); time.sleep(5); shot('b2_svetlo'); tap('^Gotovo$')
 tema('Svetla'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('b3_widgeti'); tap('^Gotovo$'); time.sleep(2); shot('b4_pregled'); tap('^Vreme$', last=True); time.sleep(3); shot('b5_vreme'); tap('^Etcode$', last=True); time.sleep(2); shot('b6_etcode'); time.sleep(3)
 
+# Jezik: engleski ostaje i za traku i widgete. Izvori vesti se proveravaju odavde.
+tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2); tap('^English$'); time.sleep(2); shot('c1_jezik')
+print('Engleski:', find('^Appearance$', tries=2) is not None); tap('^Done$'); time.sleep(3); shot('c2_pregled'); tap('^News$', last=True); time.sleep(8); shot('c3_vesti'); time.sleep(2)
+import urllib.request
+for u in re.findall(r"url: '(https[^']+)'", open('src/data.ts').read()):
+    try: print('Vesti', u, len(re.findall(rb'<item[\s>]', urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'okhttp/4.12.0'}), timeout=20).read())))
+    except Exception as e: print('Vesti', u, 'GREŠKA', e)
+
 # Traka na zaključanom ekranu: obaveštenje mora da postoji i da ga Android prihvati kao "Live Update".
 shell('input keyevent HOME'); time.sleep(2); note = shell('dumpsys notification --noredact')
 open('proba/traka.txt', 'w').write('\n'.join(note.split('NotificationRecord')[i] for i in range(1, len(note.split('NotificationRecord'))) if PKG in note.split('NotificationRecord')[i][:200]))
@@ -107,6 +115,20 @@ for k, name in enumerate(['Vreme sada', 'Vreme malo', 'Pregled', 'Vreme po satim
 shell('input keyevent HOME'); time.sleep(8); shot('9_pocetni_1')
 shell('input swipe 900 1100 150 1100 200'); time.sleep(3); shot('9_pocetni_2')
 for i in (3, 4): shell('input swipe 150 1790 950 1790 200'); time.sleep(3); shot(f'9_pocetni_{i}')
+# Promena veličine: zadrži prst na widgetu, pa povuci desnu i donju ivicu.
+def okvir(ime):
+    n = [q for q in nodes() if (q.get('content-desc') or '') == ime]
+    return list(map(int, re.findall(r'\d+', n[0].get('bounds')))) if n else None
+shell('input keyevent HOME'); time.sleep(2)
+for ime in ['Vreme sada', 'Vreme malo']:
+    a = okvir(ime)
+    for strana in range(4):
+        if a: break
+        shell('input swipe 900 1100 150 1100 200'); time.sleep(2); a = okvir(ime)
+    if not a: print('Veličina', ime, 'NIJE NAĐEN'); continue
+    x, y = (a[0] + a[2]) // 2, (a[1] + a[3]) // 2; shell(f'input swipe {x} {y} {x} {y} 1300'); time.sleep(2)
+    shell(f'input swipe {a[2] - 4} {y} {min(1040, a[2] + 420)} {y} 900'); time.sleep(2); shot(f'd_{ime.split()[1]}_veci'); shell('input keyevent BACK'); time.sleep(3); b = okvir(ime); shot(f'd_{ime.split()[1]}')
+    print('Veličina', ime, a, '->', b)
 log = shell('logcat -d'); open('proba/log.txt', 'w').write('\n'.join(l for l in log.splitlines() if re.search(r'ReactNativeJS|AndroidRuntime|Glance|ExpoWidgets|expo\.modules|pregled', l)))
 open('proba/widgeti.txt', 'w').write(shell('dumpsys appwidget | grep -A12 mrrobot'))
 print(f'Dodato widgeta: {added}/5')

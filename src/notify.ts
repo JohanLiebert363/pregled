@@ -3,13 +3,14 @@ import { addDays, agenda, agendaLine, atTime, CalEvent, dayKey, greeting, target
 import { dateOf, type Special } from './dates';
 import type { Settings } from './store';
 import type { Slot } from './theme';
+import { tr } from './i18n';
 
 const lib = () => require('expo-notifications') as typeof import('expo-notifications');
 
 export async function askNotify(): Promise<boolean> {
   if (Platform.OS === 'web') return false;
   const N = lib();
-  await N.setNotificationChannelAsync('pregled', { name: 'Pregledi i podsetnici', importance: N.AndroidImportance.HIGH });
+  await N.setNotificationChannelAsync('pregled', { name: tr('Pregledi i podsetnici'), importance: N.AndroidImportance.HIGH });
   return (await N.requestPermissionsAsync()).granted;
 }
 
@@ -25,17 +26,17 @@ export function plan(s: Settings, w: Weather | null, events: CalEvent[], tasks: 
     const parts = [];
     if (day) parts.push(weatherLine(day, slot === 'vece' ? 0 : at, slot === 'vece'));
     parts.push(agendaLine(agenda(events, tasks, key, slot !== 'vece'), slot, at));
-    out.push({ at, title: greeting[slot], body: parts.join(' ') || 'Tvoj pregled je spreman.' });
+    out.push({ at, title: tr(greeting[slot]), body: parts.join(' ') || tr('Tvoj pregled je spreman.') });
   }
   for (const t of tasks) if (!t.done && t.time) {
     const at = atTime(t.date, t.time);
-    if (at > now.getTime()) out.push({ at, title: t.title, body: `Zakazano za ${t.time}.` });
+    if (at > now.getTime()) out.push({ at, title: t.title, body: tr`Zakazano za ${t.time}.` });
   }
   for (const d of dates) {
     const key = dateOf(d, now), day = new Date(atTime(key, '09:00')), eve = atTime(dayKey(addDays(day, -1)), '18:00');
     if (day.getTime() - now.getTime() > 40 * 864e5) continue;
-    if (eve > now.getTime()) out.push({ at: eve, title: `Sutra: ${d.title}`, body: 'Još imaš vremena da se spremiš.' });
-    if (day.getTime() > now.getTime()) out.push({ at: day.getTime(), title: `Danas: ${d.title}`, body: d.yearly ? 'Ne zaboravi da se javiš.' : 'Stigao je dan koji čekaš.' });
+    if (eve > now.getTime()) out.push({ at: eve, title: tr`Sutra: ${d.title}`, body: tr('Još imaš vremena da se spremiš.') });
+    if (day.getTime() > now.getTime()) out.push({ at: day.getTime(), title: tr`Danas: ${d.title}`, body: d.yearly ? tr('Ne zaboravi da se javiš.') : tr('Stigao je dan koji čekaš.') });
   }
   return out;
 }

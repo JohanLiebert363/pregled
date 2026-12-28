@@ -39,13 +39,14 @@ import { WeatherScreen } from './src/screens/Weather';
 import { Welcome } from './src/screens/Welcome';
 import { baseId, everyLabel, expand, tidy, toggleTask } from './src/repeat';
 import { SettingsSheet } from './src/SettingsSheet';
-import { DEFAULTS, Settings, useStored } from './src/store';
+import { DEFAULTS, Settings, useStored, withLang } from './src/store';
 import { updateBar } from './src/telefon';
 import { TaskSheet } from './src/TaskSheet';
 import { updateWidgets } from './src/widget';
 import { widgetEntries } from './src/widgetData';
 import { weatherWidget } from './src/widgetWeather';
 import { applyTheme, C, F, sheet, Slot, useTheme } from './src/theme';
+import { inLanguage, low, setLang, tr } from './src/i18n';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 const TABS = [['pregled', 'Pregled'], ['vreme', 'Vreme'], ['etcode', 'Etcode'], ['obaveze', 'Obaveze'], ['vesti', 'Vesti']] as const;
@@ -61,6 +62,7 @@ export default function App() {
 function Home() {
   const inset = useSafeAreaInsets();
   const [settings, setSettings, r1] = useStored<Settings>('settings', DEFAULTS);
+  setLang(settings.lang); // pre crtanja, jer se tekst prevodi dok se crta
   const [stored, setTasks, r2] = useStored<Task[]>('tasks', DEMO ? demoTasks() : []);
   const [wx, setWx, r3] = useStored<Cached<Weather>>('weather', null);
   const [nw, setNw, r4] = useStored<Cached<News[]>>('news', null);
@@ -99,7 +101,7 @@ function Home() {
     try { save(await fetchWeather(p)); } catch { if (process.env.EXPO_PUBLIC_PROBA) save(demoWeather()); else setCityFailed(true); }
   }, [cityWx]);
   const shown = away ? cityTime(DEMO ? demoWeather() : cityWx[placeKey(away)]?.v ?? { fetched: 0, days: [] }, now) : null;
-  const allEvents = useMemo(() => [...(events ?? []), ...dateEvents(dates, new Date())], [events, dates, today]);
+  const allEvents = useMemo(() => [...(events ?? []), ...dateEvents(dates, new Date())], [events, dates, today, settings.lang]);
   const news = DEMO ? demoNews() : nw?.id === settings.source ? nw.v : null;
   const run = useRef(0), last = useRef(0), tries = useRef(0);
 
@@ -164,17 +166,17 @@ function Home() {
     return () => clearTimeout(id);
   }, [ready, settings, wx, allEvents, tasks, dates]);
 
-  useEffect(() => { if (ready) setPerson(person(settings.name, settings.place.name, weather, events, tasks, now, dateEvents(dates, now))); }, [ready, settings.name, settings.place.name, wx, events, dates, tasks, now]);
+  useEffect(() => { if (ready) setPerson(person(settings.name, settings.place.name, weather, events, tasks, now, dateEvents(dates, now))); }, [ready, settings.lang, settings.name, settings.place.name, wx, events, dates, tasks, now]);
 
   const auto = slotFor(now), slot = picked ?? auto;
   const target = targetDate(slot, now), key = dayKey(target), isToday = key === today;
   const day = weather?.days.find(d => d.key === key);
-  const rows = useMemo(() => agenda(allEvents, tasks, key, isToday), [allEvents, tasks, key, isToday]);
+  const rows = useMemo(() => agenda(allEvents, tasks, key, isToday), [allEvents, tasks, key, isToday, settings.lang]);
   const cards = feed(slot, now, weather, allEvents, tasks, settings.cards, { lead: settings.lead, last: alarmAt }, dates);
 
   const push = (t: Omit<Task, 'id'>) => setTasks(ts => [...ts, { ...t, id: `${Date.now()}` }]);
   const add = (text: string) => { if (isSpecial(text)) { const d = parseSpecial(text, new Date()); if (d) { addDate(d); return true; } } const t = parseTask(text, new Date(), tab === 'obaveze' ? today : key); if (t) push(t); return !!t; };
-  const addDate = (d: Omit<Special, 'id'>) => { setDates(l => [...l, { ...d, id: `${Date.now()}` }]); ToastAndroid?.show?.(`Dodato u datume: ${d.title}`, ToastAndroid.SHORT); };
+  const addDate = (d: Omit<Special, 'id'>) => { setDates(l => [...l, { ...d, id: `${Date.now()}` }]); ToastAndroid?.show?.(tr`Dodato u datume: ${d.title}`, ToastAndroid.SHORT); };
   const openList = (v: ListView) => { setList(v); go('obaveze'); };
   const toggle = (r: Row) => { const t = r.task; if (t) setTasks(ts => toggleTask(ts, t, today)); };
   const drop = (id: string) => setTasks(ts => ts.filter(t => t.id !== id));
@@ -191,42 +193,42 @@ function Home() {
     setSettings(s => ({ ...s, started: true, notify: notify || s.notify, place: place ?? s.place }));
   };
   const ring = async (at: number): Promise<string> => {
-    if (DEMO) return 'U probi alarm ne zvoni.';
-    try { await setAlarm(at, 'Pregled'); setAlarmAt(at); return `Alarm za ${clock(at)} je poslat aplikaciji Sat.`; }
-    catch { return 'Aplikacija Sat nije primila alarm. Navij ga u njoj ručno.'; }
+    if (DEMO) return tr('U probi alarm ne zvoni.');
+    try { await setAlarm(at, tr('Pregled')); setAlarmAt(at); return tr`Alarm za ${clock(at)} je poslat aplikaciji Sat.`; }
+    catch { return tr('Aplikacija Sat nije primila alarm. Navij ga u njoj ručno.'); }
   };
-  const allAlarms = async () => { try { await showAlarms(); return ''; } catch { return 'Aplikacija Sat nije pronađena.'; } };
+  const allAlarms = async () => { try { await showAlarms(); return ''; } catch { return tr('Aplikacija Sat nije pronađena.'); } };
   const act = async (a: Action): Promise<string> => {
     const n = new Date(), target = 'tomorrow' in a && a.tomorrow ? addDays(n, 1) : n, k = dayKey(target), here = k === dayKey(n);
     switch (a.id) {
       case 'alarm':
-        if (a.late) return 'Alarm mogu da navijem samo za narednih 24 sata.';
-        if (a.at === null) { setAlarmOpen(true); return 'Izaberi vreme za alarm.'; }
+        if (a.late) return tr('Alarm mogu da navijem samo za narednih 24 sata.');
+        if (a.at === null) { setAlarmOpen(true); return tr('Izaberi vreme za alarm.'); }
         return ring(a.at);
       case 'zapisi': {
-        if (!a.task) return 'Reci i šta da zapišem, na primer: dodaj sutra u 18h trening.';
+        if (!a.task) return tr('Reci i šta da zapišem, na primer: dodaj sutra u 18h trening.');
         push(a.task); const d = a.task.date;
-        if (a.task.every) return `Zapisano: ${a.task.title}, ${everyLabel(a.task.every).toLowerCase()}${a.task.time ? ` u ${a.task.time}` : ''}.`;
-        return `Zapisano: ${a.task.title}, ${d === dayKey(n) ? 'danas' : d === dayKey(addDays(n, 1)) ? 'sutra' : d === dayKey(addDays(n, 2)) ? 'prekosutra' : d > dayKey(addDays(n, 7)) ? dayMonth(d) : dayName(d).toLowerCase()}${a.task.time ? ` u ${a.task.time}` : ''}.`;
+        if (a.task.every) return tr`Zapisano: ${a.task.title}, ${low(everyLabel(a.task.every))}${a.task.time ? tr` u ${a.task.time}` : ''}.`;
+        return tr`Zapisano: ${a.task.title}, ${d === dayKey(n) ? tr('danas') : d === dayKey(addDays(n, 1)) ? tr('sutra') : d === dayKey(addDays(n, 2)) ? tr('prekosutra') : d > dayKey(addDays(n, 7)) ? dayMonth(d) : low(dayName(d))}${a.task.time ? tr` u ${a.task.time}` : ''}.`;
       }
       case 'kupi':
-        if (!a.items.length) return 'Reci šta da dodam, na primer: dodaj mleko i hleb na spisak.';
-        setShop(l => addItems(l, a.items, Date.now())); return `Na spisku je: ${a.items.join(', ')}.`;
-      case 'spisak': { const left = shop.filter(b => !b.done); return left.length ? `Treba da kupiš: ${left.map(b => b.title).join(', ')}.` : 'Spisak za kupovinu je prazan.'; }
+        if (!a.items.length) return tr('Reci šta da dodam, na primer: dodaj mleko i hleb na spisak.');
+        setShop(l => addItems(l, a.items, Date.now())); return tr`Na spisku je: ${a.items.join(', ')}.`;
+      case 'spisak': { const left = shop.filter(b => !b.done); return left.length ? tr`Treba da kupiš: ${left.map(b => b.title).join(', ')}.` : tr('Spisak za kupovinu je prazan.'); }
       case 'datum': {
-        if (!a.date) return 'Reci i datum, na primer: dodaj rođendan Ane 12. marta.';
-        addDate(a.date); const [d] = upcoming([{ ...a.date, id: '' }], n); return d ? `Zapisano: ${a.date.title}, ${dayMonth(d.key)}, ${inDays(d.days)}.` : 'Taj datum je prošao.';
+        if (!a.date) return tr('Reci i datum, na primer: dodaj rođendan Ane 12. marta.');
+        addDate(a.date); const [d] = upcoming([{ ...a.date, id: '' }], n); return d ? tr`Zapisano: ${a.date.title}, ${dayMonth(d.key)}, ${inDays(d.days)}.` : tr('Taj datum je prošao.');
       }
-      case 'datumi': { const next = upcoming(dates, n).slice(0, 3); return next.length ? `${next.map(d => `${d.s.title} ${inDays(d.days)}`).join(', ')}.` : 'Još nema upisanih datuma.'; }
-      case 'sat': return `Sada je ${clock(n.getTime())}.`;
-      case 'vreme': { const d = weather?.days.find(x => x.key === k); return d ? weatherLine(d, here ? n.getTime() : 0, !here) : 'Prognoza još nije učitana.'; }
+      case 'datumi': { const next = upcoming(dates, n).slice(0, 3); return next.length ? `${next.map(d => `${d.s.title} ${inDays(d.days)}`).join(', ')}.` : tr('Još nema upisanih datuma.'); }
+      case 'sat': return tr`Sada je ${clock(n.getTime())}.`;
+      case 'vreme': { const d = weather?.days.find(x => x.key === k); return d ? weatherLine(d, here ? n.getTime() : 0, !here) : tr('Prognoza još nije učitana.'); }
       case 'obaveze': {
         const open = agenda(allEvents, tasks, k, here).filter(r => !r.task?.done && (!r.time || !here || r.at > n.getTime()));
-        return open.length ? `${here ? 'Danas' : 'Sutra'}: ${open.slice(0, 5).map(r => (r.time ? `${r.title} u ${r.time}` : r.title)).join(', ')}.` : agendaLine([], here ? 'dan' : 'vece', n.getTime());
+        return open.length ? `${here ? tr('Danas') : tr('Sutra')}: ${open.slice(0, 5).map(r => (r.time ? tr`${r.title} u ${r.time}` : r.title)).join(', ')}.` : agendaLine([], here ? 'dan' : 'vece', n.getTime());
       }
-      case 'vesti': go('vesti'); return 'Otvaram vesti.';
-      case 'kalkulator': await openCalculator(); return 'Otvaram kalkulator.';
-      case 'otvori': await Linking.openURL(a.url); return `Otvaram ${a.name}.`;
+      case 'vesti': go('vesti'); return tr('Otvaram vesti.');
+      case 'kalkulator': await openCalculator(); return tr('Otvaram kalkulator.');
+      case 'otvori': await Linking.openURL(a.url); return tr`Otvaram ${a.name}.`;
     }
   };
   const command = async (text: string): Promise<string> => {
@@ -235,17 +237,17 @@ function Home() {
     await loadAI();
     const ai = getState();
     if (ai.keys[ai.settings.provider]) { // AI izabran u Etcode-u. O danu zna samo ako je to dozvoljeno.
-      try { return await askOnce(['Ti si glasovni asistent u aplikaciji Pregled. Odgovori kratko, najviše tri rečenice, na srpskom, ekavicom i latinicom, bez oblikovanja teksta. Ne možeš da pokrećeš radnje na telefonu, pa ne tvrdi da jesi.', aboutUser(mayShareDay())].filter(Boolean).join('\n\n'), text); }
-      catch (e) { if (!settings.ollama.trim()) return `AI nije odgovorio. ${describe(e)}`; }
+      try { return await askOnce([`Ti si glasovni asistent u aplikaciji Pregled. Odgovori kratko, najviše tri rečenice, ${inLanguage()}, bez oblikovanja teksta. Ne možeš da pokrećeš radnje na telefonu, pa ne tvrdi da jesi.`, aboutUser(mayShareDay())].filter(Boolean).join('\n\n'), text); }
+      catch (e) { if (!settings.ollama.trim()) return tr`AI nije odgovorio. ${describe(e)}`; }
     }
-    if (!settings.ollama.trim()) return 'Tu komandu ne znam. Mogu alarm, vreme, obaveze, spisak za kupovinu, datume, vesti, kalkulator, YouTube, Gmail, GitHub i berzu. Za ostala pitanja izaberi AI u Etcode-u.';
-    try { const m = await askModel(settings.ollama, text); return m.action ? await act(m.action) : m.answer || 'Tu komandu ne znam.'; }
-    catch (e) { if (e instanceof Error && e.message === 'adresa') return 'Adresa računara u podešavanjima nije ispravna. Treba adresa iz tvoje mreže, na primer 192.168.1.5.'; return 'Model na računaru se ne javlja. Proveri da li je Ollama uključena i da li ste na istoj mreži.'; }
+    if (!settings.ollama.trim()) return tr('Tu komandu ne znam. Mogu alarm, vreme, obaveze, spisak za kupovinu, datume, vesti, kalkulator, YouTube, Gmail, GitHub i berzu. Za ostala pitanja izaberi AI u Etcode-u.');
+    try { const m = await askModel(settings.ollama, text); return m.action ? await act(m.action) : m.answer || tr('Tu komandu ne znam.'); }
+    catch (e) { if (e instanceof Error && e.message === 'adresa') return tr('Adresa računara u podešavanjima nije ispravna. Treba adresa iz tvoje mreže, na primer 192.168.1.5.'); return tr('Model na računaru se ne javlja. Proveri da li je Ollama uključena i da li ste na istoj mreži.'); }
   };
   const later = events === null && calendarSupported ? connect : undefined;
 
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.ground }} />;
-  if (!settings.started) return <><StatusBar style="light" /><Welcome start={start} /></>;
+  if (!settings.started) return <><StatusBar style="light" /><Welcome start={start} lang={settings.lang} pick={lang => setSettings(s => ({ ...s, ...withLang(s, lang) }))} /></>;
   return (
     <KeyboardAvoidingView behavior="padding" enabled={tab !== 'etcode'} style={{ flex: 1, backgroundColor: C.ground }}>
       <StatusBar style={C.dark || (tab === 'vreme' && !below && !!weather) ? 'light' : 'dark'} />
@@ -260,7 +262,7 @@ function Home() {
         {tab === 'obaveze' && <Agenda now={now} events={allEvents} tasks={tasks} add={add} shop={shop} setShop={setShop} dates={dates} addDate={addDate} editDate={setEditDate} view={list} setView={setList} connect={later} toggle={toggle} remove={remove} edit={edit} />}
         {tab === 'vesti' && <NewsScreen news={news} failed={failed.news} source={settings.source} setSource={source => setSettings(s => ({ ...s, source }))} open={openNews} />}
       </ScrollView>}
-      {!(tab === 'etcode' && (typing || path !== '/')) && <View style={[x.nav, { bottom: inset.bottom + 16 }]} accessibilityRole="tablist">{TABS.map(([k, label]) => (
+      {!(tab === 'etcode' && (typing || path !== '/')) && <View style={[x.nav, { bottom: inset.bottom + 16 }]} accessibilityRole="tablist">{TABS.map(([k, l]) => [k, tr(l)] as const).map(([k, label]) => (
         <Pressable key={k} onPress={() => go(k)} style={[x.tab, tab === k && x.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} accessibilityLabel={label}>
           <Icon name={k} color={tab === k ? C.ink : C.text} />{tab === k && <Text style={x.tabText}>{label}</Text>}</Pressable>))}</View>}
       <AlarmSheet open={alarmOpen} close={() => setAlarmOpen(false)} last={alarmAt} ring={ring} all={allAlarms} />

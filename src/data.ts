@@ -3,13 +3,17 @@ import { isRunningInExpoGo } from 'expo';
 import { Platform } from 'react-native';
 import type { CalEvent, Day, Weather } from './brief';
 import { addDays } from './brief';
+import { lang, tr } from './i18n';
 
 export type Place = { name: string; lat: number; lon: number };
 export type News = { title: string; link: string; at: number; image?: string };
 export const SOURCES = {
-  n1: { name: 'N1', url: 'https://n1info.rs/feed/' },
-  danas: { name: 'Danas', url: 'https://www.danas.rs/feed/' },
-  hn: { name: 'Hacker News', url: 'https://news.ycombinator.com/rss' },
+  n1: { name: 'N1', lang: 'sr', url: 'https://n1info.rs/feed/' },
+  danas: { name: 'Danas', lang: 'sr', url: 'https://www.danas.rs/feed/' },
+  bbc: { name: 'BBC News', lang: 'en', url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },
+  tagesschau: { name: 'Tagesschau', lang: 'de', url: 'https://www.tagesschau.de/index~rss2.xml' },
+  telex: { name: 'Telex', lang: 'hu', url: 'https://telex.hu/rss' },
+  hn: { name: 'Hacker News', lang: '*', url: 'https://news.ycombinator.com/rss' },
 } as const;
 export type SourceId = keyof typeof SOURCES;
 
@@ -57,7 +61,7 @@ export function toWeather(j: any): Weather {
 }
 
 export async function searchPlace(q: string): Promise<(Place & { region: string })[]> {
-  const j = JSON.parse(await get(`https://geocoding-api.open-meteo.com/v1/search?count=5&language=sr&name=${encodeURIComponent(q)}`));
+  const j = JSON.parse(await get(`https://geocoding-api.open-meteo.com/v1/search?count=5&language=${lang().slice(0, 2)}&name=${encodeURIComponent(q)}`));
   return (j.results ?? []).map((r: any) => ({ name: r.name, lat: r.latitude, lon: r.longitude, region: [r.admin1, r.country].filter(Boolean).join(', ') }));
 }
 
@@ -69,7 +73,7 @@ export async function myPlace(): Promise<Place | null> {
   if (!granted) return null;
   const pos = (await Location.getLastKnownPositionAsync({ maxAge: 3600e3 })) ?? (await within(8000, Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low })));
   const { latitude: lat, longitude: lon } = pos.coords;
-  let name = 'Moja lokacija';
+  let name = tr('Moja lokacija');
   try { const [a] = await within(5000, Location.reverseGeocodeAsync({ latitude: lat, longitude: lon })); name = a?.city || a?.subregion || a?.region || name; } catch {}
   return { name, lat, lon };
 }

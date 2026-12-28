@@ -1,5 +1,6 @@
 // Izgled aplikacije i widgeta: tema, boja naglaska i podešavanja widgeta. Čista logika, bez React-a.
 import type { Settings } from './store';
+import { tr } from './i18n.ts';
 
 export type Mode = 'sunce' | 'svetlost' | 'sistem' | 'tamna' | 'svetla';
 export const MODES: [Mode, string, string][] = [
@@ -33,14 +34,16 @@ export type LinkId = keyof typeof LINKS;
 export type WidgetSettings = { mode: 'app' | 'tamna' | 'svetla'; photo: boolean; fill: number; accent: 'app' | AccentId; round: number; links: LinkId[] };
 export const DEFAULT_WIDGET: WidgetSettings = { mode: 'app', photo: true, fill: 100, accent: 'app', round: 24, links: ['obaveze', 'asistent', 'etcode'] };
 
+export type WidgetWords = { now: string; today: string; rain: string; rainFrom: string; from: string; range: string; none: string; tap: string };
+const widgetWords = (): WidgetWords => ({ now: tr('Sada'), today: tr('Danas'), rain: tr('Padavine'), rainFrom: tr('Padavine od {0}'), from: tr('od {0}'), range: tr('{0}° do {1}°'), none: tr('Nema prognoze'), tap: tr('Dodirni da je učitaš') });
 /** Šta widget dobija. Widget sam bira svetlu ili tamnu, jer se crta i kad je aplikacija zatvorena. */
-export type WidgetLook = { m: 'sun' | 'sys' | 'dark' | 'light'; photo: boolean; a: string; acc: string; accL: string; r: number; links: [string, string][] };
+export type WidgetLook = { m: 'sun' | 'sys' | 'dark' | 'light'; photo: boolean; a: string; acc: string; accL: string; r: number; links: [string, string][]; /** Reči za widgete, na izabranom jeziku. */ s?: WidgetWords };
 export function widgetLook(s: Pick<Settings, 'look' | 'widget'>): WidgetLook {
   const w = s.widget, mode = w.mode === 'app' ? s.look.mode : w.mode, c = accentOf(w.accent === 'app' ? s.look.accent : w.accent);
   return {
     m: mode === 'tamna' ? 'dark' : mode === 'svetla' ? 'light' : mode === 'sistem' ? 'sys' : 'sun', photo: w.photo,
     a: Math.round((w.photo ? 1 : Math.min(100, Math.max(0, w.fill)) / 100) * 255).toString(16).padStart(2, '0').toUpperCase(), acc: c.fill, accL: c.text, r: w.round,
-    links: w.links.filter(l => l in LINKS).slice(0, 3).map(l => [LINKS[l], `pregled://${l}`]),
+    s: widgetWords(), links: w.links.filter(l => l in LINKS).slice(0, 3).map(l => [tr(LINKS[l]), `pregled://${l}`]),
   };
 }
 export const lookPhoto = (l: WidgetLook | undefined, photo: string) => (l?.m === 'dark' ? themedPhoto(photo, true) : l?.m === 'light' ? themedPhoto(photo, false) : photo);

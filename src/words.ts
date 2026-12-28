@@ -1,0 +1,408 @@
+// Prevodi. Svaki red: srpski | engleski | nemački | mađarski. {0} je mesto za podatak. Posle # stoji objašnjenje za reč sa dva značenja.
+export const WORDS = `
+Pregled|Pregled|Pregled|Pregled
+Vreme|Weather|Wetter|Időjárás
+Vreme#sat|Time|Uhrzeit|Időpont
+Obaveze|To-dos|Aufgaben|Teendők
+Vesti|News|Nachrichten|Hírek
+Kupovina|Shopping|Einkauf|Bevásárlás
+Datumi|Dates|Termine|Dátumok
+Glasom|Voice|Sprache|Hanggal
+Jutro|Morning|Morgen|Reggel
+Dan|Day|Tag|Nap
+Veče|Evening|Abend|Este
+Danas|Today|Heute|Ma
+Sutra|Tomorrow|Morgen|Holnap
+danas|today|heute|ma
+sutra|tomorrow|morgen|holnap
+prekosutra|the day after tomorrow|übermorgen|holnapután
+za {0}|in {0}|in {0}|{0} múlva
+Sada|Now|Jetzt|Most
+nedelja|Sunday|Sonntag|vasárnap
+ponedeljak|Monday|Montag|hétfő
+utorak|Tuesday|Dienstag|kedd
+sreda|Wednesday|Mittwoch|szerda
+četvrtak|Thursday|Donnerstag|csütörtök
+petak|Friday|Freitag|péntek
+subota|Saturday|Samstag|szombat
+januar|January|Januar|január
+februar|February|Februar|február
+mart|March|März|március
+april|April|April|április
+maj|May|Mai|május
+jun|June|Juni|június
+jul|July|Juli|július
+avgust|August|August|augusztus
+septembar|September|September|szeptember
+oktobar|October|Oktober|október
+novembar|November|November|november
+decembar|December|Dezember|december
+{0}. {1}|{0} {1}|{0}. {1}|{1} {0}.
+{0}, {1}|{0}, {1}|{0}, {1}|{1} {0}
+Dobro jutro|Good morning|Guten Morgen|Jó reggelt
+Dobar dan|Good afternoon|Guten Tag|Szép napot
+Dobro veče|Good evening|Guten Abend|Jó estét
+{0}, evo šta te čeka sutra|{0}, here is your tomorrow|{0}, das erwartet dich morgen|{0}, ez vár rád holnap
+vedro|clear|klar|derült
+oblačno|cloudy|bewölkt|felhős
+magla|fog|Nebel|köd
+kiša|rain|Regen|eső
+sneg|snow|Schnee|hó
+grmljavina|thunderstorms|Gewitter|zivatar
+suvo|dry|trocken|száraz
+Sutra {0}|Tomorrow: {0}|Morgen: {0}|Holnap: {0}
+{0}, najviše {1}°.|{0}, high of {1}°.|{0}, höchstens {1}°.|{0}, legfeljebb {1}°.
+{0} do kraja dana|{0} for the rest of the day|{0} bis Tagesende|{0} a nap végéig
+{0} od {1}h|{0} from {1}:00|{0} ab {1} Uhr|{0} {1} órától
+{0} do {1}h|{0} until {1}:00|{0} bis {1} Uhr|{0} {1} óráig
+{0} od {1}h do {2}h|{0} from {1}:00 to {2}:00|{0} von {1} bis {2} Uhr|{0} {1} és {2} óra között
+Obuj nepromočivu obuću.|Wear waterproof shoes.|Zieh wasserfeste Schuhe an.|Vegyél vízálló cipőt.
+Ponesi kišobran.|Take an umbrella.|Nimm einen Schirm mit.|Vigyél esernyőt.
+Subjektivni osećaj pada na {0}°, obuci se slojevito.|It will feel like {0}°, so dress in layers.|Gefühlt sinkt es auf {0}°, zieh dich in Schichten an.|A hőérzet {0}°-ig csökken, öltözz rétegesen.
+Treba ti topla jakna.|You will need a warm jacket.|Du brauchst eine warme Jacke.|Meleg kabát kell.
+Biće vrelo, ponesi vodu.|It will be very hot, take water.|Es wird heiß, nimm Wasser mit.|Nagy meleg lesz, vigyél vizet.
+Sunce je jako, nanesi kremu.|The sun is strong, use sunscreen.|Die Sonne ist stark, creme dich ein.|Erős a nap, használj naptejet.
+Bez naslova|Untitled|Ohne Titel|Cím nélkül
+Ostalo od ranije|Left over from earlier|Von früher übrig|Korábbról maradt
+Sledeće: {0} u {1}.|Next: {0} at {1}.|Als Nächstes: {0} um {1}.|Következő: {0}, {1}.
+Prva obaveza je u {0}.|Your first plan is at {0}.|Dein erster Termin ist um {0}.|Az első programod: {0}.
+Na spisku {0} {1}.|On your list: {1}.|Auf deiner Liste: {1}.|A listádon: {1}.
+Dan ti je slobodan.|Your day is free.|Dein Tag ist frei.|Szabad a napod.
+Do kraja dana si slobodan.|You are free for the rest of the day.|Du hast für heute nichts mehr vor.|A nap hátralévő része szabad.
+Nemaš zakazanih obaveza.|You have nothing planned.|Du hast nichts geplant.|Nincs mára programod.
+za {0} min|in {0} min|in {0} Min.|{0} perc múlva
+za {0} h {1} min|in {0} h {1} min|in {0} Std. {1} Min.|{0} óra {1} perc múlva
+za {0} h|in {0} h|in {0} Std.|{0} óra múlva
+{0}, u {1}|{0}, at {1}|{0}, um {1}|{0}, {1}
+dobar|good|gut|jó
+prihvatljiv|fair|ausreichend|megfelelő
+umeren|moderate|mäßig|közepes
+loš|poor|schlecht|rossz
+veoma loš|very poor|sehr schlecht|nagyon rossz
+izuzetno loš|extremely poor|extrem schlecht|rendkívül rossz
+slabo|low|niedrig|gyenge
+umereno|moderate|mittel|mérsékelt
+jako|high|hoch|erős
+veoma jako|very high|sehr hoch|nagyon erős
+ekstremno|extreme|extrem|extrém
+Večeras još traje {0}|Still going this evening: {0}|Heute Abend noch: {0}|Este még tart: {0}
+Večeras stiže {0}|Coming this evening: {0}|Heute Abend kommt: {0}|Este érkezik: {0}
+Do kraja dana neće stati.|It will last for the rest of the day.|Es hört heute nicht mehr auf.|A nap végéig nem áll el.
+Trebalo bi da stane oko {0}.|It should stop around {0}.|Gegen {0} sollte es aufhören.|{0} körül állhat el.
+Počinje oko {0}.|It starts around {0}.|Es beginnt gegen {0}.|{0} körül kezdődik.
+Danas je toplije za {0}°|Today is {0}° warmer|Heute ist es {0}° wärmer|Ma {0}°-kal melegebb van
+Danas je hladnije za {0}°|Today is {0}° colder|Heute ist es {0}° kälter|Ma {0}°-kal hidegebb van
+Sutra je toplije za {0}°|Tomorrow is {0}° warmer|Morgen wird es {0}° wärmer|Holnap {0}°-kal melegebb lesz
+Sutra je hladnije za {0}°|Tomorrow is {0}° colder|Morgen wird es {0}° kälter|Holnap {0}°-kal hidegebb lesz
+Najviše {0}°, a juče je bilo {1}°.|High of {0}°, yesterday it was {1}°.|Höchstens {0}°, gestern waren es {1}°.|Legfeljebb {0}°, tegnap {1}° volt.
+Najviše {0}°, a danas je {1}°.|High of {0}°, today it is {1}°.|Höchstens {0}°, heute sind es {1}°.|Legfeljebb {0}°, ma {1}° van.
+Vazduh je {0}|Air quality is {0}|Die Luft ist {0}|A levegő {0}
+Indeks je {0}. Zatvori prozore.|The index is {0}. Close the windows.|Der Index ist {0}. Schließ die Fenster.|Az index {0}. Csukd be az ablakokat.
+Indeks je {0}. Zatvori prozore i ne treniraj napolju.|The index is {0}. Close the windows and do not exercise outside.|Der Index ist {0}. Schließ die Fenster und trainiere nicht draußen.|Az index {0}. Csukd be az ablakokat, és ne sportolj kint.
+Tvoj dan do sada|Your day so far|Dein Tag bis jetzt|A napod eddig
+Sve je završeno|Everything is done|Alles erledigt|Minden kész
+Završeno: {0}.|Done: {0}.|Erledigt: {0}.|Kész: {0}.
+Iza tebe: {0}.|Behind you: {0}.|Hinter dir: {0}.|Mögötted: {0}.
+Ostalo: {0}.|Left: {0}.|Offen: {0}.|Maradt: {0}.
+{0} i još {1}|{0} and {1} more|{0} und {1} weitere|{0} és még {1}
+Alarm za {0}?|Alarm at {0}?|Wecker um {0}?|Ébresztő: {0}?
+Prva obaveza je {0} u {1}.|Your first plan is {0} at {1}.|Dein erster Termin ist {0} um {1}.|Az első programod: {0}, {1}.
+Spremi se za sneg|Get ready for snow|Bereite dich auf Schnee vor|Készülj a hóra
+Ponesi kišobran|Take an umbrella|Schirm mitnehmen|Vigyél esernyőt
+puni {0}|turns {0}|wird {0}|{0} éves lesz
+svaki dan|every day|jeden Tag|minden nap
+radnim danima|on weekdays|werktags|hétköznap
+vikendom|at weekends|am Wochenende|hétvégén
+Podaci su stari. Dodirni da osvežiš.|This is out of date. Tap to refresh.|Die Daten sind alt. Tippe zum Aktualisieren.|Régi adatok. Koppints a frissítéshez.
+Padavine|Rain|Regen|Eső
+Padavine od {0}|Rain from {0}|Regen ab {0}|Eső {0}-tól
+od {0}|from {0}|ab {0}|{0}-tól
+{0}° do {1}°|{0}° to {1}°|{0}° bis {1}°|{0}° és {1}° között
+Nema prognoze|No forecast|Keine Prognose|Nincs előrejelzés
+Dodirni da je učitaš|Tap to load it|Tippe zum Laden|Koppints a betöltéshez
+{0}h|{0}:00|{0} Uhr|{0}:00
+Pitaj AI|Ask AI|KI fragen|Kérdezd az AI-t
+Traka na zaključanom ekranu|Bar on the lock screen|Leiste auf dem Sperrbildschirm|Sáv a zárolási képernyőn
+Moja lokacija|My location|Mein Standort|Saját hely
+breza|birch|Birke|nyír
+trava|grass|Gräser|fű
+ambrozija|ragweed|Ambrosia|parlagfű
+{0} stepeni|{0} degrees|{0} Grad|{0} fok
+Dodato u datume: {0}|Added to dates: {0}|Zu Terminen hinzugefügt: {0}|Hozzáadva a dátumokhoz: {0}
+U probi alarm ne zvoni.|The alarm does not ring in the demo.|In der Demo klingelt der Wecker nicht.|A próbában nem szól az ébresztő.
+Alarm za {0} je poslat aplikaciji Sat.|The alarm for {0} was sent to the Clock app.|Der Wecker für {0} wurde an die Uhr-App gesendet.|A(z) {0} ébresztő átkerült az Óra alkalmazásba.
+Aplikacija Sat nije primila alarm. Navij ga u njoj ručno.|The Clock app did not take the alarm. Set it there yourself.|Die Uhr-App hat den Wecker nicht angenommen. Stell ihn dort selbst.|Az Óra alkalmazás nem fogadta az ébresztőt. Állítsd be ott kézzel.
+Aplikacija Sat nije pronađena.|The Clock app was not found.|Die Uhr-App wurde nicht gefunden.|Az Óra alkalmazás nem található.
+Alarm mogu da navijem samo za narednih 24 sata.|I can only set an alarm for the next 24 hours.|Ich kann den Wecker nur für die nächsten 24 Stunden stellen.|Csak a következő 24 órára tudok ébresztőt állítani.
+Izaberi vreme za alarm.|Pick a time for the alarm.|Wähle eine Uhrzeit für den Wecker.|Válassz időpontot az ébresztőhöz.
+Reci i šta da zapišem, na primer: dodaj sutra u 18h trening.|Say what to add too, for example: add training tomorrow at 18:00.|Sag auch, was ich notieren soll, zum Beispiel: notiere morgen um 18 Uhr Training.|Mondd azt is, mit írjak fel, például: írd fel holnap 18 órakor edzés.
+Zapisano: {0}, {1}{2}.|Saved: {0}, {1}{2}.|Notiert: {0}, {1}{2}.|Felírva: {0}, {1}{2}.
+ u {0}| at {0}| um {0}| {0}
+Reci šta da dodam, na primer: dodaj mleko i hleb na spisak.|Say what to add, for example: add milk and bread to the list.|Sag, was ich hinzufügen soll, zum Beispiel: setze Milch und Brot auf die Liste.|Mondd, mit adjak hozzá, például: tedd a tejet és a kenyeret a listára.
+Na spisku je: {0}.|On the list: {0}.|Auf der Liste: {0}.|A listán: {0}.
+Treba da kupiš: {0}.|You need to buy: {0}.|Du musst kaufen: {0}.|Ezt kell venned: {0}.
+Spisak za kupovinu je prazan.|The shopping list is empty.|Die Einkaufsliste ist leer.|A bevásárlólista üres.
+Reci i datum, na primer: dodaj rođendan Ane 12. marta.|Say the date too, for example: add Ana birthday March 12.|Sag auch das Datum, zum Beispiel: notiere Geburtstag Ana 12. März.|Mondd a dátumot is, például: írd fel Anna születésnap március 12.
+Zapisano: {0}, {1}, {2}.|Saved: {0}, {1}, {2}.|Notiert: {0}, {1}, {2}.|Felírva: {0}, {1}, {2}.
+Taj datum je prošao.|That date has passed.|Dieses Datum ist vorbei.|Ez a dátum már elmúlt.
+Još nema upisanih datuma.|No dates saved yet.|Noch keine Termine gespeichert.|Még nincs mentett dátum.
+Sada je {0}.|It is {0}.|Es ist {0}.|Most {0} van.
+Prognoza još nije učitana.|The forecast has not loaded yet.|Die Prognose ist noch nicht geladen.|Az előrejelzés még nem töltődött be.
+{0} u {1}|{0} at {1}|{0} um {1}|{0}, {1}
+Otvaram vesti.|Opening the news.|Ich öffne die Nachrichten.|Megnyitom a híreket.
+Otvaram kalkulator.|Opening the calculator.|Ich öffne den Rechner.|Megnyitom a számológépet.
+Otvaram {0}.|Opening {0}.|Ich öffne {0}.|Megnyitom: {0}.
+AI nije odgovorio. {0}|The AI did not answer. {0}|Die KI hat nicht geantwortet. {0}|Az AI nem válaszolt. {0}
+Tu komandu ne znam. Mogu alarm, vreme, obaveze, spisak za kupovinu, datume, vesti, kalkulator, YouTube, Gmail, GitHub i berzu. Za ostala pitanja izaberi AI u Etcode-u.|I do not know that command. I can do alarms, weather, to-dos, the shopping list, dates, news, the calculator, YouTube, Gmail, GitHub and stocks. For other questions, choose an AI in Etcode.|Diesen Befehl kenne ich nicht. Ich kann Wecker, Wetter, Aufgaben, Einkaufsliste, Termine, Nachrichten, Rechner, YouTube, Gmail, GitHub und Börse. Für andere Fragen wähle eine KI in Etcode.|Ezt a parancsot nem ismerem. Ezeket tudom: ébresztő, időjárás, teendők, bevásárlólista, dátumok, hírek, számológép, YouTube, Gmail, GitHub és tőzsde. Más kérdésekhez válassz AI-t az Etcode-ban.
+Tu komandu ne znam.|I do not know that command.|Diesen Befehl kenne ich nicht.|Ezt a parancsot nem ismerem.
+Adresa računara u podešavanjima nije ispravna. Treba adresa iz tvoje mreže, na primer 192.168.1.5.|The computer address in settings is not valid. Use an address from your network, for example 192.168.1.5.|Die Adresse des Computers in den Einstellungen ist ungültig. Nimm eine Adresse aus deinem Netz, zum Beispiel 192.168.1.5.|A beállításokban a számítógép címe hibás. A saját hálózatod egyik címe kell, például 192.168.1.5.
+Model na računaru se ne javlja. Proveri da li je Ollama uključena i da li ste na istoj mreži.|The model on your computer is not responding. Check that Ollama is running and that you are on the same network.|Das Modell auf dem Computer antwortet nicht. Prüfe, ob Ollama läuft und ihr im selben Netz seid.|A számítógépen futó modell nem válaszol. Ellenőrizd, hogy fut-e az Ollama, és ugyanazon a hálózaton vagytok-e.
+svom računaru|your own computer|deinen eigenen Computer|a saját számítógépedre
+AI-ju ({0})|the AI ({0})|die KI ({0})|az AI-hoz ({0})
+Rezime uz AI|AI summary|KI-Zusammenfassung|AI-összefoglaló
+Osveži|Refresh|Aktualisieren|Frissítés
+AI ti u par rečenica kaže šta je važno.|The AI tells you what matters in a few sentences.|Die KI sagt dir in ein paar Sätzen, was wichtig ist.|Az AI néhány mondatban elmondja, mi a fontos.
+Izaberi AI u Etcode-u, pa ti ovde sažme dan.|Choose an AI in Etcode and it will sum up your day here.|Wähle eine KI in Etcode, dann fasst sie hier deinen Tag zusammen.|Válassz AI-t az Etcode-ban, és itt összefoglalja a napod.
+Vreme, kalendar i obaveze za danas i sutra idu {0}, ovde i u Etcode razgovorima. Isključuješ to u Etcode-u, pod About you.|The weather, calendar and to-dos for today and tomorrow go to {0}, here and in Etcode chats. You can turn this off in Etcode, under About you.|Wetter, Kalender und Aufgaben für heute und morgen gehen an {0}, hier und in Etcode-Chats. Das schaltest du in Etcode unter About you aus.|A mai és holnapi időjárás, naptár és teendők ide kerülnek: {0}, itt és az Etcode-beszélgetésekben is. Az Etcode-ban, az About you alatt kapcsolhatod ki.
+AI piše|The AI is writing|Die KI schreibt|Az AI ír
+Izaberi AI|Choose an AI|KI wählen|AI választása
+Dozvoli i sažmi|Allow and sum up|Erlauben und zusammenfassen|Engedélyezés és összefoglalás
+Sažmi mi sutra|Sum up tomorrow|Morgen zusammenfassen|Holnap összefoglalása
+Sažmi mi dan|Sum up my day|Tag zusammenfassen|A napom összefoglalása
+Poslednji navijen: {0}.|Last set: {0}.|Zuletzt gestellt: {0}.|Legutóbb beállítva: {0}.
+{0}, više|{0}, more|{0}, mehr|{0}, több
+{0}, manje|{0}, less|{0}, weniger|{0}, kevesebb
+Zatvori|Close|Schließen|Bezárás
+Alarm|Alarm|Wecker|Ébresztő
+Sati|Hours|Stunden|Óra
+Minuti|Minutes|Minuten|Perc
+Zvoni sutra.|Rings tomorrow.|Klingelt morgen.|Holnap szól.
+Zvoni danas.|Rings today.|Klingelt heute.|Ma szól.
+Navij alarm za {0}|Set alarm for {0}|Wecker auf {0} stellen|Ébresztő beállítása: {0}
+Svi alarmi|All alarms|Alle Wecker|Minden ébresztő
+Upiši naziv.|Enter a name.|Gib einen Namen ein.|Írj be egy nevet.
+Godina nije ispravna.|The year is not valid.|Das Jahr ist ungültig.|Az év hibás.
+Taj dan ne postoji u izabranom mesecu.|That day does not exist in the chosen month.|Diesen Tag gibt es im gewählten Monat nicht.|Ez a nap nem létezik a választott hónapban.
+Izmeni datum|Edit date|Termin bearbeiten|Dátum szerkesztése
+Novi datum|New date|Neuer Termin|Új dátum
+Obriši|Delete|Löschen|Törlés
+Na primer: Rođendan Ane|For example: Ana's birthday|Zum Beispiel: Geburtstag Ana|Például: Anna születésnapja
+Naziv datuma|Date name|Name des Termins|A dátum neve
+Svake godine|Every year|Jedes Jahr|Minden évben
+Jednom|Once|Einmal|Egyszer
+Mesec|Month|Monat|Hónap
+Godina rođenja ili početka|Year of birth or start|Geburts- oder Startjahr|Születési vagy kezdő év
+Godina|Year|Jahr|Év
+Ne mora|Optional|Optional|Nem kötelező
+Prva sledeća|Next one|Die nächste|A következő
+Podsetnik stiže dan ranije u 18:00 i tog dana u 9:00.|You get a reminder the day before at 18:00 and on the day at 9:00.|Du wirst am Vortag um 18:00 und am Tag selbst um 9:00 erinnert.|Előző nap 18:00-kor és aznap 9:00-kor kapsz emlékeztetőt.
+Sačuvaj|Save|Speichern|Mentés
+Kao aplikacija|Same as app|Wie die App|Mint az alkalmazás
+Izgled|Appearance|Aussehen|Megjelenés
+Tema|Theme|Design|Téma
+Boja naglaska|Accent color|Akzentfarbe|Kiemelőszín
+Pokretna pozadina za vreme|Animated weather background|Animierter Wetterhintergrund|Mozgó időjárásháttér
+Slika prati temu: dnevna uz svetlu, noćna uz tamnu. Isto važi za widgete i traku na zaključanom ekranu.|The photo follows the theme: day with light, night with dark. The same goes for widgets and the lock screen bar.|Das Foto folgt dem Design: Tag bei hell, Nacht bei dunkel. Das gilt auch für Widgets und die Leiste auf dem Sperrbildschirm.|A kép követi a témát: világosnál nappali, sötétnél éjszakai. Ez a widgetekre és a zárolási képernyő sávjára is érvényes.
+Izgled widgeta|Widget appearance|Aussehen der Widgets|Widgetek megjelenése
+Pozadina|Background|Hintergrund|Háttér
+Fotografija|Photo|Foto|Fénykép
+Boja|Color|Farbe|Szín
+Providnost|Transparency|Transparenz|Átlátszóság
+Puna|None|Keine|Nincs
+Blaga|Light|Leicht|Enyhe
+Jaka|Strong|Stark|Erős
+Bez pozadine|No background|Kein Hintergrund|Nincs háttér
+Tema widgeta|Widget theme|Widget-Design|Widget témája
+Tamna|Dark|Dunkel|Sötét
+Svetla|Light|Hell|Világos
+Widget ne može da meri osvetljenje, pa se menja po dobu dana.|A widget cannot measure light, so it changes by time of day.|Ein Widget kann kein Licht messen, daher wechselt es nach Tageszeit.|A widget nem tud fényt mérni, ezért napszak szerint vált.
+Boja naglaska widgeta|Widget accent color|Akzentfarbe der Widgets|Widget kiemelőszíne
+Uglovi|Corners|Ecken|Sarkok
+Oštri|Sharp|Eckig|Éles
+Blagi|Soft|Weich|Lágy
+Okrugli|Round|Rund|Kerek
+Dugmad na visokom widgetu Pregled, najviše tri|Buttons on a tall Pregled widget, up to three|Tasten im hohen Pregled-Widget, höchstens drei|Gombok a magas Pregled widgeten, legfeljebb három
+Dodavanje: zadrži prst na početnom ekranu, otvori Widgets i izaberi Pregled. Ima ih pet, od malog 2×1 do Vreme po danima. Za drugu veličinu zadrži prst na widgetu i povuci ivicu: sadržaj se prilagođava. Izgled važi za sve.|To add one: hold the home screen, open Widgets and choose Pregled. There are five, from the small 2×1 to the daily forecast. To resize, hold a widget and drag its edge: the content adapts. These settings apply to all of them.|Hinzufügen: Halte den Startbildschirm gedrückt, öffne Widgets und wähle Pregled. Es gibt fünf, vom kleinen 2×1 bis zur Tagesprognose. Für eine andere Größe halte das Widget gedrückt und ziehe am Rand: Der Inhalt passt sich an. Das Aussehen gilt für alle.|Hozzáadás: tartsd nyomva a kezdőképernyőt, nyisd meg a Widgets menüt, és válaszd a Pregled alkalmazást. Öt van, a kis 2×1-estől a napi előrejelzésig. Átméretezéshez tartsd nyomva a widgetet, és húzd a szélét: a tartalom igazodik. A megjelenés mindre érvényes.
+Prikaz widgeta|Widget preview|Widget-Vorschau|Widget előnézete
+Po dobu dana|Time of day|Tageszeit|Napszak szerint
+Svetla od izlaska do zalaska sunca, pa tamna.|Light from sunrise to sunset, then dark.|Hell von Sonnenaufgang bis Sonnenuntergang, dann dunkel.|Napkeltétől napnyugtáig világos, utána sötét.
+Po osvetljenju|Room brightness|Umgebungslicht|Fényerő szerint
+Tamna u mračnoj prostoriji, svetla napolju i pod jakim svetlom. Meri senzor telefona dok je aplikacija otvorena.|Dark in a dim room, light outside and in bright light. The phone's sensor measures it while the app is open.|Dunkel im dunklen Raum, hell draußen und bei starkem Licht. Der Sensor des Telefons misst, solange die App offen ist.|Sötét szobában sötét, kint és erős fényben világos. A telefon érzékelője méri, amíg az alkalmazás nyitva van.
+Kao telefon|Same as phone|Wie das Telefon|Mint a telefon
+Prati tamni režim telefona.|Follows the phone's dark mode.|Folgt dem Dunkelmodus des Telefons.|A telefon sötét módját követi.
+Uvek tamna.|Always dark.|Immer dunkel.|Mindig sötét.
+Uvek svetla.|Always light.|Immer hell.|Mindig világos.
+Limeta|Lime|Limette|Lime
+Narandžasta|Orange|Orange|Narancs
+Plava|Blue|Blau|Kék
+Roze|Pink|Rosa|Rózsaszín
+Zelena|Green|Grün|Zöld
+Ljubičasta|Purple|Lila|Lila
+Nema mesta sa tim imenom.|No place with that name.|Kein Ort mit diesem Namen.|Nincs ilyen nevű hely.
+Pretraga nije uspela. Proveri internet.|The search failed. Check your internet connection.|Die Suche ist fehlgeschlagen. Prüfe deine Internetverbindung.|A keresés nem sikerült. Ellenőrizd az internetet.
+Gradovi|Cities|Städte|Városok
+Upiši grad|Enter a city|Stadt eingeben|Írj be egy várost
+Pretraga grada|City search|Stadtsuche|Városkeresés
+Glavno mesto|Main place|Hauptort|Fő hely
+Glavno|Main|Haupt|Fő
+Pregled, widgeti i obaveštenja prate glavno mesto.|The brief, widgets and notifications follow the main place.|Überblick, Widgets und Benachrichtigungen folgen dem Hauptort.|Az áttekintés, a widgetek és az értesítések a fő helyet követik.
+Sledeća obaveza|Next plan|Nächster Termin|Következő program
+Predlog alarma uveče|Alarm suggestion in the evening|Weckervorschlag am Abend|Esti ébresztőjavaslat
+Promene vremena|Weather changes|Wetteränderungen|Időjárás-változások
+Večernji rezime dana|Evening recap|Tagesrückblick am Abend|Esti összegzés
+Obaveze za dan|To-dos for the day|Aufgaben des Tages|A nap teendői
+Narednih dana|Coming days|Nächste Tage|A következő napok
+Važni datumi|Important dates|Wichtige Termine|Fontos dátumok
+Podešavanja|Settings|Einstellungen|Beállítások
+Gotovo|Done|Fertig|Kész
+Jezik|Language|Sprache|Nyelv
+Etcode je na engleskom, a imena widgeta u spisku telefona ostaju na srpskom.|Etcode is in English, and widget names in the phone's list stay in Serbian.|Etcode ist auf Englisch, und die Widget-Namen in der Liste des Telefons bleiben serbisch.|Az Etcode angol nyelvű, a widgetek neve a telefon listájában szerb marad.
+Kako da te oslovljavam|What should I call you|Wie soll ich dich nennen|Hogy szólítsalak
+Ime|Name|Name|Név
+Mesto za prognozu: {0}|Forecast for: {0}|Prognose für: {0}|Előrejelzés helye: {0}
+Lokacija nije dozvoljena. Upiši grad ručno.|Location is not allowed. Enter a city.|Der Standort ist nicht erlaubt. Gib eine Stadt ein.|A helymeghatározás nincs engedélyezve. Írj be egy várost.
+Lokacija nije pronađena. Uključi GPS ili upiši grad.|Location not found. Turn on GPS or enter a city.|Standort nicht gefunden. Schalte GPS ein oder gib eine Stadt ein.|A hely nem található. Kapcsold be a GPS-t, vagy írj be egy várost.
+Lociraj me|Locate me|Mich orten|Itt vagyok
+Obaveštenja|Notifications|Benachrichtigungen|Értesítések
+Dozvoli obaveštenja za Pregled u podešavanjima telefona.|Allow notifications for Pregled in the phone settings.|Erlaube Benachrichtigungen für Pregled in den Telefoneinstellungen.|Engedélyezd a Pregled értesítéseit a telefon beállításaiban.
+Obaveštenja nisu uključena. Pokušaj ponovo.|Notifications were not turned on. Try again.|Benachrichtigungen wurden nicht eingeschaltet. Versuch es noch einmal.|Az értesítések nem kapcsolódtak be. Próbáld újra.
+{0}, ranije|{0}, earlier|{0}, früher|{0}, korábban
+{0}, kasnije|{0}, later|{0}, später|{0}, később
+Traka nije uključena. Pokušaj ponovo.|The bar was not turned on. Try again.|Die Leiste wurde nicht eingeschaltet. Versuch es noch einmal.|A sáv nem kapcsolódott be. Próbáld újra.
+Vreme i sledeća obaveza na dnu zaključanog ekrana, uz dugmad za obaveze i AI. Ako je skloniš prstom, vraća se u sledećem delu dana.|Weather and your next plan at the bottom of the lock screen, with buttons for to-dos and AI. If you swipe it away, it comes back in the next part of the day.|Wetter und nächster Termin unten auf dem Sperrbildschirm, mit Tasten für Aufgaben und KI. Wischst du sie weg, kommt sie im nächsten Tagesabschnitt zurück.|Időjárás és a következő program a zárolási képernyő alján, gombokkal a teendőkhöz és az AI-hoz. Ha elhúzod, a következő napszakban visszatér.
+Da bi bila u Now Bar-u, Samsung traži One UI 8 ili noviji i jedno podešavanje: u podešavanjima telefona otvori Developer options i uključi „Live notifications for all apps“. Bez toga je običan red među obaveštenjima.|To show it in the Now Bar, Samsung needs One UI 8 or newer and one setting: in the phone settings, open Developer options and turn on “Live notifications for all apps”. Without it, this is a normal notification.|Für die Now Bar braucht Samsung One UI 8 oder neuer und eine Einstellung: Öffne in den Telefoneinstellungen Developer options und schalte „Live notifications for all apps“ ein. Sonst ist es eine normale Benachrichtigung.|A Now Barhoz a Samsung One UI 8 vagy újabb kell, és egy beállítás: a telefon beállításaiban nyisd meg a Developer options menüt, és kapcsold be a „Live notifications for all apps” lehetőséget. Enélkül sima értesítés lesz.
+Dozvoli obaveštenja uživo|Allow live notifications|Live-Benachrichtigungen erlauben|Élő értesítések engedélyezése
+Kalendar|Calendar|Kalender|Naptár
+Povezan|Connected|Verbunden|Csatlakoztatva
+Poveži|Connect|Verbinden|Csatlakoztatás
+Kalendar radi u instaliranoj aplikaciji, ne u Expo Go.|The calendar works in the installed app, not in Expo Go.|Der Kalender funktioniert in der installierten App, nicht in Expo Go.|A naptár a telepített alkalmazásban működik, az Expo Go-ban nem.
+Šta pregled prikazuje|What the brief shows|Was der Überblick zeigt|Mit mutat az áttekintés
+Kartica se pojavi samo kada ima šta da kaže.|A card appears only when it has something to say.|Eine Karte erscheint nur, wenn sie etwas zu sagen hat.|Egy kártya csak akkor jelenik meg, ha van mondanivalója.
+Alarm pre prve obaveze|Alarm before the first plan|Wecker vor dem ersten Termin|Ébresztő az első program előtt
+Kraće|Shorter|Kürzer|Rövidebb
+Duže|Longer|Länger|Hosszabb
+Asistent|Assistant|Assistent|Asszisztens
+Komande rade i bez ovoga. Ako na računaru imaš Ollamu, upiši njegovu adresu, pa asistent odgovara i na druga pitanja dok ste na istoj mreži.|Commands work without this. If your computer runs Ollama, enter its address and the assistant can answer other questions while you are on the same network.|Befehle funktionieren auch ohne das. Läuft auf deinem Computer Ollama, gib seine Adresse ein. Dann beantwortet der Assistent im selben Netz auch andere Fragen.|A parancsok enélkül is működnek. Ha a számítógépeden fut az Ollama, írd be a címét, és az asszisztens ugyanazon a hálózaton más kérdésekre is válaszol.
+npr. 192.168.1.5|e.g. 192.168.1.5|z. B. 192.168.1.5|pl. 192.168.1.5
+Adresa računara sa Ollamom|Address of the computer with Ollama|Adresse des Computers mit Ollama|Az Ollamát futtató gép címe
+Rezervna kopija|Backup|Sicherung|Biztonsági mentés
+Fajl sa obavezama, datumima, spiskom, podešavanjima i razgovorima. Sačuvaj ga van telefona, na primer na Google Drive. Nije šifrovan. AI ključevi i GitHub token nisu u njemu, pa ih posle vraćanja upisuješ ponovo.|A file with your to-dos, dates, shopping list, settings and chats. Save it off the phone, for example to Google Drive. It is not encrypted. AI keys and the GitHub token are not in it, so you enter them again after restoring.|Eine Datei mit Aufgaben, Terminen, Einkaufsliste, Einstellungen und Chats. Speichere sie außerhalb des Telefons, zum Beispiel in Google Drive. Sie ist nicht verschlüsselt. KI-Schlüssel und GitHub-Token fehlen darin, du gibst sie nach dem Wiederherstellen neu ein.|Egy fájl a teendőkkel, dátumokkal, bevásárlólistával, beállításokkal és beszélgetésekkel. Mentsd a telefonon kívülre, például a Google Drive-ra. Nincs titkosítva. Az AI-kulcsok és a GitHub-token nincs benne, ezeket visszaállítás után újra be kell írni.
+Kopija od {0}: {1} i {2}. Zameniće sadašnje obaveze, datume, spisak i podešavanja. Etcode razgovori ostaju i dopunjuju se.|Backup from {0}: {1} and {2}. It replaces your current to-dos, dates, list and settings. Etcode chats stay and are added to.|Sicherung vom {0}: {1} und {2}. Sie ersetzt deine Aufgaben, Termine, Liste und Einstellungen. Etcode-Chats bleiben und werden ergänzt.|Mentés ({0}): {1} és {2}. Lecseréli a mostani teendőket, dátumokat, listát és beállításokat. Az Etcode-beszélgetések megmaradnak és kiegészülnek.
+Vraćanje nije uspelo. Pokušaj ponovo.|Restoring failed. Try again.|Das Wiederherstellen ist fehlgeschlagen. Versuch es noch einmal.|A visszaállítás nem sikerült. Próbáld újra.
+Vrati ovu kopiju|Restore this backup|Diese Sicherung wiederherstellen|Mentés visszaállítása
+Odustani|Cancel|Abbrechen|Mégse
+Kopija je sačuvana.|Backup saved.|Sicherung gespeichert.|A mentés elkészült.
+Kopija nije sačuvana. Izaberi drugo mesto.|The backup was not saved. Choose another place.|Die Sicherung wurde nicht gespeichert. Wähle einen anderen Ort.|A mentés nem sikerült. Válassz másik helyet.
+Sačuvaj kopiju|Save backup|Sicherung speichern|Mentés készítése
+Taj fajl nije kopija Pregleda.|That file is not a Pregled backup.|Diese Datei ist keine Pregled-Sicherung.|Ez a fájl nem Pregled-mentés.
+Fajl nije otvoren. Pokušaj ponovo.|The file could not be opened. Try again.|Die Datei ließ sich nicht öffnen. Versuch es noch einmal.|A fájlt nem sikerült megnyitni. Próbáld újra.
+Vrati iz kopije|Restore backup|Wiederherstellen|Visszaállítás
+Izvor vesti|News source|Nachrichtenquelle|Hírforrás
+Izmeni obavezu|Edit to-do|Aufgabe bearbeiten|Teendő szerkesztése
+Naziv|Name|Name|Név
+Naziv obaveze|To-do name|Name der Aufgabe|A teendő neve
+Sat ranije|One hour earlier|Eine Stunde früher|Egy órával korábban
+Pet minuta ranije|Five minutes earlier|Fünf Minuten früher|Öt perccel korábban
+Pet minuta kasnije|Five minutes later|Fünf Minuten später|Öt perccel később
+Sat kasnije|One hour later|Eine Stunde später|Egy órával később
+Bez vremena|No time|Ohne Uhrzeit|Időpont nélkül
+Dodaj vreme|Add time|Uhrzeit hinzufügen|Időpont hozzáadása
+Ponavljanje|Repeat|Wiederholung|Ismétlés
+Izmena važi za sva ponavljanja.|The change applies to every repeat.|Die Änderung gilt für alle Wiederholungen.|A módosítás minden ismétlésre érvényes.
+Izaberi dane ako se obaveza ponavlja svake nedelje.|Choose days if this repeats every week.|Wähle Tage, wenn sich das jede Woche wiederholt.|Válassz napokat, ha ez hetente ismétlődik.
+Nova obaveza|New to-do|Neue Aufgabe|Új teendő
+Dodaj: sutra u 18h trening|Add: training tomorrow 18:00|Neu: morgen um 18 Uhr Training|Új: holnap 18:00 edzés
+Glasovna komanda|Voice command|Sprachbefehl|Hangparancs
+Dodaj|Add|Hinzufügen|Hozzáadás
+Ceo dan|All day|Ganztags|Egész nap
+Otvara izmenu|Opens editing|Öffnet die Bearbeitung|Megnyitja a szerkesztést
+Obriši: {0}|Delete: {0}|Löschen: {0}|Törlés: {0}
+Dozvoli mikrofon za Pregled u podešavanjima telefona.|Allow the microphone for Pregled in the phone settings.|Erlaube Pregled das Mikrofon in den Telefoneinstellungen.|Engedélyezd a mikrofont a Pregled számára a telefon beállításaiban.
+Ništa nisam čuo. Pokušaj ponovo.|I did not hear anything. Try again.|Ich habe nichts gehört. Versuch es noch einmal.|Nem hallottam semmit. Próbáld újra.
+Za prepoznavanje govora treba internet.|Speech recognition needs the internet.|Die Spracherkennung braucht Internet.|A beszédfelismeréshez internet kell.
+Ovaj telefon ne prepoznaje srpski govor. Upiši komandu.|This phone does not recognize English speech. Type the command.|Dieses Telefon erkennt kein Deutsch. Tippe den Befehl.|Ez a telefon nem ismeri fel a magyar beszédet. Írd be a parancsot.
+Prepoznavanje govora nije uključeno na telefonu. Upiši komandu.|Speech recognition is off on this phone. Type the command.|Die Spracherkennung ist auf diesem Telefon aus. Tippe den Befehl.|A beszédfelismerés ki van kapcsolva. Írd be a parancsot.
+Prepoznavanje govora nije uspelo. Upiši komandu.|Speech recognition failed. Type the command.|Die Spracherkennung ist fehlgeschlagen. Tippe den Befehl.|A beszédfelismerés nem sikerült. Írd be a parancsot.
+Pregledi i podsetnici|Briefs and reminders|Überblicke und Erinnerungen|Áttekintések és emlékeztetők
+Tvoj pregled je spreman.|Your brief is ready.|Dein Überblick ist fertig.|Elkészült az áttekintésed.
+Zakazano za {0}.|Planned for {0}.|Geplant für {0}.|Időpont: {0}.
+Sutra: {0}|Tomorrow: {0}|Morgen: {0}|Holnap: {0}
+Danas: {0}|Today: {0}|Heute: {0}|Ma: {0}
+Još imaš vremena da se spremiš.|You still have time to prepare.|Du hast noch Zeit, dich vorzubereiten.|Még van időd felkészülni.
+Ne zaboravi da se javiš.|Do not forget to get in touch.|Vergiss nicht, dich zu melden.|Ne felejts el jelentkezni.
+Stigao je dan koji čekaš.|The day you were waiting for is here.|Der Tag, auf den du wartest, ist da.|Eljött a nap, amire vártál.
+Poveži kalendar telefona|Connect the phone calendar|Telefonkalender verbinden|Telefon naptárának csatlakoztatása
+Slobodan dan.|Free day.|Freier Tag.|Szabad nap.
+Kasnije|Later|Später|Később
+Probudi me sutra u 7|Wake me up tomorrow at 7|Weck mich morgen um 7|Ébressz holnap 7 órakor
+Kakvo je vreme sutra|What is the weather tomorrow|Wie wird das Wetter morgen|Milyen idő lesz holnap
+Dodaj sutra u 18h trening|Add training tomorrow at 18:00|Notiere morgen um 18 Uhr Training|Írd fel holnap 18 órakor edzés
+Šta imam danas|What do I have today|Was habe ich heute|Mi a programom ma
+Otvori YouTube|Open YouTube|Öffne YouTube|Nyisd meg a YouTube-ot
+Nije uspelo. Pokušaj ponovo.|That did not work. Try again.|Das hat nicht geklappt. Versuch es noch einmal.|Nem sikerült. Próbáld újra.
+Prestani da slušaš|Stop listening|Nicht mehr zuhören|Hallgatás leállítása
+Govori|Speak|Sprechen|Beszélj
+Slušam|Listening|Ich höre zu|Hallgatlak
+Dodirni i reci šta ti treba|Tap and say what you need|Tippe und sag, was du brauchst|Koppints, és mondd, mire van szükséged
+Ili upiši komandu|Or type a command|Oder tippe einen Befehl|Vagy írj be egy parancsot
+Komanda|Command|Befehl|Parancs
+Pošalji|Send|Senden|Küldés
+Obriši razgovor|Clear chat|Chat löschen|Beszélgetés törlése
+Probaj na primer|Try for example|Probier zum Beispiel|Próbáld ki például
+Navij|Set|Stellen|Beállítás
+Prebaci na sutra|Move to tomorrow|Auf morgen verschieben|Áthelyezés holnapra
+Sve obaveze|All to-dos|Alle Aufgaben|Minden teendő
+Još ništa nije upisano.|Nothing here yet.|Noch nichts eingetragen.|Még nincs semmi.
+Svi datumi|All dates|Alle Termine|Minden dátum
+Sve vesti|All news|Alle Nachrichten|Minden hír
+Vesti nisu učitane. Povuci nadole da pokušaš ponovo.|The news did not load. Pull down to try again.|Die Nachrichten wurden nicht geladen. Zieh nach unten, um es erneut zu versuchen.|A hírek nem töltődtek be. Húzd le az újrapróbáláshoz.
+Učitavam vesti.|Loading the news.|Nachrichten werden geladen.|Hírek betöltése.
+Tvoj dan|Your day|Dein Tag|A napod
+Sutra te čeka|Your tomorrow|Das erwartet dich morgen|Ez vár holnap
+Cela prognoza|Full forecast|Ganze Prognose|Teljes előrejelzés
+Prognoza nije učitana.|The forecast did not load.|Die Prognose wurde nicht geladen.|Az előrejelzés nem töltődött be.
+Učitavam prognozu.|Loading the forecast.|Prognose wird geladen.|Előrejelzés betöltése.
+Ovo je proba sa izmišljenim podacima.|This is a demo with made-up data.|Das ist eine Demo mit erfundenen Daten.|Ez egy próba kitalált adatokkal.
+Nema veze, prognoza je od {0}.|No connection, the forecast is from {0}.|Keine Verbindung, die Prognose ist von {0}.|Nincs kapcsolat, az előrejelzés ekkori: {0}.
+Proveri internet.|Check your internet connection.|Prüfe deine Internetverbindung.|Ellenőrizd az internetet.
+Pokušaj ponovo|Try again|Erneut versuchen|Próbáld újra
+Nova stavka|New item|Neuer Eintrag|Új tétel
+Dodaj: mleko, hleb i jaja|Add: milk, bread and eggs|Neu: Milch, Brot und Eier|Új: tej, kenyér és tojás
+Sve je kupljeno.|Everything is bought.|Alles gekauft.|Minden megvan.
+Spisak je prazan.|The list is empty.|Die Liste ist leer.|A lista üres.
+Pošalji spisak|Share list|Liste senden|Lista küldése
+Obriši kupljeno|Delete bought items|Gekauftes löschen|Megvettek törlése
+Dodaj: rođendan Ane 12. marta|Add: Ana's birthday March 12|Neu: Geburtstag Ana 12. März|Új: Anna születésnapja március 12.
+Dodaj rođendan, godišnjicu ili dan koji čekaš, na primer „odbrojavaj do 15. jula more".|Add a birthday, an anniversary or a day you look forward to, for example “countdown to July 15 seaside”.|Füge einen Geburtstag, einen Jahrestag oder einen Tag hinzu, auf den du dich freust, zum Beispiel „Countdown bis 15. Juli Meer“.|Adj hozzá születésnapot, évfordulót vagy egy várt napot, például „visszaszámlálás július 15. tenger”.
+Uredi gradove|Edit cities|Städte bearbeiten|Városok szerkesztése
+Prognoza nije učitana. Proveri internet.|The forecast did not load. Check your internet connection.|Die Prognose wurde nicht geladen. Prüfe deine Internetverbindung.|Az előrejelzés nem töltődött be. Ellenőrizd az internetet.
+Prognoza je zastarela.|The forecast is out of date.|Die Prognose ist veraltet.|Az előrejelzés elavult.
+Vetar|Wind|Wind|Szél
+Vlažnost|Humidity|Feuchte|Pára
+Kvalitet vazduha|Air quality|Luftqualität|Levegőminőség
+Evropski indeks {0}|European index {0}|Europäischer Index {0}|Európai index: {0}
+Evropski indeks {0}, u podne|European index {0}, at noon|Europäischer Index {0}, mittags|Európai index: {0}, délben
+UV zračenje|UV index|UV-Strahlung|UV-sugárzás
+Najviše {0} tokom dana|Up to {0} during the day|Bis zu {0} am Tag|Napközben legfeljebb {0}
+Polen|Pollen|Pollen|Pollen
+Do {0} zrna po m³|Up to {0} grains per m³|Bis zu {0} Pollen pro m³|Legfeljebb {0} szem/m³
+{0}, {1}, najviše {2} stepeni|{0}, {1}, high of {2} degrees|{0}, {1}, höchstens {2} Grad|{0}, {1}, legfeljebb {2} fok
+Narednih sati|Next hours|Nächste Stunden|A következő órák
+Po satima|By hour|Stündlich|Óránként
+Za danas|For today|Für heute|Mára
+Za taj dan|For that day|Für diesen Tag|Aznapra
+Izlazak sunca je u {0}, a zalazak u {1}.|Sunrise is at {0} and sunset at {1}.|Sonnenaufgang ist um {0}, Sonnenuntergang um {1}.|Napkelte: {0}, napnyugta: {1}.
+Vazduh i sunce|Air and sun|Luft und Sonne|Levegő és nap
+Podsetnik je zakazan za {0}.|The reminder is set for {0}.|Die Erinnerung ist für {0} gestellt.|Az emlékeztető ideje: {0}.
+Podseti me u {0}: {1}|Remind me at {0}: {1}|Erinnere mich um {0}: {1}|Emlékeztess {0}: {1}
+Ceo dan u jednom pogledu|Your whole day at a glance|Dein ganzer Tag auf einen Blick|Az egész napod egy pillantásra
+Vreme, obaveze i vesti, ujutru, popodne i uveče. Telefon će te pitati za lokaciju, kalendar i obaveštenja.|Weather, to-dos and news in the morning, afternoon and evening. The phone will ask for your location, calendar and notifications.|Wetter, Aufgaben und Nachrichten am Morgen, Nachmittag und Abend. Das Telefon fragt nach Standort, Kalender und Benachrichtigungen.|Időjárás, teendők és hírek reggel, délután és este. A telefon engedélyt kér a helyhez, a naptárhoz és az értesítésekhez.
+Pripremam pregled|Preparing your brief|Überblick wird vorbereitet|Áttekintés előkészítése
+Kreni|Start|Los|Kezdés
+Oblačno|Cloudy|Bewölkt|Felhős
+`;
+/** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
+export const COUNTS: Record<string, [string, string][]> = {
+  obaveza: [['to-do', 'to-dos'], ['Aufgabe', 'Aufgaben'], ['teendő', 'teendő']], stavka: [['item', 'items'], ['Eintrag', 'Einträge'], ['tétel', 'tétel']], dan: [['day', 'days'], ['Tag', 'Tagen'], ['nap', 'nap']],
+  godinu: [['', ''], ['', ''], ['', '']], godina: [['year', 'years'], ['Jahr', 'Jahre'], ['év', 'év']], događaj: [['event', 'events'], ['Termin', 'Termine'], ['esemény', 'esemény']], razgovor: [['chat', 'chats'], ['Chat', 'Chats'], ['beszélgetés', 'beszélgetés']],
+};
