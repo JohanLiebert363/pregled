@@ -26,9 +26,10 @@ def tap(rx, **k):
 print(sh('install', '-r', 'android/app/build/outputs/apk/release/app-release.apk').decode())
 for p in ['ACCESS_COARSE_LOCATION', 'READ_CALENDAR', 'WRITE_CALENDAR', 'POST_NOTIFICATIONS', 'RECORD_AUDIO']: shell(f'pm grant {PKG} android.permission.{p}')
 shell('cmd alarm set-timezone Europe/Belgrade')
+shell('settings put global hide_error_dialogs 1')  # početni ekran emulatora ume da zapne pa mu prozor prekrije aplikaciju
 open('proba/mreza.txt', 'w').write(shell('ping -c 2 api.open-meteo.com 2>&1; ping -c 2 n1info.rs 2>&1; dumpsys connectivity | grep -i validated | head -5'))
 shell('logcat -c'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12)
-shot('1_dobrodoslica'); started = tap('^Kreni$'); time.sleep(25); shot('2_pregled')
+tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); time.sleep(25); shot('2_pregled')
 shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
 tap('Pokušaj ponovo$', tries=1); time.sleep(8); shot('3a_posle_ponovo')
 for i, t in enumerate(['Vreme', 'Etcode', 'Obaveze', 'Vesti']): tap(f'^{t}$', last=True); time.sleep(3); shot(f'{4 + i}_{t.lower()}')
@@ -48,12 +49,12 @@ def picker():
 for k, name in enumerate(['Vreme sada', 'Vreme po satima', 'Vreme po danima', 'Pregled']):
     if not picker(): shot(f'x_meni_{k}'); continue
     if tap('^Search', tries=3): shell('input text Pregled'); time.sleep(3)
-    tap('^Pregled$', tries=3, last=True); time.sleep(3)
+    tap('^Pregled$', tries=3); time.sleep(3)  # poslednji je polje za pretragu
     if k == 0: shot('8_birac')
     # naziv widgeta stoji ispod sličice; "Pregled" je i ime aplikacije i ime widgeta, pa uzimamo poslednji
     for _ in range(6):
-        hit = [n for n in nodes() if (n.get('text') or '') == name or (n.get('content-desc') or '').startswith(name)]
-        if len(hit) > (2 if name == 'Pregled' else 0): break
+        hit = [n for n in nodes() if 'EditText' not in (n.get('class') or '') and (n.get('text') or '') == name or (n.get('content-desc') or '').startswith(name)]
+        if len(hit) > (1 if name == 'Pregled' else 0): break
         shell('input swipe 540 1300 540 800 500'); time.sleep(1)
     if not hit: shot(f'x_naziv_{k}'); continue
     x, y = mid(hit[-1]); shell(f'input tap {x} {y}'); time.sleep(2)

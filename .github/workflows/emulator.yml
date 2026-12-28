@@ -19,6 +19,7 @@ jobs:
       - run: npm ci
       - run: npx expo prebuild -p android --no-install
       - working-directory: android
+        env: { EXPO_PUBLIC_PROBA: '1' }
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
       - name: Oslobodi disk za emulator
         run: |

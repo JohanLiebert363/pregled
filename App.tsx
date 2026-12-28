@@ -76,6 +76,8 @@ function Home() {
     const [w, n, e] = await Promise.allSettled([fetchWeather(settings.place), fetchNews(settings.source), fetchEvents(false)]);
     if (id !== run.current) return;
     if (w.status === 'fulfilled') setWx({ id: placeId, at: Date.now(), v: w.value });
+    // Open-Meteo odbija GitHub-ove servere (429), pa proba na emulatoru tada koristi izmišljenu prognozu.
+    else if (process.env.EXPO_PUBLIC_PROBA) setWx({ id: placeId, at: Date.now(), v: demoWeather() });
     if (n.status === 'fulfilled') setNw({ id: settings.source, at: Date.now(), v: n.value });
     if (e.status === 'fulfilled') setEvents(e.value);
     for (const r of [w, n]) if (r.status === 'rejected') console.warn('Nije učitano:', String(r.reason?.message ?? r.reason));
