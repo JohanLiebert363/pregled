@@ -2,7 +2,7 @@
   "expo": {
     "name": "Pregled",
     "slug": "pregled",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -18,9 +18,10 @@
         "ACCESS_COARSE_LOCATION",
         "READ_CALENDAR",
         "WRITE_CALENDAR",
-        "POST_NOTIFICATIONS"
+        "POST_NOTIFICATIONS",
+        "com.android.alarm.permission.SET_ALARM"
       ],
-      "versionCode": 3
+      "versionCode": 4
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -132,7 +133,26 @@
         }
       ],
       "expo-background-task",
-      "./plugins/withWidgetRefresh"
+      "./plugins/withWidgetRefresh",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Pregled sluša komandu kada dodirneš mikrofon.",
+          "speechRecognitionPermission": "Pregled pretvara govor u komandu.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.tts"
+          ]
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
     ],
     "scheme": "pregled",
     "platforms": [

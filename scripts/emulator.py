@@ -23,12 +23,15 @@ def tap(rx, **k):
     x, y = mid(n); shell(f'input tap {x} {y}'); time.sleep(2); return True
 
 print(sh('install', '-r', 'android/app/build/outputs/apk/release/app-release.apk').decode())
-for p in ['ACCESS_COARSE_LOCATION', 'READ_CALENDAR', 'WRITE_CALENDAR', 'POST_NOTIFICATIONS']: shell(f'pm grant {PKG} android.permission.{p}')
+for p in ['ACCESS_COARSE_LOCATION', 'READ_CALENDAR', 'WRITE_CALENDAR', 'POST_NOTIFICATIONS', 'RECORD_AUDIO']: shell(f'pm grant {PKG} android.permission.{p}')
 shell('logcat -c'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12)
 shot('1_dobrodoslica'); started = tap('^Kreni$'); time.sleep(25); shot('2_pregled')
 shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
-for i, t in enumerate(['Vreme', 'Obaveze', 'Vesti']): tap(f'^{t}$', last=True); time.sleep(3); shot(f'{4 + i}_{t.lower()}')
+for i, t in enumerate(['Vreme', 'Asistent', 'Obaveze', 'Vesti']): tap(f'^{t}$', last=True); time.sleep(3); shot(f'{4 + i}_{t.lower()}')
 shell(f"am start -a android.intent.action.VIEW -d pregled://vreme {PKG}"); time.sleep(3); shot('7_link_sa_widgeta')
+tap('^Asistent$', last=True); tap('^Kakvo je vreme sutra$'); time.sleep(2); tap('^Komanda$|^Ili upi'); shell('input text navij%salarm%su%s7'); tap('^Po.alji$'); time.sleep(6); shot('7a_posle_alarma')
+open('proba/alarmi.txt', 'w').write(shell('dumpsys alarm | grep -i -B2 -A8 deskclock'))
+shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(4); shot('7b_asistent')
 
 added = 0
 for k, name in enumerate(['Vreme sada', 'Vreme po satima', 'Vreme po danima', 'Pregled']):

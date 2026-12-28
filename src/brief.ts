@@ -140,17 +140,18 @@ export function inTime(ms: number): string {
 }
 
 /** Kartice pregleda. Kartica postoji samo kada ima šta da kaže, a redosled zavisi od doba dana. */
-export type CardId = 'sledece' | 'vreme' | 'rezime' | 'obaveze' | 'nedelja' | 'vesti';
+export type CardId = 'alarm' | 'sledece' | 'vreme' | 'rezime' | 'obaveze' | 'nedelja' | 'vesti';
 export type Card =
   | { id: 'sledece'; row: Row; title: string; text: string }
   | { id: 'padavine' | 'promena'; icon: IconKey; title: string; text: string }
+  | { id: 'alarm'; at: number; title: string; text: string }
   | { id: 'rezime'; title: string; text: string; left: Task[] }
   | { id: 'obaveze'; title: string; rows: Row[] }
   | { id: 'nedelja'; rows: (Row & { day: string })[] }
   | { id: 'vesti' };
 export type Shown = Record<CardId, boolean>;
 
-export function feed(slot: Slot, now: Date, w: Weather | null, events: CalEvent[], tasks: Task[], on: Shown): Card[] {
+export function feed(slot: Slot, now: Date, w: Weather | null, events: CalEvent[], tasks: Task[], on: Shown, alarm: { lead: number; last: number | null } = { lead: 90, last: null }): Card[] {
   const t = now.getTime(), today = dayKey(now), target = targetDate(slot, now), key = dayKey(target), isToday = key === today;
   const out: Partial<Record<Card['id'], Card>> = {};
   const todayRows = agenda(events, tasks, today, true);
@@ -182,6 +183,13 @@ export function feed(slot: Slot, now: Date, w: Weather | null, events: CalEvent[
       left.length ? `Ostalo: ${left.map(x => x.title).slice(0, 3).join(', ')}${left.length > 3 ? ` i još ${left.length - 3}` : ''}.` : ''].filter(Boolean).join(' ') };
   }
 
+  if (on.alarm && slot === 'vece') { // predlog alarma pred prvu jutarnju obavezu
+    const first = agenda(events, tasks, key, isToday).find(r => r.time && !r.task?.done && r.at > t), at = first ? first.at - alarm.lead * 60e3 : 0;
+    const set = alarm.last !== null && alarm.last > t && first && alarm.last <= first.at;
+    if (first && !set && new Date(first.at).getHours() < 12 && at > t && at - t < 24 * 3600e3)
+      out.alarm = { id: 'alarm', at, title: `Alarm za ${hhmm(at)}?`, text: `Prva obaveza je ${first.title} u ${first.time}.` };
+  }
+
   if (on.obaveze) out.obaveze = { id: 'obaveze', title: isToday ? 'Danas' : 'Sutra', rows: agenda(events, tasks, key, isToday) };
 
   if (on.nedelja && slot !== 'dan') {
@@ -194,7 +202,7 @@ export function feed(slot: Slot, now: Date, w: Weather | null, events: CalEvent[
   const order: Record<Slot, Card['id'][]> = {
     jutro: ['sledece', 'promena', 'obaveze', 'nedelja', 'vesti'],
     dan: ['sledece', 'obaveze', 'promena', 'vesti'],
-    vece: ['sledece', 'padavine', 'rezime', 'obaveze', 'promena', 'nedelja', 'vesti'],
+    vece: ['sledece', 'alarm', 'padavine', 'rezime', 'obaveze', 'promena', 'nedelja', 'vesti'],
   };
   return order[slot].flatMap(id => out[id] ?? []);
 }

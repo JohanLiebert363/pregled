@@ -35,7 +35,7 @@ test('delovi dana i množina', () => {
   assert.equal(targetDate('vece', new Date(2026, 11, 29, 1)).getDate(), 29);
   assert.deepEqual([1, 2, 5, 11, 12, 21, 22].map(n => plural(n, 'a', 'b', 'c')), ['1 a', '2 b', '5 c', '11 c', '12 c', '21 a', '22 b']);
 });
-const all = { sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, vesti: true };
+const all = { alarm: true, sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, vesti: true };
 const wx = (hiToday: number, hiNext: number): Weather => ({ fetched: 0, days: [{ ...day(h => (h >= 20 ? 61 : 2)), max: hiToday }, { ...day(() => 2), key: '2026-12-29', max: hiNext }] });
 test('večernji pregled: sledeće, kiša večeras, rezime, sutra', () => {
   const ev = [{ id: '1', title: 'Trening', start: atTime(K, '18:00'), end: atTime(K, '19:00'), allDay: false }, { id: '2', title: 'Voz', start: atTime('2026-12-31', '08:00'), end: atTime('2026-12-31', '09:00'), allDay: false }];

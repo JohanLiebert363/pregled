@@ -27,6 +27,7 @@ Svaka promena na grani `main` (i na granama `claude/`) pokreće build na GitHub-
 - `src/notify.ts`: obaveštenja
 - `src/PregledWidget.tsx`: izgled widgeta, `src/widgetData.ts`: šta na njemu piše
 - `src/background.native.ts`: osvežavanje u pozadini
+- `src/assistant.ts`: komande asistenta i razumevanje vremena za alarm, `src/phone.ts`: alarm, glas i Ollama, `src/listen.ts`: mikrofon
 - `src/theme.ts`: boje i fontovi
 
 Prognozu daje Open-Meteo. Besplatan pristup je za nekomercijalnu upotrebu, pa za prodaju aplikacije treba njihov plaćeni plan.

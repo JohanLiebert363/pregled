@@ -11,7 +11,7 @@ const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'V
 type Props = TaskActions & {
   name: string; place: string; slot: Slot; pick: (s: Slot) => void; now: Date; isToday: boolean; day?: Day; rows: Row[]; cards: Feed[];
   news: News[] | null; newsFailed: boolean; weatherFailed: boolean; stale?: number; reload: () => void; openNews: (n: News) => void;
-  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; go: (t: 'vreme' | 'obaveze' | 'vesti') => void; connect?: () => void; demo: boolean;
+  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti') => void; connect?: () => void; demo: boolean;
 };
 
 export function Brief(p: Props) {
@@ -30,6 +30,9 @@ export function Brief(p: Props) {
       case 'padavine': case 'promena': return (
         <Card key={c.id}><View style={x.line}><View style={x.dot}><WxIcon name={c.icon} color={C.ink} size={22} /></View>
           <View style={{ flex: 1 }}><Text style={s.title}>{c.title}</Text><Text style={s.text}>{c.text}</Text></View></View></Card>);
+      case 'alarm': return (
+        <Card key={c.id}><View style={x.line}><View style={x.dot}><Icon name="alarm" color={C.ink} size={22} /></View>
+          <View style={{ flex: 1 }}><Text style={s.title}>{c.title}</Text><Text style={s.text}>{c.text}</Text></View><Lime label="Navij" onPress={() => p.ring(c.at)} /></View></Card>);
       case 'rezime': return (
         <Card key={c.id}><Text style={s.title}>{c.title}</Text><Text style={s.text}>{c.text}</Text>
           {c.left.length > 0 && <View style={{ flexDirection: 'row', marginTop: 12 }}><Lime label="Prebaci na sutra" onPress={() => p.move(c.left)} /></View>}</Card>);
@@ -51,7 +54,8 @@ export function Brief(p: Props) {
     <View style={x.page}>
       <View style={x.top}>
         <View style={x.avatar}>{name ? <Text style={x.initial}>{name[0].toUpperCase()}</Text> : <WxIcon name="sunce" color={C.ink} />}</View>
-        <View style={{ flex: 1 }}><Text style={x.date}>{longDate(p.now)}</Text><Text style={x.hello} numberOfLines={1} accessibilityRole="header">{greeting[slot]}{name ? `, ${name}` : ''}</Text></View>
+        <View style={{ flex: 1 }}><Text style={x.date}>{longDate(p.now)}</Text><Text style={x.hello} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} accessibilityRole="header">{greeting[slot]}{name ? `, ${name}` : ''}</Text></View>
+        <Pressable onPress={p.alarm} style={x.round} accessibilityRole="button" accessibilityLabel="Alarm"><Icon name="alarm" /></Pressable>
         <Pressable onPress={p.settings} style={x.round} accessibilityRole="button" accessibilityLabel="Podešavanja"><Icon name="podesi" /></Pressable>
       </View>
       <AddBar onAdd={p.add} />
@@ -76,10 +80,10 @@ export function Brief(p: Props) {
 
 const x = StyleSheet.create({
   page: { paddingHorizontal: 18 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 18 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 18 },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }, initial: { color: C.ink, fontFamily: F.head, fontSize: 21 },
   date: { color: C.soft, fontFamily: F.body, fontSize: 14 }, hello: { color: C.text, fontFamily: F.head, fontSize: 20 },
-  round: { width: 48, height: 48, borderRadius: 24, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' },
+  round: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' },
   chips: { flexDirection: 'row', gap: 8, marginTop: 14 },
   hero: { height: 340, borderRadius: 30, overflow: 'hidden', marginTop: 12, padding: 20, justifyContent: 'space-between', backgroundColor: C.raised },
   photo: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' },

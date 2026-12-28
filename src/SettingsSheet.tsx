@@ -9,7 +9,7 @@ import { widgetSupported } from './widget';
 import { C, F, Slot } from './theme';
 
 const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'Veče']];
-const CARDS: [CardId, string][] = [['sledece', 'Sledeća obaveza'], ['vreme', 'Promene vremena'], ['rezime', 'Večernji rezime dana'], ['obaveze', 'Obaveze za dan'], ['nedelja', 'Narednih dana'], ['vesti', 'Vesti']];
+const CARDS: [CardId, string][] = [['sledece', 'Sledeća obaveza'], ['alarm', 'Predlog alarma uveče'], ['vreme', 'Promene vremena'], ['rezime', 'Večernji rezime dana'], ['obaveze', 'Obaveze za dan'], ['nedelja', 'Narednih dana'], ['vesti', 'Vesti']];
 const shift = (t: string, by: number) => { const [h, m] = t.split(':').map(Number), x = (h * 60 + m + by + 1440) % 1440; return `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; };
 
 export function SettingsSheet({ open, close, value, set, calendarOn, connectCalendar }: {
@@ -64,6 +64,15 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
           <Text style={[s.h, { marginTop: 32 }]}>Šta pregled prikazuje</Text>
           <Text style={s.note}>Kartica se pojavi samo kada ima šta da kaže.</Text>
           {CARDS.map(([k, name]) => <View key={k} style={s.between}><Text style={s.text}>{name}</Text>{sw(value.cards[k], v => patch({ cards: { ...value.cards, [k]: v } }), name)}</View>)}
+
+          {value.cards.alarm && <View style={s.between}><Text style={[s.text, { flexShrink: 1 }]}>Alarm pre prve obaveze</Text><View style={s.row}>
+            <Pressable style={s.step} accessibilityLabel="Kraće" onPress={() => patch({ lead: Math.max(15, value.lead - 15) })}><Text style={s.btnText}>−</Text></Pressable>
+            <Text style={[s.time, { width: 68 }]}>{value.lead} min</Text>
+            <Pressable style={s.step} accessibilityLabel="Duže" onPress={() => patch({ lead: Math.min(240, value.lead + 15) })}><Text style={s.btnText}>+</Text></Pressable></View></View>}
+
+          <Text style={[s.h, { marginTop: 32 }]}>Asistent</Text>
+          <Text style={s.note}>Komande rade i bez ovoga. Ako na računaru imaš Ollamu, upiši njegovu adresu, pa asistent odgovara i na druga pitanja dok ste na istoj mreži.</Text>
+          <TextInput style={[s.input, { marginTop: 10 }]} value={value.ollama} onChangeText={ollama => patch({ ollama })} placeholder="npr. 192.168.1.5" placeholderTextColor={C.soft} autoCapitalize="none" autoCorrect={false} keyboardType="url" accessibilityLabel="Adresa računara sa Ollamom" />
 
           <Text style={[s.h, { marginTop: 32 }]}>Izvor vesti</Text>
           {(Object.keys(SOURCES) as SourceId[]).map(id => (

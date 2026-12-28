@@ -1,0 +1,93 @@
+// Razume komande, isto kao naš glasovni agent za računar (agent.py): prvo po ključnim rečima, a tek onda pita model.
+// Čista logika bez mreže i React-a, pa se lako testira.
+import { pad, parseTask, type Task } from './brief.ts';
+
+export type Action =
+  | { id: 'alarm'; at: number | null; late?: boolean }
+  | { id: 'zapisi'; task: Omit<Task, 'id'> | null }
+  | { id: 'sat' } | { id: 'vreme'; tomorrow: boolean } | { id: 'obaveze'; tomorrow: boolean } | { id: 'vesti' }
+  | { id: 'otvori'; name: string; url: string } | { id: 'kalkulator' };
+
+const CYR: Record<string, string> = Object.fromEntries([...'абвгдђежзијклљмнњопрстћуфхцчџш'].map((c, i) => [c, 'a b v g d đ e ž z i j k l lj m n nj o p r s t ć u f h c č dž š'.split(' ')[i]]));
+export const latin = (s: string) => [...s].map(c => { const l = CYR[c.toLowerCase()]; return l ? (c === c.toLowerCase() ? l : l[0].toUpperCase() + l.slice(1)) : c; }).join('');
+/** Mala slova, latinica, bez kvačica. */
+export const plain = (s: string) => latin(s).toLowerCase().replace(/đ/g, 'dj').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+const LINKS: Record<string, { name: string; url: string; words: string[]; about: string }> = {
+  berza: { name: 'TradingView', url: 'https://www.tradingview.com/markets/', words: ['berz', 'akcij', 'tradingview'], about: 'berza, akcije, kripto' },
+  jutjub: { name: 'YouTube', url: 'https://www.youtube.com', words: ['jutjub', 'youtube'], about: 'YouTube, video snimci' },
+  mejl: { name: 'Gmail', url: 'https://mail.google.com', words: ['mejl', 'mail', 'gmail', 'post'], about: 'elektronska pošta' },
+  github: { name: 'GitHub', url: 'https://github.com', words: ['github', 'githab'], about: 'GitHub, kod' },
+};
+/** Komande koje model sme da izabere. Alarm i zapis traže tačne reči, pa ih model ne pokreće. */
+export const MODEL_COMMANDS: Record<string, string> = {
+  sat: 'koliko je sati', vreme: 'vremenska prognoza za danas', vreme_sutra: 'vremenska prognoza za sutra', obaveze: 'raspored i obaveze za danas', obaveze_sutra: 'raspored i obaveze za sutra',
+  vesti: 'najnovije vesti', kalkulator: 'računanje', ...Object.fromEntries(Object.entries(LINKS).map(([k, v]) => [k, v.about])),
+};
+export function byName(name: unknown): Action | null {
+  if (typeof name !== 'string') return null;
+  if (Object.hasOwn(LINKS, name)) return { id: 'otvori', name: LINKS[name].name, url: LINKS[name].url };
+  switch (name) {
+    case 'sat': case 'vesti': case 'kalkulator': return { id: name };
+    case 'vreme': case 'obaveze': return { id: name, tomorrow: false };
+    case 'vreme_sutra': return { id: 'vreme', tomorrow: true };
+    case 'obaveze_sutra': return { id: 'obaveze', tomorrow: true };
+    default: return null;
+  }
+}
+
+const NUM = ['nula', 'jedan', 'dva', 'tri', 'cetiri', 'pet', 'sest', 'sedam', 'osam', 'devet', 'deset', 'jedanaest', 'dvanaest'];
+const digits = (s: string) => s.replace(/[a-z]+/g, w => { const i = NUM.indexOf(w); return i > 0 ? String(i) : w; });
+
+/** "sutra u pola 8", "u 7 i 30", "za 20 minuta" → trenutak zvona. Sat na telefonu prima samo naredna 24 sata. */
+export function alarmTime(text: string, now: Date): { at: number | null; late?: boolean } {
+  const s = ` ${digits(plain(text))} `;
+  const rel = s.match(/ za (\d+|pola|sat|sata|sati)\s*(minut\w*|min|sat\w*|h)?(?=\W)/);
+  if (rel) {
+    const n = rel[1] === 'pola' ? 30 : rel[1].startsWith('sat') ? 60 : +rel[1] * (/^(sat|h)/.test(rel[2] ?? '') ? 60 : 1);
+    if (rel[1] !== 'pola' ? rel[2] || rel[1].startsWith('sat') : /^(sat|h)/.test(rel[2] ?? '')) {
+      if (n < 1) return { at: null };
+      if (n >= 24 * 60) return { at: null, late: true };
+      const d = new Date(now.getTime() + n * 60e3); d.setSeconds(0, 0); return { at: d.getTime() };
+    }
+  }
+  const half = s.match(/ pola (\d{1,2})(?=\W)/), m = s.match(/ (\d{1,2})(?:(?::|\.| i )([0-5]?\d)|\s*(?:h|sat\w*|cas\w*) i ([0-5]?\d))?(?=\W)/);
+  let h: number, min: number;
+  if (half) { h = (+half[1] + 23) % 24; min = 30; }
+  else if (m) { h = +m[1]; min = +(m[2] ?? m[3] ?? 0); if (/ i (po|pol|pola)\W/.test(s)) min = 30; }
+  else return { at: null };
+  if (h > 23) return { at: null };
+  if (h < 12 && /uvece|vecer|popodne|posle podne/.test(s)) h += 12;
+  const day = (n: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + n, h, min).getTime();
+  const tomorrow = / sutra /.test(s), at = tomorrow ? day(1) : day(0) > now.getTime() ? day(0) : day(1);
+  if (/prekosutra/.test(s) || at - now.getTime() >= 24 * 3600e3) return { at: null, late: true };
+  return { at };
+}
+
+export function understand(input: string, now: Date, today: string): Action | null {
+  const text = latin(input).trim(), words: string[] = plain(text).match(/[a-z0-9]+/g) ?? [];
+  const has = (...p: string[]) => words.some(w => p.some(x => w.startsWith(x)));
+  const tomorrow = words.includes('sutra');
+  if (has('alarm', 'budilnik', 'probud', 'navij')) return { id: 'alarm', ...alarmTime(text, now) };
+  const note = text.match(/^(?:dodaj|zapiši|zapisi|upiši|upisi|podseti(?:\s+me)?)(?:\s+(?:obavezu|podsetnik))?(?:\s+|$)(.*)$/i);
+  if (note) {
+    const t = parseTask(note[1].replace(/(\d)\s*(?:sati|sata|sat|časova|casova|časa|casa)(?=\W|$)/gi, '$1h'), now, today);
+    if (t) t.title = t.title.replace(/^(?:da|na|za)\s+/i, '').replace(/^./, c => c.toUpperCase());
+    return { id: 'zapisi', task: t };
+  }
+  if (has('vreme', 'vrijeme', 'prognoz', 'napolju', 'kis', 'sneg', 'temperatur')) return { id: 'vreme', tomorrow };
+  if (has('obavez', 'raspored', 'kalendar', 'sastan') || /\bsta (imam|me ceka)\b/.test(plain(text))) return { id: 'obaveze', tomorrow };
+  if (has('vest', 'vijest')) return { id: 'vesti' };
+  if (has('kalkulator', 'digitron')) return { id: 'kalkulator' };
+  for (const l of Object.values(LINKS)) if (has(...l.words)) return { id: 'otvori', name: l.name, url: l.url };
+  if (words.includes('sati')) return { id: 'sat' };
+  return null;
+}
+
+/** "192.168.1.5" → "http://192.168.1.5:11434". Prazno ako adresa nije ispravna. */
+export function ollamaBase(v: string): string {
+  const m = v.trim().match(/^(https?:\/\/)?([a-z0-9.-]+)(:\d{1,5})?\/?$/i);
+  return m ? `${m[1]?.toLowerCase() ?? 'http://'}${m[2]}${m[3] ?? (m[1]?.toLowerCase() === 'https://' ? '' : ':11434')}` : '';
+}
+export const askPrompt = (text: string) => `Korisnik je rekao: ${JSON.stringify(text)}\nKomande:\n${Object.entries(MODEL_COMMANDS).map(([k, v]) => `- ${k}: ${v}`).join('\n')}\n- nista: ako nijedna ne odgovara\nAko nijedna komanda ne odgovara, kratko odgovori na pitanje na srpskom, latinicom.\nOdgovori samo JSON-om: {"komanda": "ime", "odgovor": "tekst ili prazno"}`;
+export const clock = (t: number) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
