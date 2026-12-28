@@ -40,7 +40,7 @@ async function json(url: string, ms: number, body?: object) {
 /** Pita Ollamu na računaru. Model samo bira ime sa liste ili odgovara tekstom, ništa sam ne pokreće. */
 export async function askModel(address: string, text: string): Promise<{ action: Action | null; answer: string }> {
   const base = ollamaBase(address);
-  if (!base) throw new Error('Adresa nije ispravna');
+  if (!base) throw new Error('adresa');
   const model = (await json(`${base}/api/tags`, 5000)).models?.[0]?.name;
   if (!model) throw new Error('Nema modela');
   const r = await json(`${base}/api/generate`, 60000, { model, prompt: askPrompt(text), stream: false, format: 'json', options: { temperature: 0 } });

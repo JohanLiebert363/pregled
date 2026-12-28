@@ -1,46 +1,215 @@
 # Pregled
 
-Dnevni pregled za Android: prognoza, obaveze, kalendar i vesti, ujutru, popodne i uveče. Uz aplikaciju idu četiri widgeta: dnevni pregled, vreme sada, vreme po satima i vreme po danima.
+Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz četiri widgeta, alarm, glasovne komande i Etcode, AI pomoćnika za programiranje.
 
-## APK bez računara
+![Pregled, vreme, Etcode i obaveze](docs/ekrani.jpg)
 
-Svaka promena na grani `main` (i na granama `claude/`) pokreće build na GitHub-u. Gotov `Pregled.apk` je u delu Releases.
+Slike su iz probnog prikaza sa izmišljenim podacima.
 
-## Napravi APK na računaru (Node.js)
+## Sadržaj
 
-1. `npm install`
-2. `npx eas-cli@latest login` (besplatan nalog na expo.dev)
-3. `npm run apk` i potvrdi ponuđena pitanja
-4. Otvori dobijeni link na telefonu i instaliraj APK
+- [Šta aplikacija ume](#šta-aplikacija-ume)
+- [Instaliranje](#instaliranje)
+- [Prvo pokretanje](#prvo-pokretanje)
+- [Widgeti](#widgeti)
+- [Alarm i glasovne komande](#alarm-i-glasovne-komande)
+- [Etcode](#etcode)
+- [Gde su tvoji podaci](#gde-su-tvoji-podaci)
+- [Bezbednost](#bezbednost)
+- [Potpis](#potpis)
+- [Razvoj](#razvoj)
+- [Ako nešto ne radi](#ako-nešto-ne-radi)
 
-## Brza proba bez APK-a
+## Šta aplikacija ume
 
-`npx expo start`, pa skeniraj QR kod aplikacijom Expo Go. Kalendar i widget rade samo u APK-u.
+| Kartica | Šta radi |
+|---|---|
+| **Pregled** | Menja se tokom dana. Ujutru i po danu pokazuje današnji dan, a uveče sutrašnji. Kartice se pojave samo kad imaju šta da kažu: sledeća obaveza, kiša večeras, promena temperature, predlog alarma, večernji rezime, naredni dani i vesti. |
+| **Vreme** | Trenutno vreme preko fotografije, prognoza po satima i za naredne dane, vetar, vlažnost i saveti, na primer da poneseš kišobran. |
+| **Etcode** | AI koji čita i menja kod u tvojim GitHub projektima. |
+| **Obaveze** | Tvoje obaveze i događaji iz kalendara telefona, po danima. |
+| **Vesti** | N1, Danas ili Hacker News. |
 
-## Gde se šta menja
+Obavezu upisuješ običnom rečenicom, na primer `sutra u 18h trening`. Završene obaveze iz prethodnih dana brišu se same.
 
-- `src/brief.ts`: rečenice, saveti, raspored i kartice pregleda (`feed`, testovi: `npm test`)
-- `src/screens/`: ekrani, `src/ui.tsx`: zajednički delovi
-- `src/VremeSada.tsx`, `src/VremeSati.tsx`, `src/VremeDani.tsx`: widgeti sa vremenom, `src/widgetWeather.ts`: njihovi podaci
-- `src/glyphs.ts`: sličice (posle izmene pokreni `scripts/slike.mjs`, a za slike u biraču widgeta `scripts/widgeti.mjs`)
-- `src/data.ts`: prognoza, vesti (novi izvor dodaješ u `SOURCES`), kalendar
-- `src/notify.ts`: obaveštenja
-- `src/PregledWidget.tsx`: izgled widgeta, `src/widgetData.ts`: šta na njemu piše
-- `src/background.native.ts`: osvežavanje u pozadini
-- `src/assistant.ts`: komande asistenta i razumevanje vremena za alarm, `src/phone.ts`: alarm, glas i Ollama, `src/listen.ts`: mikrofon
-- `src/theme.ts`: boje i fontovi
+## Instaliranje
 
-Prognozu daje Open-Meteo. Besplatan pristup je za nekomercijalnu upotrebu, pa za prodaju aplikacije treba njihov plaćeni plan.
+1. Na telefonu otvori [Releases](https://github.com/JohanLiebert363/pregled/releases) i preuzmi najnoviji `Pregled.apk`. Repozitorijum je privatan, pa moraš da budeš prijavljen na GitHub.
+2. Otvori fajl i dozvoli pregledaču da instalira aplikacije kad te telefon pita.
+3. Novu verziju instaliraj preko stare. Podaci ostaju, osim kada se promeni [potpis](#potpis).
+
+Izdanja `proba-…` su slike sa automatske probe, nisu za instaliranje.
+
+## Prvo pokretanje
+
+Aplikacija odmah traži prve tri dozvole. Svaku možeš da odbiješ i kasnije uključiš u podešavanjima.
+
+| Dozvola | Zašto |
+|---|---|
+| Približna lokacija | Prognoza za mesto gde si. Umesto toga možeš ručno da izabereš grad. |
+| Kalendar | Događaji u pregledu. Android ovde daje čitanje i pisanje zajedno, ali aplikacija samo čita. |
+| Obaveštenja | Pregled ujutru, po danu i uveče, i podsetnici za obaveze sa vremenom. |
+| Mikrofon | Traži se tek kad prvi put dodirneš mikrofon. |
+
+U podešavanjima (dugme gore desno) menjaš ime, mesto, izvor vesti, vreme obaveštenja, kartice na pregledu, koliko pre prve obaveze se predlaže alarm i adresu računara za glasovne komande.
+
+## Widgeti
+
+| Widget | Veličina | Šta pokazuje |
+|---|---|---|
+| Pregled | 4×2 | prognozu i obaveze za danas, uveče za sutra |
+| Vreme sada | 2×2 | trenutnu temperaturu preko fotografije |
+| Vreme po satima | 4×2 | naredne sate i šansu za padavine |
+| Vreme po danima | 4×3 | danas i naredne dane |
+
+Zadrži prst na početnom ekranu, izaberi Widgeti, pa Pregled. Prikaz se osvežava na oko 30 minuta, a nova prognoza se u pozadini preuzima otprilike na sat. Android to može da odloži kad štedi bateriju.
+
+## Alarm i glasovne komande
+
+Alarm navija aplikacija **Sat** na telefonu, pa zvoni i kad je Pregled zatvoren. Može samo za naredna 24 sata i bez ponavljanja. Alarm brišeš u aplikaciji Sat.
+
+Mikrofon na kartici Pregled otvara asistenta. Komandu možeš i da upišeš:
+
+- `Probudi me sutra u 7`, `Navij alarm za 20 minuta`
+- `Kakvo je vreme sutra`, `Šta imam danas`, `Koliko je sati`
+- `Dodaj sutra u 18h trening`
+- `Vesti`, `Kalkulator`, `Otvori YouTube` (i Gmail, GitHub, berza)
+
+Komande rade bez AI modela. Ako u podešavanjima upišeš adresu računara sa [Ollamom](https://ollama.com), asistent odgovara i na druga pitanja dok ste na istoj mreži. Model sme samo da izabere komandu sa spiska ili da odgovori tekstom. Alarm i obaveze ne može da menja.
 
 ## Etcode
 
-Kartica Etcode je aplikacija Etcode Mobile: AI koji radi na tvojim GitHub projektima preko Claude, OpenAI, Gemini ili Ollama modela. Izmene vidiš pre nego što ih primeniš.
+Etcode je aplikacija Etcode Mobile ugrađena kao kartica. Njeni ekrani su na engleskom.
 
-- `src/etcode/core`, `state`, `components`, `screens`: kod iz Etcode Mobile, sa Pregledovim bojama i fontom (`components/theme.ts`)
-- `src/etcode/Etcode.tsx`, `router.ts`: veza sa ostatkom aplikacije
-- Razgovori i izmene se čuvaju u bazi na telefonu, a ključevi i GitHub token u bezbednom skladištu telefona. Brišu se samo ručno, brisanjem podataka aplikacije ili deinstaliranjem.
+**Podešavanje** (meni gore levo, pa Settings):
 
-Glasovne komande i alarm otvara mikrofon na kartici Pregled.
+1. **GitHub**: napravi [fine-grained token](https://github.com/settings/personal-access-tokens/new) samo za projekte koji ti trebaju, sa dozvolama *Contents* i *Pull requests* (read and write). Stavi i rok trajanja.
+2. **AI**: dodaj ključ za Claude, OpenAI ili Gemini, ili poveži svoj računar sa Ollamom (besplatno). Ključeve plaćaš direktno njima, po potrošnji.
+3. Izaberi projekat i granu, pa napiši šta želiš.
+
+| Uradi ovo | Dobiješ |
+|---|---|
+| napiši poruku | AI čita projekat i predlaže izmene |
+| **Apply** ili **Skip** | odlučuješ o svakoj izmeni |
+| `@src/fajl.ts` | prilažeš fajl |
+| `/review`, `/explain`, `/fix`, `/plan`, `/init` | gotove veštine |
+| **Changes** | pregled i poništavanje izmena, i slanje kao pull request |
+| naslov gore | drugi AI ili model |
+
+Izmene ostaju na telefonu dok ih ne pošalješ. Idu na novu granu `etcode/…`, nikad direktno na glavnu. `ETCODE.md` u projektu daje AI-ju stalna uputstva. Etcode ne može da pokreće komande ni testove.
+
+Za Ollamu na računaru: instaliraj model koji ume da koristi alate (na primer `ollama pull qwen3.5:9b`), uključi „Expose Ollama to the network" i u aplikaciju upiši adresu računara. Ollama nema lozinku, pa to radi samo na mreži kojoj veruješ i nikad ne otvaraj njen port prema internetu.
+
+## Gde su tvoji podaci
+
+Pregled nema svoj server, nalog, reklame ni praćenje. Ništa se ne briše kad zatvoriš aplikaciju ili ugasiš telefon.
+
+| Podatak | Gde je | Kad nestaje |
+|---|---|---|
+| obaveze, podešavanja, prognoza, vesti, razgovor sa asistentom (poslednjih 100 poruka) | u privatnom prostoru aplikacije | brisanjem u aplikaciji |
+| Etcode razgovori i neposlate izmene | u bazi u privatnom prostoru aplikacije | brisanjem razgovora ili sa *Delete everything* |
+| AI ključevi i GitHub token | u bezbednom skladištu, šifrovani ključem iz Android Keystore-a | kad ih ukloniš |
+
+Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Ako je na telefonu uključena Google rezervna kopija, Android u nju može da stavi obaveze i razgovore. Ključevi i token su iz nje izuzeti.
+
+**Šta izlazi iz telefona:**
+
+| Kome | Šta |
+|---|---|
+| Open-Meteo | koordinate mesta, zaokružene na oko 100 m, i pretraga grada |
+| N1, Danas ili Hacker News | samo zahtev za vesti i slike |
+| prepoznavanje govora na telefonu (obično Google) | glas, samo dok je mikrofon uključen |
+| AI koji izabereš u Etcode-u | poruke i fajlovi koje AI pročita |
+| GitHub | čitanje projekata i izmene koje pošalješ |
+| tvoj računar | pitanja za Ollamu, bez šifrovanja, samo u lokalnoj mreži |
+
+## Bezbednost
+
+Provera koda, paketa, dozvola i potpisa, 28. decembra 2026. To je pregled koda, a ne nezavisna revizija.
+
+**Kako je zaštićeno**
+
+- AI ne može sam da promeni kod: svaku izmenu odobravaš. Izuzetak je kad u razgovoru uključiš *Apply everything*.
+- Slanje na GitHub ide samo na grane `etcode/…`, bez prepisivanja istorije.
+- AI ne vidi fajlove koji liče na tajne (`.env`, `*.pem`, `*.key`, `*.keystore`, `.npmrc`, `credentials.json`, `secrets.yaml`, `*.tfvars` i slične). Spisak je u `src/etcode/core/safety.ts`.
+- Pre otvaranja linka iz AI odgovora vidiš pravu adresu. Slike iz odgovora se ne učitavaju.
+- Nešifrovan HTTP aplikacija prihvata samo za adrese u privatnoj mreži. Sve ostale veze za podatke idu preko HTTPS-a.
+- Linkovi `pregled://` samo menjaju karticu.
+- U kodu i istoriji repozitorijuma nema ključeva. GitHub akcije su vezane za tačne verzije.
+
+**Šta treba da znaš**
+
+- Dok ne dodaš privatni ključ, APK je potpisan **javnim probnim ključem**. Vidi [Potpis](#potpis).
+- Tajna upisana usred običnog fajla, na primer lozinka u `config.ts`, nije zaštićena. AI je vidi ako pročita taj fajl.
+- Fajlovi u projektu mogu da sadrže tekst koji pokušava da prevari AI. Pregledaj izmene, naročito u projektima koje nisi ti pisao, i tu ne koristi *Apply everything*.
+- Obaveze i razgovori nisu dodatno šifrovani. Štite ih Android i zaključavanje telefona.
+- `npm audit` prijavljuje 7 upozorenja u paketima koje donose Expo i `react-native-svg`. Tiču se obrade nepoznatih fajlova i alata za build, a Pregled crta samo sopstvene sličice. Ispravke još nema bez vraćanja na stare verzije.
+
+Ako izgubiš telefon, poništi [GitHub token](https://github.com/settings/personal-access-tokens) i AI ključeve na sajtovima gde su napravljeni.
+
+## Potpis
+
+Android prihvata novu verziju aplikacije samo ako je potpisana istim ključem kao stara. Podrazumevani ključ iz React Native-a je javan i isti za sve, pa bi neko mogao da napravi lažnu „novu verziju" Pregleda. Ako bi je instalirao, ona bi mogla da dođe do sačuvanih podataka i ključeva.
+
+Svoj ključ dodaješ jednom, na Windows računaru:
+
+1. Preuzmi i pokreni `scripts/napravi-kljuc.bat`. Napravi ključ u folderu `Pregled-kljuc` i otvori stranicu za tajne na GitHub-u.
+2. Prati uputstva: dodaju se tajne `KEYSTORE_B64` i `KEYSTORE_PASSWORD`.
+3. Sačuvaj kopiju foldera `Pregled-kljuc` na sigurnom i nikome ga ne šalji. Bez njega ne možeš da objaviš novu verziju preko postojeće.
+4. Pokreni [APK](https://github.com/JohanLiebert363/pregled/actions/workflows/apk.yml) ponovo. U opisu izdanja piše kojim ključem je potpisano.
+5. Jednom deinstaliraj staru aplikaciju pa instaliraj novu. **To briše obaveze i razgovore**, zato je najbolje uraditi pre nego što počneš da je koristiš.
+
+## Razvoj
+
+Expo SDK 58, React Native 0.88 i TypeScript. Treba ti Node.js 22.
+
+```
+npm install
+npm test                      testovi logike i Etcode-a
+npx tsc --noEmit              provera tipova
+npx expo start                Expo Go, bez widgeta i kalendara
+EXPO_PUBLIC_DEMO=1 npx expo start --web    probni prikaz u pregledaču
+```
+
+### APK
+
+Svaka promena na grani `main` i na granama `claude/` pokreće build na GitHub-u. Gotov APK je u Releases. Traje oko 20 minuta.
+
+Bez GitHub-a: `npx eas-cli@latest login`, pa `npm run apk`. Taj APK potpisuje Expo svojim ključem, pa ne može da se instalira preko GitHub verzije.
+
+Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kroz ekrane, doda widgete i sačuva slike.
+
+### Gde se šta menja
+
+| Mesto | Šta je tu |
+|---|---|
+| `App.tsx` | stanje, kartice i povezivanje delova |
+| `src/brief.ts` | rečenice, saveti, raspored i kartice pregleda (`feed`) |
+| `src/screens/`, `src/ui.tsx` | ekrani i zajednički delovi |
+| `src/theme.ts` | boje i fontovi |
+| `src/data.ts` | prognoza, vesti (novi izvor dodaješ u `SOURCES`) i kalendar |
+| `src/store.ts` | podešavanja i čuvanje na telefonu |
+| `src/notify.ts`, `src/background.native.ts` | obaveštenja i osvežavanje u pozadini |
+| `src/assistant.ts`, `src/phone.ts`, `src/listen.ts` | komande, alarm, glas i mikrofon |
+| `src/Vreme*.tsx`, `src/PregledWidget.tsx` | izgled widgeta |
+| `src/widgetWeather.ts`, `src/widgetData.ts` | podaci za widgete |
+| `plugins/withWidgetRefresh.js` | dopune za Android widgete pri buildu |
+| `src/etcode/core`, `state`, `components`, `screens` | kod iz Etcode Mobile |
+| `src/etcode/Etcode.tsx`, `router.ts` | veza Etcode-a sa ostatkom aplikacije |
+| `src/glyphs.ts` | sličice; posle izmene pokreni `scripts/slike.mjs`, a za birač widgeta `scripts/widgeti.mjs` |
+
+## Ako nešto ne radi
+
+| Problem | Rešenje |
+|---|---|
+| APK neće da se instalira preko stare verzije | Potpis je promenjen. Deinstaliraj staru, uz gubitak njenih podataka. |
+| Widget kasni | U podešavanjima telefona isključi štednju baterije za Pregled. |
+| Asistent ne razume govor | Proveri dozvolu za mikrofon i internet. Komandu uvek možeš da upišeš. |
+| Asistent ne odgovara glasom | Telefon nema srpski, hrvatski ni bosanski glas. Dodaj ga u podešavanjima za pretvaranje teksta u govor. |
+| Ollama se ne javlja | Telefon i računar moraju biti na istoj mreži, a Ollama otvorena za mrežu. |
+| Projekta nema u Etcode-u | GitHub token ne obuhvata taj projekat. |
+
+Prognozu daje Open-Meteo. Besplatan pristup je za nekomercijalnu upotrebu, pa za prodaju aplikacije treba njihov plaćeni plan.
 
 ## Fotografije
 

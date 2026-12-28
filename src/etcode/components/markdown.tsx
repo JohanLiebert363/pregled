@@ -3,8 +3,12 @@ import { useMemo, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { parseMarkdown, type Block, type Inline } from '@/core/markdown.ts';
+import { confirm } from './drawer';
 import { font, mono, useColors } from './theme';
 import { IconButton, Txt } from './ui';
+
+/** The AI writes these links, and a file it read could have told it to. So show where a link really goes first. */
+const openLink = (url: string) => confirm('Open this link?', url, 'Open', () => void Linking.openURL(url));
 
 function Spans({ inline }: { inline: Inline[] }) {
   const colors = useColors();
@@ -13,7 +17,7 @@ function Spans({ inline }: { inline: Inline[] }) {
     if (part.kind === 'bold') return <Text key={index} style={font({ fontWeight: '700' })}>{part.text}</Text>;
     if (part.kind === 'italic') return <Text key={index} style={{ fontStyle: 'italic' }}>{part.text}</Text>;
     if (part.kind === 'link') {
-      return <Text key={index} accessibilityRole="link" onPress={() => void Linking.openURL(part.url)} style={{ color: colors.accent, textDecorationLine: 'underline' }}>{part.text}</Text>;
+      return <Text key={index} accessibilityRole="link" onPress={() => openLink(part.url)} style={{ color: colors.accent, textDecorationLine: 'underline' }}>{part.text}</Text>;
     }
     return part.text;
   });

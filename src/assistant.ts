@@ -1,6 +1,7 @@
 // Razume komande, isto kao naš glasovni agent za računar (agent.py): prvo po ključnim rečima, a tek onda pita model.
 // Čista logika bez mreže i React-a, pa se lako testira.
 import { pad, parseTask, type Task } from './brief.ts';
+import { isPrivateHost } from './etcode/core/providers/ollama.ts';
 
 export type Action =
   | { id: 'alarm'; at: number | null; late?: boolean }
@@ -84,9 +85,10 @@ export function understand(input: string, now: Date, today: string): Action | nu
   return null;
 }
 
-/** "192.168.1.5" → "http://192.168.1.5:11434". Prazno ako adresa nije ispravna. */
+/** "192.168.1.5" → "http://192.168.1.5:11434". Prazno ako adresa nije ispravna. Bez šifrovanja (http) samo u kućnoj mreži. */
 export function ollamaBase(v: string): string {
   const m = v.trim().match(/^(https?:\/\/)?([a-z0-9.-]+)(:\d{1,5})?\/?$/i);
+  if (m && m[1]?.toLowerCase() !== 'https://' && !isPrivateHost(m[2])) return '';
   return m ? `${m[1]?.toLowerCase() ?? 'http://'}${m[2]}${m[3] ?? (m[1]?.toLowerCase() === 'https://' ? '' : ':11434')}` : '';
 }
 export const askPrompt = (text: string) => `Korisnik je rekao: ${JSON.stringify(text)}\nKomande:\n${Object.entries(MODEL_COMMANDS).map(([k, v]) => `- ${k}: ${v}`).join('\n')}\n- nista: ako nijedna ne odgovara\nAko nijedna komanda ne odgovara, kratko odgovori na pitanje na srpskom, latinicom.\nOdgovori samo JSON-om: {"komanda": "ime", "odgovor": "tekst ili prazno"}`;

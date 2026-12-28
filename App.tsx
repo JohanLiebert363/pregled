@@ -170,7 +170,7 @@ function Home() {
     if (a) return act(a);
     if (!settings.ollama.trim()) return 'Tu komandu ne znam. Mogu alarm, vreme, obaveze, vesti, kalkulator, YouTube, Gmail, GitHub i berzu.';
     try { const m = await askModel(settings.ollama, text); return m.action ? await act(m.action) : m.answer || 'Tu komandu ne znam.'; }
-    catch { return 'Model na računaru se ne javlja. Proveri da li je Ollama uključena i da li ste na istoj mreži.'; }
+    catch (e) { if (e instanceof Error && e.message === 'adresa') return 'Adresa računara u podešavanjima nije ispravna. Treba adresa iz tvoje mreže, na primer 192.168.1.5.'; return 'Model na računaru se ne javlja. Proveri da li je Ollama uključena i da li ste na istoj mreži.'; }
   };
   const later = events === null && calendarSupported ? connect : undefined;
 

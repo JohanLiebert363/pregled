@@ -24,6 +24,7 @@ test('komande', () => {
 test('model bira samo sa liste', () => {
   assert.equal(byName('nista'), null); assert.equal(byName('constructor'), null); assert.equal(byName(5), null); assert.deepEqual(byName('vreme_sutra'), { id: 'vreme', tomorrow: true });
   assert.equal(ollamaBase('192.168.1.5'), 'http://192.168.1.5:11434'); assert.equal(ollamaBase('http://pc:9000/'), 'http://pc:9000'); assert.equal(ollamaBase('nije adresa'), '');
+  assert.equal(ollamaBase('8.8.8.8'), ''); assert.equal(ollamaBase('http://ai.example.com'), ''); assert.equal(ollamaBase('https://ai.example.com'), 'https://ai.example.com');
 });
 test('predlog alarma uveče', () => {
   const on = { alarm: true, sledece: false, vreme: false, rezime: false, obaveze: false, nedelja: false, vesti: false };

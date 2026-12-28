@@ -5,8 +5,8 @@ import { diffChange, diffStats } from '../core/diff.ts';
 import { workspace } from './helpers.ts';
 
 test('secret files are recognised', () => {
-  for (const name of ['.env', '.ENV.local', 'server.key', 'cert.pem', 'id_rsa', 'id_rsa.pub', 'api.json', 'credentials.json']) assert.ok(isSensitive(name), name);
-  for (const name of ['.env.example', 'environment.ts', 'keys.ts', 'my-api.json']) assert.ok(!isSensitive(name), name);
+  for (const name of ['.env', '.ENV.local', 'server.key', 'cert.pem', 'id_rsa', 'id_rsa.pub', 'api.json', 'credentials.json', '.npmrc', 'release.keystore', 'secrets.yaml', 'service-account-prod.json', 'prod.tfvars']) assert.ok(isSensitive(name), name);
+  for (const name of ['.env.example', 'environment.ts', 'keys.ts', 'my-api.json', 'secrets.ts', 'credentials.ts']) assert.ok(!isSensitive(name), name);
   assert.ok(isBlocked('.GIT/config') && isBlocked('a/.etcode/x.md') && isBlocked('config/.env'));
 });
 

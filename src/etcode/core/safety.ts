@@ -1,12 +1,16 @@
 import { ToolError } from './types.ts';
 
-/** The same rules as Etcode's tools.py. */
+/** Starts from the rules of Etcode's tools.py. */
 export const IGNORED_DIRS = new Set([
   '.git', '.etcode', 'node_modules', '__pycache__', '.venv', 'venv', 'dist', 'build', '.idea', '.vscode',
   '.mypy_cache', '.pytest_cache',
 ]);
 const BLOCKED_DIRS = new Set(['.git', '.etcode']);
-const SENSITIVE = ['.env', '.env.*', '*.pem', '*.key', '*.pfx', 'id_rsa*', 'id_ed25519*', '.netrc', 'api.json', 'credentials.json'];
+const SENSITIVE = ['.env', '.env.*', '*.pem', '*.key', '*.pfx', 'id_rsa*', 'id_ed25519*', '.netrc', 'api.json', 'credentials.json',
+  // Added in Pregled: more places where keys and passwords are often kept.
+  'id_ecdsa*', 'id_dsa*', '*.p12', '*.p8', '*.ppk', '*.jks', '*.keystore', '*.kdbx', '.npmrc', '.pypirc', '.pgpass', '.htpasswd', '.git-credentials',
+  'credentials', 'secrets.json', 'secrets.y*ml', 'client_secret*.json', 'service-account*.json', 'serviceaccount*.json', '*.tfvars', '*.tfstate',
+];
 const SAFE_SUFFIXES = ['.example', '.sample', '.template'];
 
 export function globToRegExp(glob: string): RegExp {
