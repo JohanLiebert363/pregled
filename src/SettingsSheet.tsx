@@ -10,7 +10,7 @@ import { widgetSupported } from './widget';
 import { C, F, Slot } from './theme';
 
 const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'Veče']];
-const CARDS: [CardId, string][] = [['sledece', 'Sledeća obaveza'], ['alarm', 'Predlog alarma uveče'], ['vreme', 'Promene vremena'], ['rezime', 'Večernji rezime dana'], ['obaveze', 'Obaveze za dan'], ['nedelja', 'Narednih dana'], ['vesti', 'Vesti']];
+const CARDS: [CardId, string][] = [['ai', 'Rezime uz AI'], ['sledece', 'Sledeća obaveza'], ['alarm', 'Predlog alarma uveče'], ['vreme', 'Promene vremena'], ['rezime', 'Večernji rezime dana'], ['obaveze', 'Obaveze za dan'], ['nedelja', 'Narednih dana'], ['vesti', 'Vesti']];
 const shift = (t: string, by: number) => { const [h, m] = t.split(':').map(Number), x = (h * 60 + m + by + 1440) % 1440; return `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; };
 
 export function SettingsSheet({ open, close, value, set, calendarOn, connectCalendar }: {

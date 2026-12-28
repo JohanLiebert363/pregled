@@ -23,18 +23,33 @@ async function get(url: string) {
 }
 
 export async function fetchWeather(p: Place): Promise<Weather> {
+  const at = `latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}`;
+  // Vazduh je dodatak: ako ga servis ne vrati, prognoza i dalje radi.
+  const air = get(`https://air-quality-api.open-meteo.com/v1/air-quality?${at}&hourly=european_aqi,birch_pollen,grass_pollen,ragweed_pollen&timezone=auto&forecast_days=5`).then(JSON.parse).catch(() => null);
   const j = JSON.parse(await get(
-    `https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}` +
+    `https://api.open-meteo.com/v1/forecast?${at}` +
     '&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m,relative_humidity_2m' +
-    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7&past_days=1'));
-  return toWeather(j);
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7&past_days=1'));
+  return withAir(toWeather(j), await air);
+}
+const POLLEN = [['birch_pollen', 'breza'], ['grass_pollen', 'trava'], ['ragweed_pollen', 'ambrozija']] as const;
+/** Dodaje kvalitet vazduha po satu i polen kojeg tog dana ima najviše (od 10 zrna po kubnom metru). */
+export function withAir(w: Weather, air: any): Weather {
+  const h = air?.hourly;
+  if (!Array.isArray(h?.time)) return w;
+  const index = new Map<number, number>(h.time.map((s: string, i: number) => [Date.parse(s + ':00Z') - air.utc_offset_seconds * 1000, i]));
+  return { ...w, days: w.days.map(d => {
+    const ids = d.hours.flatMap(a => index.get(a.t) ?? []);
+    const top = POLLEN.map(([k, name]) => ({ name, n: Math.max(0, ...ids.map(i => h[k]?.[i] ?? 0)) })).sort((a, b) => b.n - a.n)[0];
+    return { ...d, ...(top.n >= 10 ? { pollen: { name: top.name, n: Math.round(top.n) } } : {}), hours: d.hours.map(a => ({ ...a, aqi: h.european_aqi?.[index.get(a.t) ?? -1] ?? undefined })) };
+  }) };
 }
 export function toWeather(j: any): Weather {
   const ms = (s: string) => Date.parse(s + ':00Z') - j.utc_offset_seconds * 1000;
   const h = j.hourly, d = j.daily;
   const days: Day[] = d.time.map((key: string, i: number) => ({
     key, min: d.temperature_2m_min[i], max: d.temperature_2m_max[i], code: d.weather_code[i],
-    rain: d.precipitation_probability_max[i] ?? 0, sunrise: ms(d.sunrise[i]), sunset: ms(d.sunset[i]),
+    rain: d.precipitation_probability_max[i] ?? 0, sunrise: ms(d.sunrise[i]), sunset: ms(d.sunset[i]), uv: d.uv_index_max?.[i] ?? undefined,
     hours: h.time.flatMap((t: string, k: number) => t.startsWith(key) && h.temperature_2m[k] != null
       ? [{ t: ms(t), temp: h.temperature_2m[k], feels: h.apparent_temperature[k], rain: h.precipitation_probability[k] ?? 0, code: h.weather_code[k], wind: h.wind_speed_10m?.[k] ?? undefined, hum: h.relative_humidity_2m?.[k] ?? undefined }] : []),
   })).filter((x: Day) => x.hours.length > 1);

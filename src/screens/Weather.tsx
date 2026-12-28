@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { advice, type Day, dayKey, hhmm, hourAt, iconKey, isNight, photoKey, shortDay, umbrella, type Weather, weatherLine, word } from '../brief';
+import { advice, airWord, type Day, dayKey, hhmm, hourAt, iconKey, isNight, photoKey, shortDay, umbrella, uvWord, type Weather, weatherLine, word } from '../brief';
 import { Icon, WxIcon } from '../icons';
 import { PHOTOS } from '../photos';
 import { C, F } from '../theme';
@@ -28,6 +28,12 @@ export function WeatherScreen({ w, now, place, top, failed, reload, remind, has 
     ['kisobran', `${Math.round(live ? h.rain : day.rain)}%`, 'Padavine'],
     ...(h.wind != null ? [['vetar', `${Math.round(h.wind)} km/h`, 'Vetar'] as ['vetar', string, string]] : []),
     ...(h.hum != null ? [['kap', `${Math.round(h.hum)}%`, 'Vlažnost'] as ['kap', string, string]] : [])];
+
+  const cap = (v: string) => v[0].toUpperCase() + v.slice(1), aqi = h.aqi;
+  const air: [string, string, string, number][] = [
+    ...(aqi !== undefined ? [['Kvalitet vazduha', cap(airWord(aqi)), `Evropski indeks ${Math.round(aqi)}${live ? '' : ', u podne'}`, aqi / 100] as [string, string, string, number]] : []),
+    ...(day.uv !== undefined ? [['UV zračenje', cap(uvWord(day.uv)), `Najviše ${Math.round(day.uv)} tokom dana`, day.uv / 11] as [string, string, string, number]] : []),
+    ...(day.pollen ? [['Polen', cap(day.pollen.name), `Do ${day.pollen.n} zrna po m³`, day.pollen.n / 100] as [string, string, string, number]] : [])];
 
   return (
     <View>
@@ -61,11 +67,17 @@ export function WeatherScreen({ w, now, place, top, failed, reload, remind, has 
       <View style={{ paddingHorizontal: 18 }}>
         <Heading title={live ? 'Za danas' : 'Za taj dan'} />
         <Card><Text style={s.title}>{weatherLine(day, live ? t : 0)}</Text><Text style={s.text}>{tip ? `${tip} ` : ''}Izlazak sunca je u {hhmm(day.sunrise)}, a zalazak u {hhmm(day.sunset)}.</Text></Card>
+        {air.length > 0 && <><Heading title="Vazduh i sunce" />
+          <Card>{air.map(([label, v, note, share]) => (
+            <View key={label} style={x.air} accessible accessibilityLabel={`${label}: ${v}. ${note}`}><View style={x.airRow}><Text style={s.itemText}>{label}</Text><Text style={x.airV}>{v}</Text></View>
+              <View style={x.track}><View style={[x.fill, { width: `${Math.round(Math.min(1, Math.max(0.03, share)) * 100)}%` }]} /></View><Text style={s.sub}>{note}</Text></View>))}</Card></>}
         {rem && <View style={{ marginTop: 14 }}>{has(day, rem) ? <Text style={s.note}>Podsetnik je zakazan za {rem.time}.</Text> : <Lime wide label={`Podseti me u ${rem.time}: ${rem.title.toLowerCase()}`} onPress={() => remind(day, rem)} />}</View>}
       </View>
     </View>);
 }
 const x = StyleSheet.create({
+  air: { paddingVertical: 8 }, airRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 }, airV: { color: C.lime, fontFamily: F.strong, fontSize: 17 },
+  track: { height: 6, borderRadius: 3, backgroundColor: C.high, marginTop: 8, marginBottom: 4, overflow: 'hidden' }, fill: { height: 6, borderRadius: 3, backgroundColor: C.lime },
   hero: { height: 420, justifyContent: 'space-between', borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden', backgroundColor: C.raised },
   heroRow: { flexDirection: 'row', alignItems: 'flex-end', padding: 20, paddingBottom: 74 }, name: { color: C.text, fontFamily: F.head, fontSize: 30, lineHeight: 36 }, word: { color: C.text, fontFamily: F.body, fontSize: 16 },
   temp: { color: C.lime, fontFamily: F.head, fontSize: 72, lineHeight: 78 },

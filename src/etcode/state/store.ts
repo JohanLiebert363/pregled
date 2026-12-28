@@ -8,7 +8,7 @@ import { diffText } from '@/core/diff.ts';
 import { GitHub, type Repo } from '@/core/github.ts';
 import { dayNote, MAX_MEMORY, personalPrompt, toRemember } from '@/core/personal.ts';
 import { plainPrompt, systemPrompt } from '@/core/prompt.ts';
-import { listModels, PROVIDER_IDS, PROVIDERS } from '@/core/providers/index.ts';
+import { complete, listModels, PROVIDER_IDS, PROVIDERS } from '@/core/providers/index.ts';
 import { checkFit, DEFAULT_CONTEXT, describeFit, isMemoryError, pcAddress, warmUp, type Fit } from '@/core/providers/ollama.ts';
 import { getPhone, phoneError, setPhone, type PhoneStatus } from '@/core/providers/phone.ts';
 import { isBlocked } from '@/core/safety.ts';
@@ -64,6 +64,8 @@ export interface Chat extends ChatMeta {
 }
 
 export interface State {
+  /** Settings and keys are read, which happens before any chat is opened. */
+  loaded: boolean;
   ready: boolean;
   /** From the rest of Pregled. Only used here, unless `settings.day` is on. */
   person: Person;
@@ -89,6 +91,7 @@ export interface State {
 }
 
 let state: State = {
+  loaded: false,
   ready: false,
   person: { name: '', day: '', next: '' },
   settings: FRESH,
@@ -172,7 +175,11 @@ function parse<T>(text: string | null, fallback: T): T {
   }
 }
 
-export async function start(): Promise<void> {
+let loading: Promise<ChatMeta | null> | null = null;
+/** Reads settings, keys and the list of chats, once. Returns the newest chat that can be opened. */
+export const load = (): Promise<ChatMeta | null> => (loading ??= read());
+
+async function read(): Promise<ChatMeta | null> {
   try {
     const [savedSettings, savedChats, savedFits, token, ...savedKeys] = await Promise.all([
       storage.get('settings'), storage.get('chats'), storage.get('fits'), secrets.get('github'), ...PROVIDER_IDS.map((id) => secrets.get(`key.${id}`)),
@@ -188,14 +195,46 @@ export async function start(): Promise<void> {
     if (token) github = new GitHub(token, fetcher);
     else settings.login = null;
     set({ settings, chats, keys, fits: parse<Record<string, Fit>>(savedFits, {}) });
-    if (chats[0] && (isPlain(chats[0]) || token)) void openChat(chats[0].id);
-    else showPlain();
+    return chats[0] && (isPlain(chats[0]) || token) ? chats[0] : null;
   } catch (error) {
     set({ error: describe(error) });
+    return null;
   } finally {
-    set({ ready: true });
+    set({ loaded: true });
+    void checkPhone();
   }
-  void checkPhone();
+}
+
+export async function start(): Promise<void> {
+  const last = await load();
+  if (last) void openChat(last.id);
+  else showPlain();
+  set({ ready: true });
+}
+
+const ONCE_TIMEOUT = 90_000;
+
+/** One question outside the chats, for the rest of Pregled. Nothing of it is saved. */
+export async function askOnce(system: string, text: string): Promise<string> {
+  await load();
+  const { settings } = state;
+  const { provider } = settings;
+  const model = modelOf(settings);
+  if (!apiKeys[provider]) throw missingKey(provider);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ONCE_TIMEOUT);
+  try {
+    const context = await contextFor(provider, model, true, controller.signal);
+    const reply = await complete(provider, {
+      apiKey: apiKeys[provider]!, model, effort: settings.effort, system, messages: [{ role: 'user', text, display: text }], tools: [], signal: controller.signal, onText: () => {}, context,
+    }, fetcher, WEB);
+    if (!reply.text.trim()) throw new AppError('The AI sent an empty reply. Try again.');
+    return reply.text.trim();
+  } catch (error) {
+    throw controller.signal.aborted ? new AppError('The AI took too long to answer.') : error;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function checkPhone(): Promise<PhoneStatus> {

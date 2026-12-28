@@ -5,6 +5,7 @@ import type { CalEvent, Task, Weather } from './brief';
 import { fetchEvents, fetchWeather } from './data';
 import { barEntries } from './bar';
 import { plan, reschedule } from './notify';
+import { expand } from './repeat';
 import { DEFAULTS, loadStored, Settings } from './store';
 import { updateBar } from './telefon';
 import { updateWidgets } from './widget';
@@ -15,7 +16,7 @@ const TASK = 'pregled-osvezi';
 // Mora biti van komponenti: sistem ovo pokreće i kada aplikacija nije otvorena.
 TaskManager.defineTask(TASK, async () => {
   try {
-    const s = await loadStored<Settings>('settings', DEFAULTS), tasks = await loadStored<Task[]>('tasks', []);
+    const s = await loadStored<Settings>('settings', DEFAULTS), tasks = expand(await loadStored<Task[]>('tasks', []), new Date());
     const id = `${s.place.lat},${s.place.lon}`;
     let w: Weather | null = null, ok = true;
     try { w = await fetchWeather(s.place); await AsyncStorage.setItem('weather', JSON.stringify({ id, at: Date.now(), v: w })); }

@@ -25,13 +25,15 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 
 | Kartica | Šta radi |
 |---|---|
-| **Pregled** | Menja se tokom dana. Ujutru i po danu pokazuje današnji dan, a uveče sutrašnji. Kartice se pojave samo kad imaju šta da kažu: sledeća obaveza, kiša večeras, promena temperature, predlog alarma, večernji rezime, naredni dani i vesti. |
-| **Vreme** | Trenutno vreme preko fotografije, prognoza po satima i za naredne dane, vetar, vlažnost i saveti, na primer da poneseš kišobran. |
+| **Pregled** | Menja se tokom dana. Ujutru i po danu pokazuje današnji dan, a uveče sutrašnji. Kartice se pojave samo kad imaju šta da kažu: sledeća obaveza, kiša večeras, promena temperature, predlog alarma, loš vazduh, večernji rezime, naredni dani i vesti. *Rezime uz AI* na dodir sažme dan u par rečenica. |
+| **Vreme** | Trenutno vreme preko fotografije, prognoza po satima i za naredne dane, vetar, vlažnost, kvalitet vazduha, UV zračenje, polen i saveti, na primer da poneseš kišobran. |
 | **Etcode** | AI razgovor koji zna ko si i, ako dozvoliš, šta te danas čeka. Po želji čita i menja kod u tvojim GitHub projektima. |
 | **Obaveze** | Tvoje obaveze i događaji iz kalendara telefona, po danima. |
 | **Vesti** | N1, Danas ili Hacker News. |
 
-Obavezu upisuješ običnom rečenicom, na primer `sutra u 18h trening`. Završene obaveze iz prethodnih dana brišu se same.
+Obavezu upisuješ običnom rečenicom, na primer `sutra u 18h trening`. Dodir na obavezu otvara izmenu naziva, dana, vremena i ponavljanja, ili brisanje. Završene obaveze iz prethodnih dana brišu se same.
+
+Obaveza može da se ponavlja: `svaki dan u 8h vitamini`, `radnim danima u 7h autobus`, `svake srede i petka u 18h trening`. Svaki dan ima svoju kvačicu, a propušteno ponavljanje se ne prenosi u sledeći dan. Vide se naredne nedelje. Izmena i brisanje važe za sva ponavljanja.
 
 ## Instaliranje
 
@@ -88,7 +90,7 @@ Mikrofon na kartici Pregled otvara asistenta. Komandu možeš i da upišeš:
 - `Dodaj sutra u 18h trening`
 - `Vesti`, `Kalkulator`, `Otvori YouTube` (i Gmail, GitHub, berza)
 
-Komande rade bez AI modela. Ako u podešavanjima upišeš adresu računara sa [Ollamom](https://ollama.com), asistent odgovara i na druga pitanja dok ste na istoj mreži. Model sme samo da izabere komandu sa spiska ili da odgovori tekstom. Alarm i obaveze ne može da menja.
+Komande rade bez AI modela. Na druga pitanja odgovara AI izabran u Etcode-u, ako ga imaš. O tvom danu zna samo ako je *Your day* uključeno ili ako koristiš AI iz telefona. Bez njega, ako u podešavanjima upišeš adresu računara sa [Ollamom](https://ollama.com), asistent odgovara i na druga pitanja dok ste na istoj mreži. Model sme samo da izabere komandu sa spiska ili da odgovori tekstom. Alarm i obaveze ne može da menja.
 
 ## Etcode
 
@@ -141,10 +143,10 @@ Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Ako je na t
 
 | Kome | Šta |
 |---|---|
-| Open-Meteo | koordinate mesta, zaokružene na oko 100 m, i pretraga grada |
+| Open-Meteo | koordinate mesta, zaokružene na oko 100 m, i pretraga grada, za prognozu i kvalitet vazduha |
 | N1, Danas ili Hacker News | samo zahtev za vesti i slike |
 | prepoznavanje govora na telefonu (obično Google) | glas, samo dok je mikrofon uključen |
-| AI koji izabereš u Etcode-u | poruke, ime, tekst o tebi i zapamćene stavke, fajlovi koje AI pročita, a dan (vreme, kalendar, obaveze) samo ako je *Your day* uključeno |
+| AI koji izabereš u Etcode-u | poruke, ime, tekst o tebi i zapamćene stavke, fajlovi koje AI pročita, a dan (vreme, kalendar, obaveze) samo ako je *Your day* uključeno. Isto važi za *Rezime uz AI* i pitanja asistentu |
 | AI iz telefona | ništa ne izlazi iz telefona |
 | GitHub | čitanje projekata i izmene koje pošalješ |
 | tvoj računar | pitanja za Ollamu, bez šifrovanja, samo u lokalnoj mreži |
@@ -211,6 +213,8 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 |---|---|
 | `App.tsx` | stanje, kartice i povezivanje delova |
 | `src/brief.ts` | rečenice, saveti, raspored i kartice pregleda (`feed`) |
+| `src/repeat.ts`, `src/TaskSheet.tsx` | ponavljanje i izmena obaveza |
+| `src/AiCard.tsx` | rezime uz AI |
 | `src/screens/`, `src/ui.tsx` | ekrani i zajednički delovi |
 | `src/theme.ts` | boje i fontovi |
 | `src/data.ts` | prognoza, vesti (novi izvor dodaješ u `SOURCES`) i kalendar |

@@ -10,14 +10,16 @@ export type Settings = {
 };
 export const DEFAULTS: Settings = {
   name: '', place: { name: 'Beograd', lat: 44.804, lon: 20.465 }, source: 'n1', notify: false, started: false, lead: 90, ollama: '', bar: true,
-  cards: { alarm: true, sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, vesti: true },
+  cards: { ai: true, alarm: true, sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, vesti: true },
   times: { jutro: '07:00', dan: '13:00', vece: '20:00' }, on: { jutro: true, dan: true, vece: true },
 };
 
 export async function loadStored<T>(key: string, initial: T): Promise<T> {
   const s = await AsyncStorage.getItem(key); if (!s) return initial;
   const v = JSON.parse(s);
-  return v && typeof v === 'object' && !Array.isArray(v) && initial && typeof initial === 'object' ? { ...initial, ...v } : v;
+  if (!v || typeof v !== 'object' || Array.isArray(v) || !initial || typeof initial !== 'object') return v;
+  // Kartice dodate u novoj verziji nisu u starim podešavanjima.
+  return { ...initial, ...v, ...('cards' in initial && v.cards ? { cards: { ...(initial.cards as object), ...v.cards } } : {}) };
 }
 
 /** useState koji se čuva na telefonu. `ready` je tačno kada je sačuvana vrednost učitana. */

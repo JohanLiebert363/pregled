@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { agendaLine, type Card as Feed, type Day, greeting, hourAt, hhmm, iconKey, isNight, longDate, photoKey, type Row, type Task, weatherLine, word } from '../brief';
+import { agendaLine, type Card as Feed, type Day, dayKey, greeting, hourAt, hhmm, iconKey, isNight, longDate, photoKey, type Row, type Task, weatherLine, word } from '../brief';
+import { AiCard } from '../AiCard';
 import type { News } from '../data';
 import { Icon, WxIcon } from '../icons';
 import { PHOTOS } from '../photos';
@@ -11,7 +12,7 @@ const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'V
 type Props = TaskActions & {
   name: string; place: string; slot: Slot; pick: (s: Slot) => void; now: Date; isToday: boolean; day?: Day; rows: Row[]; cards: Feed[];
   news: News[] | null; newsFailed: boolean; weatherFailed: boolean; stale?: number; reload: () => void; openNews: (n: News) => void;
-  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent') => void; connect?: () => void; demo: boolean;
+  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'etcode') => void; connect?: () => void; demo: boolean;
 };
 
 export function Brief(p: Props) {
@@ -27,7 +28,8 @@ export function Brief(p: Props) {
       case 'sledece': return (
         <View key={c.id} style={[x.next]}><View style={x.nextIcon}><Icon name="sat" color={C.lime} size={24} /></View>
           <View style={{ flex: 1 }}><Text style={x.nextTitle}>{c.title}</Text><Text style={x.nextText}>{c.text}{c.row.sub ? `, ${c.row.sub}` : ''}</Text></View></View>);
-      case 'padavine': case 'promena': return (
+      case 'ai': return p.demo ? null : <AiCard key={c.id} id={`${dayKey(p.now)} ${slot}`} evening={!isToday} choose={() => p.go('etcode')} />;
+      case 'padavine': case 'promena': case 'vazduh': return (
         <Card key={c.id}><View style={x.line}><View style={x.dot}><WxIcon name={c.icon} color={C.ink} size={22} /></View>
           <View style={{ flex: 1 }}><Text style={s.title}>{c.title}</Text><Text style={s.text}>{c.text}</Text></View></View></Card>);
       case 'alarm': return (
@@ -38,11 +40,11 @@ export function Brief(p: Props) {
           {c.left.length > 0 && <View style={{ flexDirection: 'row', marginTop: 12 }}><Lime label="Prebaci na sutra" onPress={() => p.move(c.left)} /></View>}</Card>);
       case 'obaveze': return (
         <View key={c.id}><Heading title={c.title} link="Sve obaveze" onLink={() => p.go('obaveze')} />
-          <Card>{c.rows.map(r => <Item key={r.id} r={r} past={isToday && !!r.time && r.at < t} toggle={p.toggle} remove={p.remove} />)}
+          <Card>{c.rows.map(r => <Item key={r.id} r={r} past={isToday && !!r.time && r.at < t} toggle={p.toggle} remove={p.remove} edit={p.edit} />)}
             {!c.rows.length && <Text style={s.note}>Još ništa nije upisano.</Text>}
             {p.connect && <Pressable onPress={p.connect} accessibilityRole="button"><Text style={s.warn}>Poveži kalendar telefona</Text></Pressable>}</Card></View>);
       case 'nedelja': return (
-        <View key={c.id}><Heading title="Narednih dana" /><Card>{c.rows.map(r => <Item key={r.id} r={r} lead={r.day} toggle={p.toggle} remove={p.remove} />)}</Card></View>);
+        <View key={c.id}><Heading title="Narednih dana" /><Card>{c.rows.map(r => <Item key={r.id} r={r} lead={r.day} toggle={p.toggle} remove={p.remove} edit={p.edit} />)}</Card></View>);
       case 'vesti': return (
         <View key={c.id}><Heading title="Vesti" link="Sve vesti" onLink={() => p.go('vesti')} />
           {p.news?.slice(0, 3).map(n => <NewsRow key={n.link + n.title} n={n} open={p.openNews} />)}

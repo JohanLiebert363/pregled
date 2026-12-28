@@ -1,10 +1,11 @@
 // Čista logika pregleda: bez mreže i bez React-a, pa se lako testira.
+import { everyLabel, firstDay } from './repeat.ts';
 import type { Slot } from './theme';
 
-export type Hour = { t: number; temp: number; feels: number; rain: number; code: number; wind?: number; hum?: number };
-export type Day = { key: string; min: number; max: number; code: number; rain: number; sunrise: number; sunset: number; hours: Hour[] };
+export type Hour = { t: number; temp: number; feels: number; rain: number; code: number; wind?: number; hum?: number; aqi?: number };
+export type Day = { key: string; min: number; max: number; code: number; rain: number; sunrise: number; sunset: number; hours: Hour[]; uv?: number; pollen?: { name: string; n: number } };
 export type Weather = { fetched: number; days: Day[] };
-export type Task = { id: string; title: string; date: string; time?: string; done: boolean };
+export type Task = { id: string; title: string; date: string; time?: string; done: boolean; /** Dani u nedelji (0 je nedelja) kad se ponavlja. */ every?: number[]; /** Dani kad je ponavljana završena. */ doneOn?: string[] };
 export type CalEvent = { id: string; title: string; start: number; end: number; allDay: boolean; place?: string };
 export type Row = { id: string; title: string; time?: string; allDay?: boolean; sub?: string; at: number; task?: Task };
 
@@ -74,6 +75,7 @@ export function advice(day: Day, from: number): string {
     else if (feel < 10) out.push('Treba ti topla jakna.');
   }
   if (day.max >= 32) out.push('Biće vrelo, ponesi vodu.');
+  if ((day.uv ?? 0) >= 6 && from < day.sunset) out.push('Sunce je jako, nanesi kremu.');
   return out.join(' ');
 }
 
@@ -86,7 +88,7 @@ export function agenda(events: CalEvent[], tasks: Task[], key: string, isToday: 
   for (const t of tasks) {
     const late = isToday && !t.done && t.date < key;
     if (t.date !== key && !late) continue;
-    rows.push({ id: 't' + t.id, title: t.title, time: late ? undefined : t.time, task: t, at: t.time && !late ? atTime(key, t.time) : end, sub: late ? 'Ostalo od ranije' : undefined });
+    rows.push({ id: 't' + t.id, title: t.title, time: late ? undefined : t.time, task: t, at: t.time && !late ? atTime(key, t.time) : end, sub: late ? 'Ostalo od ranije' : t.every?.length ? everyLabel(t.every) : undefined });
   }
   return rows.sort((a, b) => a.at - b.at);
 }
@@ -103,15 +105,33 @@ export function agendaLine(rows: Row[], slot: Slot, now: number): string {
   return slot === 'vece' ? 'Dan ti je slobodan.' : slot === 'dan' ? 'Do kraja dana si slobodan.' : 'Nemaš zakazanih obaveza.';
 }
 
-/** "sutra u 18:30 trening" → naslov, datum i vreme. */
+const DAY_RE = '(?:ponedelj(?:ak|ka|kom)|utor(?:ak|ka|kom)|sred(?:a|e|u|om)|[čc]etvrt(?:ak|ka|kom)|pet(?:ak|ka|kom)|subot(?:a|e|u|om)|nedelj(?:a|e|u|om))';
+const weekday = (s: string) => ['ne', 'po', 'ut', 'sr', 'ce', 'pe', 'su'].indexOf(s.toLowerCase().replace('č', 'c').slice(0, 2));
+const END = '(?=[\\s,.])';
+/** "svaki dan", "radnim danima", "svakog ponedeljka i srede", "petkom" → dani u nedelji i tekst bez toga. */
+function repeats(s: string): { every: number[]; rest: string } | null {
+  for (const [re, every] of [[`\\ssvak(?:i|og)\\s+dana?${END}`, [0, 1, 2, 3, 4, 5, 6]], [`\\s(?:svak(?:im|og|i)\\s+)?radn(?:im|og|i)\\s+dan(?:ima|om|a)?${END}`, [1, 2, 3, 4, 5]], [`\\s(?:svak(?:og|i)\\s+vikenda?|vikendom)${END}`, [6, 0]]] as const) {
+    const r = new RegExp(re, 'i'); if (r.test(s)) return { every: [...every], rest: s.replace(r, ' ') };
+  }
+  const more = `(?:(?:\\s*,\\s*|\\s+i\\s+)(?:svak(?:i|og|e|u)\\s+)?${DAY_RE})*`;
+  const m = s.match(new RegExp(`\\s(?:svak(?:i|og|e|u)\\s+${DAY_RE}|(?:ponedeljkom|utorkom|sredom|[čc]etvrtkom|petkom|subotom|nedeljom))${more}${END}`, 'i'));
+  if (!m) return null;
+  return { every: [...new Set((m[0].match(new RegExp(DAY_RE, 'gi')) ?? []).map(weekday))], rest: s.replace(m[0], ' ') };
+}
+
+/** "sutra u 18:30 trening", "u petak zubar", "svaki dan u 8 h vitamini" → naslov, datum, vreme i ponavljanje. */
 export function parseTask(input: string, now: Date, fallbackKey: string): Omit<Task, 'id'> | null {
   let s = ` ${input.trim()} `, date = fallbackKey, time: string | undefined;
   const word = (re: RegExp, n: number) => { if (re.test(s)) { date = dayKey(addDays(now, n)); s = s.replace(re, ' '); } };
+  const rep = repeats(s); if (rep) s = rep.rest;
   word(/\sprekosutra(?=\s)/i, 2); word(/\ssutra(?=\s)/i, 1); word(/\sdanas(?=\s)/i, 0);
+  const on = rep ? null : s.match(new RegExp(`\\su\\s+(ponedeljak|utorak|sredu|[čc]etvrtak|petak|subotu|nedelju)${END}`, 'i'));
+  if (on) { date = dayKey(addDays(now, (weekday(on[1]) - now.getDay() + 7) % 7 || 7)); s = s.replace(on[0], ' '); }
   const m = s.match(/\s(?:u\s+)?([01]?\d|2[0-3])(?::([0-5]\d)|\s?h)(?=[\s,.])/i);
   if (m) { time = `${pad(+m[1])}:${m[2] ?? '00'}`; s = s.replace(m[0], ' '); }
   const title = s.replace(/\s+/g, ' ').replace(/^[\s,.]+|[\s,]+$/g, '');
-  return title ? { title: cap(title), date, time, done: false } : null;
+  if (rep) date = firstDay(rep.every, time, now);
+  return title ? { title: cap(title), date, time, done: false, ...(rep ? { every: rep.every } : {}) } : null;
 }
 
 /** Koja sličica i koja fotografija idu uz vreme u datom trenutku. */
@@ -139,11 +159,16 @@ export function inTime(ms: number): string {
   return r ? `za ${h} h ${r} min` : `za ${h} h`;
 }
 
+/** Evropski indeks kvaliteta vazduha: opis po zvaničnim granicama. */
+export const airWord = (aqi: number) => ['dobar', 'prihvatljiv', 'umeren', 'loš', 'veoma loš', 'izuzetno loš'][Math.min(5, Math.max(0, Math.ceil(aqi / 20) - 1))];
+export const uvWord = (uv: number) => (uv < 3 ? 'slabo' : uv < 6 ? 'umereno' : uv < 8 ? 'jako' : uv < 11 ? 'veoma jako' : 'ekstremno');
+
 /** Kartice pregleda. Kartica postoji samo kada ima šta da kaže, a redosled zavisi od doba dana. */
-export type CardId = 'alarm' | 'sledece' | 'vreme' | 'rezime' | 'obaveze' | 'nedelja' | 'vesti';
+export type CardId = 'ai' | 'alarm' | 'sledece' | 'vreme' | 'rezime' | 'obaveze' | 'nedelja' | 'vesti';
 export type Card =
   | { id: 'sledece'; row: Row; title: string; text: string }
-  | { id: 'padavine' | 'promena'; icon: IconKey; title: string; text: string }
+  | { id: 'ai' }
+  | { id: 'padavine' | 'promena' | 'vazduh'; icon: IconKey; title: string; text: string }
   | { id: 'alarm'; at: number; title: string; text: string }
   | { id: 'rezime'; title: string; text: string; left: Task[] }
   | { id: 'obaveze'; title: string; rows: Row[] }
@@ -159,6 +184,7 @@ export function feed(slot: Slot, now: Date, w: Weather | null, events: CalEvent[
   const next = todayRows.find(r => r.time && !r.task?.done && r.at > t && r.at - t <= 4 * 3600e3);
   if (on.sledece && next) out.sledece = { id: 'sledece', row: next, title: next.title, text: `${cap(inTime(next.at - t))}, u ${next.time}` };
 
+  if (on.ai) out.ai = { id: 'ai' };
   const day = w?.days.find(d => d.key === key), nowDay = w?.days.find(d => d.key === today);
   if (on.vreme) {
     // Naslov već govori o prikazanom danu, pa kiša za večeras dobija svoju karticu samo uveče.
@@ -173,10 +199,13 @@ export function feed(slot: Slot, now: Date, w: Weather | null, events: CalEvent[
       text: `Najviše ${Math.round(day.max)}°, a ${isToday ? 'juče je bilo' : 'danas je'} ${Math.round(before.max)}°.` };
   }
 
+  const aqi = on.vreme && nowDay?.hours.length ? hourAt(nowDay, t).aqi : undefined;
+  if (aqi !== undefined && aqi > 60) out.vazduh = { id: 'vazduh', icon: 'magla', title: `Vazduh je ${airWord(aqi)}`, text: `Indeks je ${Math.round(aqi)}. Zatvori prozore${aqi > 80 ? ' i ne treniraj napolju' : ''}.` };
+
   if (on.rezime && slot === 'vece' && !isToday) {
     const done = tasks.filter(x => x.done && x.date === today).length;
     const held = events.filter(e => !e.allDay && e.end <= t && e.start >= atTime(today, '00:00')).length;
-    const left = tasks.filter(x => !x.done && (x.date < today || (x.date === today && (!x.time || atTime(x.date, x.time) <= t))));
+    const left = tasks.filter(x => !x.done && !x.every?.length && (x.date < today || (x.date === today && (!x.time || atTime(x.date, x.time) <= t))));
     if (done || held || left.length) out.rezime = { id: 'rezime', title: left.length ? 'Tvoj dan do sada' : 'Sve je završeno', left, text: [
       done ? `Završeno: ${plural(done, 'obaveza', 'obaveze', 'obaveza')}.` : '',
       held ? `Iza tebe: ${plural(held, 'događaj', 'događaja', 'događaja')}.` : '',
@@ -200,9 +229,9 @@ export function feed(slot: Slot, now: Date, w: Weather | null, events: CalEvent[
   if (on.vesti) out.vesti = { id: 'vesti' };
 
   const order: Record<Slot, Card['id'][]> = {
-    jutro: ['sledece', 'promena', 'obaveze', 'nedelja', 'vesti'],
-    dan: ['sledece', 'obaveze', 'promena', 'vesti'],
-    vece: ['sledece', 'alarm', 'padavine', 'rezime', 'obaveze', 'promena', 'nedelja', 'vesti'],
+    jutro: ['sledece', 'ai', 'vazduh', 'promena', 'obaveze', 'nedelja', 'vesti'],
+    dan: ['sledece', 'ai', 'vazduh', 'obaveze', 'promena', 'vesti'],
+    vece: ['sledece', 'alarm', 'ai', 'padavine', 'vazduh', 'rezime', 'obaveze', 'promena', 'nedelja', 'vesti'],
   };
   return order[slot].flatMap(id => out[id] ?? []);
 }

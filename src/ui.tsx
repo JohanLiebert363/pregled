@@ -17,8 +17,8 @@ export const Card = ({ children }: { children: ReactNode }) => <View style={s.ca
 export const Heading = ({ title, link, onLink }: { title: string; link?: string; onLink?: () => void }) => (
   <View style={s.heading}><Text style={s.h} accessibilityRole="header">{title}</Text>
     {link && <Pressable onPress={onLink} hitSlop={14} accessibilityRole="button"><Text style={s.link}>{link}</Text></Pressable>}</View>);
-export const Chip = ({ label, on, onPress, icon }: { label: string; on: boolean; onPress: () => void; icon?: ReactNode }) => (
-  <Pressable onPress={onPress} style={[s.chip, on && { backgroundColor: C.lime }]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+export const Chip = ({ label, on, onPress, icon, raised }: { label: string; on: boolean; onPress: () => void; icon?: ReactNode; /** Na podignutoj površini. */ raised?: boolean }) => (
+  <Pressable onPress={onPress} style={[s.chip, raised && { backgroundColor: C.high }, on && { backgroundColor: C.lime }]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
     {icon}<Text style={[s.chipText, on && { color: C.ink }]}>{label}</Text></Pressable>);
 export const Lime = ({ label, onPress, wide }: { label: string; onPress: () => void; wide?: boolean }) => (
   <Pressable onPress={onPress} style={({ pressed }) => [s.lime, wide && { height: 56, borderRadius: 28 }, pressed && { opacity: 0.8 }]} accessibilityRole="button"><Text style={[s.limeText, wide && { fontSize: 17 }]}>{label}</Text></Pressable>);
@@ -34,17 +34,17 @@ export function AddBar({ onAdd, mic }: { onAdd: (text: string) => boolean; mic?:
     </View>);
 }
 
-export type TaskActions = { toggle: (r: Row) => void; remove: (r: Row) => void };
-export function Item({ r, past, lead, toggle, remove }: { r: Row; past?: boolean; lead?: string } & TaskActions) {
+export type TaskActions = { toggle: (r: Row) => void; remove: (r: Row) => void; edit: (r: Row) => void };
+export function Item({ r, past, lead, toggle, remove, edit }: { r: Row; past?: boolean; lead?: string } & TaskActions) {
   const t = r.task, dim = t?.done || (!t && past);
   return (
     <View style={s.item}>
       <Text style={[s.time, dim && { color: C.soft }]}>{lead ?? r.time ?? (r.allDay ? 'Ceo dan' : '')}</Text>
-      <View style={{ flex: 1 }}>
+      <Pressable style={{ flex: 1, minHeight: 48, justifyContent: 'center' }} disabled={!t} onPress={() => edit(r)} accessibilityRole={t ? 'button' : undefined} accessibilityHint={t ? 'Otvara izmenu' : undefined}>
         <Text style={[s.itemText, dim && { color: C.soft }, t?.done && { textDecorationLine: 'line-through' }]}>{r.title}</Text>
         {(r.sub || (lead && r.time)) && <Text style={s.sub} numberOfLines={1}>{[lead && r.time, r.sub].filter(Boolean).join(', ')}</Text>}
-      </View>
-      {t?.done && <Pressable onPress={() => remove(r)} style={s.hit} accessibilityRole="button" accessibilityLabel={`Obriši: ${r.title}`}><Text style={s.sub}>Obriši</Text></Pressable>}
+      </Pressable>
+      {t?.done && !t.every?.length && <Pressable onPress={() => remove(r)} style={s.hit} accessibilityRole="button" accessibilityLabel={`Obriši: ${r.title}`}><Text style={s.sub}>Obriši</Text></Pressable>}
       {t && <Pressable onPress={() => toggle(r)} style={s.hit} accessibilityRole="checkbox" accessibilityState={{ checked: t.done }} accessibilityLabel={r.title}>
         <View style={[s.check, t.done && { backgroundColor: C.lime, borderColor: C.lime }]}>{t.done && <Icon name="kvaka" size={18} color={C.ink} />}</View></Pressable>}
     </View>);

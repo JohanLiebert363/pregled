@@ -8,9 +8,10 @@ import * as WebBrowser from 'expo-web-browser';
 import { ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, BackHandler, KeyboardAvoidingView, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, ToastAndroid, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { aboutUser, mayShareDay } from './src/AiCard';
 import { AlarmSheet } from './src/AlarmSheet';
 import { type Action, clock, understand } from './src/assistant';
-import { addDays, agenda, agendaLine, CalEvent, dayKey, feed, parseTask, Row, slotFor, targetDate, Task, Weather, weatherLine } from './src/brief';
+import { addDays, agenda, agendaLine, CalEvent, dayKey, dayName, feed, parseTask, Row, slotFor, targetDate, Task, Weather, weatherLine } from './src/brief';
 import { barEntries } from './src/bar';
 import { startBackground } from './src/background';
 import { calendarSupported, fetchEvents, fetchNews, fetchWeather, myPlace, News } from './src/data';
@@ -18,7 +19,7 @@ import { DEMO, demoEvents, demoNews, demoTasks, demoWeather } from './src/demo';
 import { Etcode } from './src/etcode/Etcode';
 import { router, usePath } from './src/etcode/router';
 import { useKeyboard } from './src/etcode/screens/chat';
-import { setPerson } from './src/etcode/state/store';
+import { askOnce, describe, getState, load as loadAI, setPerson } from './src/etcode/state/store';
 import { Icon } from './src/icons';
 import { person } from './src/osoba';
 import { askNotify, plan, reschedule } from './src/notify';
@@ -29,9 +30,11 @@ import { Brief } from './src/screens/Brief';
 import { NewsScreen } from './src/screens/News';
 import { WeatherScreen } from './src/screens/Weather';
 import { Welcome } from './src/screens/Welcome';
+import { baseId, everyLabel, expand, tidy, toggleTask } from './src/repeat';
 import { SettingsSheet } from './src/SettingsSheet';
 import { DEFAULTS, Settings, useStored } from './src/store';
 import { updateBar } from './src/telefon';
+import { TaskSheet } from './src/TaskSheet';
 import { updateWidgets } from './src/widget';
 import { widgetEntries } from './src/widgetData';
 import { weatherWidget } from './src/widgetWeather';
@@ -51,7 +54,7 @@ export default function App() {
 function Home() {
   const inset = useSafeAreaInsets();
   const [settings, setSettings, r1] = useStored<Settings>('settings', DEFAULTS);
-  const [tasks, setTasks, r2] = useStored<Task[]>('tasks', DEMO ? demoTasks() : []);
+  const [stored, setTasks, r2] = useStored<Task[]>('tasks', DEMO ? demoTasks() : []);
   const [wx, setWx, r3] = useStored<Cached<Weather>>('weather', null);
   const [nw, setNw, r4] = useStored<Cached<News[]>>('news', null);
   const [alarmAt, setAlarmAt, r5] = useStored<number | null>('alarm', null);
@@ -63,6 +66,8 @@ function Home() {
   const [picked, setPicked] = useState<Slot | null>(null);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState({ weather: false, news: false });
   const [open, setOpen] = useState(false), [tab, setTab] = useState<Tab>('pregled');
+  const [editing, setEditing] = useState<Task | null>(null);
+  const today = dayKey(now), tasks = useMemo(() => expand(stored, new Date()), [stored, today]);
   const path = usePath(), typing = useKeyboard();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const go = useCallback((t: Tab) => { setTab(t); scroll.current?.scrollTo({ y: 0, animated: false }); }, []);
@@ -88,6 +93,7 @@ function Home() {
 
   useEffect(() => { if (ready) { SplashScreen.hideAsync().catch(() => {}); load(); } }, [ready, load]);
   useEffect(() => { if (ready && !DEMO) startBackground(); }, [ready]);
+  useEffect(() => { if (ready && !DEMO) void loadAI(); }, [ready]);
   useEffect(() => { // posle neuspeha probaj ponovo sam, dok je aplikacija otvorena
     if (busy) return;
     if (!failed.weather && !failed.news) { tries.current = 0; return; }
@@ -115,9 +121,8 @@ function Home() {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (tab !== 'etcode' || !router.back()) go('pregled'); return true; });
     return () => sub.remove();
   }, [tab, go]);
-  const today = dayKey(now);
   useEffect(() => { // završene obaveze starije od danas više ne trebaju
-    if (r2) setTasks(ts => (ts.some(t => t.done && t.date < today) ? ts.filter(t => !t.done || t.date >= today) : ts));
+    if (r2) setTasks(ts => tidy(ts, today));
   }, [r2, today]);
   useEffect(() => {
     if (!ready || DEMO) return;
@@ -141,8 +146,10 @@ function Home() {
 
   const push = (t: Omit<Task, 'id'>) => setTasks(ts => [...ts, { ...t, id: `${Date.now()}` }]);
   const add = (text: string) => { const t = parseTask(text, new Date(), tab === 'obaveze' ? today : key); if (t) push(t); return !!t; };
-  const toggle = (r: Row) => setTasks(ts => ts.map(t => (t.id === r.task?.id ? { ...t, done: !t.done, date: !t.done && t.date < today ? today : t.date } : t)));
-  const remove = (r: Row) => setTasks(ts => ts.filter(t => t.id !== r.task?.id));
+  const toggle = (r: Row) => { const t = r.task; if (t) setTasks(ts => toggleTask(ts, t, today)); };
+  const drop = (id: string) => setTasks(ts => ts.filter(t => t.id !== id));
+  const remove = (r: Row) => { if (r.task) drop(r.task.id); };
+  const edit = (r: Row) => setEditing(stored.find(t => r.task && t.id === baseId(r.task.id)) ?? null);
   const move = (list: Task[]) => { const next = dayKey(addDays(new Date(), 1)), ids = new Set(list.map(t => t.id)); setTasks(ts => ts.map(t => (ids.has(t.id) ? { ...t, date: next } : t))); };
   const connect = async () => { try { setEvents(await fetchEvents(true)); } catch { setEvents(null); } };
   const openNews = (n: News) => { WebBrowser.openBrowserAsync(n.link, { toolbarColor: C.ground }).catch(() => {}); };
@@ -169,7 +176,8 @@ function Home() {
       case 'zapisi': {
         if (!a.task) return 'Reci i šta da zapišem, na primer: dodaj sutra u 18h trening.';
         push(a.task); const d = a.task.date;
-        return `Zapisano: ${a.task.title}, ${d === dayKey(n) ? 'danas' : d === dayKey(addDays(n, 1)) ? 'sutra' : 'prekosutra'}${a.task.time ? ` u ${a.task.time}` : ''}.`;
+        if (a.task.every) return `Zapisano: ${a.task.title}, ${everyLabel(a.task.every).toLowerCase()}${a.task.time ? ` u ${a.task.time}` : ''}.`;
+        return `Zapisano: ${a.task.title}, ${d === dayKey(n) ? 'danas' : d === dayKey(addDays(n, 1)) ? 'sutra' : d === dayKey(addDays(n, 2)) ? 'prekosutra' : dayName(d).toLowerCase()}${a.task.time ? ` u ${a.task.time}` : ''}.`;
       }
       case 'sat': return `Sada je ${clock(n.getTime())}.`;
       case 'vreme': { const d = weather?.days.find(x => x.key === k); return d ? weatherLine(d, here ? n.getTime() : 0, !here) : 'Prognoza još nije učitana.'; }
@@ -185,7 +193,13 @@ function Home() {
   const command = async (text: string): Promise<string> => {
     const a = understand(text, new Date(), dayKey(new Date()));
     if (a) return act(a);
-    if (!settings.ollama.trim()) return 'Tu komandu ne znam. Mogu alarm, vreme, obaveze, vesti, kalkulator, YouTube, Gmail, GitHub i berzu.';
+    await loadAI();
+    const ai = getState();
+    if (ai.keys[ai.settings.provider]) { // AI izabran u Etcode-u. O danu zna samo ako je to dozvoljeno.
+      try { return await askOnce(['Ti si glasovni asistent u aplikaciji Pregled. Odgovori kratko, najviše tri rečenice, na srpskom, ekavicom i latinicom, bez oblikovanja teksta. Ne možeš da pokrećeš radnje na telefonu, pa ne tvrdi da jesi.', aboutUser(mayShareDay())].filter(Boolean).join('\n\n'), text); }
+      catch (e) { if (!settings.ollama.trim()) return `AI nije odgovorio. ${describe(e)}`; }
+    }
+    if (!settings.ollama.trim()) return 'Tu komandu ne znam. Mogu alarm, vreme, obaveze, vesti, kalkulator, YouTube, Gmail, GitHub i berzu. Za ostala pitanja izaberi AI u Etcode-u.';
     try { const m = await askModel(settings.ollama, text); return m.action ? await act(m.action) : m.answer || 'Tu komandu ne znam.'; }
     catch (e) { if (e instanceof Error && e.message === 'adresa') return 'Adresa računara u podešavanjima nije ispravna. Treba adresa iz tvoje mreže, na primer 192.168.1.5.'; return 'Model na računaru se ne javlja. Proveri da li je Ollama uključena i da li ste na istoj mreži.'; }
   };
@@ -198,17 +212,18 @@ function Home() {
       {tab === 'etcode' ? <Etcode navSpace={80} /> : <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: tab === 'vreme' ? 0 : inset.top + 14, paddingBottom: inset.bottom + 116 }}
         refreshControl={<RefreshControl refreshing={busy} onRefresh={load} colors={[C.ink]} progressBackgroundColor={C.lime} progressViewOffset={inset.top} />}>
         {tab === 'pregled' && <Brief name={settings.name} place={settings.place.name} slot={slot} pick={k => setPicked(k === auto ? null : k)} now={now} isToday={isToday} day={day} rows={rows} cards={cards}
-          news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={load} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={() => setAlarmOpen(true)} ring={at => { ring(at).then(m => ToastAndroid?.show?.(m, ToastAndroid.LONG)); }} go={go} connect={later} demo={DEMO} toggle={toggle} remove={remove} />}
+          news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={load} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={() => setAlarmOpen(true)} ring={at => { ring(at).then(m => ToastAndroid?.show?.(m, ToastAndroid.LONG)); }} go={go} connect={later} demo={DEMO} toggle={toggle} remove={remove} edit={edit} />}
         {tab === 'vreme' && <WeatherScreen w={weather} now={now} place={settings.place.name} top={inset.top + 14} failed={failed.weather} reload={load}
           has={(d, r) => tasks.some(t => t.date === d.key && t.title === r.title)} remind={(d, r) => push({ ...r, date: d.key, done: false })} />}
         {tab === 'asistent' && <Assistant lines={lines} push={(me, text) => setLines(l => [...l.slice(-99), { id: (l.at(-1)?.id ?? 0) + 1, me, text }])} clear={() => setLines([])} run={command} />}
-        {tab === 'obaveze' && <Agenda now={now} events={events ?? []} tasks={tasks} add={add} connect={later} toggle={toggle} remove={remove} />}
+        {tab === 'obaveze' && <Agenda now={now} events={events ?? []} tasks={tasks} add={add} connect={later} toggle={toggle} remove={remove} edit={edit} />}
         {tab === 'vesti' && <NewsScreen news={news} failed={failed.news} source={settings.source} setSource={source => setSettings(s => ({ ...s, source }))} open={openNews} />}
       </ScrollView>}
       {!(tab === 'etcode' && (typing || path !== '/')) && <View style={[x.nav, { bottom: inset.bottom + 16 }]} accessibilityRole="tablist">{TABS.map(([k, label]) => (
         <Pressable key={k} onPress={() => go(k)} style={[x.tab, tab === k && x.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} accessibilityLabel={label}>
           <Icon name={k} color={tab === k ? C.ink : C.text} />{tab === k && <Text style={x.tabText}>{label}</Text>}</Pressable>))}</View>}
       <AlarmSheet open={alarmOpen} close={() => setAlarmOpen(false)} last={alarmAt} ring={ring} all={allAlarms} />
+      <TaskSheet task={editing} close={() => setEditing(null)} save={t => setTasks(ts => ts.map(q => (q.id === t.id ? t : q)))} remove={t => drop(t.id)} />
       <SettingsSheet open={open} close={() => setOpen(false)} value={settings} set={setSettings} calendarOn={events !== null} connectCalendar={connect} />
     </KeyboardAvoidingView>);
 }

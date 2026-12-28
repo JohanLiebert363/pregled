@@ -34,6 +34,8 @@ shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
 tap('Pokušaj ponovo$', tries=1); time.sleep(8); shot('3a_posle_ponovo')
 for i, t in enumerate(['Vreme', 'Etcode', 'Obaveze', 'Vesti']): tap(f'^{t}$', last=True); time.sleep(3); shot(f'{4 + i}_{t.lower()}')
 shell(f"am start -a android.intent.action.VIEW -d pregled://vreme {PKG}"); time.sleep(3); shot('7_link_sa_widgeta')
+for _ in range(3): shell('input swipe 540 1700 540 500 400'); time.sleep(1)
+print('vazduh', find('Kvalitet vazduha', tries=2) is not None); shot('7b_vazduh')
 tap('^Etcode$', last=True); shot('7b_etcode_pocetak'); tap('^Choose an AI$'); shot('7c_etcode_podesavanja'); tap('^Add Claude key$'); tap('^Claude key$'); time.sleep(2); shot('7d_etcode_tastatura'); shell('input keyevent 111'); time.sleep(1); shell('input keyevent BACK'); time.sleep(2); shot('7e_etcode_nazad')
 shell(f"am start -a android.intent.action.VIEW -d pregled://asistent {PKG}"); time.sleep(3); tap('^Kakvo je vreme sutra$'); time.sleep(2); tap('^Komanda$|^Ili upi'); shell('input text navij%salarm%su%s7'); tap('^Po.alji$'); time.sleep(6); shot('7a_posle_alarma')
 open('proba/alarmi.txt', 'w').write(shell('dumpsys alarm | grep -i -B2 -A8 deskclock'))
@@ -60,10 +62,12 @@ for k, name in enumerate(['Vreme sada', 'Pregled', 'Vreme po satima', 'Vreme po 
     tap('^Pregled$', tries=3); time.sleep(3)  # poslednji je polje za pretragu
     if k == 0: shot('8_birac')
     # naziv widgeta stoji ispod sličice; "Pregled" je i ime aplikacije i ime widgeta, pa uzimamo poslednji
-    for _ in range(6):
+    for i in range(6):
         hit = [n for n in nodes() if 'EditText' not in (n.get('class') or '') and (n.get('text') or '') == name or (n.get('content-desc') or '').startswith(name)]
         if len(hit) > (1 if name == 'Pregled' else 0): break
-        shell('input swipe 540 1300 540 800 500'); time.sleep(1)
+        row = [n for n in nodes() if 'EditText' not in (n.get('class') or '') and re.search('^Pregled', n.get('text') or '')]
+        if i == 0 and row: x, y = mid(row[0]); shell(f'input tap {x} {y}'); time.sleep(2)  # na novijem Androidu red aplikacije treba još jednom dodirnuti
+        else: shell('input swipe 540 1300 540 800 500'); time.sleep(1)
     if not hit: shot(f'x_naziv_{k}'); continue
     x, y = mid(hit[-1]); shell(f'input tap {x} {y}'); time.sleep(2)
     ok = tap('^Add', tries=2)
