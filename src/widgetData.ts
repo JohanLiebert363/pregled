@@ -1,0 +1,30 @@
+// Šta piše na widgetu u narednih 48 sati. Widget sam bira stavku po satu, pa se menja i bez otvaranja aplikacije.
+import { agenda, agendaLine, atTime, type CalEvent, dayKey, greeting, slotFor, targetDate, type Task, type Weather, weatherLine } from './brief';
+import type { Settings } from './store';
+import type { Slot } from './theme';
+
+export type WidgetEntry = { min: number; slot: Slot; hello: string; lead: string; rows: { id: string; time: string; title: string }[] };
+export type WidgetProps = { entries: WidgetEntry[] };
+
+export function widgetEntries(s: Settings, w: Weather | null, events: CalEvent[], tasks: Task[], now: Date): WidgetEntry[] {
+  const start = now.getTime(), end = start + 48 * 3600e3, hour = new Date(start); hour.setMinutes(0, 0, 0);
+  const times = new Set([start]);
+  for (let t = hour.getTime() + 3600e3; t < end; t += 3600e3) times.add(t);
+  for (const t of [...events.filter(e => !e.allDay).map(e => e.start), ...tasks.flatMap(t => (t.time ? [atTime(t.date, t.time)] : []))]) if (t > start && t < end) times.add(t);
+  const out: WidgetEntry[] = []; let prev = '';
+  for (const t of [...times].sort((a, b) => a - b)) {
+    const d = new Date(t), slot = slotFor(d), target = targetDate(slot, d), key = dayKey(target), today = key === dayKey(d);
+    const day = w?.days.find(x => x.key === key), all = agenda(events, tasks, key, today);
+    const name = s.name.trim();
+    const e = {
+      slot, hello: `${greeting[slot]}${name ? `, ${name}` : ''}${today ? '' : ', evo šta te čeka sutra'}`,
+      lead: [day ? weatherLine(day, today ? t : 0, !today) : '', agendaLine(all, slot, t)].filter(Boolean).join(' '),
+      rows: all.filter(r => !r.task?.done && (!r.time || r.at > t)).slice(0, 4).map(r => ({ id: r.id, time: r.time ?? '', title: r.title })),
+    };
+    const sig = JSON.stringify(e);
+    if (sig !== prev) out.push({ min: Math.floor(t / 60e3), ...e });
+    prev = sig;
+  }
+  out.push({ min: Math.floor(end / 60e3), slot: slotFor(new Date(end)), hello: 'Pregled', lead: 'Podaci su stari. Dodirni da osvežiš.', rows: [] });
+  return out;
+}

@@ -1,0 +1,100 @@
+import * as Location from 'expo-location';
+import { isRunningInExpoGo } from 'expo';
+import { Platform } from 'react-native';
+import type { CalEvent, Day, Weather } from './brief';
+import { addDays } from './brief';
+
+export type Place = { name: string; lat: number; lon: number };
+export type News = { title: string; link: string; at: number; image?: string };
+export const SOURCES = {
+  n1: { name: 'N1', url: 'https://n1info.rs/feed/' },
+  danas: { name: 'Danas', url: 'https://www.danas.rs/feed/' },
+  hn: { name: 'Hacker News', url: 'https://news.ycombinator.com/rss' },
+} as const;
+export type SourceId = keyof typeof SOURCES;
+
+async function get(url: string) {
+  const ctl = new AbortController(); const id = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch(url, { signal: ctl.signal });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.text();
+  } finally { clearTimeout(id); }
+}
+
+export async function fetchWeather(p: Place): Promise<Weather> {
+  const j = JSON.parse(await get(
+    `https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}` +
+    '&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7'));
+  return toWeather(j);
+}
+export function toWeather(j: any): Weather {
+  const ms = (s: string) => Date.parse(s + ':00Z') - j.utc_offset_seconds * 1000;
+  const h = j.hourly, d = j.daily;
+  const days: Day[] = d.time.map((key: string, i: number) => ({
+    key, min: d.temperature_2m_min[i], max: d.temperature_2m_max[i], code: d.weather_code[i],
+    rain: d.precipitation_probability_max[i] ?? 0, sunrise: ms(d.sunrise[i]), sunset: ms(d.sunset[i]),
+    hours: h.time.flatMap((t: string, k: number) => t.startsWith(key) && h.temperature_2m[k] != null
+      ? [{ t: ms(t), temp: h.temperature_2m[k], feels: h.apparent_temperature[k], rain: h.precipitation_probability[k] ?? 0, code: h.weather_code[k] }] : []),
+  })).filter((x: Day) => x.hours.length > 1);
+  return { fetched: Date.now(), days };
+}
+
+export async function searchPlace(q: string): Promise<(Place & { region: string })[]> {
+  const j = JSON.parse(await get(`https://geocoding-api.open-meteo.com/v1/search?count=5&language=sr&name=${encodeURIComponent(q)}`));
+  return (j.results ?? []).map((r: any) => ({ name: r.name, lat: r.latitude, lon: r.longitude, region: [r.admin1, r.country].filter(Boolean).join(', ') }));
+}
+
+export async function myPlace(): Promise<Place | null> {
+  const { granted } = await Location.requestForegroundPermissionsAsync();
+  if (!granted) return null;
+  const pos = (await Location.getLastKnownPositionAsync({ maxAge: 3600e3 })) ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }));
+  const { latitude: lat, longitude: lon } = pos.coords;
+  let name = 'Moja lokacija';
+  try { const [a] = await Location.reverseGeocodeAsync({ latitude: lat, longitude: lon }); name = a?.city || a?.subregion || a?.region || name; } catch {}
+  return { name, lat, lon };
+}
+
+const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', ndash: '–', mdash: '—', bdquo: '„', ldquo: '“', rdquo: '”', lsquo: '‘', rsquo: '’' };
+const decode = (s: string) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, '')
+  .replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (m, e: string) => {
+    if (e[0] !== '#') return NAMED[e] ?? m;
+    const n = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1);
+    return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m;
+  }).trim();
+export function parseRss(xml: string): News[] {
+  return [...xml.matchAll(/<item[\s>]([\s\S]*?)<\/item>/g)].slice(0, 8).flatMap(([, x]) => {
+    const tag = (n: string) => { const m = x.match(new RegExp(`<${n}[^>]*>([\\s\\S]*?)</${n}>`)); return m ? decode(m[1]) : ''; };
+    const title = tag('title'), link = tag('link');
+    const image = x.match(/<(?:media:content|media:thumbnail|enclosure)[^>]*\surl="(https:[^"]+)"/)?.[1];
+    return title && /^https?:/.test(link) ? [{ title, link, at: Date.parse(tag('pubDate')) || 0, image: image && decode(image) }] : [];
+  });
+}
+export const fetchNews = async (id: SourceId) => {
+  const n = parseRss(await get(SOURCES[id].url));
+  if (!n.length) throw new Error('Prazan RSS');
+  return n;
+};
+
+// Expo Go nema modul za kalendar, zato radi samo u instaliranoj aplikaciji (APK).
+export const calendarSupported = Platform.OS !== 'web' && !isRunningInExpoGo();
+export async function fetchEvents(ask: boolean): Promise<CalEvent[] | null> {
+  if (!calendarSupported) return null;
+  const Cal = require('expo-calendar') as typeof import('expo-calendar');
+  let p = await Cal.getCalendarPermissions();
+  if (!p.granted && ask) p = await Cal.requestCalendarPermissions();
+  if (!p.granted) return null;
+  const cals = (await Cal.getCalendars(Cal.EntityTypes.EVENT)).filter(c => c.isVisible !== false);
+  if (!cals.length) return [];
+  const n = new Date(), from = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  const evs = await Cal.listEvents(cals.map(c => c.id), from, addDays(from, 3));
+  return evs.map(e => {
+    let start = new Date(e.startDate).getTime(), end = new Date(e.endDate).getTime();
+    if (e.allDay) { // celodnevni događaji su zapisani u UTC ponoć
+      const f = (x: number) => { const d = new Date(x); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()).getTime(); };
+      if (Platform.OS === 'android') { start = f(start); end = f(end); }
+    }
+    return { id: `${e.id}-${start}`, title: e.title, start, end: Math.max(end, start + 1), allDay: !!e.allDay, place: e.location || undefined };
+  });
+}

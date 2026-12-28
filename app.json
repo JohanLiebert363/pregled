@@ -1,0 +1,92 @@
+{
+  "expo": {
+    "name": "Pregled",
+    "slug": "pregled",
+    "version": "1.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#1B1310",
+    "android": {
+      "package": "rs.mrrobot.pregled",
+      "adaptiveIcon": {
+        "backgroundColor": "#C96A1B",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "READ_CALENDAR",
+        "WRITE_CALENDAR",
+        "POST_NOTIFICATIONS"
+      ],
+      "versionCode": 2
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#1B1310"
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Pregled prikazuje tvoje današnje i sutrašnje događaje."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Pregled koristi lokaciju za vremensku prognozu."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#F47B20"
+        }
+      ],
+      "expo-font",
+      "expo-web-browser",
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "PregledWidget",
+              "displayName": "Pregled",
+              "description": "Prognoza i obaveze za danas, uveče za sutra",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "minWidth": 250,
+                "minHeight": 110,
+                "initialLayout": "./src/PregledWidget.tsx"
+              }
+            }
+          ]
+        }
+      ],
+      "expo-background-task",
+      "./plugins/withWidgetRefresh"
+    ],
+    "scheme": "pregled",
+    "platforms": [
+      "android",
+      "web"
+    ]
+  }
+}

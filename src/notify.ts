@@ -1,0 +1,49 @@
+import { Platform } from 'react-native';
+import { addDays, agenda, agendaLine, atTime, CalEvent, dayKey, greeting, targetDate, Task, Weather, weatherLine } from './brief';
+import type { Settings } from './store';
+import type { Slot } from './theme';
+
+const lib = () => require('expo-notifications') as typeof import('expo-notifications');
+
+export async function askNotify(): Promise<boolean> {
+  if (Platform.OS === 'web') return false;
+  const N = lib();
+  await N.setNotificationChannelAsync('pregled', { name: 'Pregledi i podsetnici', importance: N.AndroidImportance.HIGH });
+  return (await N.requestPermissionsAsync()).granted;
+}
+
+export type Planned = { at: number; title: string; body: string };
+/** Pregledi za narednih 7 dana i podsetnici za obaveze sa vremenom. */
+export function plan(s: Settings, w: Weather | null, events: CalEvent[], tasks: Task[], now: Date): Planned[] {
+  const out: Planned[] = [];
+  for (let i = 0; i < 7; i++) for (const slot of ['jutro', 'dan', 'vece'] as Slot[]) {
+    if (!s.on[slot]) continue;
+    const at = atTime(dayKey(addDays(now, i)), s.times[slot]);
+    if (at <= now.getTime()) continue;
+    const target = targetDate(slot, new Date(at)), key = dayKey(target), day = w?.days.find(d => d.key === key);
+    const parts = [];
+    if (day) parts.push(weatherLine(day, slot === 'vece' ? 0 : at, slot === 'vece'));
+    // Kalendar čitamo za tri dana, pa o obavezama govorimo samo za danas i sutra.
+    if (i < 2 && !(i === 1 && slot === 'vece')) parts.push(agendaLine(agenda(events, tasks, key, slot !== 'vece'), slot, at));
+    out.push({ at, title: greeting[slot], body: parts.join(' ') || 'Tvoj pregled je spreman.' });
+  }
+  for (const t of tasks) if (!t.done && t.time) {
+    const at = atTime(t.date, t.time);
+    if (at > now.getTime()) out.push({ at, title: t.title, body: `Zakazano za ${t.time}.` });
+  }
+  return out;
+}
+
+let queue = Promise.resolve();
+export function reschedule(items: Planned[]): Promise<void> {
+  if (Platform.OS === 'web') return queue;
+  queue = queue.then(async () => {
+    const N = lib();
+    await N.cancelAllScheduledNotificationsAsync();
+    for (const p of items) await N.scheduleNotificationAsync({
+      content: { title: p.title, body: p.body },
+      trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: new Date(p.at), channelId: 'pregled' },
+    });
+  }).catch(e => console.warn('Obaveštenja nisu zakazana', e));
+  return queue;
+}

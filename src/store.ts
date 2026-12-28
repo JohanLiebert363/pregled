@@ -1,0 +1,31 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useRef, useState } from 'react';
+import type { Slot } from './theme';
+import type { Place, SourceId } from './data';
+
+export type Settings = {
+  name: string; place: Place; source: SourceId; showNews: boolean; notify: boolean;
+  times: Record<Slot, string>; on: Record<Slot, boolean>;
+};
+export const DEFAULTS: Settings = {
+  name: '', place: { name: 'Beograd', lat: 44.804, lon: 20.465 }, source: 'n1', showNews: true, notify: false,
+  times: { jutro: '07:00', dan: '13:00', vece: '20:00' }, on: { jutro: true, dan: true, vece: true },
+};
+
+export async function loadStored<T>(key: string, initial: T): Promise<T> {
+  const s = await AsyncStorage.getItem(key); if (!s) return initial;
+  const v = JSON.parse(s);
+  return v && typeof v === 'object' && !Array.isArray(v) && initial && typeof initial === 'object' ? { ...initial, ...v } : v;
+}
+
+/** useState koji se čuva na telefonu. `ready` je tačno kada je sačuvana vrednost učitana. */
+export function useStored<T>(key: string, initial: T) {
+  const [value, set] = useState<T>(initial);
+  const [ready, setReady] = useState(false);
+  const loaded = useRef(false);
+  useEffect(() => {
+    loadStored(key, initial).then(set).catch(() => {}).finally(() => { loaded.current = true; setReady(true); });
+  }, [key]);
+  useEffect(() => { if (loaded.current && ready) AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {}); }, [value, ready]);
+  return [value, set, ready] as const;
+}
