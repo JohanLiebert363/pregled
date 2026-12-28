@@ -1,0 +1,132 @@
+package rs.mrrobot.telefon
+
+import android.Manifest
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import expo.modules.kotlin.exception.Exceptions
+import expo.modules.kotlin.modules.Module
+import expo.modules.kotlin.modules.ModuleDefinition
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Pregled na dnu zaključanog ekrana. To je "Live Update" obaveštenje: Samsung ga prikazuje u Now Bar-u, a telefoni pre Androida 16
+ * kao stalno obaveštenje. Aplikacija ostavi stavke za naredna dva dana, a sat telefona ih menja i dok je zatvorena.
+ */
+object Traka {
+  private const val CHANNEL = "traka"
+  private const val NOTE = 7301
+  const val NEXT = "rs.mrrobot.telefon.NEXT"
+  const val CLOSED = "rs.mrrobot.telefon.CLOSED"
+  private const val HALF_DAY = 12 * 3600_000L
+
+  private fun prefs(c: Context) = c.getSharedPreferences("traka", Context.MODE_PRIVATE)
+  private fun broadcast(c: Context, action: String) =
+    PendingIntent.getBroadcast(c, 0, Intent(c, TrakaReceiver::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+  private fun open(c: Context, screen: String): PendingIntent = PendingIntent.getActivity(
+    c, 0, Intent(Intent.ACTION_VIEW, Uri.parse("pregled://$screen")).setPackage(c.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+  fun show(c: Context, entries: String) {
+    prefs(c).edit().putString("entries", entries).apply()
+    refresh(c)
+  }
+
+  fun hide(c: Context) {
+    prefs(c).edit().clear().apply()
+    c.getSystemService(AlarmManager::class.java).cancel(broadcast(c, NEXT))
+    NotificationManagerCompat.from(c).cancel(NOTE)
+  }
+
+  /** Skinuto obaveštenje se ne vraća odmah, nego tek u sledećem delu dana. */
+  fun closed(c: Context) = prefs(c).edit().putString("closedSlot", current(c)?.optString("slot")).putLong("closedAt", System.currentTimeMillis()).apply()
+
+  private fun list(c: Context): List<JSONObject> = try {
+    val a = JSONArray(prefs(c).getString("entries", null) ?: "[]")
+    List(a.length()) { a.getJSONObject(it) }
+  } catch (e: Exception) { emptyList() }
+  private fun current(c: Context): JSONObject? = list(c).lastOrNull { it.getLong("at") <= System.currentTimeMillis() }
+
+  fun refresh(c: Context) {
+    val now = System.currentTimeMillis()
+    val all = list(c)
+    val e = all.lastOrNull { it.getLong("at") <= now }
+    all.firstOrNull { it.getLong("at") > now }?.let { c.getSystemService(AlarmManager::class.java).set(AlarmManager.RTC, it.getLong("at"), broadcast(c, NEXT)) }
+    val p = prefs(c)
+    val closed = e != null && p.getString("closedSlot", null) == e.optString("slot") && now - p.getLong("closedAt", 0) < HALF_DAY
+    // Stavka bez naslova znači da su podaci zastareli.
+    if (e == null || closed || e.optString("title").isEmpty()) return NotificationManagerCompat.from(c).cancel(NOTE)
+    if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+    NotificationManagerCompat.from(c).notify(NOTE, build(c, e))
+  }
+
+  private fun base(c: Context, e: JSONObject): NotificationCompat.Builder {
+    val icon = c.resources.getIdentifier("notification_icon", "drawable", c.packageName)
+    return NotificationCompat.Builder(c, CHANNEL)
+      .setSmallIcon(if (icon != 0) icon else c.applicationInfo.icon)
+      .setColor(0xFFE4F91C.toInt())
+      .setContentTitle(e.getString("title"))
+      .setShowWhen(false)
+      .setOngoing(true)
+      .setOnlyAlertOnce(true)
+      .setCategory(NotificationCompat.CATEGORY_STATUS)
+      .setContentIntent(open(c, "pregled"))
+  }
+
+  private fun build(c: Context, e: JSONObject): Notification {
+    // Zvuk i vibracija su isključeni, ali važnost ostaje obična: tiha obaveštenja telefon ume da sakrije sa zaključanog ekrana.
+    c.getSystemService(NotificationManager::class.java).createNotificationChannel(
+      NotificationChannel(CHANNEL, "Traka na zaključanom ekranu", NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null); enableVibration(false); setShowBadge(false) })
+    val b = base(c, e)
+      .setContentText(e.optString("text"))
+      .setStyle(NotificationCompat.BigTextStyle().bigText(e.optString("more").ifEmpty { e.optString("text") }))
+      .setDeleteIntent(broadcast(c, CLOSED))
+      .addAction(0, "Obaveze", open(c, "obaveze"))
+      .addAction(0, "Pitaj AI", open(c, "etcode"))
+      // Ako telefon krije osetljiva obaveštenja, na zaključanom ekranu ostaje samo vreme, bez obaveza.
+      .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+      .setPublicVersion(base(c, e).build())
+    val photo = e.optString("photo").takeIf { it.isNotEmpty() }?.let { c.resources.getIdentifier(it, "drawable", c.packageName) } ?: 0
+    if (photo != 0) b.setLargeIcon(BitmapFactory.decodeResource(c.resources, photo, BitmapFactory.Options().apply { inSampleSize = 4 }))
+    b.extras.putBoolean("android.requestPromotedOngoing", true)
+    e.optString("chip").takeIf { it.isNotEmpty() }?.let { b.extras.putCharSequence("android.shortCriticalText", it) }
+    return b.build()
+  }
+}
+
+class TrakaReceiver : BroadcastReceiver() {
+  override fun onReceive(c: Context, i: Intent) = if (i.action == Traka.CLOSED) Traka.closed(c) else Traka.refresh(c)
+}
+
+class TrakaModule : Module() {
+  private val context: Context get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
+
+  override fun definition() = ModuleDefinition {
+    Name("Traka")
+    Function("show") { entries: String -> Traka.show(context, entries) }
+    Function("hide") { Traka.hide(context) }
+    Function("state") {
+      val notes = NotificationManagerCompat.from(context).areNotificationsEnabled()
+      val live = Build.VERSION.SDK_INT >= 36 && context.getSystemService(NotificationManager::class.java).canPostPromotedNotifications()
+      mapOf("notes" to notes, "live" to live, "sdk" to Build.VERSION.SDK_INT, "samsung" to Build.MANUFACTURER.equals("samsung", true))
+    }
+    Function("settings") {
+      val go = { action: String -> context.startActivity(Intent(action).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+      try { go("android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS") } catch (e: Exception) { go(Settings.ACTION_APP_NOTIFICATION_SETTINGS) }
+    }
+  }
+}

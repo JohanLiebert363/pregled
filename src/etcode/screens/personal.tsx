@@ -12,7 +12,8 @@ export default function PersonalScreen() {
   const colors = useColors();
   const settings = useStore((state) => state.settings);
   const person = useStore((state) => state.person);
-  const to = settings.provider === 'ollama' ? 'your PC' : PROVIDERS[settings.provider].label;
+  const inPhone = settings.provider === 'phone';
+  const to = inPhone ? 'the AI on this phone' : settings.provider === 'ollama' ? 'your PC' : PROVIDERS[settings.provider].label;
   const field = [styles.input, { color: colors.text, backgroundColor: colors.surface }];
   return (
     <ScrollView {...page}>

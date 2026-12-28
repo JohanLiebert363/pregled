@@ -1,0 +1,40 @@
+// Veza sa Android kodom u modules/telefon: AI ugrađen u telefon i traka na zaključanom ekranu. Na webu i u Expo Go toga nema.
+import { requireOptionalNativeModule } from 'expo';
+import type { BarEntry } from './bar';
+import type { PhoneAI, PhoneStatus } from './etcode/core/providers/phone';
+
+type Sub = { remove: () => void };
+type NativeAI = {
+  status(): Promise<PhoneStatus>; prepare(): Promise<void>; warm(): Promise<void>; stop(id: string): void;
+  ask(id: string, system: string, turns: { role: string; text: string }[]): Promise<{ text: string; cut: boolean }>;
+  addListener(name: 'onText', f: (e: { id: string; text: string }) => void): Sub;
+  addListener(name: 'onDownload', f: (e: { done: number; total: number }) => void): Sub;
+};
+type BarState = { notes: boolean; live: boolean; sdk: number; samsung: boolean };
+type NativeBar = { show(entries: string): void; hide(): void; state(): BarState; settings(): void };
+
+const ai = requireOptionalNativeModule<NativeAI>('TelefonAI');
+const bar = requireOptionalNativeModule<NativeBar>('Traka');
+
+let count = 0;
+export const phoneAI: PhoneAI | null = ai && {
+  status: () => ai.status(),
+  warm: () => ai.warm(),
+  async prepare(onProgress) {
+    const sub = ai.addListener('onDownload', e => onProgress(e.done, e.total));
+    try { await ai.prepare(); } finally { sub.remove(); }
+  },
+  async ask({ system, turns, signal, onText }) {
+    const id = `${++count}`, sub = ai.addListener('onText', e => { if (e.id === id) onText(e.text); }), stop = () => ai.stop(id);
+    signal.addEventListener('abort', stop, { once: true });
+    try { return await ai.ask(id, system, turns); } finally { sub.remove(); signal.removeEventListener('abort', stop); }
+  },
+};
+
+export const barSupported = !!bar;
+export const barState = (): BarState | null => { try { return bar?.state() ?? null; } catch { return null; } };
+export const barSettings = () => { try { bar?.settings(); } catch (e) { console.warn('Podešavanja nisu otvorena', e); } };
+/** null sklanja traku. */
+export function updateBar(entries: BarEntry[] | null) {
+  try { if (entries) bar?.show(JSON.stringify(entries)); else bar?.hide(); } catch (e) { console.warn('Traka nije osvežena', e); }
+}

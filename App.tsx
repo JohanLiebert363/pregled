@@ -11,6 +11,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { AlarmSheet } from './src/AlarmSheet';
 import { type Action, clock, understand } from './src/assistant';
 import { addDays, agenda, agendaLine, CalEvent, dayKey, feed, parseTask, Row, slotFor, targetDate, Task, Weather, weatherLine } from './src/brief';
+import { barEntries } from './src/bar';
 import { startBackground } from './src/background';
 import { calendarSupported, fetchEvents, fetchNews, fetchWeather, myPlace, News } from './src/data';
 import { DEMO, demoEvents, demoNews, demoTasks, demoWeather } from './src/demo';
@@ -30,6 +31,7 @@ import { WeatherScreen } from './src/screens/Weather';
 import { Welcome } from './src/screens/Welcome';
 import { SettingsSheet } from './src/SettingsSheet';
 import { DEFAULTS, Settings, useStored } from './src/store';
+import { updateBar } from './src/telefon';
 import { updateWidgets } from './src/widget';
 import { widgetEntries } from './src/widgetData';
 import { weatherWidget } from './src/widgetWeather';
@@ -121,7 +123,9 @@ function Home() {
     if (!ready || DEMO) return;
     const id = setTimeout(() => {
       const d = new Date();
-      updateWidgets({ entries: widgetEntries(settings, weather, events ?? [], tasks, d) }, weatherWidget(weather, settings.place.name, d));
+      const entries = widgetEntries(settings, weather, events ?? [], tasks, d);
+      updateBar(settings.bar && settings.started ? barEntries(entries) : null);
+      updateWidgets({ entries }, weatherWidget(weather, settings.place.name, d));
       reschedule(settings.notify ? plan(settings, weather, events ?? [], tasks, d) : []);
     }, 800);
     return () => clearTimeout(id);

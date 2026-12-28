@@ -1,4 +1,4 @@
-export type ProviderId = 'claude' | 'openai' | 'gemini' | 'ollama';
+export type ProviderId = 'claude' | 'openai' | 'gemini' | 'ollama' | 'phone';
 export type Effort = 'default' | 'low' | 'medium' | 'high';
 
 export interface ToolCall {

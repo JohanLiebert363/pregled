@@ -6,10 +6,11 @@ import { Linking, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { F } from '../../theme';
 import { confirm } from '@/components/drawer';
+import { PhoneButton } from '@/components/phone';
 import { useColors } from '@/components/theme';
 import { Button, Group, Section, Txt, usePage } from '@/components/ui';
 import { pollDeviceLogin, startDeviceLogin, type DeviceCode } from '@/core/github.ts';
-import { PROVIDER_IDS, PROVIDERS } from '@/core/providers/index.ts';
+import { KEY_IDS, PROVIDERS } from '@/core/providers/index.ts';
 import { isPrivateHost } from '@/core/providers/ollama.ts';
 import type { ProviderId } from '@/core/types.ts';
 import { connectGitHub, deleteEverything, describe, disconnectGitHub, fetcher, removeKey, saveKey, updateSettings, useStore } from '@/state/store';
@@ -127,6 +128,27 @@ function likelyPC(): string {
   return /^\d+\./.test(host) && !host.startsWith('127.') && isPrivateHost(host) ? host : '';
 }
 
+/** The AI that is built into some phones. */
+function PhoneAI() {
+  const saved = useStore((state) => state.keys.phone);
+  const status = useStore((state) => state.phone);
+  if (saved) {
+    return (
+      <View style={styles.row}>
+        <View style={styles.fill}><Txt>Gemini Nano</Txt><Txt quiet>On. Best for short questions.</Txt></View>
+        <Button kind="plain" small title="Turn off" label="Turn off the AI on this phone" onPress={() => void removeKey('phone')} />
+      </View>
+    );
+  }
+  if (status === 'none') return <Txt quiet>This phone does not offer a built-in AI to apps. It works on newer phones such as the Galaxy S25 and S26, and Z Fold7 and Flip7.</Txt>;
+  return (
+    <View style={styles.group}>
+      <Txt quiet>Free, works offline, and your messages never leave the phone. Best for short questions. It cannot work on projects.</Txt>
+      <PhoneButton />
+    </View>
+  );
+}
+
 function LocalAI() {
   const saved = useStore((state) => state.keys.ollama);
   const model = useStore((state) => state.settings.models.ollama);
@@ -174,8 +196,9 @@ export default function SettingsScreen() {
   const colors = useColors();
   return (
     <ScrollView {...page}>
-      <Section title="AI keys"><Group>{PROVIDER_IDS.filter((id) => id !== 'ollama').map((id) => <ProviderKey key={id} id={id} />)}</Group></Section>
-      <Section title="Local AI" note="The AI runs on your PC, so your phone does not need the memory for it. The PC has to be on.">
+      <Section title="AI on this phone"><Group><PhoneAI /></Group></Section>
+      <Section title="AI keys"><Group>{KEY_IDS.map((id) => <ProviderKey key={id} id={id} />)}</Group></Section>
+      <Section title="AI on your PC" note="The AI runs on your PC, so your phone does not need the memory for it. The PC has to be on.">
         <Group><LocalAI /></Group>
       </Section>
       <Section title="GitHub (optional)" note="Only for working on the code in your projects. Chatting works without it.">

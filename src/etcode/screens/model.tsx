@@ -68,6 +68,9 @@ export default function ModelScreen() {
   const chosen = modelOf(settings);
   const now = loaded?.provider === provider ? loaded : null;
   const local = provider === 'ollama';
+  const inPhone = provider === 'phone';
+  const phone = useStore((state) => state.phone);
+  const shown = PROVIDER_IDS.filter((id) => id !== 'phone' || phone !== 'none' || keys.phone || inPhone);
   const models = [...new Set([PROVIDERS[provider].model, chosen, ...(now?.models ?? [])])].filter(Boolean);
   return (
     <FlatList
@@ -76,8 +79,8 @@ export default function ModelScreen() {
       keyExtractor={(id) => id}
       ListHeaderComponent={
         <View style={styles.head}>
-          <Choice options={PROVIDER_IDS.map((id) => ({ value: id, label: PROVIDERS[id].label }))} value={provider} onChange={(id) => updateSettings({ provider: id })} />
-          {local ? hasKey && !!chosen && (
+          <Choice options={shown.map((id) => ({ value: id, label: PROVIDERS[id].label }))} value={provider} onChange={(id) => updateSettings({ provider: id })} />
+          {inPhone ? <Txt quiet style={styles.note}>Free and works offline. Your messages stay on the phone. It is small, so it is best for short questions and cannot work on projects.</Txt> : local ? hasKey && !!chosen && (
             <>
               <View style={styles.gap}><Label>Memory</Label></View>
               <Memory key={chosen} model={chosen} disabled={running} />
@@ -91,7 +94,7 @@ export default function ModelScreen() {
           )}
           {running && <Txt quiet>Changes here count from your next message.</Txt>}
           <View style={styles.gap}><Label>Model</Label></View>
-          {!hasKey && <Txt quiet>{local ? 'Connect your PC in Settings first.' : `Add a key for ${PROVIDERS[provider].label} in Settings first.`}</Txt>}
+          {!hasKey && <Txt quiet>{inPhone ? 'Turn it on in Settings first.' : local ? 'Connect your PC in Settings first.' : `Add a key for ${PROVIDERS[provider].label} in Settings first.`}</Txt>}
           {!hasKey && <Button kind="plain" title="Open Settings" onPress={() => router.push('/settings')} />}
           {!!now?.error && <Txt style={{ color: colors.danger }}>{now.error}</Txt>}
         </View>

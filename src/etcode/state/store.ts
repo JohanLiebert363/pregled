@@ -10,16 +10,19 @@ import { dayNote, MAX_MEMORY, personalPrompt, toRemember } from '@/core/personal
 import { plainPrompt, systemPrompt } from '@/core/prompt.ts';
 import { listModels, PROVIDER_IDS, PROVIDERS } from '@/core/providers/index.ts';
 import { checkFit, DEFAULT_CONTEXT, describeFit, isMemoryError, pcAddress, warmUp, type Fit } from '@/core/providers/ollama.ts';
+import { getPhone, phoneError, setPhone, type PhoneStatus } from '@/core/providers/phone.ts';
 import { isBlocked } from '@/core/safety.ts';
 import { parseSlash, renderSkill } from '@/core/skills.ts';
 import { AppError, ToolError, type Change, type Effort, type FetchLike, type Message, type ProviderId } from '@/core/types.ts';
 import { Workspace, type FileSource, type WorkspaceState } from '@/core/workspace.ts';
 import type { Person } from '../../osoba';
+import { phoneAI } from '../../telefon';
 import { secrets } from './secrets';
 import { storage } from './storage';
 
 export const fetcher: FetchLike = (url, init) => (Platform.OS === 'web' ? globalThis.fetch(url, init) : expoFetch(url, init));
 const WEB = Platform.OS === 'web';
+setPhone(phoneAI);
 
 export interface Settings {
   provider: ProviderId;
@@ -67,6 +70,8 @@ export interface State {
   settings: Settings;
   /** Which AIs have a key. The keys themselves stay out of the screens. */
   keys: Record<ProviderId, boolean>;
+  /** Whether this phone has an AI of its own. */
+  phone: PhoneStatus;
   /** How well each model on the PC fits in its memory, as far as we checked since the app started. */
   fits: Record<string, Fit>;
   chats: ChatMeta[];
@@ -87,7 +92,8 @@ let state: State = {
   ready: false,
   person: { name: '', day: '', next: '' },
   settings: FRESH,
-  keys: { claude: false, openai: false, gemini: false, ollama: false },
+  keys: { claude: false, openai: false, gemini: false, ollama: false, phone: false },
+  phone: 'none',
   fits: {},
   chats: [], chat: null, loadingChat: false, truncated: false, running: false, busy: false,
   status: '', live: '', pending: null, auto: false, error: null,
@@ -189,6 +195,13 @@ export async function start(): Promise<void> {
   } finally {
     set({ ready: true });
   }
+  void checkPhone();
+}
+
+export async function checkPhone(): Promise<PhoneStatus> {
+  const phone = (await getPhone()?.status().catch(() => 'none' as const)) ?? 'none';
+  set({ phone });
+  return phone;
 }
 
 // ---- keys and sign-in -----------------------------------------------------
@@ -212,6 +225,22 @@ export async function saveKey(provider: ProviderId, value: string): Promise<void
   warm();
 }
 
+/** Turns on the AI of the phone, and downloads it first if the phone does not have it yet. */
+export async function connectPhone(onProgress: (done: number, total: number) => void): Promise<void> {
+  const phone = getPhone();
+  if (!phone || (await checkPhone()) === 'none') throw new AppError('This phone does not offer its AI to apps yet. If it is a supported model, update the system and AICore in the Play Store, then try again.');
+  try {
+    await phone.prepare(onProgress);
+  } catch (error) {
+    throw phoneError(error);
+  }
+  await secrets.set('key.phone', 'on');
+  apiKeys.phone = 'on';
+  set({ phone: 'ready', keys: { ...state.keys, phone: true } });
+  updateSettings({ provider: 'phone' });
+  warm();
+}
+
 export async function removeKey(provider: ProviderId): Promise<void> {
   await secrets.remove(`key.${provider}`);
   delete apiKeys[provider];
@@ -221,7 +250,7 @@ export async function removeKey(provider: ProviderId): Promise<void> {
 }
 
 const missingKey = (provider: ProviderId) =>
-  new AppError(provider === 'ollama' ? 'Connect your PC in Settings first.' : `Add a key for ${PROVIDERS[provider].label} in Settings first.`);
+  new AppError(provider === 'ollama' ? 'Connect your PC in Settings first.' : provider === 'phone' ? 'Turn on the AI of this phone in Settings first.' : `Add a key for ${PROVIDERS[provider].label} in Settings first.`);
 
 /** Measuring loads the model up to three times, so the result is kept for the next start. */
 function saveFits(fits: Record<string, Fit>): void {
@@ -233,6 +262,7 @@ function saveFits(fits: Record<string, Fit>): void {
 export function warm(): void {
   const { provider } = state.settings;
   const model = modelOf(state.settings);
+  if (provider === 'phone' && state.keys.phone && !state.running) return void getPhone()?.warm().catch(() => {});
   if (provider !== 'ollama' || !apiKeys.ollama || !model || !state.chat || !isPlain(state.chat) || state.running || checking) return;
   warmUp(apiKeys.ollama, model, state.fits[model]?.context || DEFAULT_CONTEXT, fetcher).catch(() => {});
 }

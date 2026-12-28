@@ -1,10 +1,11 @@
-import { useState } from 'react';
-import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, AppState, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { type CardId, pad } from './brief';
 import { calendarSupported, myPlace, Place, searchPlace, SourceId, SOURCES } from './data';
 import { askNotify } from './notify';
 import type { Settings } from './store';
+import { barSettings, barState, barSupported } from './telefon';
 import { widgetSupported } from './widget';
 import { C, F, Slot } from './theme';
 
@@ -17,6 +18,8 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
 }) {
   const [q, setQ] = useState(''), [found, setFound] = useState<(Place & { region: string })[] | null>(null);
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState('');
+  const [bar, setBar] = useState(barState);
+  useEffect(() => { if (!open) return; setBar(barState()); const sub = AppState.addEventListener('change', st => { if (st === 'active') setBar(barState()); }); return () => sub.remove(); }, [open]);
   const patch = (p: Partial<Settings>) => set(s => ({ ...s, ...p }));
   const run = async (f: () => Promise<void>, fail: string) => { setBusy(true); setMsg(''); try { await f(); } catch { setMsg(fail); } setBusy(false); };
   const pick = (p: Place) => { patch({ place: { name: p.name, lat: p.lat, lon: p.lon } }); setFound(null); setQ(''); };
@@ -53,6 +56,14 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
                 <Pressable style={s.step} accessibilityLabel={`${name}, kasnije`} onPress={() => patch({ times: { ...value.times, [k]: shift(value.times[k], 15) } })}><Text style={s.btnText}>+</Text></Pressable>
                 {sw(value.on[k], v => patch({ on: { ...value.on, [k]: v } }), name)}
               </View></View>))}
+
+          {barSupported && bar && <>
+            <View style={[s.between, { marginTop: 24 }]}><Text style={[s.h, { flexShrink: 1 }]}>Traka na zaključanom ekranu</Text>
+              {sw(value.bar && bar.notes, v => { if (!v) patch({ bar: false }); else run(async () => { const ok = await askNotify(); patch({ bar: ok }); setBar(barState()); if (!ok) setMsg('Dozvoli obaveštenja za Pregled u podešavanjima telefona.'); }, 'Traka nije uključena. Pokušaj ponovo.'); }, 'Traka na zaključanom ekranu')}</View>
+            <Text style={s.note}>Vreme i sledeća obaveza na dnu zaključanog ekrana, uz dugmad za obaveze i AI. Ako je skloniš prstom, vraća se u sledećem delu dana.</Text>
+            {value.bar && bar.notes && bar.samsung && <Text style={s.note}>Da bi bila u Now Bar-u, Samsung traži One UI 8 ili noviji i jedno podešavanje: u podešavanjima telefona otvori Developer options i uključi „Live notifications for all apps“. Bez toga je običan red među obaveštenjima.</Text>}
+            {value.bar && bar.notes && bar.sdk >= 36 && !bar.live && <Pressable style={[s.btn, { marginTop: 12, alignSelf: 'flex-start' }]} accessibilityRole="button" onPress={barSettings}><Text style={s.btnText}>Dozvoli obaveštenja uživo</Text></Pressable>}
+          </>}
 
           <View style={[s.between, { marginTop: 24 }]}><Text style={s.h}>Kalendar</Text>
             {calendarOn ? <Text style={s.sub}>Povezan</Text> : calendarSupported && <Pressable style={s.btn} onPress={connectCalendar}><Text style={s.btnText}>Poveži</Text></Pressable>}</View>

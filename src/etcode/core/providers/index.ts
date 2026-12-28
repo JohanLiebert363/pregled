@@ -3,6 +3,7 @@ import { claudeModels, completeClaude } from './claude.ts';
 import { completeGemini, geminiModels } from './gemini.ts';
 import { completeOllama, ollamaModels } from './ollama.ts';
 import { completeOpenAI, openaiModels } from './openai.ts';
+import { completePhone, PHONE_MODEL } from './phone.ts';
 
 export const PROVIDERS: Record<ProviderId, { label: string; model: string; keyUrl: string; keyHint: string }> = {
   claude: { label: 'Claude', model: 'claude-sonnet-5-6', keyUrl: 'https://platform.claude.com/settings/keys', keyHint: 'sk-ant-...' },
@@ -10,18 +11,24 @@ export const PROVIDERS: Record<ProviderId, { label: string; model: string; keyUr
   gemini: { label: 'Gemini', model: 'gemini-3.5-flash', keyUrl: 'https://aistudio.google.com/apikey', keyHint: 'Your Gemini key' },
   // Runs on the person's own PC. Its "key" is the address of that PC, and its model is whatever they installed.
   ollama: { label: 'My PC', model: '', keyUrl: 'https://ollama.com/download', keyHint: '192.168.1.20' },
+  // Gemini Nano, built into the phone. It needs no key; the saved "key" only says that the person turned it on.
+  phone: { label: 'This phone', model: PHONE_MODEL, keyUrl: '', keyHint: '' },
 };
 export const PROVIDER_IDS = Object.keys(PROVIDERS) as ProviderId[];
+/** The AIs that need a key from the person's own account. */
+export const KEY_IDS = PROVIDER_IDS.filter((id) => id !== 'ollama' && id !== 'phone');
 
 export function complete(provider: ProviderId, request: CompletionRequest, fetcher: FetchLike, web = false): Promise<Completion> {
   if (provider === 'claude') return completeClaude(request, fetcher, web);
   if (provider === 'ollama') return completeOllama(request, fetcher);
+  if (provider === 'phone') return completePhone(request);
   return provider === 'openai' ? completeOpenAI(request, fetcher) : completeGemini(request, fetcher);
 }
 
 export function listModels(provider: ProviderId, apiKey: string, fetcher: FetchLike, web = false): Promise<string[]> {
   if (provider === 'claude') return claudeModels(apiKey, fetcher, web);
   if (provider === 'ollama') return ollamaModels(apiKey, fetcher);
+  if (provider === 'phone') return Promise.resolve([PHONE_MODEL]);
   return provider === 'openai' ? openaiModels(apiKey, fetcher) : geminiModels(apiKey, fetcher);
 }
 

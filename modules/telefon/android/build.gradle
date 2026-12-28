@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'rs.mrrobot.telefon'
+version = '1.0.0'
+
+android {
+  namespace "rs.mrrobot.telefon"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  implementation "androidx.core:core-ktx:1.17.0"
+  implementation "com.google.mlkit:genai-prompt:1.0.0"
+}

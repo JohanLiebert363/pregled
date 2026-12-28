@@ -1,0 +1,4 @@
+{
+  "platforms": ["android"],
+  "android": { "modules": ["rs.mrrobot.telefon.TelefonAIModule", "rs.mrrobot.telefon.TrakaModule"] }
+}

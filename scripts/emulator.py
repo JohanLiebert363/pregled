@@ -39,6 +39,13 @@ shell(f"am start -a android.intent.action.VIEW -d pregled://asistent {PKG}"); ti
 open('proba/alarmi.txt', 'w').write(shell('dumpsys alarm | grep -i -B2 -A8 deskclock'))
 shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(4); shot('7b_asistent')
 
+# Traka na zaključanom ekranu: obaveštenje mora da postoji i da ga Android prihvati kao "Live Update".
+shell('input keyevent HOME'); time.sleep(2); note = shell('dumpsys notification --noredact')
+open('proba/traka.txt', 'w').write('\n'.join(note.split('NotificationRecord')[i] for i in range(1, len(note.split('NotificationRecord'))) if PKG in note.split('NotificationRecord')[i][:200]))
+shell('input keyevent SLEEP'); time.sleep(3); shell('input keyevent WAKEUP'); time.sleep(4); shot('8a_zakljucan'); shell('wm dismiss-keyguard'); time.sleep(3)
+shell('cmd statusbar expand-notifications'); time.sleep(3); shot('8b_obavestenja'); shell('cmd statusbar collapse'); time.sleep(2)
+bar = 'channel=traka' in note; print('Traka:', 'ima' if bar else 'NEMA', '| Live Update:', 'PROMOTED_ONGOING' in note)
+
 added = 0
 def picker():
     for y in (1000, 1790, 1790):  # niže je prazno i kad su widgeti već postavljeni
@@ -70,4 +77,5 @@ log = shell('logcat -d'); open('proba/log.txt', 'w').write('\n'.join(l for l in 
 open('proba/widgeti.txt', 'w').write(shell('dumpsys appwidget | grep -A12 mrrobot'))
 print(f'Dodato widgeta: {added}/4')
 if 'FATAL EXCEPTION' in log and PKG in log.split('FATAL EXCEPTION')[1][:600]: sys.exit('Aplikacija je pukla')
+if not bar: sys.exit('Traka se nije pojavila')
 if not started: sys.exit('Početni ekran se nije prikazao')

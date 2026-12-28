@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Composer } from '@/components/composer';
 import { Drawer } from '@/components/drawer';
+import { PhoneButton } from '@/components/phone';
 import { Markdown } from '@/components/markdown';
 import { formatUsage, MessageView } from '@/components/message';
 import { useColors } from '@/components/theme';
@@ -30,6 +31,7 @@ export function useKeyboard(): boolean {
 
 function Setup() {
   const hasKey = useStore((state) => Object.values(state.keys).some(Boolean));
+  const phone = useStore((state) => state.phone);
   const name = useStore(nameOf);
   const personal = useStore(({ settings }) => settings.day || !!settings.about || settings.memory.length > 0);
   return (
@@ -38,9 +40,11 @@ function Setup() {
       <Txt quiet style={styles.lead}>
         {hasKey
           ? 'What can I help with?'
+          : phone !== 'none' ? 'Your phone has its own AI. It is free, works offline and keeps your messages on the phone. For harder questions and code, add an AI key.'
           : 'Add an AI key, or use Ollama on your PC for free. That is all you need. Your key stays on this phone.'}
       </Txt>
-      {!hasKey && <Button title="Choose an AI" onPress={() => router.push('/settings')} />}
+      {!hasKey && phone !== 'none' && <PhoneButton />}
+      {!hasKey && <Button kind={phone !== 'none' ? 'plain' : undefined} title="Choose an AI" onPress={() => router.push('/settings')} />}
       {hasKey && !personal && <Button kind="plain" title="Tell Etcode about you" onPress={() => router.push('/personal')} />}
     </View>
   );
@@ -150,7 +154,7 @@ export default function ChatScreen({ navSpace }: { navSpace: number }) {
           </View>
         )}
         {!!chat && hasKey && <Composer key={chat.id} plain={plain} disabled={loading} starters={!rows.length && !running} />}
-        {!!chat && hasKey && !rows.length && <Txt quiet style={styles.notice}>{`Your messages${!plain ? ' and the files the AI reads' : settings.day ? ' and your day' : ''} ${settings.provider === 'ollama' ? 'only go to your own PC' : `are sent to ${PROVIDERS[settings.provider].label}`}.`}</Txt>}
+        {!!chat && hasKey && !rows.length && <Txt quiet style={styles.notice}>{`Your messages${!plain ? ' and the files the AI reads' : settings.day ? ' and your day' : ''} ${settings.provider === 'phone' ? 'stay on this phone' : settings.provider === 'ollama' ? 'only go to your own PC' : `are sent to ${PROVIDERS[settings.provider].label}`}.`}</Txt>}
       </View>
       <Drawer visible={drawer} close={() => setDrawer(false)} />
     </KeyboardAvoidingView>
