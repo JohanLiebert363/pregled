@@ -12,7 +12,7 @@ export const PROVIDERS: Record<ProviderId, { label: string; model: string; keyUr
   // Runs on the person's own PC. Its "key" is the address of that PC, and its model is whatever they installed.
   ollama: { label: 'My PC', model: '', keyUrl: 'https://ollama.com/download', keyHint: '192.168.1.20' },
   // Gemini Nano, built into the phone. It needs no key; the saved "key" only says that the person turned it on.
-  phone: { label: 'This phone', model: PHONE_MODEL, keyUrl: '', keyHint: '' },
+  phone: { label: 'Phone', model: PHONE_MODEL, keyUrl: '', keyHint: '' },
 };
 export const PROVIDER_IDS = Object.keys(PROVIDERS) as ProviderId[];
 /** The AIs that need a key from the person's own account. */

@@ -12,6 +12,7 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 - [Instaliranje](#instaliranje)
 - [Prvo pokretanje](#prvo-pokretanje)
 - [Widgeti](#widgeti)
+- [Traka na zaključanom ekranu](#traka-na-zaključanom-ekranu)
 - [Alarm i glasovne komande](#alarm-i-glasovne-komande)
 - [Etcode](#etcode)
 - [Gde su tvoji podaci](#gde-su-tvoji-podaci)
@@ -64,6 +65,18 @@ U podešavanjima (dugme gore desno) menjaš ime, mesto, izvor vesti, vreme obave
 
 Zadrži prst na početnom ekranu, izaberi Widgeti, pa Pregled. Prikaz se osvežava na oko 30 minuta, a nova prognoza se u pozadini preuzima otprilike na sat. Android to može da odloži kad štedi bateriju.
 
+## Traka na zaključanom ekranu
+
+Temperatura i sledeća obaveza stoje na dnu zaključanog ekrana, uz dugmad *Obaveze* i *Pitaj AI*. To je Android „Live Update" obaveštenje, bez zvuka, i traži dozvolu za obaveštenja. Uključuje se i isključuje u podešavanjima. Kad je skloniš prstom, vraća se u sledećem delu dana. Ako telefon krije osetljiva obaveštenja, vidi se samo vreme.
+
+| Telefon | Kako izgleda |
+|---|---|
+| Samsung sa One UI 8 ili novijim | u Now Bar-u, kad u podešavanjima telefona, pod *Developer options*, uključiš *Live notifications for all apps* |
+| drugi telefoni sa Androidom 16 i novijim | istaknuto obaveštenje i temperatura pored sata |
+| stariji telefoni | obično stalno obaveštenje |
+
+*Developer options* se pojave kad u *Settings > About phone > Software information* sedam puta dodirneš *Build number*.
+
 ## Alarm i glasovne komande
 
 Alarm navija aplikacija **Sat** na telefonu, pa zvoni i kad je Pregled zatvoren. Može samo za naredna 24 sata i bez ponavljanja. Alarm brišeš u aplikaciji Sat.
@@ -81,7 +94,9 @@ Komande rade bez AI modela. Ako u podešavanjima upišeš adresu računara sa [O
 
 Etcode je aplikacija Etcode Mobile ugrađena kao kartica. Njeni ekrani su na engleskom.
 
-**Za razgovor treba samo AI:** dodirni *Choose an AI* i dodaj ključ za Claude, OpenAI ili Gemini, ili poveži svoj računar sa Ollamom (besplatno). Ključeve plaćaš direktno njima, po potrošnji. GitHub i projekat nisu potrebni.
+**Za razgovor treba samo AI:** dodirni *Choose an AI* i dodaj ključ za Claude, OpenAI ili Gemini, ili poveži svoj računar sa Ollamom (besplatno). Na podržanim telefonima umesto toga dodirni *Use the AI on this phone*. Ključeve plaćaš direktno njima, po potrošnji. GitHub i projekat nisu potrebni.
+
+**AI iz telefona** je Gemini Nano, koji Android pokreće na samom telefonu. Besplatan je, radi bez interneta kad se jednom preuzme i poruke ne izlaze iz telefona. Mali je, pa je za kratka pitanja i ne radi na projektima. Google ga daje aplikacijama samo na [nekim telefonima](https://developers.google.com/ml-kit/genai), od Samsunga na seriji S25 i S26, Z Fold7 i Fold8, Z Flip7 i Flip8 i Z TriFold. Srpski nije naveden kao podržan jezik. To nije cela Gemini aplikacija ni Bixby, sa njima Etcode nije povezan.
 
 **Da te poznaje** (meni gore levo, pa *About you*):
 
@@ -130,6 +145,7 @@ Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Ako je na t
 | N1, Danas ili Hacker News | samo zahtev za vesti i slike |
 | prepoznavanje govora na telefonu (obično Google) | glas, samo dok je mikrofon uključen |
 | AI koji izabereš u Etcode-u | poruke, ime, tekst o tebi i zapamćene stavke, fajlovi koje AI pročita, a dan (vreme, kalendar, obaveze) samo ako je *Your day* uključeno |
+| AI iz telefona | ništa ne izlazi iz telefona |
 | GitHub | čitanje projekata i izmene koje pošalješ |
 | tvoj računar | pitanja za Ollamu, bez šifrovanja, samo u lokalnoj mreži |
 
@@ -202,6 +218,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/notify.ts`, `src/background.native.ts` | obaveštenja i osvežavanje u pozadini |
 | `src/assistant.ts`, `src/phone.ts`, `src/listen.ts` | komande, alarm, glas i mikrofon |
 | `src/Vreme*.tsx`, `src/PregledWidget.tsx` | izgled widgeta |
+| `modules/telefon`, `src/telefon.ts`, `src/bar.ts` | Android kod za AI iz telefona i traku na zaključanom ekranu |
 | `src/widgetWeather.ts`, `src/widgetData.ts` | podaci za widgete |
 | `plugins/withWidgetRefresh.js` | dopune za Android widgete pri buildu |
 | `src/etcode/core`, `state`, `components`, `screens` | kod iz Etcode Mobile |
@@ -214,6 +231,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | Problem | Rešenje |
 |---|---|
 | APK neće da se instalira preko stare verzije | Potpis je promenjen. Deinstaliraj staru, uz gubitak njenih podataka. |
+| Trake nema u Now Bar-u | Vidi [Traka na zaključanom ekranu](#traka-na-zaključanom-ekranu). |
 | Widget kasni | U podešavanjima telefona isključi štednju baterije za Pregled. |
 | Asistent ne razume govor | Proveri dozvolu za mikrofon i internet. Komandu uvek možeš da upišeš. |
 | Asistent ne odgovara glasom | Telefon nema srpski, hrvatski ni bosanski glas. Dodaj ga u podešavanjima za pretvaranje teksta u govor. |

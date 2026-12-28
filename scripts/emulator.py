@@ -29,7 +29,7 @@ shell('cmd alarm set-timezone Europe/Belgrade')
 shell('settings put global hide_error_dialogs 1')  # početni ekran emulatora ume da zapne pa mu prozor prekrije aplikaciju
 open('proba/mreza.txt', 'w').write(shell('ping -c 2 api.open-meteo.com 2>&1; ping -c 2 n1info.rs 2>&1; dumpsys connectivity | grep -i validated | head -5'))
 shell('logcat -c'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12)
-tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); time.sleep(25); shot('2_pregled')
+tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^No thanks$', tries=3); time.sleep(25); shot('2_pregled')
 shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
 tap('Pokušaj ponovo$', tries=1); time.sleep(8); shot('3a_posle_ponovo')
 for i, t in enumerate(['Vreme', 'Etcode', 'Obaveze', 'Vesti']): tap(f'^{t}$', last=True); time.sleep(3); shot(f'{4 + i}_{t.lower()}')
@@ -42,7 +42,8 @@ shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(4); 
 # Traka na zaključanom ekranu: obaveštenje mora da postoji i da ga Android prihvati kao "Live Update".
 shell('input keyevent HOME'); time.sleep(2); note = shell('dumpsys notification --noredact')
 open('proba/traka.txt', 'w').write('\n'.join(note.split('NotificationRecord')[i] for i in range(1, len(note.split('NotificationRecord'))) if PKG in note.split('NotificationRecord')[i][:200]))
-shell('input keyevent SLEEP'); time.sleep(3); shell('input keyevent WAKEUP'); time.sleep(4); shot('8a_zakljucan'); shell('wm dismiss-keyguard'); time.sleep(3)
+print('Android', shell('getprop ro.build.version.sdk_full').strip(), 'POST_PROMOTED', shell(f'appops get {PKG} | grep -i promoted').strip())
+shell('locksettings set-disabled false'); shell('input keyevent SLEEP'); time.sleep(3); shell('input keyevent WAKEUP'); time.sleep(4); shot('8a_zakljucan'); shell('wm dismiss-keyguard'); time.sleep(3)
 shell('cmd statusbar expand-notifications'); time.sleep(3); shot('8b_obavestenja'); shell('cmd statusbar collapse'); time.sleep(2)
 bar = 'channel=traka' in note; print('Traka:', 'ima' if bar else 'NEMA', '| Live Update:', 'PROMOTED_ONGOING' in note)
 
