@@ -1,6 +1,10 @@
 package rs.mrrobot.telefon
 
+import android.app.Activity
+import android.content.Intent
 import android.net.Uri
+import expo.modules.kotlin.Promise
+import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -9,8 +13,31 @@ import expo.modules.kotlin.modules.ModuleDefinition
 class KopijaModule : Module() {
   private val files get() = (appContext.reactContext ?: throw Exceptions.ReactContextLost()).contentResolver
 
+  private var waiting: Promise? = null
+
   override fun definition() = ModuleDefinition {
     Name("Kopija")
+    // Vraća adresu izabranog fajla ili null ako je korisnik odustao. expo-intent-launcher ovde ne
+    // pomaže: umesto adrese vraća ceo Intent kao tekst.
+    AsyncFunction("choose") { title: String?, promise: Promise ->
+      val intent = if (title != null)
+        Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE, title)
+      else Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*") // neke aplikacije za fajlove ne prepoznaju .json
+      waiting?.resolve(null)
+      waiting = null
+      try {
+        appContext.throwingActivity.startActivityForResult(intent.addCategory(Intent.CATEGORY_OPENABLE), REQUEST)
+        waiting = promise
+      } catch (e: Exception) {
+        promise.reject(CodedException("ERR_KOPIJA", "Izbor fajla nije otvoren", e))
+      }
+    }
+    OnActivityResult { _, result ->
+      if (result.requestCode == REQUEST) {
+        waiting?.resolve(if (result.resultCode == Activity.RESULT_OK) result.data?.data?.toString() else null)
+        waiting = null
+      }
+    }
     AsyncFunction("write") { uri: String, text: String ->
       // "wt" briše stari sadržaj ako je izabran postojeći fajl.
       val out = files.openOutputStream(chosen(uri), "wt") ?: throw IllegalStateException("Fajl nije otvoren")
@@ -39,5 +66,8 @@ class KopijaModule : Module() {
     return out.toByteArray()
   }
 
-  private companion object { const val MAX = 50 * 1024 * 1024 }
+  private companion object {
+    const val MAX = 50 * 1024 * 1024
+    const val REQUEST = 7341
+  }
 }
