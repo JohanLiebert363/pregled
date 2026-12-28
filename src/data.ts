@@ -53,7 +53,7 @@ export function toWeather(j: any): Weather {
     hours: h.time.flatMap((t: string, k: number) => t.startsWith(key) && h.temperature_2m[k] != null
       ? [{ t: ms(t), temp: h.temperature_2m[k], feels: h.apparent_temperature[k], rain: h.precipitation_probability[k] ?? 0, code: h.weather_code[k], wind: h.wind_speed_10m?.[k] ?? undefined, hum: h.relative_humidity_2m?.[k] ?? undefined }] : []),
   })).filter((x: Day) => x.hours.length > 1);
-  return { fetched: Date.now(), days };
+  return { fetched: Date.now(), days, offset: j.utc_offset_seconds };
 }
 
 export async function searchPlace(q: string): Promise<(Place & { region: string })[]> {

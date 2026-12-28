@@ -12,7 +12,7 @@ const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'V
 type Props = TaskActions & {
   name: string; place: string; slot: Slot; pick: (s: Slot) => void; now: Date; isToday: boolean; day?: Day; rows: Row[]; cards: Feed[];
   news: News[] | null; newsFailed: boolean; weatherFailed: boolean; stale?: number; reload: () => void; openNews: (n: News) => void;
-  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'etcode') => void; connect?: () => void; demo: boolean;
+  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'etcode' | 'datumi') => void; connect?: () => void; demo: boolean;
 };
 
 export function Brief(p: Props) {
@@ -45,6 +45,9 @@ export function Brief(p: Props) {
             {p.connect && <Pressable onPress={p.connect} accessibilityRole="button"><Text style={s.warn}>Poveži kalendar telefona</Text></Pressable>}</Card></View>);
       case 'nedelja': return (
         <View key={c.id}><Heading title="Narednih dana" /><Card>{c.rows.map(r => <Item key={r.id} r={r} lead={r.day} toggle={p.toggle} remove={p.remove} edit={p.edit} />)}</Card></View>);
+      case 'datum': return (
+        <View key={c.id}><Heading title="Važni datumi" link="Svi datumi" onLink={() => p.go('datumi')} />
+          <Card>{c.rows.map(r => <View key={r.id} style={x.special}><View style={{ flex: 1 }}><Text style={s.itemText}>{r.title}</Text><Text style={s.sub}>{r.text}</Text></View><Text style={x.when}>{r.when}</Text></View>)}</Card></View>);
       case 'vesti': return (
         <View key={c.id}><Heading title="Vesti" link="Sve vesti" onLink={() => p.go('vesti')} />
           {p.news?.slice(0, 3).map(n => <NewsRow key={n.link + n.title} n={n} open={p.openNews} />)}
@@ -93,5 +96,6 @@ const x = StyleSheet.create({
   temp: { color: C.lime, fontFamily: F.head, fontSize: 64, lineHeight: 70 }, lead: { color: C.text, fontFamily: F.head, fontSize: 23, lineHeight: 29 },
   next: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.lime, borderRadius: 26, padding: 14, marginTop: 12 }, nextIcon: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' },
   nextTitle: { color: C.ink, fontFamily: F.head, fontSize: 18 }, nextText: { color: C.ink, fontFamily: F.body, fontSize: 15 },
+  special: { flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: 12 }, when: { color: C.lime, fontFamily: F.head, fontSize: 16 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 14 }, dot: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
 });

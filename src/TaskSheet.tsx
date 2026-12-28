@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addDays, dayKey, dayName, pad, shortDay, type Task } from './brief';
+import { dayMonth } from './dates';
 import { Icon } from './icons';
 import { firstDay, WEEK } from './repeat';
 import { C, F } from './theme';
@@ -17,7 +18,7 @@ export function TaskSheet({ task, close, save, remove }: { task: Task | null; cl
   if (!t) return null;
   const now = new Date(), every = t.every ?? [], patch = (p: Partial<Task>) => setT({ ...t, ...p });
   const days = Array.from({ length: 8 }, (_, i) => dayKey(addDays(now, i)));
-  if (!every.length && !days.includes(t.date)) days.unshift(t.date);
+  if (!every.length && !days.includes(t.date)) days.unshift(t.date); // daleki ili prošli dan
   const min = t.time ? +t.time.slice(0, 2) * 60 + +t.time.slice(3) : 0;
   const step = (by: number) => { const m = (min + by + 1440) % 1440; patch({ time: `${pad(Math.floor(m / 60))}:${pad(m % 60)}` }); };
   const btn = (label: string, text: string, by: number) => <Pressable style={x.step} onPress={() => step(by)} accessibilityRole="button" accessibilityLabel={label}><Text style={x.stepText}>{text}</Text></Pressable>;
@@ -40,7 +41,7 @@ export function TaskSheet({ task, close, save, remove }: { task: Task | null; cl
 
           {!every.length && <><Text style={x.label}>Dan</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} keyboardShouldPersistTaps="handled">
-              {days.map(k => <Chip key={k} raised label={k === dayKey(now) ? 'Danas' : k === dayKey(addDays(now, 1)) ? 'Sutra' : days.indexOf(k) === days.length - 1 || k < dayKey(now) ? `${shortDay(k)} ${+k.slice(8)}.` : dayName(k)} on={t.date === k} onPress={() => patch({ date: k })} />)}</ScrollView></>}
+              {days.map(k => <Chip key={k} raised label={k === dayKey(now) ? 'Danas' : k === dayKey(addDays(now, 1)) ? 'Sutra' : k > dayKey(addDays(now, 6)) || k < dayKey(now) ? `${shortDay(k)} ${dayMonth(k)}` : dayName(k)} on={t.date === k} onPress={() => patch({ date: k })} />)}</ScrollView></>}
 
           <Text style={x.label}>Vreme</Text>
           {t.time ? <View style={x.time}>{btn('Sat ranije', '−1h', -60)}{btn('Pet minuta ranije', '−5', -5)}<Text style={x.clock}>{t.time}</Text>{btn('Pet minuta kasnije', '+5', 5)}{btn('Sat kasnije', '+1h', 60)}

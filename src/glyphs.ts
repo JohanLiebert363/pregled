@@ -25,6 +25,7 @@ export const UI = {
   asistent: '<rect x="8.7" y="3" width="6.6" height="11" rx="3.3" fill="C"/><path d="M5.5 11.500a6.5 6.5 0 0 0 13 0M12 18v3"/>',
   etcode: '<path d="M8.5 6.500 3 12l5.500 5.500M15.500 6.500 21 12l-5.500 5.500"/>',
   alarm: '<circle cx="12" cy="13" r="7"/><path d="M12 9.500V13l2.5 1.500M4 6.5 6.8 4M20 6.5 17.2 4"/>',
+  datum: '<path d="M5 11h14v9H5zM3.500 7h17v4h-17z"/><path d="M12 7v13M12 7C10.500 3.500 6.500 3.500 7 5.500S10 7 12 7c2 0 4.500.500 5-1.500S13.500 3.500 12 7"/>',
   minus: '<path d="M5 12h14"/>',
   strelica: '<path d="M9 5.5 15.5 12 9 18.5"/>',
   sat: '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/>',

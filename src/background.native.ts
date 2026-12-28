@@ -3,6 +3,7 @@ import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 import type { CalEvent, Task, Weather } from './brief';
 import { fetchEvents, fetchWeather } from './data';
+import { dateEvents, type Special } from './dates';
 import { barEntries } from './bar';
 import { plan, reschedule } from './notify';
 import { expand } from './repeat';
@@ -23,11 +24,12 @@ TaskManager.defineTask(TASK, async () => {
     catch { ok = false; const c = await loadStored<{ id: string; v: Weather } | null>('weather', null); if (c?.id === id) w = c.v; }
     let ev: CalEvent[];
     try { ev = (await fetchEvents(false)) ?? []; } catch { ev = await loadStored<CalEvent[]>('events', []); }
-    const now = new Date();
+    const now = new Date(), dates = await loadStored<Special[]>('datumi', []);
+    ev = [...ev, ...dateEvents(dates, now)];
     const entries = widgetEntries(s, w, ev, tasks, now);
     updateBar(s.bar ? barEntries(entries) : null);
     updateWidgets({ entries }, weatherWidget(w, s.place.name, now));
-    await reschedule(s.notify ? plan(s, w, ev, tasks, now) : []);
+    await reschedule(s.notify ? plan(s, w, ev, tasks, now, dates) : []);
     return ok ? BackgroundTask.BackgroundTaskResult.Success : BackgroundTask.BackgroundTaskResult.Failed;
   } catch { return BackgroundTask.BackgroundTaskResult.Failed; }
 });

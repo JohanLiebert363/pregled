@@ -41,6 +41,22 @@ shell(f"am start -a android.intent.action.VIEW -d pregled://asistent {PKG}"); ti
 open('proba/alarmi.txt', 'w').write(shell('dumpsys alarm | grep -i -B2 -A8 deskclock'))
 shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(4); shot('7b_asistent')
 
+# Spisak, datumi i rezervna kopija: fajl se čuva kroz sistemski prozor, pa se podatak obriše i vrati iz kopije.
+def upisi(polje, tekst): tap(polje); shell(f"input text '{tekst}'"); shell('input keyevent ENTER'); time.sleep(2)
+def u_podesavanja():
+    tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2)
+    for _ in range(9):
+        if find('^Vrati iz kopije$', tries=1) is not None: return
+        shell('input swipe 540 1800 540 900 300'); time.sleep(1)
+tap('^Obaveze$', last=True); tap('^Datumi$'); upisi('^Novi datum$|^Dodaj: ro', 'odbrojavaj%sdo%s15.7.%smore'); shot('a1_datumi')
+tap('^Kupovina$'); upisi('^Nova stavka$|^Dodaj: mleko', 'mleko,hleb'); shot('a2_kupovina')
+u_podesavanja(); shot('a3_kopija'); tap('^Sačuvaj kopiju$'); time.sleep(5); shot('a4_prozor'); tap('^(?i:save)$', last=True); time.sleep(4); shot('a5_sacuvano')
+print('Kopija sačuvana:', find('^Kopija je sačuvana', tries=2) is not None); tap('^Gotovo$')
+tap('^Obaveze$', last=True); tap('^Obriši: Mleko$'); time.sleep(1); print('Mleko obrisano:', find('^Mleko$', tries=1) is None)
+u_podesavanja(); tap('^Vrati iz kopije$'); time.sleep(5); shot('a6_izbor'); tap('^pregled-.*json'); time.sleep(4); shot('a7_potvrda'); tap('^Vrati ovu kopiju$'); time.sleep(12); shot('a8_posle')
+tap('^Obaveze$', last=True); tap('^Kupovina$'); time.sleep(1); shot('a9_vraceno'); print('Mleko vraćeno:', find('^Mleko$', tries=2) is not None)
+open('proba/kopija.txt', 'w').write(shell('cat /sdcard/Download/pregled-*.json /sdcard/Documents/pregled-*.json 2>&1'))
+
 # Traka na zaključanom ekranu: obaveštenje mora da postoji i da ga Android prihvati kao "Live Update".
 shell('input keyevent HOME'); time.sleep(2); note = shell('dumpsys notification --noredact')
 open('proba/traka.txt', 'w').write('\n'.join(note.split('NotificationRecord')[i] for i in range(1, len(note.split('NotificationRecord'))) if PKG in note.split('NotificationRecord')[i][:200]))

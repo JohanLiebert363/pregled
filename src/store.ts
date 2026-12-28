@@ -5,12 +5,12 @@ import type { Slot } from './theme';
 import type { Place, SourceId } from './data';
 
 export type Settings = {
-  name: string; place: Place; source: SourceId; notify: boolean; cards: Shown; started: boolean; lead: number; ollama: string; bar: boolean;
+  name: string; place: Place; source: SourceId; notify: boolean; cards: Shown; started: boolean; places: Place[]; lead: number; ollama: string; bar: boolean;
   times: Record<Slot, string>; on: Record<Slot, boolean>;
 };
 export const DEFAULTS: Settings = {
-  name: '', place: { name: 'Beograd', lat: 44.804, lon: 20.465 }, source: 'n1', notify: false, started: false, lead: 90, ollama: '', bar: true,
-  cards: { ai: true, alarm: true, sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, vesti: true },
+  name: '', place: { name: 'Beograd', lat: 44.804, lon: 20.465 }, source: 'n1', places: [], notify: false, started: false, lead: 90, ollama: '', bar: true,
+  cards: { ai: true, alarm: true, sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, datum: true, vesti: true },
   times: { jutro: '07:00', dan: '13:00', vece: '20:00' }, on: { jutro: true, dan: true, vece: true },
 };
 

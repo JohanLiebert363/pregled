@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { addDays, agenda, agendaLine, atTime, CalEvent, dayKey, greeting, targetDate, Task, Weather, weatherLine } from './brief';
+import { dateOf, type Special } from './dates';
 import type { Settings } from './store';
 import type { Slot } from './theme';
 
@@ -14,7 +15,7 @@ export async function askNotify(): Promise<boolean> {
 
 export type Planned = { at: number; title: string; body: string };
 /** Pregledi za narednih 7 dana i podsetnici za obaveze sa vremenom. */
-export function plan(s: Settings, w: Weather | null, events: CalEvent[], tasks: Task[], now: Date): Planned[] {
+export function plan(s: Settings, w: Weather | null, events: CalEvent[], tasks: Task[], now: Date, dates: Special[] = []): Planned[] {
   const out: Planned[] = [];
   for (let i = 0; i < 7; i++) for (const slot of ['jutro', 'dan', 'vece'] as Slot[]) {
     if (!s.on[slot]) continue;
@@ -29,6 +30,12 @@ export function plan(s: Settings, w: Weather | null, events: CalEvent[], tasks: 
   for (const t of tasks) if (!t.done && t.time) {
     const at = atTime(t.date, t.time);
     if (at > now.getTime()) out.push({ at, title: t.title, body: `Zakazano za ${t.time}.` });
+  }
+  for (const d of dates) {
+    const key = dateOf(d, now), day = new Date(atTime(key, '09:00')), eve = atTime(dayKey(addDays(day, -1)), '18:00');
+    if (day.getTime() - now.getTime() > 40 * 864e5) continue;
+    if (eve > now.getTime()) out.push({ at: eve, title: `Sutra: ${d.title}`, body: 'Još imaš vremena da se spremiš.' });
+    if (day.getTime() > now.getTime()) out.push({ at: day.getTime(), title: `Danas: ${d.title}`, body: d.yearly ? 'Ne zaboravi da se javiš.' : 'Stigao je dan koji čekaš.' });
   }
   return out;
 }

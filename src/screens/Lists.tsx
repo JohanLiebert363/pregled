@@ -1,0 +1,38 @@
+import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { dayMonth, inDays, parseSpecial, type Special, upcoming } from '../dates';
+import { Icon } from '../icons';
+import { addItems, type Buy, splitItems } from '../shop';
+import { C, F } from '../theme';
+import { AddBar, Card, Lime, s } from '../ui';
+
+export function Shop({ list, set }: { list: Buy[]; set: (f: (l: Buy[]) => Buy[]) => void }) {
+  const left = list.filter(b => !b.done), done = list.filter(b => b.done);
+  const row = (b: Buy) => (
+    <View key={b.id} style={s.item}><Text style={[s.itemText, { flex: 1 }, b.done && { color: C.soft, textDecorationLine: 'line-through' }]}>{b.title}</Text>
+      <Pressable onPress={() => set(l => l.filter(q => q.id !== b.id))} style={s.hit} accessibilityRole="button" accessibilityLabel={`Obriši: ${b.title}`}><Text style={s.sub}>Obriši</Text></Pressable>
+      <Pressable onPress={() => set(l => l.map(q => (q.id === b.id ? { ...q, done: !q.done } : q)))} style={s.hit} accessibilityRole="checkbox" accessibilityState={{ checked: b.done }} accessibilityLabel={b.title}>
+        <View style={[s.check, b.done && { backgroundColor: C.lime, borderColor: C.lime }]}>{b.done && <Icon name="kvaka" size={18} color={C.ink} />}</View></Pressable></View>);
+  return (
+    <View>
+      <AddBar label="Nova stavka" hint="Dodaj: mleko, hleb i jaja" onAdd={t => { const items = splitItems(t); if (items.length) set(l => addItems(l, items, Date.now())); return items.length > 0; }} />
+      <Card>{left.map(row)}{!left.length && <Text style={s.note}>{done.length ? 'Sve je kupljeno.' : 'Spisak je prazan.'}</Text>}</Card>
+      {left.length > 0 && <View style={x.row}><Lime label="Pošalji spisak" onPress={() => { Share.share({ message: left.map(b => `• ${b.title}`).join('\n') }).catch(() => {}); }} /></View>}
+      {done.length > 0 && <><Card>{done.map(row)}</Card>
+        <Pressable onPress={() => set(l => l.filter(b => !b.done))} accessibilityRole="button"><Text style={s.warn}>Obriši kupljeno</Text></Pressable></>}
+    </View>);
+}
+
+export function Dates({ list, now, add, edit }: { list: Special[]; now: Date; add: (d: Omit<Special, 'id'>) => void; edit: (d: Special) => void }) {
+  const rows = upcoming(list, now);
+  const blank = (title = ''): Special => ({ id: '', title, md: `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`, yearly: true });
+  return (
+    <View>
+      <AddBar label="Novi datum" hint="Dodaj: rođendan Ane 12. marta" onAdd={t => { const d = parseSpecial(t, now); if (d) add(d); else edit(blank(t.trim())); return true; }} />
+      <Card>{rows.map(({ s: d, key, days, detail }) => (
+        <Pressable key={d.id} style={x.date} onPress={() => edit(d)} accessibilityRole="button" accessibilityHint="Otvara izmenu">
+          <View style={{ flex: 1 }}><Text style={s.itemText}>{d.title}</Text><Text style={s.sub}>{[dayMonth(key), detail].filter(Boolean).join(', ')}</Text></View>
+          <Text style={x.days}>{inDays(days)}</Text></Pressable>))}
+        {!rows.length && <Text style={s.note}>Dodaj rođendan, godišnjicu ili dan koji čekaš, na primer „odbrojavaj do 15. jula more".</Text>}</Card>
+    </View>);
+}
+const x = StyleSheet.create({ row: { flexDirection: 'row', marginTop: 12 }, date: { flexDirection: 'row', alignItems: 'center', minHeight: 60, gap: 12 }, days: { color: C.lime, fontFamily: F.head, fontSize: 16 } });

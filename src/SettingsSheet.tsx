@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { type CardId, pad } from './brief';
+import { type Backup, summary } from './backup';
+import { applyBackup, backupSupported, openBackup, saveBackup } from './backupFile';
+import { type CardId, dayKey, pad, plural } from './brief';
+import { makeMain } from './city';
+import { dayMonth } from './dates';
 import { calendarSupported, myPlace, Place, searchPlace, SourceId, SOURCES } from './data';
 import { askNotify } from './notify';
 import type { Settings } from './store';
@@ -10,7 +14,7 @@ import { widgetSupported } from './widget';
 import { C, F, Slot } from './theme';
 
 const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'Veče']];
-const CARDS: [CardId, string][] = [['ai', 'Rezime uz AI'], ['sledece', 'Sledeća obaveza'], ['alarm', 'Predlog alarma uveče'], ['vreme', 'Promene vremena'], ['rezime', 'Večernji rezime dana'], ['obaveze', 'Obaveze za dan'], ['nedelja', 'Narednih dana'], ['vesti', 'Vesti']];
+const CARDS: [CardId, string][] = [['ai', 'Rezime uz AI'], ['sledece', 'Sledeća obaveza'], ['alarm', 'Predlog alarma uveče'], ['vreme', 'Promene vremena'], ['rezime', 'Večernji rezime dana'], ['obaveze', 'Obaveze za dan'], ['nedelja', 'Narednih dana'], ['datum', 'Važni datumi'], ['vesti', 'Vesti']];
 const shift = (t: string, by: number) => { const [h, m] = t.split(':').map(Number), x = (h * 60 + m + by + 1440) % 1440; return `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; };
 
 export function SettingsSheet({ open, close, value, set, calendarOn, connectCalendar }: {
@@ -18,11 +22,12 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
 }) {
   const [q, setQ] = useState(''), [found, setFound] = useState<(Place & { region: string })[] | null>(null);
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState('');
+  const [copy, setCopy] = useState<Backup | null>(null), [copyMsg, setCopyMsg] = useState('');
   const [bar, setBar] = useState(barState);
   useEffect(() => { if (!open) return; setBar(barState()); const sub = AppState.addEventListener('change', st => { if (st === 'active') setBar(barState()); }); return () => sub.remove(); }, [open]);
   const patch = (p: Partial<Settings>) => set(s => ({ ...s, ...p }));
   const run = async (f: () => Promise<void>, fail: string) => { setBusy(true); setMsg(''); try { await f(); } catch { setMsg(fail); } setBusy(false); };
-  const pick = (p: Place) => { patch({ place: { name: p.name, lat: p.lat, lon: p.lon } }); setFound(null); setQ(''); };
+  const pick = (p: Place) => { set(s => ({ ...s, ...makeMain({ name: p.name, lat: p.lat, lon: p.lon }, s.place, s.places), places: s.places.filter(q => `${q.lat},${q.lon}` !== `${p.lat},${p.lon}`) })); setFound(null); setQ(''); };
   const sw = (v: boolean, f: (v: boolean) => void, label: string) => <Switch accessibilityLabel={label} value={v} onValueChange={f} trackColor={{ true: C.lime, false: C.line }} thumbColor={v ? C.text : C.soft} {...(Platform.OS === 'web' ? { activeThumbColor: C.text } : {})} />;
 
   return (
@@ -84,6 +89,15 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
           <Text style={[s.h, { marginTop: 32 }]}>Asistent</Text>
           <Text style={s.note}>Komande rade i bez ovoga. Ako na računaru imaš Ollamu, upiši njegovu adresu, pa asistent odgovara i na druga pitanja dok ste na istoj mreži.</Text>
           <TextInput style={[s.input, { marginTop: 10 }]} value={value.ollama} onChangeText={ollama => patch({ ollama })} placeholder="npr. 192.168.1.5" placeholderTextColor={C.soft} autoCapitalize="none" autoCorrect={false} keyboardType="url" accessibilityLabel="Adresa računara sa Ollamom" />
+
+          {backupSupported && <><Text style={[s.h, { marginTop: 32 }]}>Rezervna kopija</Text>
+            <Text style={s.note}>Fajl sa obavezama, datumima, spiskom, podešavanjima i razgovorima. Sačuvaj ga van telefona, na primer na Google Drive. Nije šifrovan. AI ključevi i GitHub token nisu u njemu, pa ih posle vraćanja upisuješ ponovo.</Text>
+            {copy ? <><Text style={[s.note, { color: C.text }]}>Kopija od {dayMonth(dayKey(new Date(copy.at)))}: {plural(summary(copy).tasks, 'obaveza', 'obaveze', 'obaveza')} i {plural(summary(copy).chats, 'razgovor', 'razgovora', 'razgovora')}. Zameniće sadašnje obaveze, datume, spisak i podešavanja. Etcode razgovori ostaju i dopunjuju se.</Text>
+              <View style={[s.row, { marginTop: 12 }]}><Pressable style={s.btn} accessibilityRole="button" onPress={() => { applyBackup(copy).catch(() => { setCopy(null); setCopyMsg('Vraćanje nije uspelo. Pokušaj ponovo.'); }); }}><Text style={s.btnText}>Vrati ovu kopiju</Text></Pressable>
+                <Pressable style={s.btn} accessibilityRole="button" onPress={() => setCopy(null)}><Text style={[s.btnText, { color: C.text }]}>Odustani</Text></Pressable></View></>
+              : <View style={[s.row, { marginTop: 12 }]}><Pressable style={s.btn} accessibilityRole="button" onPress={() => { setCopyMsg(''); saveBackup().then(ok => { if (ok) setCopyMsg('Kopija je sačuvana.'); }, () => setCopyMsg('Kopija nije sačuvana. Izaberi drugo mesto.')); }}><Text style={s.btnText}>Sačuvaj kopiju</Text></Pressable>
+                <Pressable style={s.btn} accessibilityRole="button" onPress={() => { setCopyMsg(''); openBackup().then(b => { if (b) setCopy(b); else if (b === null) setCopyMsg('Taj fajl nije kopija Pregleda.'); }, () => setCopyMsg('Fajl nije otvoren. Pokušaj ponovo.')); }}><Text style={s.btnText}>Vrati iz kopije</Text></Pressable></View>}
+            {!!copyMsg && <Text style={s.note}>{copyMsg}</Text>}</>}
 
           <Text style={[s.h, { marginTop: 32 }]}>Izvor vesti</Text>
           {(Object.keys(SOURCES) as SourceId[]).map(id => (

@@ -9,6 +9,7 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 ## Sadržaj
 
 - [Šta aplikacija ume](#šta-aplikacija-ume)
+- [Rezervna kopija](#rezervna-kopija)
 - [Instaliranje](#instaliranje)
 - [Prvo pokretanje](#prvo-pokretanje)
 - [Widgeti](#widgeti)
@@ -34,6 +35,17 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 Obavezu upisuješ običnom rečenicom, na primer `sutra u 18h trening`. Dodir na obavezu otvara izmenu naziva, dana, vremena i ponavljanja, ili brisanje. Završene obaveze iz prethodnih dana brišu se same.
 
 Obaveza može da se ponavlja: `svaki dan u 8h vitamini`, `radnim danima u 7h autobus`, `svake srede i petka u 18h trening`. Svaki dan ima svoju kvačicu, a propušteno ponavljanje se ne prenosi u sledeći dan. Vide se naredne nedelje. Izmena i brisanje važe za sva ponavljanja.
+
+U kartici *Obaveze* su još dva spiska:
+
+- **Kupovina**: `mleko, hleb i jaja` dodaje tri stavke. Spisak možeš da pošalješ drugome.
+- **Datumi**: `rođendan Ane 12. marta 1998` se ponavlja svake godine, a `odbrojavaj do 15. jula more` broji dane. Podsetnik stiže dan ranije u 18:00 i tog dana u 9:00, ako su obaveštenja uključena. Datumi se vide i na pregledu, u widgetu i na traci.
+
+Obaveza može da ima i datum, na primer `zubar 12. marta u 10h`. U kartici *Vreme* dugme plus dodaje još gradova, sa njihovim mesnim vremenom.
+
+## Rezervna kopija
+
+U podešavanjima *Sačuvaj kopiju* pravi fajl `pregled-datum.json` na mestu koje izabereš, a *Vrati iz kopije* ga učitava. U njemu su obaveze, datumi, spisak, podešavanja, razgovor sa asistentom i Etcode razgovori. Pri vraćanju se podaci Pregleda zamenjuju, a Etcode razgovori spajaju. AI ključevi i GitHub token nisu u fajlu. Fajl nije šifrovan, pa ga čuvaj kao i druge lične stvari.
 
 ## Instaliranje
 
@@ -88,6 +100,8 @@ Mikrofon na kartici Pregled otvara asistenta. Komandu možeš i da upišeš:
 - `Probudi me sutra u 7`, `Navij alarm za 20 minuta`
 - `Kakvo je vreme sutra`, `Šta imam danas`, `Koliko je sati`
 - `Dodaj sutra u 18h trening`
+- `Dodaj mleko i hleb na spisak`, `Šta treba da kupim`
+- `Dodaj rođendan Ane 12. marta`, `Kad je sledeći rođendan`
 - `Vesti`, `Kalkulator`, `Otvori YouTube` (i Gmail, GitHub, berza)
 
 Komande rade bez AI modela. Na druga pitanja odgovara AI izabran u Etcode-u, ako ga imaš. O tvom danu zna samo ako je *Your day* uključeno ili ako koristiš AI iz telefona. Bez njega, ako u podešavanjima upišeš adresu računara sa [Ollamom](https://ollama.com), asistent odgovara i na druga pitanja dok ste na istoj mreži. Model sme samo da izabere komandu sa spiska ili da odgovori tekstom. Alarm i obaveze ne može da menja.
@@ -133,7 +147,7 @@ Pregled nema svoj server, nalog, reklame ni praćenje. Ništa se ne briše kad z
 
 | Podatak | Gde je | Kad nestaje |
 |---|---|---|
-| obaveze, podešavanja, prognoza, vesti, razgovor sa asistentom (poslednjih 100 poruka) | u privatnom prostoru aplikacije | brisanjem u aplikaciji |
+| obaveze, spisak, datumi, podešavanja, prognoza, vesti, razgovor sa asistentom (poslednjih 100 poruka) | u privatnom prostoru aplikacije | brisanjem u aplikaciji |
 | Etcode razgovori, neposlate izmene i ono što Etcode zna o tebi | u bazi u privatnom prostoru aplikacije | brisanjem razgovora ili sa *Delete everything* |
 | AI ključevi i GitHub token | u bezbednom skladištu, šifrovani ključem iz Android Keystore-a | kad ih ukloniš |
 
@@ -143,7 +157,7 @@ Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Ako je na t
 
 | Kome | Šta |
 |---|---|
-| Open-Meteo | koordinate mesta, zaokružene na oko 100 m, i pretraga grada, za prognozu i kvalitet vazduha |
+| Open-Meteo | koordinate mesta i sačuvanih gradova, zaokružene na oko 100 m, i pretraga grada, za prognozu i kvalitet vazduha |
 | N1, Danas ili Hacker News | samo zahtev za vesti i slike |
 | prepoznavanje govora na telefonu (obično Google) | glas, samo dok je mikrofon uključen |
 | AI koji izabereš u Etcode-u | poruke, ime, tekst o tebi i zapamćene stavke, fajlovi koje AI pročita, a dan (vreme, kalendar, obaveze) samo ako je *Your day* uključeno. Isto važi za *Rezime uz AI* i pitanja asistentu |
@@ -185,7 +199,7 @@ Svoj ključ dodaješ jednom, na Windows računaru:
 2. Prati uputstva: dodaju se tajne `KEYSTORE_B64` i `KEYSTORE_PASSWORD`.
 3. Sačuvaj kopiju foldera `Pregled-kljuc` na sigurnom i nikome ga ne šalji. Bez njega ne možeš da objaviš novu verziju preko postojeće.
 4. Pokreni [APK](https://github.com/JohanLiebert363/pregled/actions/workflows/apk.yml) ponovo. U opisu izdanja piše kojim ključem je potpisano.
-5. Jednom deinstaliraj staru aplikaciju pa instaliraj novu. **To briše obaveze i razgovore**, zato je najbolje uraditi pre nego što počneš da je koristiš.
+5. Jednom deinstaliraj staru aplikaciju pa instaliraj novu. **To briše obaveze i razgovore**, zato pre toga napravi [rezervnu kopiju](#rezervna-kopija) i posle je vrati.
 
 ## Razvoj
 
@@ -214,6 +228,9 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `App.tsx` | stanje, kartice i povezivanje delova |
 | `src/brief.ts` | rečenice, saveti, raspored i kartice pregleda (`feed`) |
 | `src/repeat.ts`, `src/TaskSheet.tsx` | ponavljanje i izmena obaveza |
+| `src/dates.ts`, `src/shop.ts`, `src/screens/Lists.tsx` | datumi i kupovina |
+| `src/city.ts`, `src/PlaceSheet.tsx` | više gradova |
+| `src/backup.ts`, `src/backupFile.ts` | rezervna kopija |
 | `src/AiCard.tsx` | rezime uz AI |
 | `src/screens/`, `src/ui.tsx` | ekrani i zajednički delovi |
 | `src/theme.ts` | boje i fontovi |

@@ -5,17 +5,20 @@ import { advice, airWord, type Day, dayKey, hhmm, hourAt, iconKey, isNight, phot
 import { Icon, WxIcon } from '../icons';
 import { PHOTOS } from '../photos';
 import { C, F } from '../theme';
-import { Card, Heading, Lime, s, Photo, Scrim } from '../ui';
+import { Card, Chip, Heading, Lime, s, Photo, Scrim } from '../ui';
 
 const COL = 58, CH = 74;
 const noon = (d: Day) => d.hours.find(h => new Date(h.t).getHours() === 12) ?? d.hours[0];
 
-export function WeatherScreen({ w, now, place, top, failed, reload, remind, has }: { w: Weather | null; now: Date; place: string; top: number; failed: boolean; reload: () => void; remind: (d: Day, r: { title: string; time: string }) => void; has: (d: Day, r: { title: string; time: string }) => boolean }) {
+export function WeatherScreen({ w, now, place, top, failed, reload, remind, has, cities, add, away }: { cities: { id: string; name: string; on: boolean; pick: () => void }[]; add: () => void; /** Prikazan je grad koji nije glavno mesto. */ away: boolean; w: Weather | null; now: Date; place: string; top: number; failed: boolean; reload: () => void; remind: (d: Day, r: { title: string; time: string }) => void; has: (d: Day, r: { title: string; time: string }) => boolean }) {
   const today = dayKey(now), t = now.getTime(), days = w?.days.filter(d => d.key >= today) ?? [];
   const [picked, setPicked] = useState<string | null>(null);
   const day = days.find(d => d.key === picked) ?? days[0];
-  if (!day) return <View style={{ paddingTop: top, paddingHorizontal: 18 }}><Text style={x.name}>{place}</Text>
-    <Text style={s.note}>{failed ? 'Prognoza nije učitana. Proveri internet.' : w ? 'Prognoza je zastarela.' : 'Učitavam prognozu.'}</Text>{(failed || w) && <Lime label="Pokušaj ponovo" onPress={reload} />}</View>;
+  const bar = <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={x.cities} keyboardShouldPersistTaps="handled">
+    {cities.map(c => <Chip key={c.id} label={c.name} on={c.on} onPress={() => { setPicked(null); c.pick(); }} />)}
+    <Pressable onPress={add} style={x.plus} accessibilityRole="button" accessibilityLabel="Uredi gradove"><Icon name="plus" /></Pressable></ScrollView>;
+  if (!day) return <View style={{ paddingTop: top }}>{bar}<View style={{ paddingHorizontal: 18, paddingTop: 20 }}><Text style={x.name}>{place}</Text>
+    <Text style={s.note}>{failed ? 'Prognoza nije učitana. Proveri internet.' : w ? 'Prognoza je zastarela.' : 'Učitavam prognozu.'}</Text>{(failed || w) && <Lime label="Pokušaj ponovo" onPress={reload} />}</View></View>;
 
   const live = day.key === today, h = live ? hourAt(day, t) : noon(day), code = live ? h.code : day.code;
   const hours = live ? days.flatMap(d => d.hours).filter(a => a.t + 3600e3 > t).slice(0, 24) : day.hours;
@@ -38,8 +41,8 @@ export function WeatherScreen({ w, now, place, top, failed, reload, remind, has 
   return (
     <View>
       <View style={x.hero}><Photo source={PHOTOS[photoKey(code, day, h.t)]} /><Scrim top={0.4} />
-        <View style={{ height: top }} />
-        <View style={x.heroRow}><View style={{ flex: 1 }}><Text style={x.word}>{live ? 'Sada' : shortDay(day.key)}, {word(code).toLowerCase()}</Text><Text style={x.name}>{place}</Text>
+        <View style={{ paddingTop: top }}>{bar}</View>
+        <View style={x.heroRow}><View style={{ flex: 1 }}><Text style={x.word}>{live ? (away ? hhmm(t) : 'Sada') : shortDay(day.key)}, {word(code).toLowerCase()}</Text><Text style={x.name}>{place}</Text>
           <Text style={x.word}>{Math.round(day.min)}° do {Math.round(day.max)}°</Text></View>
           <Text style={x.temp}>{Math.round(live ? h.temp : day.max)}°</Text></View></View>
 
@@ -71,13 +74,14 @@ export function WeatherScreen({ w, now, place, top, failed, reload, remind, has 
           <Card>{air.map(([label, v, note, share]) => (
             <View key={label} style={x.air} accessible accessibilityLabel={`${label}: ${v}. ${note}`}><View style={x.airRow}><Text style={s.itemText}>{label}</Text><Text style={x.airV}>{v}</Text></View>
               <View style={x.track}><View style={[x.fill, { width: `${Math.round(Math.min(1, Math.max(0.03, share)) * 100)}%` }]} /></View><Text style={s.sub}>{note}</Text></View>))}</Card></>}
-        {rem && <View style={{ marginTop: 14 }}>{has(day, rem) ? <Text style={s.note}>Podsetnik je zakazan za {rem.time}.</Text> : <Lime wide label={`Podseti me u ${rem.time}: ${rem.title.toLowerCase()}`} onPress={() => remind(day, rem)} />}</View>}
+        {rem && !away && <View style={{ marginTop: 14 }}>{has(day, rem) ? <Text style={s.note}>Podsetnik je zakazan za {rem.time}.</Text> : <Lime wide label={`Podseti me u ${rem.time}: ${rem.title.toLowerCase()}`} onPress={() => remind(day, rem)} />}</View>}
       </View>
     </View>);
 }
 const x = StyleSheet.create({
   air: { paddingVertical: 8 }, airRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 }, airV: { color: C.lime, fontFamily: F.strong, fontSize: 17 },
   track: { height: 6, borderRadius: 3, backgroundColor: C.high, marginTop: 8, marginBottom: 4, overflow: 'hidden' }, fill: { height: 6, borderRadius: 3, backgroundColor: C.lime },
+  cities: { gap: 8, paddingHorizontal: 18 }, plus: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' },
   hero: { height: 420, justifyContent: 'space-between', borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden', backgroundColor: C.raised },
   heroRow: { flexDirection: 'row', alignItems: 'flex-end', padding: 20, paddingBottom: 74 }, name: { color: C.text, fontFamily: F.head, fontSize: 30, lineHeight: 36 }, word: { color: C.text, fontFamily: F.body, fontSize: 16 },
   temp: { color: C.lime, fontFamily: F.head, fontSize: 72, lineHeight: 78 },
