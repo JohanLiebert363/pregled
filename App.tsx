@@ -5,8 +5,8 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
-import { ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, BackHandler, KeyboardAvoidingView, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, ToastAndroid, View } from 'react-native';
+import { ComponentRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AppState, BackHandler, KeyboardAvoidingView, Linking, Pressable, RefreshControl, ScrollView, useColorScheme, Text, ToastAndroid, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { aboutUser, mayShareDay } from './src/AiCard';
 import { AlarmSheet } from './src/AlarmSheet';
@@ -17,6 +17,8 @@ import { type Special, dateEvents, dayMonth, inDays, isSpecial, parseSpecial, ti
 import { DateSheet } from './src/DateSheet';
 import { PlaceSheet } from './src/PlaceSheet';
 import { addItems, type Buy } from './src/shop';
+import { accentOf, isDark, widgetLook } from './src/look';
+import { useRoomDark } from './src/light';
 import { barEntries } from './src/bar';
 import { startBackground } from './src/background';
 import { calendarSupported, fetchEvents, fetchNews, fetchWeather, myPlace, News, type Place } from './src/data';
@@ -43,7 +45,7 @@ import { TaskSheet } from './src/TaskSheet';
 import { updateWidgets } from './src/widget';
 import { widgetEntries } from './src/widgetData';
 import { weatherWidget } from './src/widgetWeather';
-import { C, F, Slot } from './src/theme';
+import { applyTheme, C, F, sheet, Slot, useTheme } from './src/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 const TABS = [['pregled', 'Pregled'], ['vreme', 'Vreme'], ['etcode', 'Etcode'], ['obaveze', 'Obaveze'], ['vesti', 'Vesti']] as const;
@@ -53,7 +55,7 @@ type Cached<T> = { id: string; at: number; v: T } | null;
 export default function App() {
   const [ok, err] = useFonts({ Urbanist_500Medium, Urbanist_700Bold });
   if (!ok && !err) return null;
-  return <SafeAreaProvider style={{ backgroundColor: C.ground }}><StatusBar style="light" /><Home /></SafeAreaProvider>;
+  return <SafeAreaProvider style={{ backgroundColor: C.ground }}><Home /></SafeAreaProvider>;
 }
 
 function Home() {
@@ -84,6 +86,10 @@ function Home() {
 
   const placeId = `${settings.place.lat},${settings.place.lon}`;
   const weather = DEMO ? demoWeather() : wx?.id === placeId ? wx.v : null;
+  const system = useColorScheme(), room = useRoomDark(settings.look.mode === 'svetlost'); useTheme();
+  const dark = isDark(settings.look.mode, { t: now.getTime(), sun: weather?.days.find(d => d.key === today), system, room });
+  useLayoutEffect(() => { if (ready) applyTheme(dark, settings.look.accent); }, [ready, dark, settings.look.accent]);
+  const [below, setBelow] = useState(false); // na kartici Vreme je pri vrhu fotografija, pa je statusna traka svetla
   const away = city === placeId ? undefined : settings.places.find(p => placeKey(p) === city);
   const loadCity = useCallback(async (p: Place, force = false) => {
     const id = placeKey(p), have = cityWx[id];
@@ -131,7 +137,7 @@ function Home() {
     return () => { clearInterval(t); sub.remove(); };
   }, [ready, load]);
   useEffect(() => { // widget sa vremenom otvara pregled://vreme
-    const route = (u?: string | null) => { if (u?.startsWith('pregled:')) go(([...TABS.map(([k]) => k), 'asistent'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); };
+    const route = (u?: string | null) => { if (u?.startsWith('pregled://kupovina')) { setList('kupovina'); go('obaveze'); } else if (u?.startsWith('pregled:')) go(([...TABS.map(([k]) => k), 'asistent'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); };
     Linking.getInitialURL().then(route).catch(() => {});
     const sub = Linking.addEventListener('url', e => route(e.url));
     return () => sub.remove();
@@ -150,8 +156,9 @@ function Home() {
     const id = setTimeout(() => {
       const d = new Date();
       const entries = widgetEntries(settings, weather, allEvents, tasks, d);
-      updateBar(settings.bar && settings.started ? barEntries(entries) : null);
-      updateWidgets({ entries }, weatherWidget(weather, settings.place.name, d));
+      updateBar(settings.bar && settings.started ? barEntries(entries, accentOf(settings.look.accent).fill) : null);
+      const look = widgetLook(settings);
+      updateWidgets({ entries, look }, weatherWidget(weather, settings.place.name, d, look));
       reschedule(settings.notify ? plan(settings, weather, allEvents, tasks, d, dates) : []);
     }, 800);
     return () => clearTimeout(id);
@@ -238,14 +245,15 @@ function Home() {
   const later = events === null && calendarSupported ? connect : undefined;
 
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.ground }} />;
-  if (!settings.started) return <Welcome start={start} />;
+  if (!settings.started) return <><StatusBar style="light" /><Welcome start={start} /></>;
   return (
     <KeyboardAvoidingView behavior="padding" enabled={tab !== 'etcode'} style={{ flex: 1, backgroundColor: C.ground }}>
-      {tab === 'etcode' ? <Etcode navSpace={80} /> : <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: tab === 'vreme' ? 0 : inset.top + 14, paddingBottom: inset.bottom + 116 }}
+      <StatusBar style={C.dark || (tab === 'vreme' && !below && !!weather) ? 'light' : 'dark'} />
+      {tab === 'etcode' ? <Etcode navSpace={80} /> : <ScrollView ref={scroll} onScroll={e => { const b = e.nativeEvent.contentOffset.y > 390; if (b !== below) setBelow(b); }} scrollEventThrottle={64} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: tab === 'vreme' ? 0 : inset.top + 14, paddingBottom: inset.bottom + 116 }}
         refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { load(); if (tab === 'vreme' && away) loadCity(away, true); }} colors={[C.ink]} progressBackgroundColor={C.lime} progressViewOffset={inset.top} />}>
         {tab === 'pregled' && <Brief name={settings.name} place={settings.place.name} slot={slot} pick={k => setPicked(k === auto ? null : k)} now={now} isToday={isToday} day={day} rows={rows} cards={cards}
-          news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={load} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={() => setAlarmOpen(true)} ring={at => { ring(at).then(m => ToastAndroid?.show?.(m, ToastAndroid.LONG)); }} go={k => (k === 'datumi' ? openList('datumi') : go(k))} connect={later} demo={DEMO} toggle={toggle} remove={remove} edit={edit} />}
-        {tab === 'vreme' && <WeatherScreen key={away ? city : 'glavno'} w={away ? (shown!.w.days.length ? shown!.w : null) : weather} now={shown?.now ?? now} away={!!away} place={away?.name ?? settings.place.name} top={inset.top + 14} failed={away ? cityFailed : failed.weather} reload={() => (away ? loadCity(away, true) : load())}
+          news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={load} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={() => setAlarmOpen(true)} ring={at => { ring(at).then(m => ToastAndroid?.show?.(m, ToastAndroid.LONG)); }} go={k => (k === 'datumi' ? openList('datumi') : go(k))} connect={later} demo={DEMO} motion={settings.look.motion} toggle={toggle} remove={remove} edit={edit} />}
+        {tab === 'vreme' && <WeatherScreen motion={settings.look.motion} key={away ? city : 'glavno'} w={away ? (shown!.w.days.length ? shown!.w : null) : weather} now={shown?.now ?? now} away={!!away} place={away?.name ?? settings.place.name} top={inset.top + 14} failed={away ? cityFailed : failed.weather} reload={() => (away ? loadCity(away, true) : load())}
           cities={[settings.place, ...settings.places].map(p => ({ id: placeKey(p), name: p.name, on: placeKey(p) === (away ? city : placeId), pick: () => { setCity(placeKey(p)); setCityFailed(false); if (placeKey(p) !== placeId) loadCity(p); } }))} add={() => setCities(true)}
           has={(d, r) => tasks.some(t => t.date === d.key && t.title === r.title)} remind={(d, r) => push({ ...r, date: d.key, done: false })} />}
         {tab === 'asistent' && <Assistant lines={lines} push={(me, text) => setLines(l => [...l.slice(-99), { id: (l.at(-1)?.id ?? 0) + 1, me, text }])} clear={() => setLines([])} run={command} />}
@@ -267,8 +275,8 @@ function Home() {
     </KeyboardAvoidingView>);
 }
 
-const x = StyleSheet.create({
-  nav: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', gap: 2, padding: 6, borderRadius: 34, backgroundColor: 'rgba(42,42,45,0.96)' },
+const x = sheet(() => ({
+  nav: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', gap: 2, padding: 6, borderRadius: 34, borderWidth: 1, borderColor: C.line, backgroundColor: C.nav },
   tab: { height: 52, minWidth: 50, borderRadius: 26, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }, tabOn: { backgroundColor: C.lime, paddingHorizontal: 15 },
   tabText: { color: C.ink, fontFamily: F.strong, fontSize: 15 },
-});
+}));

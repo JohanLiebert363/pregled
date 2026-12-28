@@ -1,11 +1,11 @@
 // Rezime dana koji piše AI izabran u Etcode-u. Pravi se samo na dodir.
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { personalPrompt } from './etcode/core/personal';
 import { PROVIDERS } from './etcode/core/providers/index';
 import { askOnce, describe, getState, nameOf, updateSettings, useStore } from './etcode/state/store';
 import { useStored } from './store';
-import { C } from './theme';
+import { C, sheet } from './theme';
 import { Card, Heading, Lime, s } from './ui';
 
 const RULES = 'Pišeš kratak lični pregled dana za aplikaciju na telefonu. Piši na srpskom, ekavicom i latinicom, i obraćaj se sa „ti". Najviše tri rečenice, bez naslova, nabrajanja i emodžija. Počni od onoga što je najvažnije i poveži vreme sa obavezama kad to pomaže. Koristi samo podatke koje dobiješ i ništa ne izmišljaj.';
@@ -38,8 +38,8 @@ export function AiCard({ id, evening, choose }: { id: string; evening: boolean; 
         {!text && !ask && <Text style={s.text}>{has ? 'AI ti u par rečenica kaže šta je važno.' : 'Izaberi AI u Etcode-u, pa ti ovde sažme dan.'}</Text>}
         {ask && <Text style={s.text}>Vreme, kalendar i obaveze za danas i sutra idu {who}, ovde i u Etcode razgovorima. Isključuješ to u Etcode-u, pod About you.</Text>}
         {!!error && <Text style={s.warn}>AI nije odgovorio. {error}</Text>}
-        {busy ? <ActivityIndicator color={C.lime} style={{ marginTop: 14, alignSelf: 'flex-start' }} accessibilityLabel="AI piše" />
+        {busy ? <ActivityIndicator color={C.accent} style={{ marginTop: 14, alignSelf: 'flex-start' }} accessibilityLabel="AI piše" />
           : !text && <View style={x.row}><Lime label={!has ? 'Izaberi AI' : ask ? 'Dozvoli i sažmi' : evening ? 'Sažmi mi sutra' : 'Sažmi mi dan'} onPress={() => { if (!has) choose(); else { if (ask) updateSettings({ day: true }); void run(); } }} /></View>}
       </Card></View>);
 }
-const x = StyleSheet.create({ row: { flexDirection: 'row', marginTop: 12 }, text: { ...s.itemText, lineHeight: 25 } });
+const x = sheet(() => ({ row: { flexDirection: 'row', marginTop: 12 }, text: { ...s.itemText, lineHeight: 25 } }));

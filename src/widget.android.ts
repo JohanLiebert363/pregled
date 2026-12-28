@@ -7,6 +7,7 @@ export function updateWidgets(brief: WidgetProps, weather: WeatherWidgetProps) {
   if (!widgetSupported) return;
   safely(() => (require('./PregledWidget') as typeof import('./PregledWidget')).default.updateSnapshot(brief));
   safely(() => (require('./VremeSada') as typeof import('./VremeSada')).default.updateSnapshot(weather));
+  safely(() => (require('./VremeMini') as typeof import('./VremeMini')).default.updateSnapshot(weather));
   safely(() => (require('./VremeSati') as typeof import('./VremeSati')).default.updateSnapshot(weather));
   safely(() => (require('./VremeDani') as typeof import('./VremeDani')).default.updateSnapshot(weather));
 }

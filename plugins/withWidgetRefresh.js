@@ -12,7 +12,7 @@ module.exports = config => withFinalizedMod(config, ['android', async c => {
   fs.mkdirSync(dst, { recursive: true });
   for (const f of fs.readdirSync(src)) fs.copyFileSync(path.join(src, f), path.join(dst, f));
 
-  for (const name of ['pregled_widget', 'vreme_sada', 'vreme_sati', 'vreme_dani']) {
+  for (const name of ['pregled_widget', 'vreme_sada', 'vreme_mini', 'vreme_sati', 'vreme_dani']) {
     const f = path.join(res, 'xml', `${name}_info.xml`);
     let xml = must(fs.readFileSync(f, 'utf8'), /updatePeriodMillis="\d+"/, 'updatePeriodMillis="1800000"', 'updatePeriodMillis');
     if (!xml.includes('previewImage')) xml = must(xml, 'android:resizeMode', `android:previewImage="@drawable/preview_${name}"\n  android:resizeMode`, 'resizeMode');

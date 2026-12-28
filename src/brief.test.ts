@@ -66,5 +66,5 @@ test('slike, ikone i kišobran', () => {
 test('podaci za widgete sa vremenom', () => {
   const p = weatherWidget({ fetched: 0, days: [day(() => 2), { ...day(() => 2), key: '2026-12-29', hours: day(() => 0).hours.map(h => ({ ...h, t: h.t + 864e5 })) }] }, 'Beograd', now);
   assert.equal(p.hours[0].h, '17h'); assert.equal(p.hours.length, 31); assert.equal(p.days[0].n, 'Pon');
-  assert.equal(p.hours[0].hi, 8); assert.deepEqual(weatherWidget(null, 'Beograd', now), { place: 'Beograd', hours: [], days: [] });
+  assert.equal(p.hours[0].hi, 8); assert.deepEqual(weatherWidget(null, 'Beograd', now), { place: 'Beograd', hours: [], days: [], look: undefined });
 });

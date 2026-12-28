@@ -1,0 +1,59 @@
+// Podešavanja izgleda aplikacije i widgeta, sa malim prikazom widgeta.
+import { Image, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Icon, WxIcon } from './icons';
+import { ACCENTS, type AccentId, isDark, LINKS, type LinkId, MODES, themedPhoto, widgetLook, type WidgetSettings } from './look';
+import { lightSupported } from './light';
+import { PHOTOS } from './photos';
+import type { Settings } from './store';
+import { C, F, sheet } from './theme';
+import { Chip } from './ui';
+
+export function LookSettings({ value, set, widgets }: { value: Settings; set: (f: (s: Settings) => Settings) => void; widgets: boolean }) {
+  const { look, widget } = value;
+  const setLook = (p: Partial<Settings['look']>) => set(s => ({ ...s, look: { ...s.look, ...p } })), setWidget = (p: Partial<WidgetSettings>) => set(s => ({ ...s, widget: { ...s.widget, ...p } }));
+  const row = <T,>(items: [T, string][], on: T, pick: (v: T) => void) => <View style={x.chips} accessibilityRole="tablist">{items.map(([v, l]) => <Chip key={l} label={l} on={v === on} onPress={() => pick(v)} />)}</View>;
+  const dots = (on: string, pick: (a: AccentId) => void, app?: () => void) => (
+    <View style={x.chips}>{app && <Chip label="Kao aplikacija" on={on === 'app'} onPress={app} />}
+      {(Object.keys(ACCENTS) as AccentId[]).map(a => <Pressable key={a} onPress={() => pick(a)} style={[x.dot, { backgroundColor: ACCENTS[a].fill }]} accessibilityRole="radio" accessibilityState={{ checked: on === a }} accessibilityLabel={ACCENTS[a].name}>{on === a && <Icon name="kvaka" color={C.ink} />}</Pressable>)}</View>);
+  const sw = (label: string, v: boolean, f: (v: boolean) => void) => <View style={x.between}><Text style={[x.text, { flexShrink: 1 }]}>{label}</Text><Switch accessibilityLabel={label} value={v} onValueChange={f} trackColor={{ true: C.lime, false: C.line }} thumbColor={v ? C.text : C.soft} /></View>;
+  const link = (l: LinkId) => { const on = widget.links.includes(l); setWidget({ links: on ? widget.links.filter(q => q !== l) : [...widget.links.slice(-2), l] }); };
+  return (
+    <>
+      <Text style={[x.h, { marginTop: 32 }]}>Izgled</Text>
+      <Text style={x.label}>Tema</Text>
+      {row(MODES.filter(([m]) => m !== 'svetlost' || lightSupported).map(([m, l]) => [m, l] as [typeof m, string]), look.mode, mode => setLook({ mode }))}
+      <Text style={x.note}>{MODES.find(([m]) => m === look.mode)?.[2]}</Text>
+      <Text style={x.label}>Boja naglaska</Text>{dots(look.accent, accent => setLook({ accent }))}
+      <View style={{ marginTop: 10 }}>{sw('Pokretna pozadina za vreme', look.motion, motion => setLook({ motion }))}</View>
+      <Text style={x.note}>Slika prati temu: dnevna uz svetlu, noćna uz tamnu. Isto važi za widgete i traku na zaključanom ekranu.</Text>
+
+      {widgets && <><Text style={[x.h, { marginTop: 32 }]}>Izgled widgeta</Text>
+        <Preview value={value} />
+        <Text style={x.label}>Pozadina</Text>{row<boolean>([[true, 'Fotografija'], [false, 'Boja']], widget.photo, photo => setWidget({ photo }))}
+        {!widget.photo && <><Text style={x.label}>Providnost</Text>{row<number>([[100, 'Puna'], [75, 'Blaga'], [45, 'Jaka'], [0, 'Bez pozadine']], widget.fill, fill => setWidget({ fill }))}</>}
+        <Text style={x.label}>Tema widgeta</Text>{row<WidgetSettings['mode']>([['app', 'Kao aplikacija'], ['tamna', 'Tamna'], ['svetla', 'Svetla']], widget.mode, mode => setWidget({ mode }))}
+        {look.mode === 'svetlost' && widget.mode === 'app' && <Text style={x.note}>Widget ne može da meri osvetljenje, pa se menja po dobu dana.</Text>}
+        <Text style={x.label}>Boja naglaska widgeta</Text>{dots(widget.accent, accent => setWidget({ accent }), () => setWidget({ accent: 'app' }))}
+        <Text style={x.label}>Uglovi</Text>{row<number>([[8, 'Oštri'], [16, 'Blagi'], [24, 'Okrugli']], widget.round, round => setWidget({ round }))}
+        <Text style={x.label}>Dugmad na visokom widgetu Pregled, najviše tri</Text><View style={x.chips}>{(Object.keys(LINKS) as LinkId[]).map(l => <Chip key={l} label={LINKS[l]} on={widget.links.includes(l)} onPress={() => link(l)} />)}</View>
+        <Text style={x.note}>Dodavanje: zadrži prst na početnom ekranu, otvori Widgets i izaberi Pregled. Ima ih pet, od malog 2×1 do Vreme po danima. Izgled važi za sve.</Text></>}
+    </>);
+}
+
+/** Kako izgledaju dva manja widgeta sa ovim podešavanjima. Pravi widget crta Android. */
+function Preview({ value }: { value: Settings }) {
+  const l = widgetLook(value), dark = value.widget.mode === 'app' ? (['tamna', 'svetla'].includes(value.look.mode) ? isDark(value.look.mode, { t: 0, room: null }) : C.dark) : value.widget.mode === 'tamna';
+  const on = l.photo || dark ? '#FFFFFF' : '#121214', acc = l.photo || dark ? l.acc : l.accL, back = `${dark ? '#0F0F10' : '#FFFFFF'}${l.a}`, photo = PHOTOS[themedPhoto('oblacno_dan', dark)];
+  const box = (w: number, children: React.ReactNode, h: number) => <View style={{ width: w, height: h, borderRadius: l.r, overflow: 'hidden', backgroundColor: l.photo ? '#000' : back, padding: 12, justifyContent: h > 90 ? 'space-between' : 'center' }}>
+    {l.photo && <Image source={photo} style={{ position: 'absolute', top: 0, left: 0, width: w, height: h }} resizeMode="cover" />}{children}</View>;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={x.stage} contentContainerStyle={{ gap: 14, alignItems: 'center', padding: 16 }} accessibilityLabel="Prikaz widgeta">
+      {box(132, <><View style={{ alignItems: 'flex-end' }}><WxIcon name="oblak" color={on} /></View><View><Text style={{ color: acc, fontSize: 40, fontWeight: '700' }}>7°</Text><Text style={{ color: on, fontSize: 14, fontWeight: '700' }}>Oblačno</Text></View></>, 132)}
+      {box(168, <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><WxIcon name="oblak" color={on} size={28} /><Text style={{ color: acc, fontSize: 28, fontWeight: '700' }}>7°</Text><View><Text style={{ color: on, fontSize: 13, fontWeight: '700' }}>Oblačno</Text><Text style={{ color: on, fontSize: 12 }}>1° do 9°</Text></View></View>, 66)}
+    </ScrollView>);
+}
+const x = sheet(() => ({
+  h: { fontFamily: F.head, fontSize: 20, color: C.text }, label: { fontFamily: F.strong, fontSize: 15, color: C.text, marginTop: 20, marginBottom: 10 }, text: { fontFamily: F.body, fontSize: 17, color: C.text },
+  note: { fontFamily: F.body, fontSize: 15, color: C.soft, marginTop: 10, lineHeight: 21 }, chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 52, gap: 12 },
+  dot: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }, stage: { marginTop: 14, borderRadius: 26, backgroundColor: '#6C7C93', flexGrow: 0 },
+}));

@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -75,10 +76,13 @@ object Traka {
   }
 
   private fun base(c: Context, e: JSONObject): NotificationCompat.Builder {
-    val icon = c.resources.getIdentifier("notification_icon", "drawable", c.packageName)
+    // Sličica trenutnog vremena stoji i u traci i pored sata. Bez prognoze ostaje znak aplikacije.
+    val weather = e.optString("icon").takeIf { it.isNotEmpty() }?.let { c.resources.getIdentifier(it, "drawable", c.packageName) } ?: 0
+    val icon = if (weather != 0) weather else c.resources.getIdentifier("notification_icon", "drawable", c.packageName)
+    val color = try { Color.parseColor(e.optString("color")) } catch (x: IllegalArgumentException) { 0xFFE4F91C.toInt() }
     return NotificationCompat.Builder(c, CHANNEL)
       .setSmallIcon(if (icon != 0) icon else c.applicationInfo.icon)
-      .setColor(0xFFE4F91C.toInt())
+      .setColor(color)
       .setContentTitle(e.getString("title"))
       .setShowWhen(false)
       .setOngoing(true)

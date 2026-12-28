@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { clock } from './assistant';
 import { pad } from './brief';
 import { Icon } from './icons';
-import { C, F } from './theme';
+import { C, F, sheet } from './theme';
 import { Lime } from './ui';
 
 const nextAt = (min: number) => { const n = new Date(), d = new Date(n.getFullYear(), n.getMonth(), n.getDate(), Math.floor(min / 60), min % 60); if (d <= n) d.setDate(d.getDate() + 1); return d; };
@@ -29,9 +29,9 @@ export function AlarmSheet({ open, close, last, ring, all }: { open: boolean; cl
         <Pressable onPress={() => { all().then(setMsg); }} style={x.link} accessibilityRole="button"><Text style={x.linkText}>Svi alarmi</Text></Pressable>
       </View></Modal>);
 }
-const x = StyleSheet.create({
+const x = sheet(() => ({
   back: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' }, sheet: { backgroundColor: C.raised, borderTopLeftRadius: 34, borderTopRightRadius: 34, padding: 22 },
   title: { color: C.text, fontFamily: F.head, fontSize: 24 }, time: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, marginVertical: 14 },
-  col: { alignItems: 'center', gap: 4, width: 110 }, num: { color: C.lime, fontFamily: F.head, fontSize: 68, lineHeight: 80 }, step: { width: 60, height: 48, borderRadius: 24, backgroundColor: C.high, alignItems: 'center', justifyContent: 'center' },
-  note: { color: C.soft, fontFamily: F.body, fontSize: 16, textAlign: 'center', marginBottom: 16 }, link: { height: 48, alignItems: 'center', justifyContent: 'center', marginTop: 6 }, linkText: { color: C.lime, fontFamily: F.strong, fontSize: 16 },
-});
+  col: { alignItems: 'center', gap: 4, width: 110 }, num: { color: C.accent, fontFamily: F.head, fontSize: 68, lineHeight: 80 }, step: { width: 60, height: 48, borderRadius: 24, backgroundColor: C.high, alignItems: 'center', justifyContent: 'center' },
+  note: { color: C.soft, fontFamily: F.body, fontSize: 16, textAlign: 'center', marginBottom: 16 }, link: { height: 48, alignItems: 'center', justifyContent: 'center', marginTop: 6 }, linkText: { color: C.accent, fontFamily: F.strong, fontSize: 16 },
+}));

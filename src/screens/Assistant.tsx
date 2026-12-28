@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { Icon } from '../icons';
 import { useListen } from '../listen';
 import { hush, say } from '../phone';
-import { C, F } from '../theme';
+import { C, F, sheet } from '../theme';
 import { s } from '../ui';
 
 export type Line = { id: number; me: boolean; text: string };
@@ -25,25 +25,25 @@ export function Assistant({ lines, push, clear, run }: { lines: Line[]; clear: (
       <Text style={x.big} accessibilityRole="header">Asistent</Text>
       <View style={x.stage}>
         <Pressable onPress={() => { hush(); mic.start(); }} style={({ pressed }) => [x.mic, mic.on && x.micOn, pressed && { opacity: 0.85 }]} accessibilityRole="button" accessibilityLabel={mic.on ? 'Prestani da slušaš' : 'Govori'}>
-          <Icon name="asistent" size={58} color={mic.on ? C.lime : C.ink} /></Pressable>
+          <Icon name="asistent" size={58} color={mic.on ? C.accent : C.ink} /></Pressable>
         <Text style={x.state} accessibilityLiveRegion="polite">{mic.on ? mic.heard || 'Slušam' : 'Dodirni i reci šta ti treba'}</Text>
       </View>
       <View style={x.bar}>
         <TextInput style={x.input} value={draft} onChangeText={setDraft} onSubmitEditing={typed} returnKeyType="send" submitBehavior="submit" placeholder="Ili upiši komandu" placeholderTextColor={C.soft} accessibilityLabel="Komanda" />
         <Pressable onPress={typed} style={x.send} accessibilityRole="button" accessibilityLabel="Pošalji"><Icon name="strelica" color={C.ink} /></Pressable></View>
-      {busy && <ActivityIndicator color={C.lime} style={{ marginTop: 16 }} />}
+      {busy && <ActivityIndicator color={C.accent} style={{ marginTop: 16 }} />}
       {[...lines].reverse().map(l => <View key={l.id} style={[x.line, l.me ? x.me : x.it]}><Text style={[x.lineText, l.me && { color: C.ink }]}>{l.text}</Text></View>)}
       {lines.length > 0 && <Pressable onPress={clear} style={{ height: 48, justifyContent: 'center', marginTop: 8 }} accessibilityRole="button"><Text style={s.link}>Obriši razgovor</Text></Pressable>}
       {!lines.length && <View style={{ marginTop: 18, gap: 8 }}><Text style={s.sub}>Probaj na primer</Text>
         {EXAMPLES.map(e => <Pressable key={e} onPress={() => send(e, false)} style={x.example} accessibilityRole="button"><Text style={s.itemText}>{e}</Text></Pressable>)}</View>}
     </View>);
 }
-const x = StyleSheet.create({
+const x = sheet(() => ({
   big: { color: C.text, fontFamily: F.head, fontSize: 32 }, stage: { alignItems: 'center', paddingVertical: 34, gap: 20 },
-  mic: { width: 148, height: 148, borderRadius: 74, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }, micOn: { backgroundColor: C.ground, borderWidth: 5, borderColor: C.lime },
+  mic: { width: 148, height: 148, borderRadius: 74, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }, micOn: { backgroundColor: C.ground, borderWidth: 5, borderColor: C.accent },
   state: { color: C.text, fontFamily: F.head, fontSize: 21, lineHeight: 27, textAlign: 'center' },
   bar: { flexDirection: 'row', alignItems: 'center', height: 54, borderRadius: 27, backgroundColor: C.raised, paddingRight: 5 }, input: { flex: 1, minWidth: 0, height: 54, color: C.text, paddingLeft: 20, fontFamily: F.body, fontSize: 16 },
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
   line: { maxWidth: '86%', borderRadius: 24, paddingHorizontal: 18, paddingVertical: 12, marginTop: 10 }, me: { alignSelf: 'flex-end', backgroundColor: C.lime }, it: { alignSelf: 'flex-start', backgroundColor: C.raised },
   lineText: { color: C.text, fontFamily: F.body, fontSize: 17, lineHeight: 23 }, example: { backgroundColor: C.raised, borderRadius: 24, paddingHorizontal: 18, paddingVertical: 13 },
-});
+}));

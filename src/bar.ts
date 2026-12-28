@@ -2,17 +2,17 @@
 import type { WidgetEntry } from './widgetData';
 
 /** `chip` stoji pored sata na vrhu ekrana, `more` se vidi kad se obaveštenje raširi. Prazan `title` sklanja traku. */
-export type BarEntry = { at: number; slot: string; title: string; text: string; more: string; chip: string; photo: string };
+export type BarEntry = { at: number; slot: string; title: string; text: string; more: string; chip: string; photo: string; /** Sličica vremena pored sata. */ icon: string; color: string };
 
-export function barEntries(entries: WidgetEntry[]): BarEntry[] {
+export function barEntries(entries: WidgetEntry[], color = '#E4F91C'): BarEntry[] {
   return entries.map((e, i) => {
     const at = e.min * 60e3, r = e.rows[0], evening = e.slot === 'vece' && new Date(at).getHours() >= 4;
-    if (i === entries.length - 1) return { at, slot: e.slot, title: '', text: '', more: '', chip: '', photo: '' }; // kraj podataka
+    if (i === entries.length - 1) return { at, slot: e.slot, title: '', text: '', more: '', chip: '', photo: '', icon: '', color }; // kraj podataka
     const next = r && [evening ? 'Sutra' : '', r.time, r.title].filter(Boolean).join(' ');
     return {
       at, slot: e.slot, title: e.t === undefined ? e.hello : `${e.t}° ${e.w}`, text: next || e.lead,
       more: [e.lead, ...e.rows.slice(0, 3).map(x => [x.time, x.title].filter(Boolean).join(' '))].join('\n'),
-      chip: e.t === undefined ? '' : `${e.t}°`, photo: e.p ?? '',
+      chip: e.t === undefined ? '' : `${e.t}°`, photo: e.p ?? '', icon: e.i ?? '', color,
     };
   });
 }

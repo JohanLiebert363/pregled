@@ -7,6 +7,7 @@ import { dateEvents, type Special } from './dates';
 import { barEntries } from './bar';
 import { plan, reschedule } from './notify';
 import { expand } from './repeat';
+import { accentOf, widgetLook } from './look';
 import { DEFAULTS, loadStored, Settings } from './store';
 import { updateBar } from './telefon';
 import { updateWidgets } from './widget';
@@ -27,8 +28,9 @@ TaskManager.defineTask(TASK, async () => {
     const now = new Date(), dates = await loadStored<Special[]>('datumi', []);
     ev = [...ev, ...dateEvents(dates, now)];
     const entries = widgetEntries(s, w, ev, tasks, now);
-    updateBar(s.bar ? barEntries(entries) : null);
-    updateWidgets({ entries }, weatherWidget(w, s.place.name, now));
+    updateBar(s.bar ? barEntries(entries, accentOf(s.look.accent).fill) : null);
+    const look = widgetLook(s);
+    updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look));
     await reschedule(s.notify ? plan(s, w, ev, tasks, now, dates) : []);
     return ok ? BackgroundTask.BackgroundTaskResult.Success : BackgroundTask.BackgroundTaskResult.Failed;
   } catch { return BackgroundTask.BackgroundTaskResult.Failed; }

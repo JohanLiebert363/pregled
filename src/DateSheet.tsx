@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pad } from './brief';
 import { daysTo, dateOf, MONTHS, nextKey, type Special } from './dates';
-import { C, F } from './theme';
+import { C, F, sheet } from './theme';
 import { Chip, Lime, s } from './ui';
 
 /** Dodavanje i izmena rođendana, godišnjice ili odbrojavanja. Prazan id znači da je novi. */
@@ -36,14 +36,14 @@ export function DateSheet({ value, close, save, remove }: { value: Special | nul
           <View style={x.pair}>
             <View style={{ flex: 1 }}><Text style={x.label}>Dan</Text><TextInput style={x.input} value={day} onChangeText={setDay} keyboardType="number-pad" maxLength={2} accessibilityLabel="Dan" /></View>
             <View style={{ flex: 2 }}><Text style={x.label}>{yearly ? 'Godina rođenja ili početka' : 'Godina'}</Text><TextInput style={x.input} value={year} onChangeText={setYear} keyboardType="number-pad" maxLength={4} placeholder={yearly ? 'Ne mora' : 'Prva sledeća'} placeholderTextColor={C.soft} accessibilityLabel="Godina" /></View></View>
-          <Text style={[s.note, { minHeight: 40 }, !!msg && { color: C.lime }]}>{msg || 'Podsetnik stiže dan ranije u 18:00 i tog dana u 9:00.'}</Text>
+          <Text style={[s.note, { minHeight: 40 }, !!msg && { color: C.accent }]}>{msg || 'Podsetnik stiže dan ranije u 18:00 i tog dana u 9:00.'}</Text>
           <Lime wide label="Sačuvaj" onPress={done} />
         </ScrollView></View>
       </KeyboardAvoidingView></Modal>);
 }
-const x = StyleSheet.create({
+const x = sheet(() => ({
   back: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' }, sheet: { backgroundColor: C.raised, borderTopLeftRadius: 34, borderTopRightRadius: 34, padding: 22, flexShrink: 1 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, minHeight: 44 }, title: { color: C.text, fontFamily: F.head, fontSize: 24 },
-  del: { height: 44, justifyContent: 'center' }, delText: { color: '#FF8A7A', fontFamily: F.strong, fontSize: 16 }, chips: { flexDirection: 'row', gap: 8, marginTop: 14 },
+  del: { height: 44, justifyContent: 'center' }, delText: { color: C.red, fontFamily: F.strong, fontSize: 16 }, chips: { flexDirection: 'row', gap: 8, marginTop: 14 },
   input: { backgroundColor: C.high, color: C.text, fontFamily: F.body, fontSize: 17, borderRadius: 24, paddingHorizontal: 18, height: 50 }, label: { color: C.text, fontFamily: F.strong, fontSize: 15, marginTop: 18, marginBottom: 10 }, pair: { flexDirection: 'row', gap: 12 },
-});
+}));

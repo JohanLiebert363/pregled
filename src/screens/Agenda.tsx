@@ -1,8 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { addDays, agenda, type CalEvent, dayKey, dayName, type Task } from '../brief';
 import { dayMonth, type Special } from '../dates';
 import type { Buy } from '../shop';
-import { C, F } from '../theme';
+import { C, F, sheet } from '../theme';
 import { Dates, Shop } from './Lists';
 import { AddBar, Card, Chip, Heading, Item, s, TaskActions } from '../ui';
 
@@ -29,4 +29,4 @@ export function Agenda({ now, events, tasks, add, connect, toggle, remove, edit,
       {later.length > 0 && <View><Heading title="Kasnije" /><Card>{later.map(q => <Item key={q.id} r={{ id: `t${q.id}`, title: q.title, at: 0, task: q, time: q.time, sub: dayMonth(q.date) }} toggle={toggle} remove={remove} edit={edit} />)}</Card></View>}</>}
     </View>);
 }
-const x = StyleSheet.create({ big: { color: C.text, fontFamily: F.head, fontSize: 32, marginBottom: 14 }, chips: { flexDirection: 'row', gap: 8, marginBottom: 14 } });
+const x = sheet(() => ({ big: { color: C.text, fontFamily: F.head, fontSize: 32, marginBottom: 14 }, chips: { flexDirection: 'row', gap: 8, marginBottom: 14 } }));

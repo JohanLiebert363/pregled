@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, AppState, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, AppState, Modal, Platform, Pressable, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { type Backup, summary } from './backup';
 import { applyBackup, backupSupported, openBackup, saveBackup } from './backupFile';
@@ -7,11 +7,12 @@ import { type CardId, dayKey, pad, plural } from './brief';
 import { makeMain } from './city';
 import { dayMonth } from './dates';
 import { calendarSupported, myPlace, Place, searchPlace, SourceId, SOURCES } from './data';
+import { LookSettings } from './LookSettings';
 import { askNotify } from './notify';
 import type { Settings } from './store';
 import { barSettings, barState, barSupported } from './telefon';
 import { widgetSupported } from './widget';
-import { C, F, Slot } from './theme';
+import { C, F, Slot, sheet } from './theme';
 
 const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'Veče']];
 const CARDS: [CardId, string][] = [['ai', 'Rezime uz AI'], ['sledece', 'Sledeća obaveza'], ['alarm', 'Predlog alarma uveče'], ['vreme', 'Promene vremena'], ['rezime', 'Večernji rezime dana'], ['obaveze', 'Obaveze za dan'], ['nedelja', 'Narednih dana'], ['datum', 'Važni datumi'], ['vesti', 'Vesti']];
@@ -46,10 +47,12 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
             <Pressable style={s.btn} accessibilityRole="button" onPress={() => run(async () => { const p = await myPlace(); p ? pick(p) : setMsg('Lokacija nije dozvoljena. Upiši grad ručno.'); }, 'Lokacija nije pronađena. Uključi GPS ili upiši grad.')}>
               <Text style={s.btnText}>Lociraj me</Text></Pressable>
           </View>
-          {busy && <ActivityIndicator color={C.lime} style={{ marginTop: 12 }} />}
+          {busy && <ActivityIndicator color={C.accent} style={{ marginTop: 12 }} />}
           {!!msg && <Text style={s.note}>{msg}</Text>}
           {found?.length === 0 && <Text style={s.note}>Nema mesta sa tim imenom.</Text>}
           {found?.map(p => <Pressable key={`${p.lat},${p.lon}`} style={s.result} onPress={() => pick(p)}><Text style={s.text}>{p.name}</Text><Text style={s.sub}>{p.region}</Text></Pressable>)}
+
+          <LookSettings value={value} set={set} widgets={widgetSupported} />
 
           <View style={[s.between, { marginTop: 32 }]}><Text style={s.h}>Obaveštenja</Text>
             {sw(value.notify, v => { if (!v) patch({ notify: false }); else run(async () => { const ok = await askNotify(); patch({ notify: ok }); if (!ok) setMsg('Dozvoli obaveštenja za Pregled u podešavanjima telefona.'); }, 'Obaveštenja nisu uključena. Pokušaj ponovo.'); }, 'Obaveštenja')}</View>
@@ -73,9 +76,6 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
           <View style={[s.between, { marginTop: 24 }]}><Text style={s.h}>Kalendar</Text>
             {calendarOn ? <Text style={s.sub}>Povezan</Text> : calendarSupported && <Pressable style={s.btn} onPress={connectCalendar}><Text style={s.btnText}>Poveži</Text></Pressable>}</View>
           {!calendarSupported && !calendarOn && <Text style={s.note}>Kalendar radi u instaliranoj aplikaciji, ne u Expo Go.</Text>}
-
-          {widgetSupported && <><Text style={[s.h, { marginTop: 32 }]}>Widgeti</Text>
-            <Text style={s.note}>Zadrži prst na početnom ekranu, otvori Widgets i izaberi Pregled. Ima ih četiri: dnevni pregled, vreme sada, vreme po satima i vreme po danima.</Text></>}
 
           <Text style={[s.h, { marginTop: 32 }]}>Šta pregled prikazuje</Text>
           <Text style={s.note}>Kartica se pojavi samo kada ima šta da kaže.</Text>
@@ -102,12 +102,12 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
           <Text style={[s.h, { marginTop: 32 }]}>Izvor vesti</Text>
           {(Object.keys(SOURCES) as SourceId[]).map(id => (
             <Pressable key={id} style={s.between} accessibilityRole="radio" accessibilityState={{ checked: value.source === id }} onPress={() => patch({ source: id })}>
-              <Text style={s.text}>{SOURCES[id].name}</Text><View style={[s.radio, value.source === id && { borderColor: C.lime, borderWidth: 7 }]} /></Pressable>))}
+              <Text style={s.text}>{SOURCES[id].name}</Text><View style={[s.radio, value.source === id && { borderColor: C.accent, borderWidth: 7 }]} /></Pressable>))}
         </ScrollView>
       </SafeAreaView>
     </Modal>);
 }
-const s = StyleSheet.create({
+const s = sheet(() => ({
   page: { flex: 1, backgroundColor: C.ground },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 12 },
   title: { fontFamily: F.head, fontSize: 30, color: C.text }, h: { fontFamily: F.head, fontSize: 20, color: C.text },
@@ -115,9 +115,9 @@ const s = StyleSheet.create({
   input: { backgroundColor: C.raised, color: C.text, fontFamily: F.body, fontSize: 17, borderRadius: 24, paddingHorizontal: 18, height: 48 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 52 },
-  btn: { backgroundColor: C.raised, borderRadius: 24, height: 48, paddingHorizontal: 16, justifyContent: 'center' }, btnText: { color: C.lime, fontFamily: F.strong, fontSize: 16 },
+  btn: { backgroundColor: C.raised, borderRadius: 24, height: 48, paddingHorizontal: 16, justifyContent: 'center' }, btnText: { color: C.accent, fontFamily: F.strong, fontSize: 16 },
   step: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' },
   time: { fontFamily: F.head, fontSize: 18, color: C.text, width: 52, textAlign: 'center' },
   text: { fontFamily: F.body, fontSize: 17, color: C.text }, sub: { fontFamily: F.body, fontSize: 14, color: C.soft }, note: { fontFamily: F.body, fontSize: 15, color: C.soft, marginTop: 10, lineHeight: 21 },
   result: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.line }, radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.soft },
-});
+}));

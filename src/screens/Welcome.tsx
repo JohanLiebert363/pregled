@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PHOTOS } from '../photos';
-import { C, F } from '../theme';
+import { C, F, sheet } from '../theme';
 import { Lime, Photo, Scrim } from '../ui';
 
 export function Welcome({ start }: { start: () => Promise<void> }) {
@@ -15,7 +15,7 @@ export function Welcome({ start }: { start: () => Promise<void> }) {
         <Lime wide label={busy ? 'Pripremam pregled' : 'Kreni'} onPress={() => { if (!busy) { setBusy(true); start().finally(() => setBusy(false)); } }} />
       </View></View>);
 }
-const x = StyleSheet.create({
+const x = sheet(() => ({
   page: { flex: 1, justifyContent: 'flex-end', backgroundColor: C.ground },
-  title: { color: C.text, fontFamily: F.head, fontSize: 38, lineHeight: 43 }, text: { color: C.text, fontFamily: F.body, fontSize: 16, lineHeight: 23, marginTop: 12, marginBottom: 26 },
-});
+  title: { color: C.photo, fontFamily: F.head, fontSize: 38, lineHeight: 43 }, text: { color: C.photo, fontFamily: F.body, fontSize: 16, lineHeight: 23, marginTop: 12, marginBottom: 26 },
+}));

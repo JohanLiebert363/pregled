@@ -1,18 +1,20 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { agendaLine, type Card as Feed, type Day, dayKey, greeting, hourAt, hhmm, iconKey, isNight, longDate, photoKey, type Row, type Task, weatherLine, word } from '../brief';
 import { AiCard } from '../AiCard';
 import type { News } from '../data';
 import { Icon, WxIcon } from '../icons';
+import { themedPhoto } from '../look';
+import { Sky } from '../Sky';
 import { PHOTOS } from '../photos';
-import { C, F, Slot } from '../theme';
-import { AddBar, Card, Chip, Heading, Item, Lime, Photo, s, Scrim, TaskActions } from '../ui';
+import { C, F, Slot, sheet } from '../theme';
+import { AddBar, Card, Chip, Heading, Item, Lime, s, Scrim, TaskActions } from '../ui';
 import { NewsRow } from './News';
 
 const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'Veče']];
 type Props = TaskActions & {
   name: string; place: string; slot: Slot; pick: (s: Slot) => void; now: Date; isToday: boolean; day?: Day; rows: Row[]; cards: Feed[];
   news: News[] | null; newsFailed: boolean; weatherFailed: boolean; stale?: number; reload: () => void; openNews: (n: News) => void;
-  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'etcode' | 'datumi') => void; connect?: () => void; demo: boolean;
+  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'etcode' | 'datumi') => void; connect?: () => void; demo: boolean; motion: boolean;
 };
 
 export function Brief(p: Props) {
@@ -20,7 +22,7 @@ export function Brief(p: Props) {
   // Za sutra prikazujemo podne, a za danas tekući sat.
   const h = day && (isToday ? hourAt(day, t) : day.hours.find(x => new Date(x.t).getHours() === 12) ?? day.hours[0]);
   const code = day && h ? (isToday ? h.code : day.code) : 3;
-  const photo = day && h ? PHOTOS[photoKey(code, day, h.t)] : PHOTOS.oblacno_noc;
+  const photo = PHOTOS[themedPhoto(day && h ? photoKey(code, day, h.t) : 'oblacno_noc', C.dark)], kind = day && h ? iconKey(code, C.dark && isNight(day, h.t)) : 'oblak';
   const name = p.name.trim();
 
   const card = (c: Feed) => {
@@ -69,9 +71,9 @@ export function Brief(p: Props) {
 
       <Heading title={isToday ? 'Tvoj dan' : 'Sutra te čeka'} link="Cela prognoza" onLink={() => p.go('vreme')} />
       <Pressable onPress={() => p.go('vreme')} style={x.hero} accessibilityRole="button">
-        <Photo source={photo} /><Scrim />
+        <Sky photo={photo} kind={kind} h={340} motion={p.motion} /><Scrim />
         <View style={x.heroTop}><Text style={x.place}>{p.place}</Text>
-          {day && h && <View style={x.badge}><WxIcon name={iconKey(code, isNight(day, h.t))} size={20} /><Text style={x.badgeText}>{word(code)}</Text></View>}</View>
+          {day && h && <View style={x.badge}><WxIcon name={iconKey(code, isNight(day, h.t))} size={20} color={C.photo} /><Text style={x.badgeText}>{word(code)}</Text></View>}</View>
         <View>
           {day && h && <Text style={x.temp}>{Math.round(isToday ? h.temp : day.max)}°</Text>}
           <Text style={x.lead}>{day ? weatherLine(day, isToday ? t : 0, !isToday) : p.weatherFailed ? 'Prognoza nije učitana.' : 'Učitavam prognozu.'} {agendaLine(p.rows, slot, t)}</Text>
@@ -83,7 +85,7 @@ export function Brief(p: Props) {
     </View>);
 }
 
-const x = StyleSheet.create({
+const x = sheet(() => ({
   page: { paddingHorizontal: 18 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 9, marginBottom: 18 },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }, initial: { color: C.ink, fontFamily: F.head, fontSize: 21 },
@@ -91,11 +93,11 @@ const x = StyleSheet.create({
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' },
   chips: { flexDirection: 'row', gap: 8, marginTop: 14 },
   hero: { height: 340, borderRadius: 30, overflow: 'hidden', marginTop: 12, padding: 20, justifyContent: 'space-between', backgroundColor: C.raised },
-  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, place: { color: C.text, fontFamily: F.strong, fontSize: 16 },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, borderRadius: 19, paddingHorizontal: 13, backgroundColor: 'rgba(12,12,13,0.6)' }, badgeText: { color: C.text, fontFamily: F.strong, fontSize: 14 },
-  temp: { color: C.lime, fontFamily: F.head, fontSize: 64, lineHeight: 70 }, lead: { color: C.text, fontFamily: F.head, fontSize: 23, lineHeight: 29 },
+  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, place: { color: C.photo, fontFamily: F.strong, fontSize: 16 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, borderRadius: 19, paddingHorizontal: 13, backgroundColor: 'rgba(12,12,13,0.6)' }, badgeText: { color: C.photo, fontFamily: F.strong, fontSize: 14 },
+  temp: { color: C.lime, fontFamily: F.head, fontSize: 64, lineHeight: 70 }, lead: { color: C.photo, fontFamily: F.head, fontSize: 23, lineHeight: 29 },
   next: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.lime, borderRadius: 26, padding: 14, marginTop: 12 }, nextIcon: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' },
   nextTitle: { color: C.ink, fontFamily: F.head, fontSize: 18 }, nextText: { color: C.ink, fontFamily: F.body, fontSize: 15 },
-  special: { flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: 12 }, when: { color: C.lime, fontFamily: F.head, fontSize: 16 },
+  special: { flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: 12 }, when: { color: C.accent, fontFamily: F.head, fontSize: 16 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 14 }, dot: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
-});
+}));

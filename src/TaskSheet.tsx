@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addDays, dayKey, dayName, pad, shortDay, type Task } from './brief';
 import { dayMonth } from './dates';
 import { Icon } from './icons';
 import { firstDay, WEEK } from './repeat';
-import { C, F } from './theme';
+import { C, F, sheet } from './theme';
 import { Chip, Lime } from './ui';
 
 const LETTERS = ['N', 'P', 'U', 'S', 'Č', 'P', 'S'], NAMES = ['Nedelja', 'Ponedeljak', 'Utorak', 'Sreda', 'Četvrtak', 'Petak', 'Subota'];
@@ -55,14 +55,14 @@ export function TaskSheet({ task, close, save, remove }: { task: Task | null; cl
         </ScrollView></View>
       </KeyboardAvoidingView></Modal>);
 }
-const x = StyleSheet.create({
+const x = sheet(() => ({
   back: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' }, sheet: { backgroundColor: C.raised, borderTopLeftRadius: 34, borderTopRightRadius: 34, padding: 22, flexShrink: 1 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }, title: { color: C.text, fontFamily: F.head, fontSize: 24 },
-  del: { height: 44, justifyContent: 'center' }, delText: { color: '#FF8A7A', fontFamily: F.strong, fontSize: 16 },
+  del: { height: 44, justifyContent: 'center' }, delText: { color: C.red, fontFamily: F.strong, fontSize: 16 },
   input: { backgroundColor: C.high, color: C.text, fontFamily: F.body, fontSize: 17, borderRadius: 24, paddingHorizontal: 18, height: 50 },
   label: { color: C.text, fontFamily: F.strong, fontSize: 15, marginTop: 20, marginBottom: 10 },
-  time: { flexDirection: 'row', alignItems: 'center', gap: 6 }, clock: { flex: 1, textAlign: 'center', color: C.lime, fontFamily: F.head, fontSize: 28 },
+  time: { flexDirection: 'row', alignItems: 'center', gap: 6 }, clock: { flex: 1, textAlign: 'center', color: C.accent, fontFamily: F.head, fontSize: 28 },
   step: { height: 44, minWidth: 44, paddingHorizontal: 8, borderRadius: 22, backgroundColor: C.high, alignItems: 'center', justifyContent: 'center' }, stepText: { color: C.text, fontFamily: F.strong, fontSize: 15 }, clear: { width: 36, height: 44, alignItems: 'center', justifyContent: 'center' },
   week: { flexDirection: 'row', justifyContent: 'space-between' }, dayBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.high, alignItems: 'center', justifyContent: 'center' }, dayText: { color: C.text, fontFamily: F.strong, fontSize: 16 },
   note: { color: C.soft, fontFamily: F.body, fontSize: 14, marginTop: 10, marginBottom: 20 },
-});
+}));

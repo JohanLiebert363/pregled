@@ -1,6 +1,6 @@
 # Pregled
 
-Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz četiri widgeta, alarm, glasovne komande i Etcode, ličnog AI pomoćnika.
+Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz pet widgeta, alarm, glasovne komande i Etcode, ličnog AI pomoćnika.
 
 ![Pregled, vreme, Etcode i obaveze](docs/ekrani.jpg)
 
@@ -9,6 +9,7 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 ## Sadržaj
 
 - [Šta aplikacija ume](#šta-aplikacija-ume)
+- [Izgled](#izgled)
 - [Rezervna kopija](#rezervna-kopija)
 - [Instaliranje](#instaliranje)
 - [Prvo pokretanje](#prvo-pokretanje)
@@ -43,6 +44,17 @@ U kartici *Obaveze* su još dva spiska:
 
 Obaveza može da ima i datum, na primer `zubar 12. marta u 10h`. U kartici *Vreme* dugme plus dodaje još gradova, sa njihovim mesnim vremenom.
 
+## Izgled
+
+U podešavanjima, pod *Izgled*:
+
+- **Tema**: po dobu dana (od izlaska do zalaska sunca je svetla), po osvetljenju prostorije, kao telefon, tamna ili svetla. Osvetljenje meri senzor telefona, samo dok je aplikacija otvorena. Izbor se ne vidi ako telefon nema senzor.
+- **Boja naglaska**: šest boja, za aplikaciju, widgete i traku.
+- **Pokretna pozadina za vreme**: kiša, sneg, oblaci, magla, zvezde, sunce i munje preko fotografije. Miruje ako su u telefonu isključene animacije. Fotografija je dnevna uz svetlu, a noćna uz tamnu temu.
+- **Widgeti**: fotografija ili boja u pozadini, providnost, tema, naglasak, uglovi i dugmad na widgetu Pregled. Izgled važi za sve widgete.
+
+Traka na zaključanom ekranu dobija sličicu vremena, fotografiju i boju. Njenu pozadinu crta telefon, pa ne može da bude pokretna.
+
 ## Rezervna kopija
 
 U podešavanjima *Sačuvaj kopiju* pravi fajl `pregled-datum.json` na mestu koje izabereš, a *Vrati iz kopije* ga učitava. U njemu su obaveze, datumi, spisak, podešavanja, razgovor sa asistentom i Etcode razgovori. Pri vraćanju se podaci Pregleda zamenjuju, a Etcode razgovori spajaju. AI ključevi i GitHub token nisu u fajlu. Fajl nije šifrovan, pa ga čuvaj kao i druge lične stvari.
@@ -72,8 +84,9 @@ U podešavanjima (dugme gore desno) menjaš ime, mesto, izvor vesti, vreme obave
 
 | Widget | Veličina | Šta pokazuje |
 |---|---|---|
-| Pregled | 4×2 | temperaturu preko fotografije, rečenicu o danu i obaveze, uveče za sutra. Kad ga razvučeš u visinu, dobija dugmad za obaveze, glas i Etcode. |
+| Pregled | 4×2 | temperaturu preko fotografije, rečenicu o danu i obaveze, uveče za sutra. Kad ga razvučeš u visinu, dobija do tri dugmeta, koja biraš u podešavanjima. |
 | Vreme sada | 2×2 | trenutnu temperaturu preko fotografije i kad počinju padavine |
+| Vreme malo | 2×1 | temperaturu, sličicu i padavine u jednom redu |
 | Vreme po satima | 4×2 | naredne sate kao krivu temperature, sa šansom za padavine |
 | Vreme po danima | 4×3 | danas i naredne dane, sa trakom od najniže do najviše temperature |
 
@@ -233,7 +246,8 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/backup.ts`, `src/backupFile.ts` | rezervna kopija |
 | `src/AiCard.tsx` | rezime uz AI |
 | `src/screens/`, `src/ui.tsx` | ekrani i zajednički delovi |
-| `src/theme.ts` | boje i fontovi |
+| `src/look.ts`, `src/theme.ts`, `src/light.ts` | teme, naglasci, senzor svetla, boje i fontovi |
+| `src/Sky.tsx`, `src/LookSettings.tsx` | pokretna pozadina i podešavanja izgleda |
 | `src/data.ts` | prognoza, vesti (novi izvor dodaješ u `SOURCES`) i kalendar |
 | `src/store.ts` | podešavanja i čuvanje na telefonu |
 | `src/notify.ts`, `src/background.native.ts` | obaveštenja i osvežavanje u pozadini |

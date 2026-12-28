@@ -1,23 +1,25 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { advice, airWord, type Day, dayKey, hhmm, hourAt, iconKey, isNight, photoKey, shortDay, umbrella, uvWord, type Weather, weatherLine, word } from '../brief';
 import { Icon, WxIcon } from '../icons';
+import { themedPhoto } from '../look';
+import { Sky } from '../Sky';
 import { PHOTOS } from '../photos';
-import { C, F } from '../theme';
+import { C, F, sheet } from '../theme';
 import { Card, Chip, Heading, Lime, s, Photo, Scrim } from '../ui';
 
 const COL = 58, CH = 74;
 const noon = (d: Day) => d.hours.find(h => new Date(h.t).getHours() === 12) ?? d.hours[0];
 
-export function WeatherScreen({ w, now, place, top, failed, reload, remind, has, cities, add, away }: { cities: { id: string; name: string; on: boolean; pick: () => void }[]; add: () => void; /** Prikazan je grad koji nije glavno mesto. */ away: boolean; w: Weather | null; now: Date; place: string; top: number; failed: boolean; reload: () => void; remind: (d: Day, r: { title: string; time: string }) => void; has: (d: Day, r: { title: string; time: string }) => boolean }) {
+export function WeatherScreen({ w, now, place, top, failed, reload, remind, has, cities, add, away, motion }: { motion: boolean; cities: { id: string; name: string; on: boolean; pick: () => void }[]; add: () => void; /** Prikazan je grad koji nije glavno mesto. */ away: boolean; w: Weather | null; now: Date; place: string; top: number; failed: boolean; reload: () => void; remind: (d: Day, r: { title: string; time: string }) => void; has: (d: Day, r: { title: string; time: string }) => boolean }) {
   const today = dayKey(now), t = now.getTime(), days = w?.days.filter(d => d.key >= today) ?? [];
   const [picked, setPicked] = useState<string | null>(null);
   const day = days.find(d => d.key === picked) ?? days[0];
   const bar = <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={x.cities} keyboardShouldPersistTaps="handled">
     {cities.map(c => <Chip key={c.id} label={c.name} on={c.on} onPress={() => { setPicked(null); c.pick(); }} />)}
     <Pressable onPress={add} style={x.plus} accessibilityRole="button" accessibilityLabel="Uredi gradove"><Icon name="plus" /></Pressable></ScrollView>;
-  if (!day) return <View style={{ paddingTop: top }}>{bar}<View style={{ paddingHorizontal: 18, paddingTop: 20 }}><Text style={x.name}>{place}</Text>
+  if (!day) return <View style={{ paddingTop: top }}>{bar}<View style={{ paddingHorizontal: 18, paddingTop: 20 }}><Text style={[x.name, { color: C.text }]}>{place}</Text>
     <Text style={s.note}>{failed ? 'Prognoza nije učitana. Proveri internet.' : w ? 'Prognoza je zastarela.' : 'Učitavam prognozu.'}</Text>{(failed || w) && <Lime label="Pokušaj ponovo" onPress={reload} />}</View></View>;
 
   const live = day.key === today, h = live ? hourAt(day, t) : noon(day), code = live ? h.code : day.code;
@@ -40,7 +42,7 @@ export function WeatherScreen({ w, now, place, top, failed, reload, remind, has,
 
   return (
     <View>
-      <View style={x.hero}><Photo source={PHOTOS[photoKey(code, day, h.t)]} /><Scrim top={0.4} />
+      <View style={x.hero}><Sky photo={PHOTOS[themedPhoto(photoKey(code, day, h.t), C.dark)]} kind={iconKey(code, C.dark && isNight(day, h.t))} h={420} motion={motion} /><Scrim top={0.4} />
         <View style={{ paddingTop: top }}>{bar}</View>
         <View style={x.heroRow}><View style={{ flex: 1 }}><Text style={x.word}>{live ? (away ? hhmm(t) : 'Sada') : shortDay(day.key)}, {word(code).toLowerCase()}</Text><Text style={x.name}>{place}</Text>
           <Text style={x.word}>{Math.round(day.min)}° do {Math.round(day.max)}°</Text></View>
@@ -48,8 +50,8 @@ export function WeatherScreen({ w, now, place, top, failed, reload, remind, has,
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: -58 }} contentContainerStyle={x.days}>
         {days.map(d => { const on = d.key === day.key; return (
-          <Pressable key={d.key} onPress={() => setPicked(d.key)} style={[x.day, on && { borderColor: C.lime }]} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={`${shortDay(d.key)}, ${word(d.code)}, najviše ${Math.round(d.max)} stepeni`}>
-            <Photo source={PHOTOS[photoKey(d.code, d, noon(d).t)]} /><Scrim top={0.45} bottom={0.7} />
+          <Pressable key={d.key} onPress={() => setPicked(d.key)} style={[x.day, on && { borderColor: C.accent }]} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={`${shortDay(d.key)}, ${word(d.code)}, najviše ${Math.round(d.max)} stepeni`}>
+            <Photo source={PHOTOS[themedPhoto(photoKey(d.code, d, noon(d).t), C.dark)]} /><Scrim top={0.45} bottom={0.7} />
             <Text style={x.dayName}>{d.key === today ? 'Danas' : shortDay(d.key)}</Text><Text style={x.dayTemp}>{Math.round(d.max)}°</Text>
           </Pressable>); })}</ScrollView>
 
@@ -62,8 +64,8 @@ export function WeatherScreen({ w, now, place, top, failed, reload, remind, has,
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12 }} style={{ marginTop: 10 }}>
         <View style={{ width: hours.length * COL }}>
           <View style={{ flexDirection: 'row' }}>{hours.map((a, i) => (
-            <View key={a.t} style={x.hour}><Text style={[x.hourT, live && !i && { color: C.lime }]}>{live && !i ? 'Sada' : `${new Date(a.t).getHours()}h`}</Text><WxIcon name={iconKey(a.code, night(a.t))} size={24} /><Text style={x.hourV}>{Math.round(a.temp)}°</Text></View>))}</View>
-          <Svg width={hours.length * COL} height={CH}><Path d={path} stroke={C.lime} strokeWidth={3} fill="none" strokeLinecap="round" /><Circle cx={cx(0)} cy={y(hours[0].temp)} r={6} fill={C.lime} stroke={C.ground} strokeWidth={3} /></Svg>
+            <View key={a.t} style={x.hour}><Text style={[x.hourT, live && !i && { color: C.accent }]}>{live && !i ? 'Sada' : `${new Date(a.t).getHours()}h`}</Text><WxIcon name={iconKey(a.code, night(a.t))} size={24} /><Text style={x.hourV}>{Math.round(a.temp)}°</Text></View>))}</View>
+          <Svg width={hours.length * COL} height={CH}><Path d={path} stroke={C.accent} strokeWidth={3} fill="none" strokeLinecap="round" /><Circle cx={cx(0)} cy={y(hours[0].temp)} r={6} fill={C.accent} stroke={C.ground} strokeWidth={3} /></Svg>
           <View style={{ flexDirection: 'row' }}>{hours.map(a => <View key={a.t} style={{ width: COL, alignItems: 'center' }}><Text style={x.rain}>{Math.round(a.rain)}%</Text></View>)}</View>
         </View></ScrollView>
 
@@ -78,16 +80,16 @@ export function WeatherScreen({ w, now, place, top, failed, reload, remind, has,
       </View>
     </View>);
 }
-const x = StyleSheet.create({
-  air: { paddingVertical: 8 }, airRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 }, airV: { color: C.lime, fontFamily: F.strong, fontSize: 17 },
-  track: { height: 6, borderRadius: 3, backgroundColor: C.high, marginTop: 8, marginBottom: 4, overflow: 'hidden' }, fill: { height: 6, borderRadius: 3, backgroundColor: C.lime },
+const x = sheet(() => ({
+  air: { paddingVertical: 8 }, airRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 }, airV: { color: C.accent, fontFamily: F.strong, fontSize: 17 },
+  track: { height: 6, borderRadius: 3, backgroundColor: C.high, marginTop: 8, marginBottom: 4, overflow: 'hidden' }, fill: { height: 6, borderRadius: 3, backgroundColor: C.accent },
   cities: { gap: 8, paddingHorizontal: 18 }, plus: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' },
   hero: { height: 420, justifyContent: 'space-between', borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden', backgroundColor: C.raised },
-  heroRow: { flexDirection: 'row', alignItems: 'flex-end', padding: 20, paddingBottom: 74 }, name: { color: C.text, fontFamily: F.head, fontSize: 30, lineHeight: 36 }, word: { color: C.text, fontFamily: F.body, fontSize: 16 },
+  heroRow: { flexDirection: 'row', alignItems: 'flex-end', padding: 20, paddingBottom: 74 }, name: { color: C.photo, fontFamily: F.head, fontSize: 30, lineHeight: 36 }, word: { color: C.photo, fontFamily: F.body, fontSize: 16 },
   temp: { color: C.lime, fontFamily: F.head, fontSize: 72, lineHeight: 78 },
   days: { gap: 10, paddingHorizontal: 18 }, day: { width: 92, height: 104, borderRadius: 22, overflow: 'hidden', justifyContent: 'space-between', padding: 11, borderWidth: 2, borderColor: 'transparent', backgroundColor: C.raised },
-  dayName: { color: C.text, fontFamily: F.strong, fontSize: 14 }, dayTemp: { color: C.text, fontFamily: F.head, fontSize: 24 },
+  dayName: { color: C.photo, fontFamily: F.strong, fontSize: 14 }, dayTemp: { color: C.photo, fontFamily: F.head, fontSize: 24 },
   stats: { flexDirection: 'row', gap: 8, marginTop: 16 }, stat: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.raised, borderRadius: 28, padding: 8 },
   dot: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }, statV: { color: C.text, fontFamily: F.strong, fontSize: 14 }, statL: { color: C.soft, fontFamily: F.body, fontSize: 12 },
   hour: { width: COL, alignItems: 'center', gap: 5 }, hourT: { color: C.soft, fontFamily: F.body, fontSize: 13 }, hourV: { color: C.text, fontFamily: F.strong, fontSize: 16 }, rain: { color: C.soft, fontFamily: F.body, fontSize: 13 },
-});
+}));

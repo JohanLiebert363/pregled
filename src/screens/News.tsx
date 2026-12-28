@@ -1,7 +1,7 @@
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { hhmm } from '../brief';
 import { News, SourceId, SOURCES } from '../data';
-import { C, F } from '../theme';
+import { C, F, sheet } from '../theme';
 import { Chip, s } from '../ui';
 
 export const NewsRow = ({ n, open }: { n: News; open: (n: News) => void }) => (
@@ -20,8 +20,8 @@ export function NewsScreen({ news, failed, source, setSource, open }: { news: Ne
       {!news && <Text style={s.note}>{failed ? 'Vesti nisu učitane. Povuci nadole da pokušaš ponovo.' : 'Učitavam vesti.'}</Text>}
     </View>);
 }
-const x = StyleSheet.create({
+const x = sheet(() => ({
   big: { color: C.text, fontFamily: F.head, fontSize: 32, marginBottom: 14 },
   row: { flexDirection: 'row', gap: 14, backgroundColor: C.raised, borderRadius: 24, padding: 14, marginTop: 10, alignItems: 'center' },
   title: { color: C.text, fontFamily: F.strong, fontSize: 16, lineHeight: 22 }, thumb: { width: 76, height: 76, borderRadius: 16, backgroundColor: C.high },
-});
+}));

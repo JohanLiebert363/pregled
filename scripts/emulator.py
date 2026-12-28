@@ -57,6 +57,15 @@ u_podesavanja(); tap('^Vrati iz kopije$'); time.sleep(5); shot('a6_izbor'); tap(
 tap('^Obaveze$', last=True); tap('^Kupovina$'); time.sleep(1); shot('a9_vraceno'); print('Mleko vraćeno:', find('^Mleko$', tries=2) is not None)
 open('proba/kopija.txt', 'w').write(shell('cat /sdcard/Download/pregled-*.json /sdcard/Documents/pregled-*.json 2>&1'))
 
+# Teme: senzor svetla (emulator ume da ga glumi), pa svetla tema koja ostaje i za widgete.
+def tema(ime):
+    tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2)
+    if find('^Tamna$', tries=1) is None: shell('input swipe 540 1700 540 1100 300'); time.sleep(1)
+    ok = tap(f'^{ime}$', tries=3); return ok
+sh('emu', 'sensor', 'set', 'light', '2')
+print('Senzor svetla:', tema('Po osvetljenju')); time.sleep(4); shot('b1_mrak'); sh('emu', 'sensor', 'set', 'light', '900'); time.sleep(5); shot('b2_svetlo'); tap('^Gotovo$')
+tema('Svetla'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('b3_widgeti'); tap('^Gotovo$'); time.sleep(2); shot('b4_pregled'); tap('^Vreme$', last=True); time.sleep(3); shot('b5_vreme'); tap('^Etcode$', last=True); time.sleep(2); shot('b6_etcode'); time.sleep(3)
+
 # Traka na zaključanom ekranu: obaveštenje mora da postoji i da ga Android prihvati kao "Live Update".
 shell('input keyevent HOME'); time.sleep(2); note = shell('dumpsys notification --noredact')
 open('proba/traka.txt', 'w').write('\n'.join(note.split('NotificationRecord')[i] for i in range(1, len(note.split('NotificationRecord'))) if PKG in note.split('NotificationRecord')[i][:200]))
@@ -72,7 +81,7 @@ def picker():
         shell(f'input swipe 540 {y} 540 {y} 1500'); time.sleep(2)
         if tap('^Widgets$', tries=2): time.sleep(3); return True
     return False
-for k, name in enumerate(['Vreme sada', 'Pregled', 'Vreme po satima', 'Vreme po danima']):
+for k, name in enumerate(['Vreme sada', 'Vreme malo', 'Pregled', 'Vreme po satima', 'Vreme po danima']):
     if not picker(): shot(f'x_meni_{k}'); continue
     if tap('^Search', tries=3): shell('input text Pregled'); time.sleep(3)
     tap('^Pregled$', tries=3); time.sleep(3)  # poslednji je polje za pretragu
@@ -96,7 +105,7 @@ shell('input swipe 900 1100 150 1100 200'); time.sleep(3); shot('9_pocetni_2')
 for i in (3, 4): shell('input swipe 150 1790 950 1790 200'); time.sleep(3); shot(f'9_pocetni_{i}')
 log = shell('logcat -d'); open('proba/log.txt', 'w').write('\n'.join(l for l in log.splitlines() if re.search(r'ReactNativeJS|AndroidRuntime|Glance|ExpoWidgets|expo\.modules|pregled', l)))
 open('proba/widgeti.txt', 'w').write(shell('dumpsys appwidget | grep -A12 mrrobot'))
-print(f'Dodato widgeta: {added}/4')
+print(f'Dodato widgeta: {added}/5')
 if 'FATAL EXCEPTION' in log and PKG in log.split('FATAL EXCEPTION')[1][:600]: sys.exit('Aplikacija je pukla')
 if not bar: sys.exit('Traka se nije pojavila')
 if not started: sys.exit('Početni ekran se nije prikazao')
