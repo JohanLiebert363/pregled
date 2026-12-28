@@ -46,13 +46,16 @@ export async function searchPlace(q: string): Promise<(Place & { region: string 
   return (j.results ?? []).map((r: any) => ({ name: r.name, lat: r.latitude, lon: r.longitude, region: [r.admin1, r.country].filter(Boolean).join(', ') }));
 }
 
+/** U zatvorenom prostoru telefon ume dugo da traži lokaciju, pa ne čekamo zauvek. */
+const within = <T,>(ms: number, p: Promise<T>) => new Promise<T>((ok, no) => { const id = setTimeout(() => no(new Error('Predugo traje')), ms); p.then(ok, no).finally(() => clearTimeout(id)); });
+
 export async function myPlace(): Promise<Place | null> {
   const { granted } = await Location.requestForegroundPermissionsAsync();
   if (!granted) return null;
-  const pos = (await Location.getLastKnownPositionAsync({ maxAge: 3600e3 })) ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }));
+  const pos = (await Location.getLastKnownPositionAsync({ maxAge: 3600e3 })) ?? (await within(8000, Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low })));
   const { latitude: lat, longitude: lon } = pos.coords;
   let name = 'Moja lokacija';
-  try { const [a] = await Location.reverseGeocodeAsync({ latitude: lat, longitude: lon }); name = a?.city || a?.subregion || a?.region || name; } catch {}
+  try { const [a] = await within(5000, Location.reverseGeocodeAsync({ latitude: lat, longitude: lon })); name = a?.city || a?.subregion || a?.region || name; } catch {}
   return { name, lat, lon };
 }
 

@@ -76,11 +76,17 @@ function Home() {
     if (w.status === 'fulfilled') setWx({ id: placeId, at: Date.now(), v: w.value });
     if (n.status === 'fulfilled') setNw({ id: settings.source, at: Date.now(), v: n.value });
     if (e.status === 'fulfilled') setEvents(e.value);
+    for (const r of [w, n]) if (r.status === 'rejected') console.warn('Nije učitano:', String(r.reason?.message ?? r.reason));
     setFailed({ weather: w.status === 'rejected', news: n.status === 'rejected' }); setBusy(false);
   }, [placeId, settings.source]);
 
   useEffect(() => { if (ready) { SplashScreen.hideAsync().catch(() => {}); load(); } }, [ready, load]);
   useEffect(() => { if (ready && !DEMO) startBackground(); }, [ready]);
+  useEffect(() => { // posle neuspeha probaj ponovo sam, dok je aplikacija otvorena
+    if (busy || (!failed.weather && !failed.news)) return;
+    const t = setInterval(() => { if (AppState.currentState === 'active') load(); }, 60e3);
+    return () => clearInterval(t);
+  }, [failed, busy, load]);
   useEffect(() => { if (events && !DEMO) AsyncStorage.setItem('events', JSON.stringify(events)).catch(() => {}); }, [events]);
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 30e3);

@@ -8,7 +8,8 @@ def shell(c): return sh('shell', c).decode(errors='replace')
 def shot(n): open(f'proba/{n}.png', 'wb').write(sh('exec-out', 'screencap', '-p')); print('slika', n, flush=True)
 def nodes():
     shell('uiautomator dump /sdcard/u.xml')
-    try: return list(ET.fromstring(sh('exec-out', 'cat', '/sdcard/u.xml')).iter('node'))
+    # predlozi na tastaturi liče na dugmad, zato je preskačemo
+    try: return [n for n in ET.fromstring(sh('exec-out', 'cat', '/sdcard/u.xml')).iter('node') if 'inputmethod' not in (n.get('package') or '')]
     except ET.ParseError: return []
 def mid(n):
     a = list(map(int, re.findall(r'\d+', n.get('bounds')))); return (a[0] + a[2]) // 2, (a[1] + a[3]) // 2
@@ -24,9 +25,12 @@ def tap(rx, **k):
 
 print(sh('install', '-r', 'android/app/build/outputs/apk/release/app-release.apk').decode())
 for p in ['ACCESS_COARSE_LOCATION', 'READ_CALENDAR', 'WRITE_CALENDAR', 'POST_NOTIFICATIONS', 'RECORD_AUDIO']: shell(f'pm grant {PKG} android.permission.{p}')
+shell('cmd alarm set-timezone Europe/Belgrade')
+open('proba/mreza.txt', 'w').write(shell('ping -c 2 api.open-meteo.com 2>&1; ping -c 2 n1info.rs 2>&1; dumpsys connectivity | grep -i validated | head -5'))
 shell('logcat -c'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12)
 shot('1_dobrodoslica'); started = tap('^Kreni$'); time.sleep(25); shot('2_pregled')
 shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
+tap('Pokušaj ponovo$', tries=1); time.sleep(8); shot('3a_posle_ponovo')
 for i, t in enumerate(['Vreme', 'Etcode', 'Obaveze', 'Vesti']): tap(f'^{t}$', last=True); time.sleep(3); shot(f'{4 + i}_{t.lower()}')
 shell(f"am start -a android.intent.action.VIEW -d pregled://vreme {PKG}"); time.sleep(3); shot('7_link_sa_widgeta')
 tap('^Etcode$', last=True); tap('^Connect GitHub$'); shot('7c_etcode_podesavanja'); tap('^GitHub token$'); time.sleep(2); shot('7d_etcode_tastatura'); shell('input keyevent 111'); time.sleep(1); shell('input keyevent BACK'); time.sleep(2); shot('7e_etcode_nazad')
@@ -35,21 +39,29 @@ open('proba/alarmi.txt', 'w').write(shell('dumpsys alarm | grep -i -B2 -A8 deskc
 shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(4); shot('7b_asistent')
 
 added = 0
+def picker():
+    for _ in range(3):
+        shell('input keyevent HOME'); time.sleep(2)
+        shell('input swipe 540 1000 540 1000 1500'); time.sleep(2)
+        if tap('^Widgets$', tries=2): time.sleep(3); return True
+    return False
 for k, name in enumerate(['Vreme sada', 'Vreme po satima', 'Vreme po danima', 'Pregled']):
-    shell('input keyevent HOME'); time.sleep(2)
-    shell('input swipe 540 1100 540 1100 1500'); time.sleep(2)
-    if not tap('^Widgets$'): shot(f'x_meni_{k}'); continue
-    time.sleep(3)
-    if tap('^Search', tries=3): shell('input text Pregled'); time.sleep(3); shell('input keyevent 111'); time.sleep(2)
+    if not picker(): shot(f'x_meni_{k}'); continue
+    if tap('^Search', tries=3): shell('input text Pregled'); time.sleep(3)
+    tap('^Pregled$', tries=3, last=True); time.sleep(3)
     if k == 0: shot('8_birac')
-    tap('^Pregled', tries=3, last=True); time.sleep(2)
-    for _ in range(5):
-        if find(f'^{name}', tries=1) is not None: break
-        shell('input swipe 540 1800 540 1200 400'); time.sleep(1)
-    tap(f'^{name}', tries=2, last=True); time.sleep(1)
-    ok = tap('^Add', tries=3); added += ok
-    if not ok: shot(f'x_dodaj_{k}')
-    time.sleep(6)
+    # naziv widgeta stoji ispod sličice; "Pregled" je i ime aplikacije i ime widgeta, pa uzimamo poslednji
+    for _ in range(6):
+        hit = [n for n in nodes() if (n.get('text') or '') == name or (n.get('content-desc') or '').startswith(name)]
+        if len(hit) > (2 if name == 'Pregled' else 0): break
+        shell('input swipe 540 1300 540 800 500'); time.sleep(1)
+    if not hit: shot(f'x_naziv_{k}'); continue
+    x, y = mid(hit[-1]); shell(f'input tap {x} {y}'); time.sleep(2)
+    ok = tap('^Add', tries=2)
+    if not ok:
+        shot(f'x_dodaj_{k}'); shell('uiautomator dump /sdcard/u.xml'); open(f'proba/x_dodaj_{k}.xml', 'wb').write(sh('exec-out', 'cat', '/sdcard/u.xml'))
+        shell(f'input draganddrop {x} {y - 120} 540 900 2500'); time.sleep(3)
+    added += ok; time.sleep(6)
 shell('input keyevent HOME'); time.sleep(8); shot('9_pocetni_1')
 shell('input swipe 900 1100 150 1100 200'); time.sleep(3); shot('9_pocetni_2')
 log = shell('logcat -d'); open('proba/log.txt', 'w').write('\n'.join(l for l in log.splitlines() if re.search(r'ReactNativeJS|AndroidRuntime|Glance|ExpoWidgets|expo\.modules|pregled', l)))
