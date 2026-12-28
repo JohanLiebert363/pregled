@@ -1,10 +1,10 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { agendaLine, type Card as Feed, type Day, greeting, hourAt, hhmm, iconKey, isNight, longDate, photoKey, type Row, type Task, weatherLine, word } from '../brief';
 import type { News } from '../data';
 import { Icon, WxIcon } from '../icons';
 import { PHOTOS } from '../photos';
 import { C, F, Slot } from '../theme';
-import { AddBar, Card, Chip, Heading, Item, Lime, s, Scrim, TaskActions } from '../ui';
+import { AddBar, Card, Chip, Heading, Item, Lime, Photo, s, Scrim, TaskActions } from '../ui';
 import { NewsRow } from './News';
 
 const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'Veče']];
@@ -64,7 +64,7 @@ export function Brief(p: Props) {
 
       <Heading title={isToday ? 'Tvoj dan' : 'Sutra te čeka'} link="Cela prognoza" onLink={() => p.go('vreme')} />
       <Pressable onPress={() => p.go('vreme')} style={x.hero} accessibilityRole="button">
-        <Image source={photo} style={x.photo} resizeMode="cover" /><Scrim />
+        <Photo source={photo} /><Scrim />
         <View style={x.heroTop}><Text style={x.place}>{p.place}</Text>
           {day && h && <View style={x.badge}><WxIcon name={iconKey(code, isNight(day, h.t))} size={20} /><Text style={x.badgeText}>{word(code)}</Text></View>}</View>
         <View>
@@ -86,7 +86,6 @@ const x = StyleSheet.create({
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' },
   chips: { flexDirection: 'row', gap: 8, marginTop: 14 },
   hero: { height: 340, borderRadius: 30, overflow: 'hidden', marginTop: 12, padding: 20, justifyContent: 'space-between', backgroundColor: C.raised },
-  photo: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, place: { color: C.text, fontFamily: F.strong, fontSize: 16 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, borderRadius: 19, paddingHorizontal: 13, backgroundColor: 'rgba(12,12,13,0.6)' }, badgeText: { color: C.text, fontFamily: F.strong, fontSize: 14 },
   temp: { color: C.lime, fontFamily: F.head, fontSize: 64, lineHeight: 70 }, lead: { color: C.text, fontFamily: F.head, fontSize: 23, lineHeight: 29 },

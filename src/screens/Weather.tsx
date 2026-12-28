@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { advice, type Day, dayKey, hhmm, hourAt, iconKey, isNight, photoKey, shortDay, umbrella, type Weather, weatherLine, word } from '../brief';
 import { Icon, WxIcon } from '../icons';
 import { PHOTOS } from '../photos';
 import { C, F } from '../theme';
-import { Card, Heading, Lime, s, Scrim } from '../ui';
+import { Card, Heading, Lime, s, Photo, Scrim } from '../ui';
 
 const COL = 58, CH = 74;
 const noon = (d: Day) => d.hours.find(h => new Date(h.t).getHours() === 12) ?? d.hours[0];
@@ -31,7 +31,7 @@ export function WeatherScreen({ w, now, place, top, failed, reload, remind, has 
 
   return (
     <View>
-      <View style={x.hero}><Image source={PHOTOS[photoKey(code, day, h.t)]} style={x.photo} resizeMode="cover" /><Scrim top={0.4} />
+      <View style={x.hero}><Photo source={PHOTOS[photoKey(code, day, h.t)]} /><Scrim top={0.4} />
         <View style={{ height: top }} />
         <View style={x.heroRow}><View style={{ flex: 1 }}><Text style={x.word}>{live ? 'Sada' : shortDay(day.key)}, {word(code).toLowerCase()}</Text><Text style={x.name}>{place}</Text>
           <Text style={x.word}>{Math.round(day.min)}° do {Math.round(day.max)}°</Text></View>
@@ -40,7 +40,7 @@ export function WeatherScreen({ w, now, place, top, failed, reload, remind, has 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: -58 }} contentContainerStyle={x.days}>
         {days.map(d => { const on = d.key === day.key; return (
           <Pressable key={d.key} onPress={() => setPicked(d.key)} style={[x.day, on && { borderColor: C.lime }]} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={`${shortDay(d.key)}, ${word(d.code)}, najviše ${Math.round(d.max)} stepeni`}>
-            <Image source={PHOTOS[photoKey(d.code, d, noon(d).t)]} style={x.photo} resizeMode="cover" /><Scrim top={0.45} bottom={0.7} />
+            <Photo source={PHOTOS[photoKey(d.code, d, noon(d).t)]} /><Scrim top={0.45} bottom={0.7} />
             <Text style={x.dayName}>{d.key === today ? 'Danas' : shortDay(d.key)}</Text><Text style={x.dayTemp}>{Math.round(d.max)}°</Text>
           </Pressable>); })}</ScrollView>
 
@@ -67,7 +67,6 @@ export function WeatherScreen({ w, now, place, top, failed, reload, remind, has 
 }
 const x = StyleSheet.create({
   hero: { height: 420, justifyContent: 'space-between', borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden', backgroundColor: C.raised },
-  photo: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' },
   heroRow: { flexDirection: 'row', alignItems: 'flex-end', padding: 20, paddingBottom: 74 }, name: { color: C.text, fontFamily: F.head, fontSize: 30, lineHeight: 36 }, word: { color: C.text, fontFamily: F.body, fontSize: 16 },
   temp: { color: C.lime, fontFamily: F.head, fontSize: 72, lineHeight: 78 },
   days: { gap: 10, paddingHorizontal: 18 }, day: { width: 92, height: 104, borderRadius: 22, overflow: 'hidden', justifyContent: 'space-between', padding: 11, borderWidth: 2, borderColor: 'transparent', backgroundColor: C.raised },

@@ -68,7 +68,7 @@ function Home() {
   const placeId = `${settings.place.lat},${settings.place.lon}`;
   const weather = DEMO ? demoWeather() : wx?.id === placeId ? wx.v : null;
   const news = DEMO ? demoNews() : nw?.id === settings.source ? nw.v : null;
-  const run = useRef(0), last = useRef(0);
+  const run = useRef(0), last = useRef(0), tries = useRef(0);
 
   const load = useCallback(async () => {
     if (DEMO) return;
@@ -87,9 +87,10 @@ function Home() {
   useEffect(() => { if (ready) { SplashScreen.hideAsync().catch(() => {}); load(); } }, [ready, load]);
   useEffect(() => { if (ready && !DEMO) startBackground(); }, [ready]);
   useEffect(() => { // posle neuspeha probaj ponovo sam, dok je aplikacija otvorena
-    if (busy || (!failed.weather && !failed.news)) return;
-    const t = setInterval(() => { if (AppState.currentState === 'active') load(); }, 60e3);
-    return () => clearInterval(t);
+    if (busy) return;
+    if (!failed.weather && !failed.news) { tries.current = 0; return; }
+    const t = setTimeout(() => { if (AppState.currentState === 'active') load(); else setFailed(f => ({ ...f })); }, tries.current++ < 2 ? 5e3 : 60e3);
+    return () => clearTimeout(t);
   }, [failed, busy, load]);
   useEffect(() => { if (events && !DEMO) AsyncStorage.setItem('events', JSON.stringify(events)).catch(() => {}); }, [events]);
   useEffect(() => {

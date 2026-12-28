@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, type ImageSourcePropType, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { Row } from './brief';
 import { Icon } from './icons';
 import { C, F } from './theme';
@@ -8,6 +8,10 @@ import { C, F } from './theme';
 /** Tamni preliv preko fotografije, da beli tekst ostane čitljiv i na snegu. */
 export const Scrim = ({ top = 0.25, bottom = 0.86 }: { top?: number; bottom?: number }) =>
   <LinearGradient colors={[`rgba(8,9,10,${top})`, 'rgba(8,9,10,0.18)', `rgba(8,9,10,${bottom})`]} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} />;
+
+/** Fotografija preko celog roditelja. Omotač je tu jer Android širinu 100% računa bez unutrašnjih margina roditelja, pa bi slika ostala uža. */
+export const Photo = ({ source }: { source: ImageSourcePropType }) =>
+  <View style={StyleSheet.absoluteFill}><Image source={source} style={{ width: '100%', height: '100%' }} resizeMode="cover" /></View>;
 
 export const Card = ({ children }: { children: ReactNode }) => <View style={s.card}>{children}</View>;
 export const Heading = ({ title, link, onLink }: { title: string; link?: string; onLink?: () => void }) => (
