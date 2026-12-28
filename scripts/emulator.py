@@ -115,7 +115,7 @@ for k, name in enumerate(['Vreme sada', 'Vreme malo', 'Pregled', 'Vreme po satim
 shell('input keyevent HOME'); time.sleep(8); shot('9_pocetni_1')
 shell('input swipe 900 1100 150 1100 200'); time.sleep(3); shot('9_pocetni_2')
 for i in (3, 4): shell('input swipe 150 1790 950 1790 200'); time.sleep(3); shot(f'9_pocetni_{i}')
-# Promena veličine: zadrži prst na widgetu, pa povuci desnu i donju ivicu.
+# Promena veličine: zadrži prst na widgetu, pa povuci donju ivicu: veliki se smanji, mali poraste (desno su susedi, pa tamo nema mesta).
 def okvir(ime):
     n = [q for q in nodes() if (q.get('content-desc') or '') == ime]
     return list(map(int, re.findall(r'\d+', n[0].get('bounds')))) if n else None
@@ -127,7 +127,7 @@ for ime in ['Vreme sada', 'Vreme malo']:
         shell('input swipe 900 1100 150 1100 200'); time.sleep(2); a = okvir(ime)
     if not a: print('Veličina', ime, 'NIJE NAĐEN'); continue
     x, y = (a[0] + a[2]) // 2, (a[1] + a[3]) // 2; shell(f'input swipe {x} {y} {x} {y} 1300'); time.sleep(2)
-    shell(f'input swipe {a[2] - 4} {y} {min(1040, a[2] + 420)} {y} 900'); time.sleep(2); shot(f'd_{ime.split()[1]}_veci'); shell('input keyevent BACK'); time.sleep(3); b = okvir(ime); shot(f'd_{ime.split()[1]}')
+    dy = -260 if ime == 'Vreme sada' else 260; shell(f'input swipe {x} {a[3]} {x} {a[3] + dy} 1200'); time.sleep(2); shot(f'd_{ime.split()[1]}_veci'); shell('input keyevent BACK'); time.sleep(3); b = okvir(ime); shot(f'd_{ime.split()[1]}')
     print('Veličina', ime, a, '->', b)
 log = shell('logcat -d'); open('proba/log.txt', 'w').write('\n'.join(l for l in log.splitlines() if re.search(r'ReactNativeJS|AndroidRuntime|Glance|ExpoWidgets|expo\.modules|pregled', l)))
 open('proba/widgeti.txt', 'w').write(shell('dumpsys appwidget | grep -A12 mrrobot'))
