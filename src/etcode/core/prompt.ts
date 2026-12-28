@@ -20,3 +20,14 @@ export function systemPrompt(repo: string, branch: string, outline: string, inst
   if (instructions?.trim()) parts.push(`Project instructions from ETCODE.md:\n${instructions.trim().slice(0, MAX_INSTRUCTIONS)}`);
   return parts.join('\n\n');
 }
+
+/** For a chat without a project. Short, because the AI reads it before every answer. */
+export function plainPrompt(today: string): string {
+  return [
+    'You are Etcode, an AI assistant in a phone app, for programming and everyday questions.',
+    `Today is ${today}. Answer in the language the user writes in.`,
+    'Answers are read on a small screen: start with the answer, be brief, and put code in fenced blocks with narrow lines.',
+    'You cannot open files, run code or search the web here. Say so when it matters. To work on a GitHub project, the user can open one from the menu.',
+    'When a message starts with "remember" or "zapamti", the app keeps it for later chats. Confirm it in one short sentence.',
+  ].join('\n');
+}

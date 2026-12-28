@@ -1,9 +1,9 @@
 // Šta piše na widgetu u narednih 48 sati. Widget sam bira stavku po satu, pa se menja i bez otvaranja aplikacije.
-import { agenda, agendaLine, atTime, type CalEvent, dayKey, greeting, slotFor, targetDate, type Task, type Weather, weatherLine } from './brief.ts';
+import { agenda, agendaLine, atTime, type CalEvent, dayKey, greeting, hourAt, photoKey, slotFor, targetDate, type Task, type Weather, weatherLine, word } from './brief.ts';
 import type { Settings } from './store';
 import type { Slot } from './theme';
 
-export type WidgetEntry = { min: number; slot: Slot; hello: string; lead: string; rows: { id: string; time: string; title: string }[] };
+export type WidgetEntry = { min: number; slot: Slot; hello: string; lead: string; p?: string; t?: number; w?: string; rows: { id: string; time: string; title: string }[] };
 export type WidgetProps = { entries: WidgetEntry[] };
 
 export function widgetEntries(s: Settings, w: Weather | null, events: CalEvent[], tasks: Task[], now: Date): WidgetEntry[] {
@@ -15,10 +15,11 @@ export function widgetEntries(s: Settings, w: Weather | null, events: CalEvent[]
   for (const t of [...times].sort((a, b) => a - b)) {
     const d = new Date(t), slot = slotFor(d), target = targetDate(slot, d), key = dayKey(target), today = key === dayKey(d);
     const day = w?.days.find(x => x.key === key), all = agenda(events, tasks, key, today);
-    const name = s.name.trim();
+    const name = s.name.trim(), nowDay = w?.days.find(x => x.key === dayKey(d)), h = nowDay?.hours.length ? hourAt(nowDay, t) : undefined;
     const e = {
       slot, hello: `${greeting[slot]}${name ? `, ${name}` : ''}${today ? '' : ', evo šta te čeka sutra'}`,
       lead: [day ? weatherLine(day, today ? t : 0, !today) : '', agendaLine(all, slot, t)].filter(Boolean).join(' '),
+      ...(h && nowDay ? { p: `w_${photoKey(h.code, nowDay, t)}`, t: Math.round(h.temp), w: word(h.code) } : {}),
       rows: all.filter(r => !r.task?.done && (!r.time || r.at > t)).slice(0, 4).map(r => ({ id: r.id, time: r.time ?? '', title: r.title })),
     };
     const sig = JSON.stringify(e);

@@ -31,7 +31,7 @@ function html(n) {
   if (!n || typeof n !== 'object') return ''; if (Array.isArray(n)) return n.map(html).join('');
   const p = n.props ?? {}, c = { 'box-sizing': 'border-box', 'flex-shrink': 0 };
   for (const m of p.modifiers ?? []) switch (m.$type) {
-    case 'fillMaxSize': c.width = '100%'; c.flex = '1 1 0'; c['min-height'] = 0; c.height = '100%'; break; case 'fillMaxWidth': c.width = '100%'; break;
+    case 'fillMaxSize': c.width = '100%'; c.flex = '1 1 0'; c['min-height'] = 0; c.height = '100%'; break; case 'fillMaxWidth': c.width = '100%'; break; case 'fillMaxHeight': c.height = '100%'; break;
     case 'width': c.width = `${m.width}px`; break; case 'height': c.height = `${m.height}px`; break; case 'size': c.width = `${m.width}px`; c.height = `${m.height}px`; break;
     case 'padding': c.padding = `${m.top}px ${m.end}px ${m.bottom}px ${m.start}px`; break; case 'background': c.background = m.color; break;
     case 'cornerRadius': c['border-radius'] = `${m.radius}px`; c.overflow = 'hidden'; break; case 'openURL': break; default: known.add(m.$type);
@@ -61,7 +61,7 @@ const shot = async (file, name, props, W, H) => {
 if (out) {
   fs.mkdirSync(out, { recursive: true });
   const none = { place: '', hours: [], days: [] };
-  for (const [n, p, W, H] of [['VremeSada', wx, 165, 165], ['VremeSada', wx, 120, 110], ['VremeSada', none, 165, 165], ['VremeSati', wx, 350, 165], ['VremeSati', wx, 270, 115], ['VremeSati', none, 350, 165], ['VremeDani', wx, 350, 260], ['VremeDani', wx, 270, 180], ['VremeDani', none, 350, 260], ['PregledWidget', brief, 350, 165]])
+  for (const [n, p, W, H] of [['VremeSada', wx, 165, 165], ['VremeSada', wx, 120, 110], ['VremeSada', none, 165, 165], ['VremeSati', wx, 350, 165], ['VremeSati', wx, 270, 115], ['VremeSati', none, 350, 165], ['VremeDani', wx, 350, 260], ['VremeDani', wx, 270, 180], ['VremeDani', none, 350, 260], ['PregledWidget', brief, 350, 165], ['PregledWidget', brief, 270, 115], ['PregledWidget', brief, 350, 260], ['PregledWidget', { entries: [] }, 350, 166]])
     await shot(path.join(out, `${n}_${W}_${H}_${p === none ? 'prazno' : 'puno'}.png`), n, p, W, H);
 } else {
   await shot('assets/widget/preview_vreme_sada.png', 'VremeSada', wx, 165, 165); await shot('assets/widget/preview_vreme_sati.png', 'VremeSati', wx, 350, 165);

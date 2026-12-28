@@ -11,7 +11,7 @@ import type { Effort, ProviderId } from '@/core/types.ts';
 import { checkModel, describe, fetchModels, modelOf, updateSettings, useStore } from '@/state/store';
 
 const EFFORTS: { value: Effort; label: string }[] = [
-  { value: 'default', label: 'Default' }, { value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' },
+  { value: 'default', label: 'Auto' }, { value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' },
 ];
 
 function Memory({ model, disabled }: { model: string; disabled: boolean }) {
@@ -86,7 +86,7 @@ export default function ModelScreen() {
             <>
               <View style={styles.gap}><Label>How hard it thinks</Label></View>
               <Choice options={EFFORTS} value={settings.effort} onChange={(effort) => updateSettings({ effort })} />
-              <Txt quiet style={styles.note}>Higher is slower and costs more. Models that cannot think ignore this.</Txt>
+              <Txt quiet style={styles.note}>Auto answers fast in chats and thinks longer on projects. Higher is slower and costs more.</Txt>
             </>
           )}
           {running && <Txt quiet>Changes here count from your next message.</Txt>}

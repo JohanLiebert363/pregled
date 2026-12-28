@@ -1,4 +1,4 @@
-import { parseArgs, send, TOO_LONG } from '../http.ts';
+import { effortFor, parseArgs, send, TOO_LONG } from '../http.ts';
 import { sseData } from '../sse.ts';
 import { AppError, type Completion, type CompletionRequest, type FetchLike, type Message, type ToolCall, type Usage } from '../types.ts';
 
@@ -36,6 +36,7 @@ export function claudeBody(request: CompletionRequest) {
   // These models tie thinking to the exact conversation. If old turns were dropped, drop their thinking too.
   const bound = /-5-\d/.test(request.model);
   const adaptive = bound || /-4-[678]/.test(request.model);
+  const effort = effortFor(request, adaptive);
   return {
     bound,
     body: {
@@ -45,9 +46,9 @@ export function claudeBody(request: CompletionRequest) {
       cache_control: { type: 'ephemeral' },
       system: request.system,
       messages: claudeMessages(request.messages),
-      tools: request.tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.parameters, eager_input_streaming: true })),
+      ...(request.tools.length ? { tools: request.tools.map((t) => ({ name: t.name, description: t.description, input_schema: t.parameters, eager_input_streaming: true })) } : {}),
       ...(adaptive ? { thinking: { type: 'adaptive', ...(bound ? { block_binding: { prefix_mismatch_behavior: 'drop_block' } } : {}) } } : {}),
-      ...(request.effort !== 'default' && !/haiku-4/.test(request.model) ? { output_config: { effort: request.effort } } : {}),
+      ...(effort !== 'default' && !/haiku-4/.test(request.model) ? { output_config: { effort } } : {}),
     },
   };
 }

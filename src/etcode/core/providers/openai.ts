@@ -1,4 +1,4 @@
-import { parseArgs, send, TOO_LONG } from '../http.ts';
+import { effortFor, parseArgs, send, TOO_LONG } from '../http.ts';
 import { sseData } from '../sse.ts';
 import { AppError, type Completion, type CompletionRequest, type FetchLike, type Message, type ToolCall, type Usage } from '../types.ts';
 
@@ -23,6 +23,7 @@ export function openaiInput(messages: Message[], model: string): unknown[] {
 
 export async function completeOpenAI(request: CompletionRequest, fetcher: FetchLike): Promise<Completion> {
   const reasoning = isReasoning(request.model);
+  const effort = effortFor(request, reasoning && !/pro/.test(request.model));
   const response = await send('OpenAI', fetcher, `${BASE}/responses`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${request.apiKey}` },
@@ -31,11 +32,11 @@ export async function completeOpenAI(request: CompletionRequest, fetcher: FetchL
       model: request.model,
       instructions: request.system,
       input: openaiInput(request.messages, request.model),
-      tools: request.tools.map((t) => ({ type: 'function', name: t.name, description: t.description, parameters: t.parameters, strict: false })),
+      ...(request.tools.length ? { tools: request.tools.map((t) => ({ type: 'function', name: t.name, description: t.description, parameters: t.parameters, strict: false })) } : {}),
       stream: true,
       store: false,
       ...(reasoning ? { include: ['reasoning.encrypted_content'] } : {}),
-      ...(reasoning && request.effort !== 'default' ? { reasoning: { effort: request.effort } } : {}),
+      ...(reasoning && effort !== 'default' ? { reasoning: { effort } } : {}),
     }),
   });
   let final: any = null;

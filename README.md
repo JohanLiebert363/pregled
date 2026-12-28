@@ -1,6 +1,6 @@
 # Pregled
 
-Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz četiri widgeta, alarm, glasovne komande i Etcode, AI pomoćnika za programiranje.
+Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz četiri widgeta, alarm, glasovne komande i Etcode, ličnog AI pomoćnika.
 
 ![Pregled, vreme, Etcode i obaveze](docs/ekrani.jpg)
 
@@ -26,7 +26,7 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 |---|---|
 | **Pregled** | Menja se tokom dana. Ujutru i po danu pokazuje današnji dan, a uveče sutrašnji. Kartice se pojave samo kad imaju šta da kažu: sledeća obaveza, kiša večeras, promena temperature, predlog alarma, večernji rezime, naredni dani i vesti. |
 | **Vreme** | Trenutno vreme preko fotografije, prognoza po satima i za naredne dane, vetar, vlažnost i saveti, na primer da poneseš kišobran. |
-| **Etcode** | AI koji čita i menja kod u tvojim GitHub projektima. |
+| **Etcode** | AI razgovor koji zna ko si i, ako dozvoliš, šta te danas čeka. Po želji čita i menja kod u tvojim GitHub projektima. |
 | **Obaveze** | Tvoje obaveze i događaji iz kalendara telefona, po danima. |
 | **Vesti** | N1, Danas ili Hacker News. |
 
@@ -57,10 +57,10 @@ U podešavanjima (dugme gore desno) menjaš ime, mesto, izvor vesti, vreme obave
 
 | Widget | Veličina | Šta pokazuje |
 |---|---|---|
-| Pregled | 4×2 | prognozu i obaveze za danas, uveče za sutra |
-| Vreme sada | 2×2 | trenutnu temperaturu preko fotografije |
-| Vreme po satima | 4×2 | naredne sate i šansu za padavine |
-| Vreme po danima | 4×3 | danas i naredne dane |
+| Pregled | 4×2 | temperaturu preko fotografije, rečenicu o danu i obaveze, uveče za sutra. Kad ga razvučeš u visinu, dobija dugmad za obaveze, glas i Etcode. |
+| Vreme sada | 2×2 | trenutnu temperaturu preko fotografije i kad počinju padavine |
+| Vreme po satima | 4×2 | naredne sate kao krivu temperature, sa šansom za padavine |
+| Vreme po danima | 4×3 | danas i naredne dane, sa trakom od najniže do najviše temperature |
 
 Zadrži prst na početnom ekranu, izaberi Widgeti, pa Pregled. Prikaz se osvežava na oko 30 minuta, a nova prognoza se u pozadini preuzima otprilike na sat. Android to može da odloži kad štedi bateriju.
 
@@ -81,11 +81,21 @@ Komande rade bez AI modela. Ako u podešavanjima upišeš adresu računara sa [O
 
 Etcode je aplikacija Etcode Mobile ugrađena kao kartica. Njeni ekrani su na engleskom.
 
-**Podešavanje** (meni gore levo, pa Settings):
+**Za razgovor treba samo AI:** dodirni *Choose an AI* i dodaj ključ za Claude, OpenAI ili Gemini, ili poveži svoj računar sa Ollamom (besplatno). Ključeve plaćaš direktno njima, po potrošnji. GitHub i projekat nisu potrebni.
 
-1. **GitHub**: napravi [fine-grained token](https://github.com/settings/personal-access-tokens/new) samo za projekte koji ti trebaju, sa dozvolama *Contents* i *Pull requests* (read and write). Stavi i rok trajanja.
-2. **AI**: dodaj ključ za Claude, OpenAI ili Gemini, ili poveži svoj računar sa Ollamom (besplatno). Ključeve plaćaš direktno njima, po potrošnji.
-3. Izaberi projekat i granu, pa napiši šta želiš.
+**Da te poznaje** (meni gore levo, pa *About you*):
+
+- **Your name** i **About you**: ime, čime se baviš i kakve odgovore voliš.
+- **Your day**: kad uključiš, uz poruke idu i vreme, kalendar i obaveze za danas i sutra, pa možeš da pitaš „isplaniraj mi veče". Isključeno je dok ga ne uključiš.
+- **What it remembers**: poruka koja počinje sa `zapamti` ili `remember` ostaje zapamćena i za sledeće razgovore. Svaku stavku možeš da obrišeš.
+
+**Brzina:** u razgovoru bez projekta AI dobija kratko uputstvo i radi na najbržem podešavanju (*Auto*). Model na računaru se učitava čim otvoriš razgovor i ostaje spreman 30 minuta. Sporije i temeljnije odgovore biraš dodirom na naslov, pod *How hard it thinks*.
+
+### Rad na GitHub projektu (po želji)
+
+1. U Settings, pod *GitHub*, dodaj [fine-grained token](https://github.com/settings/personal-access-tokens/new) samo za projekte koji ti trebaju, sa dozvolama *Contents* i *Pull requests* (read and write). Stavi i rok trajanja.
+2. U meniju izaberi *Open a GitHub project*, pa projekat i granu.
+3. Napiši šta želiš.
 
 | Uradi ovo | Dobiješ |
 |---|---|
@@ -107,7 +117,7 @@ Pregled nema svoj server, nalog, reklame ni praćenje. Ništa se ne briše kad z
 | Podatak | Gde je | Kad nestaje |
 |---|---|---|
 | obaveze, podešavanja, prognoza, vesti, razgovor sa asistentom (poslednjih 100 poruka) | u privatnom prostoru aplikacije | brisanjem u aplikaciji |
-| Etcode razgovori i neposlate izmene | u bazi u privatnom prostoru aplikacije | brisanjem razgovora ili sa *Delete everything* |
+| Etcode razgovori, neposlate izmene i ono što Etcode zna o tebi | u bazi u privatnom prostoru aplikacije | brisanjem razgovora ili sa *Delete everything* |
 | AI ključevi i GitHub token | u bezbednom skladištu, šifrovani ključem iz Android Keystore-a | kad ih ukloniš |
 
 Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Ako je na telefonu uključena Google rezervna kopija, Android u nju može da stavi obaveze i razgovore. Ključevi i token su iz nje izuzeti.
@@ -119,7 +129,7 @@ Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Ako je na t
 | Open-Meteo | koordinate mesta, zaokružene na oko 100 m, i pretraga grada |
 | N1, Danas ili Hacker News | samo zahtev za vesti i slike |
 | prepoznavanje govora na telefonu (obično Google) | glas, samo dok je mikrofon uključen |
-| AI koji izabereš u Etcode-u | poruke i fajlovi koje AI pročita |
+| AI koji izabereš u Etcode-u | poruke, ime, tekst o tebi i zapamćene stavke, fajlovi koje AI pročita, a dan (vreme, kalendar, obaveze) samo ako je *Your day* uključeno |
 | GitHub | čitanje projekata i izmene koje pošalješ |
 | tvoj računar | pitanja za Ollamu, bez šifrovanja, samo u lokalnoj mreži |
 
@@ -195,6 +205,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/widgetWeather.ts`, `src/widgetData.ts` | podaci za widgete |
 | `plugins/withWidgetRefresh.js` | dopune za Android widgete pri buildu |
 | `src/etcode/core`, `state`, `components`, `screens` | kod iz Etcode Mobile |
+| `src/osoba.ts` | šta Etcode sme da zna o danu |
 | `src/etcode/Etcode.tsx`, `router.ts` | veza Etcode-a sa ostatkom aplikacije |
 | `src/glyphs.ts` | sličice; posle izmene pokreni `scripts/slike.mjs`, a za birač widgeta `scripts/widgeti.mjs` |
 

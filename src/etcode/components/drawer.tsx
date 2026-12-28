@@ -4,7 +4,7 @@ import { AccessibilityInfo, Alert, Animated, FlatList, Modal, Platform, Pressabl
 import { F } from '../../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { deleteChat, openChat, renameChat, useStore, type ChatMeta } from '@/state/store';
+import { deleteChat, isPlain, newPlainChat, openChat, renameChat, useStore, type ChatMeta } from '@/state/store';
 import { useColors } from './theme';
 import { Button, Icon, IconButton, Txt } from './ui';
 
@@ -35,14 +35,14 @@ function Row({ chat, current, close }: { chat: ChatMeta; current: boolean; close
             void openChat(chat.id);
           }}>
           <Txt numberOfLines={1} style={current && styles.current}>{chat.title}</Txt>
-          <Txt quiet numberOfLines={1} style={styles.repo}>{chat.repo}</Txt>
+          <Txt quiet numberOfLines={1} style={styles.repo}>{chat.repo || 'Chat'}</Txt>
         </Pressable>
       ) : (
         <TextInput autoFocus accessibilityLabel="Chat name" value={name} onChangeText={setName} onSubmitEditing={save} onBlur={save} style={[styles.fill, styles.rename, { color: colors.text, borderColor: colors.accent }]} />
       )}
       {current && name === null && <IconButton icon="rename" label="Rename chat" size={17} color={colors.quiet} onPress={() => setName(chat.title)} />}
       {current && name === null && (
-        <IconButton icon="trash" label="Delete chat" size={17} color={colors.quiet} onPress={() => confirm('Delete this chat?', 'Changes that you have not sent to GitHub are lost.', 'Delete', () => void deleteChat(chat.id))} />
+        <IconButton icon="trash" label="Delete chat" size={17} color={colors.quiet} onPress={() => confirm('Delete this chat?', isPlain(chat) ? 'You cannot get it back.' : 'Changes that you have not sent to GitHub are lost.', 'Delete', () => void deleteChat(chat.id))} />
       )}
     </View>
   );
@@ -83,7 +83,7 @@ export function Drawer({ visible, close }: { visible: boolean; close: () => void
   const width = Math.min(window.width * 0.86, 380);
   const wanted = query.trim().toLowerCase();
   const shown = wanted ? chats.filter((chat) => `${chat.title} ${chat.repo}`.toLowerCase().includes(wanted)) : chats;
-  const go = (path: '/project' | '/settings') => {
+  const go = (path: '/project' | '/settings' | '/personal') => {
     close();
     router.push(path);
   };
@@ -99,7 +99,8 @@ export function Drawer({ visible, close }: { visible: boolean; close: () => void
             <Txt accessibilityRole="header" style={styles.brand}>Etcode</Txt>
             <IconButton icon="close" label="Close menu" size={18} color={colors.quiet} onPress={close} />
           </View>
-          <Button title="New chat" icon="compose" onPress={() => go('/project')} />
+          <Button title="New chat" icon="compose" onPress={() => { close(); void newPlainChat(); }} />
+          <Button kind="plain" title="Open a GitHub project" onPress={() => go('/project')} />
           <View style={[styles.search, { backgroundColor: colors.surface }]}>
             <Icon name="search" size={17} color={colors.quiet} />
             <TextInput accessibilityLabel="Search chats" value={query} onChangeText={setQuery} placeholder="Search chats" placeholderTextColor={colors.quiet} autoCorrect={false} style={[styles.searchText, { color: colors.text }]} />
@@ -113,6 +114,10 @@ export function Drawer({ visible, close }: { visible: boolean; close: () => void
             renderItem={({ item }) => <Row chat={item} current={item.id === currentId} close={close} />}
             ListEmptyComponent={<Txt quiet style={styles.empty}>{wanted ? 'No chat matches.' : 'Your chats show up here.'}</Txt>}
           />
+          <Pressable accessibilityRole="button" accessibilityLabel="About you" onPress={() => go('/personal')} style={({ pressed }) => [styles.settings, styles.about, pressed && { backgroundColor: colors.surface }]}>
+            <Icon name="person" size={20} color={colors.quiet} />
+            <Txt>About you</Txt>
+          </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={() => go('/settings')} style={({ pressed }) => [styles.settings, pressed && { backgroundColor: colors.surface }]}>
             <Icon name="settings" size={20} color={colors.quiet} />
             <Txt>Settings</Txt>
@@ -138,5 +143,6 @@ const styles = StyleSheet.create({
   repo: { fontSize: 13, lineHeight: 18 },
   rename: { fontFamily: F.body, fontSize: 16, borderBottomWidth: 2, minHeight: 44, marginRight: 12 },
   empty: { padding: 12 },
+  about: { marginBottom: -12 },
   settings: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, borderRadius: 14, paddingHorizontal: 12 },
 });

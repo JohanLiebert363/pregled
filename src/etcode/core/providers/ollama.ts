@@ -4,10 +4,11 @@ import { CHANGE_TOOLS } from '../tools.ts';
 import { AppError, type Completion, type CompletionRequest, type FetchLike, type Message, type ToolCall } from '../types.ts';
 
 const SERVICE = 'Ollama on your PC';
-const KEEP_LOADED = '10m';
+/** Loading a model takes much longer than answering, so it stays ready between messages. */
+const KEEP_LOADED = '30m';
 /** How much the AI can keep in mind, in tokens. More is better, but takes more memory. */
 const CONTEXTS = [32_768, 16_384, 8_192];
-const DEFAULT_CONTEXT = 8_192;
+export const DEFAULT_CONTEXT = 8_192;
 const HINT = `
 
 How to use the tools:
@@ -95,6 +96,11 @@ export async function checkFit(address: string, model: string, fetcher: FetchLik
     if (fit.kind === 'gpu') break;
   }
   return fit;
+}
+
+/** Loads the model before the first message, so the first answer does not have to wait for it. */
+export async function warmUp(address: string, model: string, context: number, fetcher: FetchLike): Promise<void> {
+  await (await call(fetcher, `${address}/api/generate`, post({ model, stream: false, keep_alive: KEEP_LOADED, options: { num_ctx: context } }))).json();
 }
 
 export const isMemoryError = (message: string) => /memory|allocate|runner process has terminated/i.test(message);
@@ -195,13 +201,15 @@ export function callsInText(text: string, tools: Set<string>): { text: string; c
 
 export async function completeOllama(request: CompletionRequest, fetcher: FetchLike): Promise<Completion> {
   const context = request.context ?? DEFAULT_CONTEXT;
+  const withTools = request.tools.length > 0;
   const response = await call(fetcher, `${request.apiKey}/api/chat`, post({
     model: request.model,
     stream: true,
     keep_alive: KEEP_LOADED,
     options: { num_ctx: context, num_predict: Math.floor(context / 4), temperature: 0.2 },
-    tools: request.tools.map((t) => ({ type: 'function', function: t })),
-    messages: [{ role: 'system', content: request.system + HINT }, ...ollamaMessages(request.messages, context)],
+    // Without a project a quick answer matters more than a long thought that nobody sees.
+    ...(withTools ? { tools: request.tools.map((t) => ({ type: 'function', function: t })) } : { think: false }),
+    messages: [{ role: 'system', content: withTools ? request.system + HINT : request.system }, ...ollamaMessages(request.messages, context)],
   }, request.signal));
   let text = '';
   let end: any = null;

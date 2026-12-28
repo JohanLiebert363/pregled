@@ -8,6 +8,7 @@ import { router, usePath } from '@/router';
 import ChangesScreen from '@/screens/changes';
 import ChatScreen from '@/screens/chat';
 import ModelScreen from '@/screens/model';
+import PersonalScreen from '@/screens/personal';
 import ProjectScreen from '@/screens/project';
 import SettingsScreen from '@/screens/settings';
 import { start, useStore } from '@/state/store';
@@ -17,6 +18,7 @@ const PAGES = {
   '/model': { title: 'AI and model', Screen: ModelScreen },
   '/changes': { title: 'Changes', Screen: ChangesScreen },
   '/settings': { title: 'Settings', Screen: SettingsScreen },
+  '/personal': { title: 'About you', Screen: PersonalScreen },
 };
 
 let started = false;

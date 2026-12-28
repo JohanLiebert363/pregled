@@ -10,6 +10,19 @@ import { IconButton, Txt } from './ui';
 
 interface Suggestion { insert: string; title: string; detail?: string }
 
+const PLAIN_STARTERS = [
+  { title: 'Write code', insert: 'Write ' },
+  { title: 'Explain', insert: 'Explain ' },
+  { title: 'Fix an error', insert: 'Fix this error: ' },
+  { title: 'Give me ideas', insert: 'Give me ideas for ' },
+];
+/** `next` is what comes next today, or null when Etcode does not know the day. */
+const dayStarters = (next: string | null) =>
+  next === null ? [] : [
+    ...(next ? [{ title: `Get ready for ${next.length > 24 ? `${next.slice(0, 23)}…` : next}`, insert: `Help me get ready for ${next}` }] : []),
+    { title: 'Plan my day', insert: 'Plan the rest of my day' },
+    { title: 'What should I wear?', insert: 'What should I wear today?' },
+  ];
 const STARTERS = [
   { title: 'Explain', insert: '/explain ' },
   { title: 'Review', insert: '/review ' },
@@ -34,13 +47,14 @@ function suggest(text: string): Suggestion[] {
     .map((path) => ({ insert: `${start}${path} `, title: path }));
 }
 
-export function Composer({ disabled, starters }: { disabled?: boolean; starters?: boolean }) {
+export function Composer({ plain, disabled, starters }: { /** Without a project there are no skills and no files. */ plain?: boolean; disabled?: boolean; starters?: boolean }) {
   const colors = useColors();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const running = useStore((state) => state.running);
   const waiting = useStore((state) => state.pending !== null);
   const [text, setText] = useState('');
-  const suggestions = useMemo(() => suggest(text), [text]);
+  const next = useStore((state) => (state.settings.day ? state.person.next : null));
+  const suggestions = useMemo(() => (plain ? [] : suggest(text)), [text, plain]);
   const canSend = !!text.trim() && !disabled && (!running || waiting);
   const send = async () => {
     const draft = text;
@@ -52,7 +66,7 @@ export function Composer({ disabled, starters }: { disabled?: boolean; starters?
     <View style={styles.wrap}>
       {starters && !text && !disabled && (
         <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} style={styles.starters} contentContainerStyle={styles.starterRow}>
-          {STARTERS.map((item) => (
+          {(plain ? [...dayStarters(next), ...PLAIN_STARTERS] : STARTERS).map((item) => (
             <Pressable
               key={item.title}
               accessibilityRole="button"
@@ -85,7 +99,7 @@ export function Composer({ disabled, starters }: { disabled?: boolean; starters?
           value={text}
           onChangeText={setText}
           editable={!disabled}
-          placeholder={waiting ? 'Or say what to do instead' : 'Message, / for skills, @ for files'}
+          placeholder={waiting ? 'Or say what to do instead' : plain ? 'Message' : 'Message, / for skills, @ for files'}
           placeholderTextColor={colors.quiet}
           selectionColor={colors.accent}
           style={[styles.input, { color: colors.text }]}

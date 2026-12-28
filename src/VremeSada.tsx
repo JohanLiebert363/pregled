@@ -1,5 +1,5 @@
-import { Box, Column, Image, Text } from '@expo/ui/jetpack-compose';
-import { cornerRadius, fillMaxSize, openURL, padding } from '@expo/ui/jetpack-compose/modifiers';
+import { Box, Column, Image, Row, Text } from '@expo/ui/jetpack-compose';
+import { cornerRadius, fillMaxSize, fillMaxWidth, openURL, padding, size, width } from '@expo/ui/jetpack-compose/modifiers';
 import { createWidget } from 'expo-widgets';
 import type { WeatherWidgetProps } from './widgetWeather';
 
@@ -7,16 +7,24 @@ import type { WeatherWidgetProps } from './widgetWeather';
 const VremeSada = (props: WeatherWidgetProps, env: any) => {
   'widget';
   const now = Date.now() / 60000;
-  const x = (props.hours || []).find(h => now < h.m + 60);
-  const tall = ((env && env.heightDp) || 150) >= 135;
+  const W = (env && env.widthDp) || 150, tall = ((env && env.heightDp) || 150) >= 135;
+  const hours = (props.hours || []).filter(h => now < h.m + 60), x = hours[0];
+  // Najkorisnija rečenica za ovaj trenutak: kiša u narednih 12 sati, inače raspon za dan.
+  const wet = hours.slice(0, 12).findIndex(h => h.r >= 50);
+  const note = !x ? '' : wet > 0 ? `Padavine ${W < 140 ? '' : 'od '}${hours[wet].h}` : wet === 0 ? `Padavine ${x.r}%` : `${x.lo}° do ${x.hi}°`;
   return (
     <Box modifiers={[fillMaxSize(), cornerRadius(24), openURL('pregled://vreme')]}>
       <Image source={{ uri: x ? x.p : 'w_oblacno_noc' }} contentScale="crop" contentDescription={null} modifiers={[fillMaxSize()]} />
-      <Column verticalArrangement="bottom" modifiers={[fillMaxSize(), padding(14, 12, 14, 12)]}>
-        <Text color="#FFFFFF" maxLines={1} style={{ fontSize: 13, fontWeight: 'bold' }}>{props.place || 'Pregled'}</Text>
-        <Text color="#E4F91C" maxLines={1} style={{ fontSize: x ? (tall ? 44 : 36) : 20, fontWeight: 'bold' }}>{x ? `${x.t}°` : 'Dodirni'}</Text>
-        <Text color="#FFFFFF" maxLines={1} style={{ fontSize: 14, fontWeight: 'bold' }}>{x ? x.w : 'da učitaš prognozu'}</Text>
-        {tall && x ? <Text color="#D8D8DA" maxLines={1} style={{ fontSize: 13 }}>{`${x.lo}° do ${x.hi}°`}</Text> : null}
+      <Column modifiers={[fillMaxSize(), padding(14, 12, 14, 0)]}>
+        <Row verticalAlignment="center" modifiers={[fillMaxWidth()]}>
+          <Text color="#FFFFFF" maxLines={1} modifiers={[width(W - 28 - 24)]} style={{ fontSize: 14, fontWeight: 'bold' }}>{props.place || 'Pregled'}</Text>
+          {x ? <Image source={{ uri: x.i }} tint="#FFFFFF" contentDescription={null} modifiers={[size(24, 24)]} /> : null}
+        </Row>
+      </Column>
+      <Column verticalArrangement="bottom" modifiers={[fillMaxSize(), padding(14, 0, 14, 12)]}>
+        <Text color="#E4F91C" maxLines={1} style={{ fontSize: x ? (tall ? 52 : 38) : 22, fontWeight: 'bold' }}>{x ? `${x.t}°` : 'Dodirni'}</Text>
+        {tall || !x ? <Text color="#FFFFFF" maxLines={2} style={{ fontSize: 15, fontWeight: 'bold' }}>{x ? x.w : 'da učitaš prognozu'}</Text> : null}
+        {x ? <Text color="#E6E6E8" maxLines={1} style={{ fontSize: 13 }}>{note}</Text> : null}
       </Column>
     </Box>);
 };

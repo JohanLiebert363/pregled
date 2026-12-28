@@ -18,6 +18,7 @@ const ICONS = {
   trash: { ios: 'trash', android: 'delete', web: 'delete' },
   rename: { ios: 'pencil', android: 'edit', web: 'edit' },
   settings: { ios: 'gearshape', android: 'settings', web: 'settings' },
+  person: { ios: 'person', android: 'person', web: 'person' },
   search: { ios: 'magnifyingglass', android: 'search', web: 'search' },
   down: { ios: 'chevron.down', android: 'keyboard_arrow_down', web: 'keyboard_arrow_down' },
   next: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },

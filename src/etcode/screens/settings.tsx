@@ -174,7 +174,11 @@ export default function SettingsScreen() {
   const colors = useColors();
   return (
     <ScrollView {...page}>
-      <Section title="GitHub">
+      <Section title="AI keys"><Group>{PROVIDER_IDS.filter((id) => id !== 'ollama').map((id) => <ProviderKey key={id} id={id} />)}</Group></Section>
+      <Section title="Local AI" note="The AI runs on your PC, so your phone does not need the memory for it. The PC has to be on.">
+        <Group><LocalAI /></Group>
+      </Section>
+      <Section title="GitHub (optional)" note="Only for working on the code in your projects. Chatting works without it.">
         <Group>{login ? (
           <View style={styles.row}>
             <View style={styles.fill}><Txt>{login}</Txt><Txt quiet>Connected</Txt></View>
@@ -189,12 +193,8 @@ export default function SettingsScreen() {
           </View>
         )}</Group>
       </Section>
-      <Section title="AI keys"><Group>{PROVIDER_IDS.filter((id) => id !== 'ollama').map((id) => <ProviderKey key={id} id={id} />)}</Group></Section>
-      <Section title="Local AI" note="The AI runs on your PC, so your phone does not need the memory for it. The PC has to be on.">
-        <Group><LocalAI /></Group>
-      </Section>
       <Section title="Your data" note="Chats, keys and changes are kept on this phone. Etcode has no server. Messages go straight to the AI you picked, and code comes from and goes to GitHub.">
-        <Button kind="danger" title="Delete everything on this phone" busy={wipe.busy} onPress={() => confirm('Delete everything?', 'This removes all chats, keys and changes you have not sent. GitHub is not touched.', 'Delete', () => void wipe.run(deleteEverything))} />
+        <Button kind="danger" title="Delete everything on this phone" busy={wipe.busy} onPress={() => confirm('Delete everything?', 'This removes all chats, keys, what Etcode knows about you, and changes you have not sent. GitHub is not touched.', 'Delete', () => void wipe.run(deleteEverything))} />
         {!!wipe.error && <Txt style={{ color: colors.danger }}>{wipe.error}</Txt>}
       </Section>
     </ScrollView>

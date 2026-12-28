@@ -6,13 +6,15 @@ import { Platform } from 'react-native';
 import { runTurn, type Decision } from '@/core/agent.ts';
 import { diffText } from '@/core/diff.ts';
 import { GitHub, type Repo } from '@/core/github.ts';
-import { systemPrompt } from '@/core/prompt.ts';
+import { dayNote, MAX_MEMORY, personalPrompt, toRemember } from '@/core/personal.ts';
+import { plainPrompt, systemPrompt } from '@/core/prompt.ts';
 import { listModels, PROVIDER_IDS, PROVIDERS } from '@/core/providers/index.ts';
-import { checkFit, describeFit, pcAddress, type Fit } from '@/core/providers/ollama.ts';
+import { checkFit, DEFAULT_CONTEXT, describeFit, isMemoryError, pcAddress, warmUp, type Fit } from '@/core/providers/ollama.ts';
 import { isBlocked } from '@/core/safety.ts';
 import { parseSlash, renderSkill } from '@/core/skills.ts';
 import { AppError, ToolError, type Change, type Effort, type FetchLike, type Message, type ProviderId } from '@/core/types.ts';
-import { Workspace, type WorkspaceState } from '@/core/workspace.ts';
+import { Workspace, type FileSource, type WorkspaceState } from '@/core/workspace.ts';
+import type { Person } from '../../osoba';
 import { secrets } from './secrets';
 import { storage } from './storage';
 
@@ -24,11 +26,19 @@ export interface Settings {
   models: Partial<Record<ProviderId, string>>;
   effort: Effort;
   login: string | null;
+  /** Empty means the name from Pregled. */
+  name: string;
+  about: string;
+  memory: string[];
+  /** Send the weather, calendar and to-dos of today and tomorrow along with messages. */
+  day: boolean;
 }
+const FRESH: Settings = { provider: 'claude', models: {}, effort: 'default', login: null, name: '', about: '', memory: [], day: false };
 
 export interface ChatMeta {
   id: string;
   title: string;
+  /** Empty for a chat without a project. */
   repo: string;
   branch: string;
   updatedAt: number;
@@ -52,6 +62,8 @@ export interface Chat extends ChatMeta {
 
 export interface State {
   ready: boolean;
+  /** From the rest of Pregled. Only used here, unless `settings.day` is on. */
+  person: Person;
   settings: Settings;
   /** Which AIs have a key. The keys themselves stay out of the screens. */
   keys: Record<ProviderId, boolean>;
@@ -73,7 +85,8 @@ export interface State {
 
 let state: State = {
   ready: false,
-  settings: { provider: 'claude', models: {}, effort: 'default', login: null },
+  person: { name: '', day: '', next: '' },
+  settings: FRESH,
   keys: { claude: false, openai: false, gemini: false, ollama: false },
   fits: {},
   chats: [], chat: null, loadingChat: false, truncated: false, running: false, busy: false,
@@ -93,6 +106,7 @@ export function useStore<T>(select: (state: State) => T): T {
   return useSyncExternalStore(subscribe, () => select(state), () => select(state));
 }
 export const getState = () => state;
+export const isPlain = (chat: Pick<ChatMeta, 'repo'>): boolean => !chat.repo;
 
 const apiKeys: Partial<Record<ProviderId, string>> = {};
 let github: GitHub | null = null;
@@ -105,6 +119,13 @@ let opening = 0;
 
 export const describe = (error: unknown): string =>
   error instanceof AppError || error instanceof ToolError ? error.message : `Something went wrong: ${error instanceof Error ? error.message : String(error)}`;
+
+export function setPerson(person: Person): void {
+  const old = state.person;
+  if (old.name !== person.name || old.day !== person.day || old.next !== person.next) set({ person });
+}
+export const nameOf = ({ settings, person }: Pick<State, 'settings' | 'person'>): string => settings.name.trim() || person.name;
+export const forget = (item: string) => updateSettings({ memory: state.settings.memory.filter((one) => one !== item) });
 
 export const modelOf = (settings: Settings): string => settings.models[settings.provider] ?? PROVIDERS[settings.provider].model;
 
@@ -147,19 +168,22 @@ function parse<T>(text: string | null, fallback: T): T {
 
 export async function start(): Promise<void> {
   try {
-    const settings = { ...state.settings, ...parse<Partial<Settings>>(await storage.get('settings'), {}) };
-    const chats = parse<ChatMeta[]>(await storage.get('chats'), []);
+    const [savedSettings, savedChats, savedFits, token, ...savedKeys] = await Promise.all([
+      storage.get('settings'), storage.get('chats'), storage.get('fits'), secrets.get('github'), ...PROVIDER_IDS.map((id) => secrets.get(`key.${id}`)),
+    ]);
+    const settings = { ...state.settings, ...parse<Partial<Settings>>(savedSettings, {}) };
+    const chats = parse<ChatMeta[]>(savedChats, []);
     const keys = { ...state.keys };
-    for (const id of PROVIDER_IDS) {
-      const key = await secrets.get(`key.${id}`);
+    PROVIDER_IDS.forEach((id, index) => {
+      const key = savedKeys[index];
       if (key) apiKeys[id] = key;
       keys[id] = Boolean(key);
-    }
-    const token = await secrets.get('github');
+    });
     if (token) github = new GitHub(token, fetcher);
     else settings.login = null;
-    set({ settings, chats, keys });
-    if (chats[0] && token) void openChat(chats[0].id);
+    set({ settings, chats, keys, fits: parse<Record<string, Fit>>(savedFits, {}) });
+    if (chats[0] && (isPlain(chats[0]) || token)) void openChat(chats[0].id);
+    else showPlain();
   } catch (error) {
     set({ error: describe(error) });
   } finally {
@@ -182,19 +206,36 @@ export async function saveKey(provider: ProviderId, value: string): Promise<void
   set({ keys: { ...state.keys, [provider]: true } });
   if (first) updateSettings({ provider });
   if (local) {
-    set({ fits: {} });
+    saveFits({});
     if (!models.includes(state.settings.models.ollama ?? '')) updateSettings({ models: { ...state.settings.models, ollama: models[0] } });
   }
+  warm();
 }
 
 export async function removeKey(provider: ProviderId): Promise<void> {
   await secrets.remove(`key.${provider}`);
   delete apiKeys[provider];
   set({ keys: { ...state.keys, [provider]: false } });
+  const other = PROVIDER_IDS.find((id) => state.keys[id]);
+  if (state.settings.provider === provider && other) updateSettings({ provider: other });
 }
 
 const missingKey = (provider: ProviderId) =>
   new AppError(provider === 'ollama' ? 'Connect your PC in Settings first.' : `Add a key for ${PROVIDERS[provider].label} in Settings first.`);
+
+/** Measuring loads the model up to three times, so the result is kept for the next start. */
+function saveFits(fits: Record<string, Fit>): void {
+  set({ fits });
+  void write(() => storage.set('fits', JSON.stringify(fits)));
+}
+
+/** Gets the model on the PC ready while the person is still typing. It is only a head start, so errors wait for the message. */
+export function warm(): void {
+  const { provider } = state.settings;
+  const model = modelOf(state.settings);
+  if (provider !== 'ollama' || !apiKeys.ollama || !model || !state.chat || !isPlain(state.chat) || state.running || checking) return;
+  warmUp(apiKeys.ollama, model, state.fits[model]?.context || DEFAULT_CONTEXT, fetcher).catch(() => {});
+}
 
 let checking: AbortController | null = null;
 
@@ -210,7 +251,7 @@ export async function checkModel(model: string, signal?: AbortSignal): Promise<F
   signal?.addEventListener('abort', cancel, { once: true });
   try {
     const fit = await checkFit(address, model, fetcher, controller.signal);
-    set({ fits: { ...state.fits, [model]: fit } });
+    saveFits({ ...state.fits, [model]: fit });
     return fit;
   } finally {
     signal?.removeEventListener('abort', cancel);
@@ -219,9 +260,10 @@ export async function checkModel(model: string, signal?: AbortSignal): Promise<F
 }
 
 /** How much the AI can keep in mind. Only our own PC has a limit we have to measure. */
-async function contextFor(provider: ProviderId, model: string, signal: AbortSignal): Promise<number | undefined> {
+async function contextFor(provider: ProviderId, model: string, plain: boolean, signal: AbortSignal): Promise<number | undefined> {
   if (provider !== 'ollama') return undefined;
   let fit = state.fits[model];
+  if (plain) return fit?.context || DEFAULT_CONTEXT;
   if (!fit || fit.kind === 'no') {
     set({ status: 'Checking the memory of your PC' });
     fit = await checkModel(model, signal);
@@ -241,10 +283,12 @@ export async function connectGitHub(value: string): Promise<void> {
 }
 
 export async function disconnectGitHub(): Promise<void> {
-  await closeChat();
+  const away = !state.chat || !isPlain(state.chat);
+  if (away) await closeChat();
   await secrets.remove('github');
   github = null;
   updateSettings({ login: null });
+  if (away) showPlain();
 }
 
 export async function deleteEverything(): Promise<void> {
@@ -255,8 +299,10 @@ export async function deleteEverything(): Promise<void> {
     for (const chat of state.chats) await storage.remove(`chat:${chat.id}`);
     await storage.remove('chats');
     await storage.remove('settings');
+    await storage.remove('fits');
   });
-  set({ chats: [], error: null, settings: { provider: 'claude', models: {}, effort: 'default', login: null } });
+  set({ chats: [], fits: {}, error: null, settings: FRESH });
+  showPlain();
 }
 
 export const fetchRepos = (page: number): Promise<Repo[]> => requireGitHub().repos(page);
@@ -281,6 +327,31 @@ async function closeChat(): Promise<number> {
   return ticket;
 }
 
+const NO_FILES: FileSource = { read: () => Promise.reject(new ToolError('This chat has no project.')), readMany: () => Promise.resolve(new Map()) };
+
+/** An empty chat without a project. It is saved with its first message. */
+function showPlain(): void {
+  workspace = new Workspace([], NO_FILES);
+  set({
+    truncated: false,
+    chat: {
+      id: Crypto.randomUUID(), title: 'New chat', repo: '', branch: '', defaultBranch: '', canPush: false, updatedAt: Date.now(), commit: '', tree: '',
+      workBranch: null, pullUrl: null, system: null, messages: [], workspace: workspace.state, notes: [],
+    },
+  });
+  warm();
+}
+
+export async function newPlainChat(): Promise<void> {
+  try {
+    const ticket = await closeChat();
+    if (ticket === opening) showPlain();
+  } catch (error) {
+    set({ error: describe(error) });
+  }
+}
+
+/** A chat about a GitHub project. */
 export async function newChat(repo: Pick<Repo, 'fullName' | 'defaultBranch' | 'canPush'>, branch: string): Promise<void> {
   const ticket = await closeChat();
   if (ticket !== opening) return;
@@ -299,7 +370,7 @@ export async function newChat(repo: Pick<Repo, 'fullName' | 'defaultBranch' | 'c
       },
     });
   } catch (error) {
-    if (ticket === opening) set({ error: describe(error) });
+    if (ticket === opening) showPlain();
     throw error;
   } finally {
     if (ticket === opening) set({ loadingChat: false });
@@ -332,6 +403,10 @@ export async function openChat(id: string): Promise<void> {
 }
 
 async function loadWorkspace(chat: Chat, ticket: number): Promise<void> {
+  if (isPlain(chat)) {
+    workspace = new Workspace([], NO_FILES, chat.workspace);
+    return warm();
+  }
   const client = requireGitHub();
   const snapshot = await client.snapshot(chat.repo, { commit: chat.commit });
   if (ticket !== opening) return;
@@ -341,7 +416,10 @@ async function loadWorkspace(chat: Chat, ticket: number): Promise<void> {
 }
 
 export async function deleteChat(id: string): Promise<void> {
-  if (state.chat?.id === id) await closeChat();
+  if (state.chat?.id === id) {
+    await closeChat();
+    showPlain();
+  }
   set({ chats: state.chats.filter((chat) => chat.id !== id) });
   await write(async () => {
     await storage.remove(`chat:${id}`);
@@ -379,6 +457,12 @@ async function reviewText(chat: Chat, files: Workspace): Promise<string> {
 }
 
 async function buildMessage(chat: Chat, files: Workspace, input: string): Promise<string> {
+  if (isPlain(chat)) {
+    const { day } = state.person;
+    // Once per chat, and again when the day has changed. Earlier messages stay as they were sent.
+    const known = chat.messages.some((message) => message.role === 'user' && message.text.includes(day));
+    return state.settings.day && day && !known ? `${dayNote(day, new Date().toTimeString().slice(0, 5))}\n\n${input}` : input;
+  }
   const slash = parseSlash(input);
   if (!slash && /^\/[a-z]+(\s|$)/i.test(input)) throw new AppError(`There is no command ${input.split(/\s/)[0]}. Type / to see them all.`);
   let text = slash ? renderSkill(slash.skill, slash.args) : input;
@@ -402,16 +486,22 @@ export async function sendMessage(input: string): Promise<boolean> {
   const { chat, settings } = state;
   const files = workspace;
   try {
-    if (!chat || !files) throw new AppError(chat ? 'The project has not loaded yet. Check your connection and open the chat again.' : 'Pick a project first.');
+    if (!chat || !files) throw new AppError(chat ? 'The project has not loaded yet. Check your connection and open the chat again.' : 'Start a new chat first.');
     if (!apiKeys[settings.provider]) throw missingKey(settings.provider);
     set({ running: true, status: 'Preparing', error: null });
     const text = await buildMessage(chat, files, display);
     let system = chat.system;
     if (!system) {
-      const instructions = files.exists('ETCODE.md') ? await files.load('ETCODE.md') : null;
-      system = systemPrompt(chat.repo, chat.branch, files.outline(), instructions);
+      if (isPlain(chat)) system = plainPrompt(new Date().toDateString());
+      else {
+        const instructions = files.exists('ETCODE.md') ? await files.load('ETCODE.md') : null;
+        system = systemPrompt(chat.repo, chat.branch, files.outline(), instructions);
+      }
+      system = [system, personalPrompt({ name: nameOf(state), about: settings.about, memory: settings.memory })].filter(Boolean).join('\n\n');
     }
     if (workspace !== files) return false;
+    const fact = toRemember(display);
+    if (fact) updateSettings({ memory: [...settings.memory.filter((item) => item !== fact), fact].slice(-MAX_MEMORY) });
     patchChat({
       system,
       notes: [],
@@ -439,6 +529,7 @@ function runAgent(files: Workspace): void {
   abort = controller;
   const { provider, effort } = state.settings;
   const model = modelOf(state.settings);
+  const plain = isPlain(state.chat!);
   let live = '';
   let painted = 0;
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -454,8 +545,8 @@ function runAgent(files: Workspace): void {
   };
   const append = (message: Message) => patchChat({ messages: [...state.chat!.messages, message] });
   set({ running: true, error: null, live: '', status: 'Thinking' });
-  turn = contextFor(provider, model, controller.signal).then((context) => runTurn(
-    { provider, model, context, apiKey: apiKeys[provider]!, effort, system: state.chat!.system!, workspace: files, signal: controller.signal, fetcher, web: WEB },
+  turn = contextFor(provider, model, plain, controller.signal).then((context) => runTurn(
+    { provider, model, context, apiKey: apiKeys[provider]!, effort, system: state.chat!.system!, workspace: files, plain, signal: controller.signal, fetcher, web: WEB },
     {
       messages: () => state.chat!.messages,
       append: (message) => {
@@ -486,7 +577,14 @@ function runAgent(files: Workspace): void {
     },
   ))
     .catch((error) => {
-      if (!controller.signal.aborted) return set({ error: describe(error) });
+      if (!controller.signal.aborted) {
+        // The PC has less room than when we measured, so measure again next time.
+        if (provider === 'ollama' && isMemoryError(describe(error))) {
+          const { [model]: _, ...fits } = state.fits;
+          saveFits(fits);
+        }
+        return set({ error: describe(error) });
+      }
       const text = live;
       const messages = state.chat!.messages.map((message) =>
         message.role === 'tool' ? { ...message, results: message.results.map((r) => (r.status === 'pending' ? { ...r, status: 'skipped' as const } : r)) } : message,

@@ -17,7 +17,9 @@ import { DEMO, demoEvents, demoNews, demoTasks, demoWeather } from './src/demo';
 import { Etcode } from './src/etcode/Etcode';
 import { router, usePath } from './src/etcode/router';
 import { useKeyboard } from './src/etcode/screens/chat';
+import { setPerson } from './src/etcode/state/store';
 import { Icon } from './src/icons';
+import { person } from './src/osoba';
 import { askNotify, plan, reschedule } from './src/notify';
 import { askModel, openCalculator, setAlarm, showAlarms } from './src/phone';
 import { Agenda } from './src/screens/Agenda';
@@ -121,6 +123,8 @@ function Home() {
     }, 800);
     return () => clearTimeout(id);
   }, [ready, settings, wx, events, tasks]);
+
+  useEffect(() => { if (ready) setPerson(person(settings.name, settings.place.name, weather, events, tasks, now)); }, [ready, settings.name, settings.place.name, wx, events, tasks, now]);
 
   const auto = slotFor(now), slot = picked ?? auto;
   const target = targetDate(slot, now), key = dayKey(target), isToday = key === today;

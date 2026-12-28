@@ -30,6 +30,8 @@ export interface TurnOptions {
   context?: number;
   system: string;
   workspace: Workspace;
+  /** A chat without a project: no files, so no tools. */
+  plain?: boolean;
   signal: AbortSignal;
   fetcher: FetchLike;
   web?: boolean;
@@ -96,7 +98,7 @@ async function request(options: TurnOptions, host: TurnHost): Promise<Completion
         system: options.system,
         messages: fitContext(host.messages(), options.context ? options.context * 0.5 : undefined),
         context: options.context,
-        tools: TOOLS,
+        tools: options.plain ? [] : TOOLS,
         signal: options.signal,
         onText: (delta) => {
           started = true;

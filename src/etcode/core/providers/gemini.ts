@@ -1,4 +1,4 @@
-import { send, TOO_LONG } from '../http.ts';
+import { effortFor, send, TOO_LONG } from '../http.ts';
 import { sseData } from '../sse.ts';
 import { AppError, type Completion, type CompletionRequest, type FetchLike, type Message, type ToolCall, type Usage } from '../types.ts';
 
@@ -33,6 +33,7 @@ export function geminiContents(messages: Message[]): unknown[] {
 
 export async function completeGemini(request: CompletionRequest, fetcher: FetchLike): Promise<Completion> {
   const thinks = /gemini-([3-9]|\d\d)/.test(request.model);
+  const effort = effortFor(request, thinks);
   const response = await send('Gemini', fetcher, `${BASE}/models/${encodeURIComponent(request.model)}:streamGenerateContent?alt=sse`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': request.apiKey },
@@ -40,8 +41,8 @@ export async function completeGemini(request: CompletionRequest, fetcher: FetchL
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: request.system }] },
       contents: geminiContents(request.messages),
-      tools: [{ functionDeclarations: request.tools }],
-      ...(thinks && request.effort !== 'default' ? { generationConfig: { thinkingConfig: { thinkingLevel: request.effort } } } : {}),
+      ...(request.tools.length ? { tools: [{ functionDeclarations: request.tools }] } : {}),
+      ...(thinks && effort !== 'default' ? { generationConfig: { thinkingConfig: { thinkingLevel: effort } } } : {}),
     }),
   });
   const parts: any[] = [];

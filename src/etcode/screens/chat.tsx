@@ -9,9 +9,10 @@ import { Markdown } from '@/components/markdown';
 import { formatUsage, MessageView } from '@/components/message';
 import { useColors } from '@/components/theme';
 import { Button, Icon, IconButton, Txt } from '@/components/ui';
+import { hello } from '@/core/personal.ts';
 import { PROVIDERS } from '@/core/providers/index.ts';
 import type { AssistantMessage, Message } from '@/core/types.ts';
-import { dismissError, modelOf, retry, setAuto, useStore } from '@/state/store';
+import { dismissError, isPlain, modelOf, nameOf, newPlainChat, retry, setAuto, useStore } from '@/state/store';
 
 /** The tab bar hides while you type, so the message box can sit right above the keyboard. */
 export function useKeyboard(): boolean {
@@ -28,20 +29,19 @@ export function useKeyboard(): boolean {
 }
 
 function Setup() {
-  const login = useStore((state) => state.settings.login);
   const hasKey = useStore((state) => Object.values(state.keys).some(Boolean));
-  const ready = !!login && hasKey;
+  const name = useStore(nameOf);
+  const personal = useStore(({ settings }) => settings.day || !!settings.about || settings.memory.length > 0);
   return (
     <View style={styles.setup}>
-      <Txt accessibilityRole="header" style={styles.title}>{ready ? 'What are we working on?' : 'Set up Etcode'}</Txt>
+      <Txt accessibilityRole="header" style={styles.title}>{hasKey ? hello(new Date().getHours(), name) : 'Set up Etcode'}</Txt>
       <Txt quiet style={styles.lead}>
-        {ready
-          ? 'Pick a GitHub project and say what you want. You see every change before it is applied.'
-          : 'Etcode works on your GitHub projects with your own AI key. Both stay on this phone.'}
+        {hasKey
+          ? 'What can I help with?'
+          : 'Add an AI key, or use Ollama on your PC for free. That is all you need. Your key stays on this phone.'}
       </Txt>
-      {!login && <Button title="Connect GitHub" onPress={() => router.push('/settings')} />}
-      {!!login && !hasKey && <Button title="Add an AI key" onPress={() => router.push('/settings')} />}
-      {ready && <Button title="Pick a project" onPress={() => router.push('/project')} />}
+      {!hasKey && <Button title="Choose an AI" onPress={() => router.push('/settings')} />}
+      {hasKey && !personal && <Button kind="plain" title="Tell Etcode about you" onPress={() => router.push('/personal')} />}
     </View>
   );
 }
@@ -73,6 +73,8 @@ export default function ChatScreen({ navSpace }: { navSpace: number }) {
   const error = useStore((state) => state.error);
   const auto = useStore((state) => state.auto);
   const settings = useStore((state) => state.settings);
+  const hasKey = useStore((state) => Object.values(state.keys).some(Boolean));
+  const plain = !chat || isPlain(chat);
   const messages = chat?.messages;
   const changed = chat ? Object.keys(chat.workspace.overlay).length : 0;
   const rows = useMemo(() => toRows(messages ?? []), [messages]);
@@ -85,17 +87,17 @@ export default function ChatScreen({ navSpace }: { navSpace: number }) {
         <IconButton icon="menu" label="Chats" onPress={() => setDrawer(true)} />
         <Pressable accessibilityRole="button" accessibilityHint="Changes the AI model" onPress={() => router.push('/model')} style={({ pressed }) => [styles.barTitle, { opacity: pressed ? 0.6 : 1 }]}>
           <View style={styles.barRow}>
-            <Txt numberOfLines={1} style={styles.barText}>{chat ? chat.repo.split('/')[1] : 'Etcode'}</Txt>
+            <Txt numberOfLines={1} style={styles.barText}>{plain ? (rows.length ? chat!.title : 'Etcode') : chat!.repo.split('/')[1]}</Txt>
             <Icon name="down" size={13} color={colors.quiet} />
           </View>
-          <Txt quiet numberOfLines={1} style={styles.barDetail}>{chat ? `${chat.workBranch ?? chat.branch} · ` : ''}{modelOf(settings) || 'Pick a model'}</Txt>
+          <Txt quiet numberOfLines={1} style={styles.barDetail}>{plain ? '' : `${chat!.workBranch ?? chat!.branch} · `}{modelOf(settings) || 'Pick a model'}</Txt>
         </Pressable>
-        {!!chat && (
+        {!plain && (
           <Pressable accessibilityRole="button" accessibilityLabel={`Changes: ${changed} ${changed === 1 ? 'file' : 'files'}`} onPress={() => router.push('/changes')} hitSlop={4} style={({ pressed }) => [styles.badge, { backgroundColor: changed ? colors.accentSoft : colors.surface, opacity: pressed ? 0.6 : 1 }]}>
             <Txt style={[styles.badgeText, { color: changed ? colors.accent : colors.quiet }]}>{changed ? `${changed} changed` : 'Changes'}</Txt>
           </Pressable>
         )}
-        <IconButton icon="compose" label="New chat" onPress={() => router.push('/project')} />
+        <IconButton icon="compose" label="New chat" onPress={() => void newPlainChat()} />
       </View>
 
       {!chat ? (
@@ -122,7 +124,7 @@ export default function ChatScreen({ navSpace }: { navSpace: number }) {
             ) : undefined
           }
           ListEmptyComponent={
-            loading ? <ActivityIndicator color={colors.accent} accessibilityLabel="Loading" /> : (
+            loading ? <ActivityIndicator color={colors.accent} accessibilityLabel="Loading" /> : plain ? <Setup /> : (
               <View style={styles.setup}>
                 <Txt accessibilityRole="header" style={styles.title}>{chat.repo.split('/')[1]}</Txt>
                 <Txt quiet style={styles.lead}>Ask about the code, or say what to change. Type / for skills such as /fix, or @ to attach a file.</Txt>
@@ -147,8 +149,8 @@ export default function ChatScreen({ navSpace }: { navSpace: number }) {
             <Button kind="plain" small title="Ask again" onPress={() => setAuto(false)} />
           </View>
         )}
-        {!!chat && <Composer key={chat.id} disabled={loading} starters={!rows.length && !running} />}
-        {!!chat && !rows.length && <Txt quiet style={styles.notice}>{settings.provider === 'ollama' ? 'Your messages and the files the AI reads only go to your own PC.' : `Your messages and the files the AI reads are sent to ${PROVIDERS[settings.provider].label}.`}</Txt>}
+        {!!chat && hasKey && <Composer key={chat.id} plain={plain} disabled={loading} starters={!rows.length && !running} />}
+        {!!chat && hasKey && !rows.length && <Txt quiet style={styles.notice}>{`Your messages${!plain ? ' and the files the AI reads' : settings.day ? ' and your day' : ''} ${settings.provider === 'ollama' ? 'only go to your own PC' : `are sent to ${PROVIDERS[settings.provider].label}`}.`}</Txt>}
       </View>
       <Drawer visible={drawer} close={() => setDrawer(false)} />
     </KeyboardAvoidingView>

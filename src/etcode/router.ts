@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /** Etcode used expo-router. Inside Pregled it is one tab, so this small stack does the same with the same calls. */
-export type Path = '/' | '/project' | '/model' | '/changes' | '/settings';
+export type Path = '/' | '/project' | '/model' | '/changes' | '/settings' | '/personal';
 let stack: Path[] = [];
 const listeners = new Set<() => void>();
 const set = (next: Path[]) => {

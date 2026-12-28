@@ -1,4 +1,4 @@
-import { AppError, type FetchLike } from './types.ts';
+import { AppError, type FetchLike, type CompletionRequest, type Effort } from './types.ts';
 
 function retryAfter(header: string | null, message: string): number | undefined {
   const seconds = Number(header);
@@ -54,3 +54,7 @@ export function parseArgs(json: string): { args: Record<string, unknown>; invali
 }
 
 export const TOO_LONG = '\n\n_The reply reached its length limit and was cut off._';
+
+/** In a chat without a project, "Auto" means the quickest setting. With a project the AI's own default does better work. */
+export const effortFor = (request: Pick<CompletionRequest, 'effort' | 'tools'>, supported: boolean): Effort =>
+  request.effort === 'default' && supported && !request.tools.length ? 'low' : request.effort;
