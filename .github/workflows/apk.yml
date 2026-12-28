@@ -42,4 +42,5 @@ jobs:
       # Oznaka ide na glavnu granu: GitHub ne dozvoljava workflow-u da označi commit koji menja workflow fajlove.
       - name: Objavi za preuzimanje
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "apk-${{ github.run_number }}" Pregled.apk --target "${{ github.event.repository.default_branch }}" --title "Pregled ${{ github.run_number }}" --notes "Otvori Pregled.apk na telefonu i instaliraj. $POTPIS Kod: $GITHUB_SHA"
+        run: |
+          gh release create "apk-${{ github.run_number }}" Pregled.apk --target "${{ github.event.repository.default_branch }}" --title "Pregled ${{ github.run_number }}" --notes "Otvori Pregled.apk na telefonu i instaliraj. $POTPIS Kod: $GITHUB_SHA"
