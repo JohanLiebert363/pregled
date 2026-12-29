@@ -11,6 +11,7 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 - [Šta aplikacija ume](#šta-aplikacija-ume)
 - [Dogovori iz poruka](#dogovori-iz-poruka)
 - [Slika, deljenje i glas](#slika-deljenje-i-glas)
+- [Sadržaj pregleda](#sadržaj-pregleda)
 - [Zdravlje](#zdravlje)
 - [Izgled](#izgled)
 - [Jezici](#jezici)
@@ -83,6 +84,27 @@ iPhone ne dozvoljava aplikacijama da čitaju tuđe poruke, pa tamo ovo ne postoj
 - **Podeli u Pregled**: u bilo kojoj Android aplikaciji izaberi *Podeli*, pa *Pregled*, za tekst ili sliku.
 - **Jutro naglas**: u podešavanjima. Kad ujutru prvi put otvoriš aplikaciju, pročita ti dan naglas. Na pregledu je i dugme za slušanje.
 
+## Sadržaj pregleda
+
+Po uzoru na *Now brief sadržaj*. U podešavanjima, pod *Sadržaj pregleda*, svaki deo ima svoj prekidač, a kartica se pojavi samo kad ima šta da kaže.
+
+| Deo | Šta radi | Šta traži |
+|---|---|---|
+| Upozorenja na opasno vreme | oluja, grmljavina, obilan sneg ili kiša, led, vrućina i mraz u narednih 36 sati. Računa se iz prognoze i nije zvanično upozorenje. | ništa |
+| Putovanja | nađe let, voz ili hotel u kalendaru i obavezama, na primer `let za Beč`, pa pokaže prognozu i šta poneti | ništa |
+| Gužva do posla i kuće | ujutru i uveče otvara put u Google mapama | dve adrese |
+| Gde je auto parkiran | dugme *Ovde sam parkirao* zapamti mesto, a kartica te vodi nazad | tačnu lokaciju, samo na dodir |
+| Ljudi | podseti te kad se dugo niste čuli. Uz [dogovore iz poruka](#dogovori-iz-poruka) sam vidi kad ti neko piše. | spisak koji napraviš |
+| Vreme uz ekran | koliko danas koristiš telefon, koje aplikacije i kako je bilo juče u ovo doba | pristup korišćenju, u podešavanjima telefona |
+| Baterije slušalica i sata | telefon i upareni Bluetooth uređaji, ako telefon daje taj podatak | Bluetooth uređaje |
+| Sećanja iz galerije | fotografije na današnji dan ranijih godina, Android 13 i noviji | fotografije |
+| Muzika | predlozi koji otvaraju Spotify | ništa |
+| YouTube | novi snimci kanala koje izabereš | link ili @ime kanala |
+| Ideja za sliku | svaki dan opis za Gemini (Nano Banana). Opis se kopira, a sliku praviš u Gemini-ju. | ništa |
+| Pametan dom | prečica do SmartThings-a. Za upravljanje iz Pregleda treba registracija aplikacije kod SmartThings-a. | ništa |
+
+Ono što Samsung ne daje drugim aplikacijama: analiza vožnje, živa gužva i predložene rutine.
+
 ## Zdravlje
 
 Kartica *Zdravlje* u pregledu pokazuje današnje korake prema dnevnom cilju i koliko sna je bilo prošle noći. Dodir otvara stranu sa poslednjih sedam dana, prosekom, fazama sna i izborom cilja. Asistent odgovara na `koliko sam koraka napravio` i `koliko sam spavao`.
@@ -132,6 +154,7 @@ Posle prvog ekrana ide prijava korak po korak: način prijave, mejl, lozinka, pa
 | Obaveštenja | Pregled ujutru, po danu i uveče, i podsetnici za obaveze sa vremenom. |
 | Mikrofon | Traži se tek kad prvi put dodirneš mikrofon. |
 | Čitanje obaveštenja | [Dogovori iz poruka](#dogovori-iz-poruka). Uključuješ je sam, u podešavanjima telefona. |
+| Fotografije, Bluetooth uređaji, pristup korišćenju, tačna lokacija | Svaka tek kad uključiš [deo pregleda](#sadržaj-pregleda) kom treba. |
 | Kamera | Traži se tek kad slikaš spisak ili račun. |
 | Koraci i san | Kartica *Zdravlje*. Traži se tek kad dodirneš *Poveži*, svaka dozvola posebno. |
 
@@ -396,6 +419,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/assistant.ts`, `src/phone.ts`, `src/listen.ts` | komande, alarm, glas i mikrofon |
 | `src/dogovor.ts`, `src/poruke.ts`, `modules/telefon/…/PorukeSlusalac.kt` | čitanje dogovora iz poruka |
 | `src/navike.ts`, `src/racuni.ts`, `src/put.ts`, `src/jutro.ts` | navike, računi, vreme polaska i jutro naglas |
+| `src/sadrzaj.ts`, `src/Dodaci.tsx`, `src/SadrzajSheet.tsx`, `modules/telefon/…/UredjajModule.kt` | delovi po uzoru na Now Brief i stranica sa prekidačima |
 | `src/UvozSheet.tsx`, `modules/telefon/…/PodeliActivity.kt` | obaveze sa slike i meni Podeli |
 | `src/Vreme*.tsx`, `src/PregledWidget.tsx`, `src/RezimeDana.tsx` | izgled widgeta |
 | `modules/telefon`, `src/telefon.ts`, `src/bar.ts` | Android kod za AI iz telefona i traku na zaključanom ekranu |

@@ -46,6 +46,14 @@ export const UI = {
   telefon: '<path d="M6.500 4.500h3l1.500 4-2 1.500a11 11 0 0 0 5 5l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A15.500 15.500 0 0 1 4.500 6.700a2 2 0 0 1 2-2.200z" fill="C"/>',
   paket: '<path d="M4.500 8 12 4.500 19.500 8v8L12 19.500 4.500 16z"/><path d="M4.500 8 12 11.500 19.500 8M12 11.500v8"/>',
   slika: '<path d="M4.500 8H8l1.500-2.500h5L16 8h3.500v11h-15z"/><circle cx="12" cy="13" r="3.200"/>',
+  ekran: '<rect x="6.5" y="3.5" width="11" height="17" rx="2.500"/><path d="M10.500 17.500h3"/>',
+  baterija: '<rect x="3.500" y="7.500" width="15" height="9" rx="2.500"/><path d="M21 10.500v3"/><path d="M6 10h6v4H6z" fill="C"/>',
+  auto: '<path d="M4.500 16v-4l2-5h11l2 5v4z"/><path d="M4.500 12h15M6 16v2.500M18 16v2.500"/>',
+  avion: '<path d="M11 3.500h2V10l7.500 4v2L13 14v4l2 1.500V21l-3-.8L9 21v-1.500l2-1.500v-4l-7.500 2v-2L11 10z" fill="C"/>',
+  muzika: '<path d="M9 17V5.500l10-2V15"/><circle cx="6.500" cy="17" r="2.500" fill="C"/><circle cx="16.500" cy="15" r="2.500" fill="C"/>',
+  video: '<rect x="3.500" y="5.500" width="17" height="13" rx="3.500"/><path d="M10.500 9.200v5.600l4.700-2.800z" fill="C"/>',
+  kuca: '<path d="M4 11.200 12 4.500l8 6.700V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19z"/><path d="M10 20v-5.500h4V20"/>',
+  opasnost: '<path d="M12 4 21 19.500H3z"/><path d="M12 10v4.500M12 17v.2"/>',
   sat: '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/>',
 };
 export const svg = (body: string, color: string) =>

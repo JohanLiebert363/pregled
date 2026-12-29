@@ -1,6 +1,6 @@
 import * as Location from 'expo-location';
 import { isRunningInExpoGo } from 'expo';
-import { Platform } from 'react-native';
+import { PermissionsAndroid, Platform } from 'react-native';
 import type { CalEvent, Day, Weather } from './brief';
 import { addDays } from './brief';
 import { lang, tr } from './i18n';
@@ -17,7 +17,7 @@ export const SOURCES = {
 } as const;
 export type SourceId = keyof typeof SOURCES;
 
-async function get(url: string) {
+export async function get(url: string) {
   const ctl = new AbortController(); const id = setTimeout(() => ctl.abort(), 12000);
   try {
     const r = await fetch(url, { signal: ctl.signal });
@@ -33,7 +33,7 @@ export async function fetchWeather(p: Place, early?: (w: Weather) => void): Prom
   const air = get(`https://air-quality-api.open-meteo.com/v1/air-quality?${at}&hourly=european_aqi,birch_pollen,grass_pollen,ragweed_pollen&timezone=auto&forecast_days=5`).then(JSON.parse).catch(() => null);
   const j = JSON.parse(await get(
     `https://api.open-meteo.com/v1/forecast?${at}` +
-    '&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m,relative_humidity_2m' +
+    '&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m,relative_humidity_2m,wind_gusts_10m,precipitation,snowfall' +
     '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7&past_days=1'));
   const w = toWeather(j); early?.(w);
   return withAir(w, await air);
@@ -57,7 +57,7 @@ export function toWeather(j: any): Weather {
     key, min: d.temperature_2m_min[i], max: d.temperature_2m_max[i], code: d.weather_code[i],
     rain: d.precipitation_probability_max[i] ?? 0, sunrise: ms(d.sunrise[i]), sunset: ms(d.sunset[i]), uv: d.uv_index_max?.[i] ?? undefined,
     hours: h.time.flatMap((t: string, k: number) => t.startsWith(key) && h.temperature_2m[k] != null
-      ? [{ t: ms(t), temp: h.temperature_2m[k], feels: h.apparent_temperature[k], rain: h.precipitation_probability[k] ?? 0, code: h.weather_code[k], wind: h.wind_speed_10m?.[k] ?? undefined, hum: h.relative_humidity_2m?.[k] ?? undefined }] : []),
+      ? [{ t: ms(t), temp: h.temperature_2m[k], feels: h.apparent_temperature[k], rain: h.precipitation_probability[k] ?? 0, code: h.weather_code[k], wind: h.wind_speed_10m?.[k] ?? undefined, hum: h.relative_humidity_2m?.[k] ?? undefined, gust: h.wind_gusts_10m?.[k] ?? undefined, mm: h.precipitation?.[k] ?? undefined, snow: h.snowfall?.[k] ?? undefined }] : []),
   })).filter((x: Day) => x.hours.length > 1);
   return { fetched: Date.now(), days, offset: j.utc_offset_seconds };
 }
@@ -70,9 +70,13 @@ export async function searchPlace(q: string): Promise<(Place & { region: string 
 /** U zatvorenom prostoru telefon ume dugo da traži lokaciju, pa ne čekamo zauvek. */
 const within = <T,>(ms: number, p: Promise<T>) => new Promise<T>((ok, no) => { const id = setTimeout(() => no(new Error('Predugo traje')), ms); p.then(ok, no).finally(() => clearTimeout(id)); });
 
+/** Za prognozu je dovoljna približna lokacija, pa se tačna ne traži. Tačnu traži samo dugme za parking. */
+export async function askPlace(): Promise<boolean> {
+  if (Platform.OS !== 'android' || isRunningInExpoGo()) return (await Location.requestForegroundPermissionsAsync()).granted;
+  return (await PermissionsAndroid.request('android.permission.ACCESS_COARSE_LOCATION')) === 'granted';
+}
 export async function myPlace(): Promise<Place | null> {
-  const { granted } = await Location.requestForegroundPermissionsAsync();
-  if (!granted) return null;
+  if (!(await askPlace())) return null;
   const pos = (await Location.getLastKnownPositionAsync({ maxAge: 3600e3 })) ?? (await within(8000, Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low })));
   const { latitude: lat, longitude: lon } = pos.coords;
   let name = tr('Moja lokacija');

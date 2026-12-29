@@ -41,9 +41,11 @@ test('jutro: kratke rečenice', () => {
   assert.equal(said, 'Dobro jutro, Ana. Danas te čeka: Zubar u 12:00. Bez vremena: Hleb. Vesti: Prva vest. Druga?');
 });
 test('podsetnici: ranije, u zakazano vreme, kad se kreće i pred rok računa', () => {
-  const s = { on: {}, times: {} } as unknown as Settings, t = { id: '1', title: 'Zubar', date: '2026-12-29', time: '12:00', done: false, remind: [60, 1440], place: 'Bulevar 1', go: 25, mode: 'kola' as const };
+  const s = { on: {}, times: {}, cards: { upozorenje: true } } as unknown as Settings, t = { id: '1', title: 'Zubar', date: '2026-12-29', time: '12:00', done: false, remind: [60, 1440], place: 'Bulevar 1', go: 25, mode: 'kola' as const };
   const at = (list: ReturnType<typeof plan>) => list.map(p => [new Date(p.at).getHours() * 60 + new Date(p.at).getMinutes(), p.title]).sort((a, b) => +a[0] - +b[0]);
   assert.deepEqual(at(plan(s, null, [], [t], now)), [[660, 'Zubar'], [690, 'Vreme je da kreneš'], [720, 'Zubar']]);
   const b: Bill = { id: '1', title: 'Struja', amount: 4500, cur: 'RSD', due: '2026-12-30', day: 30, every: 'mesec' };
   assert.deepEqual(at(plan(s, null, [], [], now, [], [b])), [[600, 'Sutra je rok: Struja'], [600, 'Danas je rok: Struja']]);
+  const w = { fetched: 0, days: [{ key: '2026-12-29', min: 0, max: 5, code: 3, rain: 0, sunrise: 0, sunset: 0, hours: [{ t: now.getTime() + 5 * 3600e3, temp: 5, feels: 3, rain: 0, code: 3, gust: 90 }] }] };
+  assert.deepEqual(plan(s, w, [], [], now).map(p => [p.title, p.at - now.getTime()]), [['Olujni vetar', 3 * 3600e3]]); assert.equal(plan({ ...s, cards: { ...s.cards, upozorenje: false } }, w, [], [], now).length, 0);
 });

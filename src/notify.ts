@@ -3,6 +3,7 @@ import { dateOf, type Special } from './dates.ts';
 import type { Settings } from './store.ts';
 import { mapsUrl } from './put.ts';
 import { type Bill, money } from './racuni.ts';
+import { warnings } from './sadrzaj.ts';
 import type { Slot } from './theme';
 import { tr } from './i18n.ts';
 
@@ -46,6 +47,7 @@ export function plan(s: Settings, w: Weather | null, events: CalEvent[], tasks: 
   for (const b of bills) for (const [key, title] of [[dayKey(addDays(new Date(atTime(b.due, '10:00')), -1)), tr`Sutra je rok: ${b.title}`], [b.due, tr`Danas je rok: ${b.title}`]]) {
     const at = atTime(key, '10:00'); if (at > now.getTime() && at - now.getTime() < 40 * 864e5) out.push({ at, title, body: b.amount ? money(b.amount, b.cur) : tr('Proveri iznos.'), url: 'pregled://racuni' });
   }
+  if (s.cards.upozorenje) for (const v of warnings(w, now)) { const at = v.from - 2 * 3600e3; if (at > now.getTime()) out.push({ at, title: v.title, body: v.text, url: 'pregled://vreme' }); }
   for (const d of dates) {
     const key = dateOf(d, now), day = new Date(atTime(key, '09:00')), eve = atTime(dayKey(addDays(day, -1)), '18:00');
     if (day.getTime() - now.getTime() > 40 * 864e5) continue;

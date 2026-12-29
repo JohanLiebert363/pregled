@@ -45,7 +45,7 @@ for i, t in enumerate(['Vreme', 'Asistent', 'Obaveze', 'Vesti']): tap(f'^{t}$', 
 def prevuci():
     a, b = find('^Pregled$', last=True), find('^Vesti$', last=True)
     if a is None or b is None: return print('Traka prstom: NIJE NAĐENA')
-    (x, y), (x2, _) = mid(a), mid(b); shell(f'input swipe {x2} {y} {x} {y} 700'); time.sleep(2); shot('8t_prvo'); p = find('^Pregled$', last=True); shell(f'input swipe {x} {y} {x2} {y} 700'); time.sleep(3); shot('8t_drugo'); v = find('^Vesti$', last=True)
+    (x, y), (x2, _) = mid(a), mid(b); x2 += 50; shell(f'input swipe {x2} {y} {x} {y} 700'); time.sleep(2); shot('8t_prvo'); p = find('^Pregled$', last=True); shell(f'input swipe {x} {y} {x2} {y} 700'); time.sleep(3); shot('8t_drugo'); v = find('^Vesti$', last=True)
     def bira(n, ime): return any(q.get('selected') == 'true' for q in nodes() if ime in ((q.get('content-desc') or ''), (q.get('text') or '')))
     print('Traka prstom, do Vesti:', bira(v, 'Vesti'), flush=True); shell(f'input swipe {x2} {y} {x} {y} 700'); time.sleep(2); print('Traka prstom, nazad na Pregled:', bira(p, 'Pregled'), flush=True)
 try: prevuci()
@@ -118,6 +118,18 @@ def poruke():
     open('proba/podsetnici.txt', 'w').write(shell(f'dumpsys alarm | grep -A6 {PKG}'))
     shell(f"am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'zubar sutra u 9h' -n {PKG}/rs.mrrobot.telefon.PodeliActivity"); time.sleep(4); shot('p6_podeljeno'); print('Podeljen tekst:', find('(?i)zubar', tries=2) is not None); tap('^Gotovo$')
     shell(f'am start -a android.intent.action.VIEW -d pregled://navike {PKG}'); time.sleep(3); upisi('^Nova navika$|^Dodaj: čit', 'voda'); shot('p7_navike'); shell(f'am start -a android.intent.action.VIEW -d pregled://racuni {PKG}'); time.sleep(3); upisi('^Novi račun$|^Dodaj: struja', 'struja%s4500%sdin%s15.'); shot('p8_racuni'); print('Račun upisan:', find('4\\.500', tries=2) is not None)
+# Sadržaj pregleda: vreme uz ekran, baterije i parking, sa dozvolama datim preko adb-a.
+def sadrzaj():
+    shell(f'appops set {PKG} GET_USAGE_STATS allow'); [shell(f'pm grant {PKG} android.permission.{p}') for p in ('BLUETOOTH_CONNECT', 'READ_MEDIA_IMAGES', 'ACCESS_FINE_LOCATION')]; sh('emu', 'geo', 'fix', '20.4651', '44.8040')
+    tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); nadji('^Sadržaj pregleda$'); time.sleep(2); shot('s1_sadrzaj')
+    for ime in ('Vreme uz ekran', 'Ovde sam parkirao', 'Baterije slušalica i sata', 'Sećanja iz galerije'): print('Sadržaj,', ime + ':', nadji(f'^{ime}$')); time.sleep(1); shot('s2_' + ime.split()[0].lower())
+    time.sleep(6); tap('^Gotovo$'); time.sleep(4); shot('s3_pregled'); print('Parking na pregledu:', find('^Auto je parkiran$', tries=2) is not None)
+    for _ in range(9):
+        if find('^Baterije$', tries=1) is not None: break
+        shell('input swipe 540 1700 540 800 400')
+    time.sleep(1); shot('s4_dole'); print('Vreme uz ekran:', find('^Vreme uz ekran$', tries=1) is not None, '| baterije:', find('^Ovaj telefon$', tries=1) is not None, [n.get('text') for n in nodes() if re.search(r'(min|%)$', n.get('text') or '')][:8], flush=True)
+try: sadrzaj()
+except Exception as e: print('Sadržaj, greška:', e)
 try: poruke()
 except Exception as e: print('Poruke, greška:', e)
 
@@ -267,7 +279,7 @@ def asistent():
     print('Asistent widget, sjaj se pomera:', max(ImageStat.Stat(ImageChops.difference(p, q)).mean) > 2, a); snimi('widget_sjaj', 6)
     x, y = (a[0] + a[2]) // 2, (a[1] + a[3]) // 2; shell(f'input swipe {x} {y} {x} {y} 1300'); time.sleep(1); shell(f'input swipe {x} {a[3]} {x} {a[3] - 240} 1200'); time.sleep(2); shell('input keyevent BACK'); time.sleep(2); shot('e3_nizak')
     # Pitanje iz widgeta: na vrhu mora da bude prozorčić, a ne aplikacija. Jezik je u ovom trenutku engleski.
-    shell(f'am force-stop {PKG}'); time.sleep(3); vrh = lambda: (re.findall(r'topResumedActivity=.*?/(\S+)', shell('dumpsys activity activities')) or ['?'])[0]
+    shell(f'am kill {PKG}'); time.sleep(3); vrh = lambda: (re.findall(r'topResumedActivity=.*?/(\S+)', shell('dumpsys activity activities')) or ['?'])[0]
     a = okvir('Asistent') or a; shell(f'input tap {(a[0] + a[2]) // 2} {a[3] - 60}'); time.sleep(9); shot('e4a_prozor'); print('Prozor sa widgeta:', vrh())
     tap('^Ask anything$|^Command$|^Or type', tries=3); shell('input text what%sdo%si%shave%stoday'); time.sleep(1); shot('e4b_upis'); tap('^Send$'); time.sleep(3); shot('e4c_odgovor')
     print('Prozor sa widgeta, odgovor bez aplikacije:', 'PanelActivity' in vrh(), len([n for n in nodes() if re.search('what do i have today', n.get('text') or '')]) > 0, [n.get('text') for n in nodes() if n.get('text')][-8:])

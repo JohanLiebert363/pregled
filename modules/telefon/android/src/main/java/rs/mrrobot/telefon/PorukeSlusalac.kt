@@ -50,6 +50,7 @@ class PorukeSlusalac : NotificationListenerService() {
     if (n.category == Notification.CATEGORY_MISSED_CALL || (sbn.packageName in PHONE && n.category != Notification.CATEGORY_CALL)) {
       val title = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
       val text = n.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+      Red.heard(this, title, sbn.postTime); Red.heard(this, text, sbn.postTime)
       return Red.add(this, label(sbn.packageName, n), title, text, sbn.postTime, "poziv")
     }
     val style = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(n)
@@ -65,6 +66,7 @@ class PorukeSlusalac : NotificationListenerService() {
         val person = m.person ?: return@count false // bez imena je ono što je poslao korisnik
         val from = person.name?.toString().orEmpty()
         if (me != null && from == me) return@count false
+        if (group.isNullOrBlank()) Red.heard(this, from.ifEmpty { title }, m.timestamp)
         Red.add(this, app, listOf(from.ifEmpty { title }, group).filter { !it.isNullOrBlank() }.distinct().joinToString(", "), m.text?.toString().orEmpty(), m.timestamp, "poruka")
       } > 0
     }
@@ -126,6 +128,19 @@ internal object Red {
     p.edit().putString("red", list.toString()).putString("seen", (seen + id).takeLast(200).joinToString(",")).commit()
     return true
   }
+  /** Ljudi sa kojima korisnik želi da ostane u kontaktu. Pamti se samo kad im je stigla poslednja poruka, i ni za koga drugog. */
+  @Synchronized
+  fun people(c: Context, names: List<String>): String {
+    val old = JSONObject(prefs(c).getString("ljudi", "{}").orEmpty().ifEmpty { "{}" }); val now = JSONObject()
+    names.take(50).map { it.trim().lowercase() }.filter { it.isNotEmpty() }.forEach { now.put(it, old.optLong(it, 0L)) }
+    prefs(c).edit().putString("ljudi", now.toString()).apply(); return now.toString()
+  }
+  @Synchronized
+  fun heard(c: Context, name: String, at: Long) {
+    val key = name.trim().lowercase(); if (key.isEmpty()) return
+    val all = JSONObject(prefs(c).getString("ljudi", "{}").orEmpty().ifEmpty { "{}" })
+    if (all.has(key) && at > all.getLong(key)) prefs(c).edit().putString("ljudi", all.put(key, at).toString()).apply()
+  }
   /** Vraća ono što čeka i briše ga. */
   @Synchronized
   fun take(c: Context): String { val p = prefs(c); val all = p.getString("red", "[]") ?: "[]"; if (all != "[]") p.edit().remove("red").commit(); return all }
@@ -141,6 +156,7 @@ class PorukeModule : Module() {
     Function("allowed") { NotificationManagerCompat.getEnabledListenerPackages(c).contains(c.packageName) }
     Function("turn") { on: Boolean -> Red.turn(c, on) }
     Function("take") { Red.take(c) }
+    Function("people") { names: List<String> -> Red.people(c, names) }
     Function("settings") {
       val me = ComponentName(c, PorukeSlusalac::class.java).flattenToString()
       (Build.VERSION.SDK_INT >= 30 && open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, me))) || open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))

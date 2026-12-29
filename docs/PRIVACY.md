@@ -62,7 +62,15 @@ If you later ask the AI about your day, it receives those to-dos too, like all o
 
 ### Photos
 
-When you pick or take a photo to turn it into to-dos or bills, it is made smaller and goes through our server to the Google Gemini API. Our server does not store it. Pregled sees only the photo you pick or share with it, not your whole gallery.
+When you pick or take a photo to turn it into to-dos or bills, it is made smaller and goes through our server to the Google Gemini API. Our server does not store it. Only the photo you pick or share is read this way.
+
+### Device, people and places
+
+Screen time, Bluetooth device batteries, photos from this day, parking, people, addresses and YouTube channels work only if you turn them on or enter them. All of it is read and kept on the phone. It does not go to our server or to an AI.
+
+Screen time and batteries are read while the app is open and are not stored. Your precise location is read only when you tap “I parked here”; the forecast uses the approximate one. For people you add, only the last time they wrote or called you is remembered.
+
+The name of a destination from your calendar or to-dos goes to Open-Meteo, to return the forecast for the trip. The buttons for maps, Spotify, YouTube and Gemini open those apps with a place or a search. Your phone gets the list of new videos directly from YouTube.
 
 ### AI
 
@@ -100,7 +108,7 @@ Some of these companies also process data outside the European Union, under thei
 
 ### Permissions on your phone
 
-Approximate location, calendar, microphone, camera, notifications, reading notifications, steps and sleep. Each one is optional and you can turn it off in the phone’s settings.
+Approximate and precise location, calendar, microphone, camera, photos, Bluetooth devices, usage access, notifications, reading notifications, steps and sleep. Each one is optional and you can turn it off in the phone’s settings.
 
 ### Why and for how long
 
@@ -178,7 +186,15 @@ Ako posle pitaš AI o svom danu, on dobija i te obaveze, kao i sve druge. Kad is
 
 ### Slike
 
-Kad izabereš ili napraviš sliku da od nje nastanu obaveze ili računi, ona se smanji i preko našeg servera ide do Google Gemini API-ja. Naš server je ne čuva. Pregled vidi samo sliku koju izabereš ili mu podeliš, a ne celu galeriju.
+Kad izabereš ili napraviš sliku da od nje nastanu obaveze ili računi, ona se smanji i preko našeg servera ide do Google Gemini API-ja. Naš server je ne čuva. Kao obaveze čita samo sliku koju izabereš ili mu podeliš.
+
+### Uređaj, ljudi i mesta
+
+Vreme uz ekran, baterije Bluetooth uređaja, fotografije na današnji dan, parking, ljudi, adrese i YouTube kanali rade samo ako ih uključiš ili upišeš. Sve se čita i ostaje na telefonu. Ne ide na naš server ni AI-ju.
+
+Vreme uz ekran i baterije se čitaju dok je aplikacija otvorena i ne čuvaju se. Tačna lokacija se čita samo kad dodirneš „Ovde sam parkirao”, a za prognozu se koristi približna. Za ljude koje dodaš pamti se samo kad su ti poslednji put pisali ili zvali.
+
+Ime odredišta iz kalendara ili obaveze ide servisu Open-Meteo, da vrati prognozu za put. Dugmad za mape, Spotify, YouTube i Gemini otvaraju te aplikacije sa mestom ili pretragom. Spisak novih snimaka tvoj telefon uzima pravo sa YouTube-a.
 
 ### AI
 
@@ -216,7 +232,7 @@ Neke od ovih kompanija obrađuju podatke i van Evropske unije, prema svojim uslo
 
 ### Dozvole na telefonu
 
-Približna lokacija, kalendar, mikrofon, kamera, obaveštenja, čitanje obaveštenja, koraci i san. Svaka je po izboru i možeš da je isključiš u podešavanjima telefona.
+Približna i tačna lokacija, kalendar, mikrofon, kamera, fotografije, Bluetooth uređaji, pristup korišćenju, obaveštenja, čitanje obaveštenja, koraci i san. Svaka je po izboru i možeš da je isključiš u podešavanjima telefona.
 
 ### Zašto i koliko dugo
 

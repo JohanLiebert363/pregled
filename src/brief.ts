@@ -6,7 +6,7 @@ import { everyLabel, firstDay } from './repeat.ts';
 import type { Mode } from './put.ts';
 import type { Slot } from './theme';
 
-export type Hour = { t: number; temp: number; feels: number; rain: number; code: number; wind?: number; hum?: number; aqi?: number };
+export type Hour = { t: number; temp: number; feels: number; rain: number; code: number; wind?: number; /** Udari vetra, km/h. */ gust?: number; /** Padavine u milimetrima i sneg u centimetrima. */ mm?: number; snow?: number; hum?: number; aqi?: number };
 export type Day = { key: string; min: number; max: number; code: number; rain: number; sunrise: number; sunset: number; hours: Hour[]; uv?: number; pollen?: { name: string; n: number } };
 export type Weather = { fetched: number; days: Day[]; /** Razlika od UTC u sekundama. */ offset?: number };
 export type Task = { id: string; title: string; date: string; time?: string; done: boolean; /** Dani u nedelji (0 je nedelja) kad se ponavlja. */ every?: number[]; /** Dani kad je ponavljana završena. */ doneOn?: string[]; /** Mesto, za podsetnik kad da se krene. */ place?: string; /** Odakle je stigla, na primer „Ana, WhatsApp”. */ note?: string; /** Podsetnici, u minutima ranije. Uz njih uvek ide i onaj u zakazano vreme. */ remind?: number[]; /** Minuti puta do mesta i kako se ide. */ go?: number; mode?: Mode };
@@ -167,7 +167,9 @@ export const airWord = (aqi: number) => tr(['dobar', 'prihvatljiv', 'umeren', 'l
 export const uvWord = (uv: number) => tr(uv < 3 ? 'slabo' : uv < 6 ? 'umereno' : uv < 8 ? 'jako' : uv < 11 ? 'veoma jako' : 'ekstremno');
 
 /** Kartice pregleda. Kartica postoji samo kada ima šta da kaže, a redosled zavisi od doba dana. */
-export type CardId = 'ai' | 'alarm' | 'sledece' | 'vreme' | 'rezime' | 'obaveze' | 'nedelja' | 'datum' | 'vesti' | 'zdravlje' | 'navike' | 'racuni';
+export type CardId = 'ai' | 'alarm' | 'sledece' | 'vreme' | 'rezime' | 'obaveze' | 'nedelja' | 'datum' | 'vesti' | 'zdravlje' | 'navike' | 'racuni' | ExtraId;
+/** Delovi po uzoru na Now Brief, u src/Dodaci.tsx. */
+export type ExtraId = 'upozorenje' | 'put' | 'saobracaj' | 'parking' | 'ljudi' | 'ekran' | 'baterije' | 'secanja' | 'muzika' | 'video' | 'ideja' | 'kuca';
 export type Card =
   | { id: 'sledece'; row: Row; title: string; text: string }
   | { id: 'ai' }

@@ -3,6 +3,7 @@ import { requireOptionalNativeModule } from 'expo';
 import type { BarEntry } from './bar';
 import type { PhoneAI, PhoneStatus } from './etcode/core/providers/phone';
 import { ImapError, type Line } from './imap';
+import type { Battery, Usage } from './sadrzaj';
 import type { Raw } from './zdravlje';
 
 type Sub = { remove: () => void };
@@ -65,7 +66,7 @@ export async function mailLine(host: string): Promise<Line> {
   return { read: () => veza.read(id).catch(down), write: d => veza.write(id, d).catch(down), close: () => veza.close(id) };
 }
 
-type NativeNotes = { allowed(): boolean; turn(on: boolean): void; take(): string; settings(): boolean; info(): boolean; shared(key: string): { text?: string; uri?: string } | null };
+type NativeNotes = { allowed(): boolean; turn(on: boolean): void; take(): string; settings(): boolean; info(): boolean; shared(key: string): { text?: string; uri?: string } | null; people(names: string[]): string };
 const poruke = requireOptionalNativeModule<NativeNotes>('Poruke');
 export const notesSupported = !!poruke;
 export const notesAllowed = () => { try { return poruke?.allowed() ?? false; } catch { return false; } };
@@ -75,3 +76,16 @@ export const notesSettings = () => { try { return poruke?.settings() ?? false; }
 export const notesInfo = () => { try { return poruke?.info() ?? false; } catch { return false; } };
 /** Tekst ili slika iz menija Podeli. Ključ važi jednom. */
 export const takeShared = (key: string) => { try { return poruke?.shared(key) ?? null; } catch { return null; } };
+/** Kad je ko od izabranih ljudi poslednji put pisao ili zvao, po imenu malim slovima. */
+export const notesPeople = (names: string[]): Record<string, number> => { try { return JSON.parse(poruke?.people(names) ?? '{}'); } catch { return {}; } };
+
+type NativeDevice = { usageAllowed(): boolean; usageSettings(): boolean; launch(app: string): boolean; usage(): Promise<Usage | null>; batteries(): Promise<Battery[]>; memories(): Promise<Memory[]> };
+export type Memory = { uri: string; year: number };
+const uredjaj = requireOptionalNativeModule<NativeDevice>('Uredjaj');
+export const deviceSupported = !!uredjaj;
+export const usageAllowed = () => { try { return uredjaj?.usageAllowed() ?? false; } catch { return false; } };
+export const usageSettings = () => { try { return uredjaj?.usageSettings() ?? false; } catch { return false; } };
+export const screenUse = async () => (await uredjaj?.usage()) ?? null;
+export const batteries = async () => (await uredjaj?.batteries()) ?? [];
+export const memories = async () => (await uredjaj?.memories()) ?? [];
+export const launch = (app: 'kuca' | 'gemini') => { try { return uredjaj?.launch(app) ?? false; } catch { return false; } };

@@ -55,5 +55,5 @@ export const openMap = (url: string) => { if (url.startsWith('https://www.google
 
 const x = sheet(() => ({
   line: { flexDirection: 'row', alignItems: 'center', gap: 14 }, dot: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
-  buttons: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 }, no: { height: 46, paddingHorizontal: 16, justifyContent: 'center' },
+  buttons: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 12 }, no: { height: 46, paddingHorizontal: 16, justifyContent: 'center' },
 }));

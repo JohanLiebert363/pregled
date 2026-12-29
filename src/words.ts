@@ -296,7 +296,6 @@ Kalendar|Calendar|Kalender|Naptár
 Povezan|Connected|Verbunden|Csatlakoztatva
 Poveži|Connect|Verbinden|Csatlakoztatás
 Kalendar radi u instaliranoj aplikaciji, ne u Expo Go.|The calendar works in the installed app, not in Expo Go.|Der Kalender funktioniert in der installierten App, nicht in Expo Go.|A naptár a telepített alkalmazásban működik, az Expo Go-ban nem.
-Šta pregled prikazuje|What the brief shows|Was der Überblick zeigt|Mit mutat az áttekintés
 Kartica se pojavi samo kada ima šta da kaže.|A card appears only when it has something to say.|Eine Karte erscheint nur, wenn sie etwas zu sagen hat.|Egy kártya csak akkor jelenik meg, ha van mondanivalója.
 Alarm pre prve obaveze|Alarm before the first plan|Wecker vor dem ersten Termin|Ébresztő az első program előtt
 Kraće|Shorter|Kürzer|Rövidebb
@@ -334,7 +333,7 @@ Nova obaveza|New to-do|Neue Aufgabe|Új teendő
 Dodaj: sutra u 18h trening|Add: training tomorrow 18:00|Neu: morgen um 18 Uhr Training|Új: holnap 18:00 edzés
 Glasovna komanda|Voice command|Sprachbefehl|Hangparancs
 Dodaj|Add|Hinzufügen|Hozzáadás
-Ceo dan|All day|Ganztags|Egész nap
+Ceo dan|All day|Ganzer Tag|Egész nap
 Otvara izmenu|Opens editing|Öffnet die Bearbeitung|Megnyitja a szerkesztést
 Obriši: {0}|Delete: {0}|Löschen: {0}|Törlés: {0}
 Dozvoli mikrofon za Pregled u podešavanjima telefona.|Allow the microphone for Pregled in the phone settings.|Erlaube Pregled das Mikrofon in den Telefoneinstellungen.|Engedélyezd a mikrofont a Pregled számára a telefon beállításaiban.
@@ -900,6 +899,157 @@ Mesečno|Per month|Pro Monat|Havonta
 Dodaj račun ili pretplatu sa iznosom i danom u mesecu, pa stiže podsetnik pred rok.|Add a bill or subscription with its amount and day of the month, and a reminder comes before it is due.|Füge eine Rechnung oder ein Abo mit Betrag und Tag hinzu, dann kommt vor Fälligkeit eine Erinnerung.|Adj hozzá számlát vagy előfizetést összeggel és nappal, és esedékesség előtt emlékeztetünk.
 Zaustavi čitanje|Stop reading|Vorlesen stoppen|Felolvasás leállítása
 Pročitaj mi pregled|Read me the overview|Überblick vorlesen|Áttekintés felolvasása
+Link nije otvoren.|The link did not open.|Der Link wurde nicht geöffnet.|A link nem nyílt meg.
+Za parking treba tačna lokacija. Izaberi „Tačna“ kad telefon pita.|Parking needs your precise location. Choose “Precise” when the phone asks.|Fürs Parken braucht es den genauen Standort. Wähle „Genau“, wenn das Handy fragt.|A parkoláshoz pontos hely kell. Válaszd a „Pontos” lehetőséget, amikor a telefon kérdez.
+Lokacija nije dozvoljena.|Location is not allowed.|Der Standort ist nicht erlaubt.|A hely nincs engedélyezve.
+Zapamćeno gde je auto.|Saved where your car is.|Gemerkt, wo dein Auto steht.|Megjegyeztem, hol az autó.
+Lokacija nije pronađena. Izađi na otvoreno i probaj ponovo.|Location not found. Step outside and try again.|Standort nicht gefunden. Geh ins Freie und versuch es noch einmal.|Nem találom a helyet. Menj ki a szabadba, és próbáld újra.
+Poveži i ostalo|Connect the rest|Den Rest verbinden|Kösd össze a többit is
+Poruke, vreme uz ekran, baterije slušalica i sećanja. Biraš šta želiš.|Messages, screen time, earbud batteries and memories. You choose what you want.|Nachrichten, Bildschirmzeit, Akkus der Kopfhörer und Erinnerungen. Du wählst, was du willst.|Üzenetek, képernyőidő, fülhallgató-akku és emlékek. Te döntöd el, mi kell.
+Izaberi|Choose|Auswählen|Kiválasztom
+Auto je parkiran|Your car is parked|Dein Auto ist geparkt|Az autó leparkolva
+Vodi me do auta|Take me to the car|Zum Auto führen|Vezess az autóhoz
+Parking je sklonjen.|Parking spot removed.|Parkplatz entfernt.|Parkolóhely eltávolítva.
+Otvori mapu|Open map|Karte öffnen|Térkép megnyitása
+Put do kuće|Way home|Weg nach Hause|Út hazafelé
+Put do posla|Way to work|Weg zur Arbeit|Út a munkába
+Vidi gužvu|See traffic|Verkehr ansehen|Forgalom megnézése
+Čuli smo se|We talked|Wir haben gesprochen|Beszéltünk
+Zapamćeno.|Saved.|Gemerkt.|Megjegyezve.
+Vreme uz ekran|Screen time|Bildschirmzeit|Képernyőidő
+Baterije|Batteries|Akkus|Akkumulátorok
+Ovaj telefon|This phone|Dieses Handy|Ez a telefon
+telefon|phone|Handy|telefon
+Na današnji dan|On this day|An diesem Tag|Ezen a napon
+Pametan dom|Smart home|Smart Home|Okosotthon
+Otvori SmartThings da upravljaš uređajima.|Open SmartThings to control your devices.|Öffne SmartThings, um deine Geräte zu steuern.|Nyisd meg a SmartThingst az eszközök vezérléséhez.
+Muzika za sada|Music for now|Musik für jetzt|Zene mostanra
+Kanali|Channels|Kanäle|Csatornák
+Novi snimci se učitavaju kad ima interneta.|New videos load when you are online.|Neue Videos laden, sobald du online bist.|Az új videók internetkapcsolattal töltődnek be.
+Napravi u Gemini-ju|Make it in Gemini|In Gemini erstellen|Készítsd el Geminiben
+Opis je kopiran. Nalepi ga u Gemini.|Description copied. Paste it into Gemini.|Beschreibung kopiert. Füge sie in Gemini ein.|A leírás másolva. Illeszd be a Geminibe.
+Danas u {0}|Today at {0}|Heute um {0}|Ma {0}
+Ponesi: {0}.|Pack: {0}.|Einpacken: {0}.|Vidd magaddal: {0}.
+Uskoro napuni: {0}.|Charge soon: {0}.|Bald aufladen: {0}.|Hamarosan töltsd fel: {0}.
+Fotografija iz {0}.|Photo from {0}|Foto von {0}|Fénykép, {0}
+sada|now|jetzt|most
+Grmljavina|Thunderstorm|Gewitter|Zivatar
+Skloni se sa otvorenog i isključi osetljive uređaje.|Stay indoors and unplug sensitive devices.|Bleib drinnen und zieh empfindliche Geräte aus der Steckdose.|Menj fedél alá, és húzd ki az érzékeny készülékeket.
+Olujni vetar|Storm wind|Sturm|Viharos szél
+Obilan sneg|Heavy snow|Starker Schneefall|Erős havazás
+Obilna kiša|Heavy rain|Starkregen|Heves eső
+Ledena kiša|Freezing rain|Eisregen|Ónos eső
+Putevi i trotoari mogu da budu klizavi.|Roads and pavements may be icy.|Straßen und Gehwege können glatt sein.|Az utak és járdák csúszósak lehetnek.
+Velika vrućina|Extreme heat|Große Hitze|Nagy hőség
+Jak mraz|Severe frost|Strenger Frost|Erős fagy
+kišobran|an umbrella|Regenschirm|esernyő
+zimsku jaknu, kapu i rukavice|a winter coat, hat and gloves|Winterjacke, Mütze und Handschuhe|télikabát, sapka és kesztyű
+toplu jaknu|a warm jacket|warme Jacke|meleg dzseki
+nešto s dugim rukavima|something with long sleeves|etwas Langärmliges|hosszú ujjú felső
+obuću za sneg|snow shoes|Schuhe für Schnee|hóba való cipő
+naočare i kremu za sunce|sunglasses and sunscreen|Sonnenbrille und Sonnencreme|napszemüveg és naptej
+dokumenta|your documents|Ausweise|iratok
+punjač|a charger|Ladegerät|töltő
+Čuli ste se danas|You talked today|Ihr habt heute gesprochen|Ma beszéltetek
+Čuli ste se juče|You talked yesterday|Ihr habt gestern gesprochen|Tegnap beszéltetek
+Za buđenje|Wake up|Zum Aufwachen|Ébredéshez
+Uz kafu|With coffee|Zum Kaffee|Kávé mellé
+Za fokus|Focus|Zum Konzentrieren|Koncentráláshoz
+Za trening|Workout|Zum Training|Edzéshez
+Za opuštanje|Relax|Zum Entspannen|Lazításhoz
+Pred spavanje|Before sleep|Vor dem Schlafen|Elalváshoz
+Za kišni dan|Rainy day|Für Regentage|Esős napra
+Za sneg|Snowy day|Für Schneetage|Havas napra
+Za leto|Summer|Für den Sommer|Nyárra
+Novo|New|Neu|Új
+Kanal|Channel|Kanal|Csatorna
+Tvoj grad kao minijatura|Your city in miniature|Deine Stadt als Miniatur|A városod miniatűrben
+Poster za danas|Poster of the day|Poster des Tages|A nap posztere
+Ti kao figurica|You as a figurine|Du als Figur|Te mint figura
+Od fotografije koju ću dodati napravi realističnu figuricu u kutiji, na radnom stolu, kao u prodavnici igračaka.|Turn the photo I add into a realistic boxed figurine on a desk, like in a toy shop.|Mach aus dem Foto, das ich hinzufüge, eine realistische Figur in einer Schachtel auf einem Schreibtisch, wie im Spielzeugladen.|A hozzáadott fényképből készíts valósághű, dobozos figurát egy íróasztalon, mint a játékboltban.
+Stara fotografija kao nova|An old photo like new|Altes Foto wie neu|Régi fénykép újjá varázsolva
+Popravi staru fotografiju koju ću dodati: ukloni ogrebotine, izoštri lica i vrati prirodne boje.|Restore the old photo I add: remove scratches, sharpen the faces and bring back natural colors.|Restauriere das alte Foto, das ich hinzufüge: Kratzer entfernen, Gesichter schärfen, natürliche Farben zurückbringen.|Állítsd helyre a hozzáadott régi fényképet: tüntesd el a karcokat, élesítsd az arcokat, és hozd vissza a természetes színeket.
+Pozadina za telefon|Phone wallpaper|Hintergrund fürs Handy|Háttérkép a telefonra
+Soba iz mašte|Dream room|Traumzimmer|Álomszoba
+Preuredi sobu sa fotografije koju ću dodati u toplom skandinavskom stilu, a raspored prozora i vrata ostavi isti.|Redesign the room in the photo I add in a warm Scandinavian style, and keep the windows and doors where they are.|Gestalte das Zimmer auf dem Foto, das ich hinzufüge, im warmen skandinavischen Stil um. Fenster und Türen bleiben, wo sie sind.|Rendezd át a hozzáadott fényképen látható szobát meleg skandináv stílusban, az ablakok és ajtók maradjanak a helyükön.
+Čestitka|Greeting card|Grußkarte|Üdvözlőlap
+Napravi čestitku sa cvećem i praznim mestom na sredini za tekst koji ću upisati.|Make a greeting card with flowers and an empty space in the middle for the text I will write.|Erstelle eine Grußkarte mit Blumen und einer freien Fläche in der Mitte für meinen Text.|Készíts üdvözlőlapot virágokkal, középen üres hellyel a szövegemnek.
+Otprilike kao juče u ovo doba.|About the same as yesterday at this time.|Etwa wie gestern um diese Zeit.|Nagyjából annyi, mint tegnap ilyenkor.
+danas od {0}|today from {0}|heute ab {0}|ma {0} órától
+sutra od {0}|tomorrow from {0}|morgen ab {0}|holnap {0} órától
+Udari do {0} km/h. Skloni stvari sa terase.|Gusts up to {0} km/h. Bring things in from the balcony.|Böen bis {0} km/h. Räum Sachen vom Balkon.|A széllökések elérik a {0} km/h-t. Vidd be a holmikat a teraszról.
+Oko {0} cm. Kreni ranije i pazi na putu.|About {0} cm. Leave early and take care on the road.|Etwa {0} cm. Fahr früher los und pass auf der Straße auf.|Körülbelül {0} cm. Indulj korábban, és vigyázz az úton.
+Oko {0} litara po kvadratu. Moguće su bujice.|About {0} mm. Flash floods are possible.|Etwa {0} Liter pro Quadratmeter. Sturzfluten sind möglich.|Körülbelül {0} mm. Villámárvíz lehetséges.
+Subjektivno do {0}°. Pij vodu i izbegavaj sunce.|Feels like up to {0}°. Drink water and avoid the sun.|Gefühlt bis {0}°. Trink Wasser und meide die Sonne.|Hőérzet akár {0}°. Igyál vizet, és kerüld a napot.
+Subjektivno do {0}°. Obuci se u slojevima.|Feels like down to {0}°. Dress in layers.|Gefühlt bis {0}°. Zieh dich in Schichten an.|Hőérzet akár {0}°. Öltözz rétegesen.
+Niste se čuli {0} dana|You haven’t talked for {0} days|Ihr habt seit {0} Tagen nicht gesprochen|{0} napja nem beszéltetek
+Napravi izometrijsku 3D minijaturu grada {0}, sa poznatim zgradama. Vreme na slici: {1}. Meko svetlo, čista pozadina.|Make an isometric 3D miniature of {0} with its famous buildings. Weather in the picture: {1}. Soft light, clean background.|Erstelle eine isometrische 3D-Miniatur von {0} mit bekannten Gebäuden. Wetter im Bild: {1}. Weiches Licht, klarer Hintergrund.|Készíts izometrikus 3D miniatűrt {0} városáról, híres épületeivel. Időjárás a képen: {1}. Lágy fény, tiszta háttér.
+Napravi ilustrovani poster za današnji dan u gradu {0}. Vreme na slici: {1}. Jake boje i jednostavni oblici.|Make an illustrated poster of today in {0}. Weather in the picture: {1}. Bold colors and simple shapes.|Erstelle ein illustriertes Poster für den heutigen Tag in {0}. Wetter im Bild: {1}. Kräftige Farben und einfache Formen.|Készíts illusztrált posztert a mai napról, helyszín: {0}. Időjárás a képen: {1}. Élénk színek és egyszerű formák.
+Napravi mirnu pozadinu za telefon, uspravnu, inspirisanu gradom {0}. Vreme na slici: {1}. Bez teksta.|Make a calm vertical phone wallpaper inspired by {0}. Weather in the picture: {1}. No text.|Erstelle einen ruhigen Handy-Hintergrund im Hochformat, inspiriert von {0}. Wetter im Bild: {1}. Ohne Text.|Készíts nyugodt, álló telefonháttérképet, ihlető város: {0}. Időjárás a képen: {1}. Szöveg nélkül.
+{0} više nego juče u ovo doba.|{0} more than yesterday at this time.|{0} mehr als gestern um diese Zeit.|{0}, ennyivel több, mint tegnap ilyenkor.
+{0} manje nego juče u ovo doba.|{0} less than yesterday at this time.|{0} weniger als gestern um diese Zeit.|{0}, ennyivel kevesebb, mint tegnap ilyenkor.
+Za ovo treba Android 13 ili noviji.|This needs Android 13 or newer.|Dafür ist Android 13 oder neuer nötig.|Ehhez Android 13 vagy újabb kell.
+Dozvola nije data. Možeš da je uključiš u podešavanjima telefona, pod Aplikacije, Pregled, Dozvole.|Permission was not given. You can turn it on in the phone’s settings, under Apps, Pregled, Permissions.|Die Berechtigung wurde nicht erteilt. Du kannst sie in den Handyeinstellungen unter Apps, Pregled, Berechtigungen einschalten.|Nincs engedély. A telefon beállításaiban, az Alkalmazások, Pregled, Engedélyek alatt bekapcsolhatod.
+U podešavanjima koja su se otvorila uključi „Pregled“, pa se vrati ovde.|In the settings that opened, turn on “Pregled”, then come back here.|Schalte in den geöffneten Einstellungen „Pregled“ ein und komm dann zurück.|A megnyílt beállításokban kapcsold be a „Pregled” appot, majd gyere vissza ide.
+Ovde sam parkirao|I parked here|Hier geparkt|Itt parkoltam
+Sadržaj pregleda|What Pregled shows|Was Pregled zeigt|Mit mutat a Pregled
+Poruke, mejlovi, propušteni pozivi i pošiljke|Messages, emails, missed calls and parcels|Nachrichten, Mails, verpasste Anrufe und Pakete|Üzenetek, e-mailek, nem fogadott hívások és csomagok
+Analiza vožnje i živa gužva u saobraćaju nisu dostupne drugim aplikacijama, pa za gužvu otvaramo Google mape.|Driving analysis and live traffic are not available to other apps, so we open Google Maps for traffic.|Fahranalyse und Live-Verkehr sind für andere Apps nicht verfügbar, deshalb öffnen wir für den Verkehr Google Maps.|A vezetéselemzés és az élő forgalom más appok számára nem elérhető, ezért a forgalomhoz a Google Térképet nyitjuk meg.
+Adresa kuće|Home address|Adresse zu Hause|Otthoni cím
+Adresa posla ili škole|Work or school address|Adresse der Arbeit oder Schule|Munkahely vagy iskola címe
+Ujutru radnim danom vidiš put do posla, a uveče do kuće. Adrese ostaju na telefonu.|On weekday mornings you see the way to work, and in the evening the way home. Addresses stay on your phone.|Werktags morgens siehst du den Weg zur Arbeit, abends den Weg nach Hause. Die Adressen bleiben auf dem Handy.|Hétköznap reggel a munkába vezető utat látod, este a hazautat. A címek a telefonon maradnak.
+Ta osoba je već na spisku.|That person is already on the list.|Diese Person ist schon auf der Liste.|Ez a személy már a listán van.
+Ime, kako piše u imeniku|Name, as in your contacts|Name, wie in deinen Kontakten|Név, ahogy a névjegyek között szerepel
+Kad ti ta osoba piše ili zove, brojanje kreće ispočetka samo.|When that person writes or calls you, the count starts over by itself.|Wenn dir diese Person schreibt oder anruft, beginnt die Zählung von selbst neu.|Ha az illető ír vagy hív, a számlálás magától újraindul.
+Ako uključiš dogovore iz poruka, brojanje kreće ispočetka čim ti ta osoba piše ili pozove.|If you turn on plans from messages, the count starts over as soon as that person writes or calls.|Wenn du Pläne aus Nachrichten einschaltest, beginnt die Zählung neu, sobald dir diese Person schreibt oder anruft.|Ha bekapcsolod a programokat az üzenetekből, a számlálás újraindul, amint az illető ír vagy hív.
+To nije YouTube kanal.|That is not a YouTube channel.|Das ist kein YouTube-Kanal.|Ez nem YouTube-csatorna.
+Kanal nije pronađen, pa dodir otvara pretragu na YouTube-u.|Channel not found, so a tap opens a YouTube search.|Kanal nicht gefunden, deshalb öffnet ein Tippen die YouTube-Suche.|A csatorna nem található, ezért a koppintás YouTube-keresést nyit.
+Link ili @ime kanala|Channel link or @name|Kanal-Link oder @Name|Csatorna linkje vagy @neve
+Šta se prikazuje: vreme, putovanja, ljudi, muzika i još|What is shown: weather, trips, people, music and more|Was gezeigt wird: Wetter, Reisen, Menschen, Musik und mehr|Mi látszik: időjárás, utazás, emberek, zene és más
+Događaji i zadaci|Events and tasks|Termine und Aufgaben|Események és teendők
+Šta je sledeće i za koliko|What is next and how soon|Was als Nächstes kommt und wann|Mi következik, és mikor
+Obaveze i kalendar|To-dos and calendar|Aufgaben und Kalender|Teendők és naptár
+Šta te čeka ove nedelje|What is coming this week|Was diese Woche ansteht|Mi vár rád a héten
+Rođendani i odbrojavanja|Birthdays and countdowns|Geburtstage und Countdowns|Születésnapok és visszaszámlálások
+Šta uskoro treba da platiš|What you need to pay soon|Was du bald bezahlen musst|Mit kell hamarosan befizetned
+Rutina|Routine|Routine|Rutin
+Koliko dana zaredom ih držiš|How many days in a row you keep them|Wie viele Tage in Folge du dranbleibst|Hány napja tartod őket egymás után
+Prema prvoj obavezi sutra|Based on tomorrow’s first to-do|Nach deinem ersten Termin morgen|A holnapi első programod alapján
+Šta je završeno, a šta ostaje|What is done and what is left|Was erledigt ist und was bleibt|Mi készült el, és mi maradt
+Tvoj dan u par rečenica|Your day in a few sentences|Dein Tag in ein paar Sätzen|A napod néhány mondatban
+Zdravlje i dobrobit|Health and wellbeing|Gesundheit und Wohlbefinden|Egészség és jóllét
+Iz Samsung Health-a, preko Health Connect-a|From Samsung Health, through Health Connect|Aus Samsung Health, über Health Connect|A Samsung Healthből, a Health Connecten át
+Koliko danas koristiš telefon i koje aplikacije|How much you use your phone today, and which apps|Wie viel du dein Handy heute nutzt und welche Apps|Mennyit használod ma a telefont, és mely appokat
+Vremenske prilike|Weather|Wetter|Időjárás
+Kiša, zahlađenje i kvalitet vazduha|Rain, colder days and air quality|Regen, Abkühlung und Luftqualität|Eső, lehűlés és levegőminőség
+Upozorenja na opasno vreme|Severe weather warnings|Unwetterwarnungen|Veszélyes időjárás
+Oluja, grmljavina, sneg, led, vrućina i mraz|Storms, thunder, snow, ice, heat and frost|Sturm, Gewitter, Schnee, Eis, Hitze und Frost|Vihar, zivatar, hó, jég, hőség és fagy
+Putovanje i saobraćaj|Travel and traffic|Reisen und Verkehr|Utazás és közlekedés
+Putovanja|Trips|Reisen|Utazások
+Let, voz ili hotel iz kalendara: prognoza i šta poneti|A flight, train or hotel from your calendar: forecast and what to pack|Flug, Zug oder Hotel aus dem Kalender: Wetter und was du einpackst|Repülő, vonat vagy szálloda a naptárból: előrejelzés és mit vigyél
+Gužva do posla i kuće|Traffic to work and home|Verkehr zur Arbeit und nach Hause|Forgalom a munkába és haza
+Otvara put u Google mapama|Opens the route in Google Maps|Öffnet die Route in Google Maps|Megnyitja az utat a Google Térképen
+Gde je auto parkiran|Where your car is parked|Wo dein Auto steht|Hol parkol az autó
+Zapamti mesto i vodi te nazad|Saves the spot and takes you back|Merkt sich den Ort und führt dich zurück|Megjegyzi a helyet, és visszavezet
+Komunikacija|Communication|Kommunikation|Kapcsolattartás
+Ljudi sa kojima želiš da se čuješ|People you want to keep in touch with|Menschen, mit denen du in Kontakt bleiben willst|Akikkel tartani szeretnéd a kapcsolatot
+Podseti te kad se dugo niste čuli|Reminds you when it has been a while|Erinnert dich, wenn ihr lange nicht gesprochen habt|Szól, ha rég nem beszéltetek
+Uređaji|Devices|Geräte|Eszközök
+Baterije slušalica i sata|Earbud and watch batteries|Akkus von Kopfhörern und Uhr|Fülhallgató és óra akkuja
+Povezani Bluetooth uređaji i telefon|Paired Bluetooth devices and the phone|Gekoppelte Bluetooth-Geräte und das Handy|Párosított Bluetooth-eszközök és a telefon
+Prečica do SmartThings-a|Shortcut to SmartThings|Verknüpfung zu SmartThings|Parancsikon a SmartThingshez
+Zabava|Entertainment|Unterhaltung|Szórakozás
+Iz izvora koji izabereš|From the source you choose|Aus der Quelle, die du wählst|Az általad választott forrásból
+Sećanja iz galerije|Gallery memories|Erinnerungen aus der Galerie|Emlékek a galériából
+Fotografije na današnji dan ranijih godina|Photos from this day in past years|Fotos von diesem Tag aus früheren Jahren|Korábbi évek képei ugyanerről a napról
+Muzika|Music|Musik|Zene
+Predlozi za Spotify prema danu i vremenu|Spotify ideas for the time of day and weather|Spotify-Ideen passend zu Tageszeit und Wetter|Spotify-ötletek a napszakhoz és az időjáráshoz
+YouTube|YouTube|YouTube|YouTube
+Novi snimci kanala koje izabereš|New videos from channels you choose|Neue Videos von Kanälen, die du wählst|Új videók a választott csatornáktól
+Ideja za sliku|Picture idea|Bildidee|Képötlet
+Svaki dan opis za Gemini (Nano Banana)|A new prompt for Gemini every day (Nano Banana)|Jeden Tag eine Beschreibung für Gemini (Nano Banana)|Minden nap egy leírás a Gemininek (Nano Banana)
+Nedeljno|Weekly|Wöchentlich|Hetente
+Na dve nedelje|Every two weeks|Alle zwei Wochen|Kéthetente
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

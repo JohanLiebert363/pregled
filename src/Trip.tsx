@@ -3,6 +3,7 @@ import * as Location from 'expo-location';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import type { Task } from './brief';
+import { askPlace } from './data';
 import { openMap } from './PorukeSheet';
 import { Pressable } from './press';
 import { mapsUrl, MAX_TRIP, type Mode, MODES, tripMinutes } from './put';
@@ -14,7 +15,7 @@ import { tr } from './i18n';
 const soon = <T,>(ms: number, p: Promise<T>) => Promise.race([p, new Promise<never>((_, no) => setTimeout(() => no(new Error('sporo')), ms))]);
 async function estimate(place: string, mode: Mode): Promise<number | null> {
   try {
-    if (!(await Location.requestForegroundPermissionsAsync()).granted) return null;
+    if (!(await askPlace())) return null;
     const [to] = await soon(8000, Location.geocodeAsync(place)); if (!to) return null;
     const here = (await Location.getLastKnownPositionAsync({ maxAge: 3600e3 })) ?? (await soon(8000, Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low })));
     return tripMinutes({ lat: here.coords.latitude, lon: here.coords.longitude }, { lat: to.latitude, lon: to.longitude }, mode);

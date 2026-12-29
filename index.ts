@@ -1,7 +1,7 @@
 import { registerRootComponent } from 'expo';
 
 import './src/background';
-import { AppRegistry } from 'react-native';
+import { AppRegistry, Platform } from 'react-native';
 import App from './App';
 import Panel from './src/Panel';
 import { drain } from './src/poruke';
@@ -13,4 +13,4 @@ registerRootComponent(App);
 // Prozor asistenta sa widgeta, na Androidu (plugins/withPanel.js).
 AppRegistry.registerComponent('panel', () => Panel);
 // Nove poruke iz obaveštenja, na Androidu (PorukeSlusalac.kt).
-AppRegistry.registerHeadlessTask('poruke', () => drain);
+if (Platform.OS === 'android') AppRegistry.registerHeadlessTask('poruke', () => drain);
