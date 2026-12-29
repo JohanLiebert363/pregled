@@ -25,7 +25,7 @@ export function accentColors(id: string, dark: boolean) {
   const a = accentOf(id), lime = dark ? readable(a.fill, '#1B1B1D', 2.2) : a.fill;
   return { lime, glow: a.onDark, accent: dark ? a.onDark : a.text, ink: contrast(lime, '#101102') >= contrast(lime, '#FFFFFF') ? '#101102' : '#FFFFFF' };
 }
-export type Look = { mode: Mode; accent: AccentId; motion: boolean; /** Sjaj uz asistenta: plavo-ljubičast ili u boji naglaska. */ glow: 'plavi' | 'naglasak' };
+export type Look = { mode: Mode; accent: AccentId; motion: boolean; /** Sjaj pri dnu: plavo-ljubičast ili u boji naglaska. */ glow: 'plavi' | 'naglasak' };
 export const DEFAULT_LOOK: Look = { mode: 'sunce', accent: 'limeta', motion: true, glow: 'plavi' };
 
 const byHour = (t: number) => { const h = new Date(t).getHours(); return h < 7 || h >= 19; };

@@ -13,7 +13,7 @@ type NativeAI = {
   addListener(name: 'onDownload', f: (e: { done: number; total: number }) => void): Sub;
 };
 type BarState = { notes: boolean; live: boolean; sdk: number; samsung: boolean };
-type NativeBar = { show(entries: string): void; hide(): void; state(): BarState; settings(): void };
+type NativeBar = { show(entries: string): void; hide(): void; state(): BarState; settings(): void; developer(): boolean };
 
 const ai = requireOptionalNativeModule<NativeAI>('TelefonAI');
 const bar = requireOptionalNativeModule<NativeBar>('Traka');
@@ -36,6 +36,8 @@ export const phoneAI: PhoneAI | null = ai && {
 export const barSupported = !!bar;
 export const barState = (): BarState | null => { try { return bar?.state() ?? null; } catch { return null; } };
 export const barSettings = () => { try { bar?.settings(); } catch (e) { console.warn('Podešavanja nisu otvorena', e); } };
+/** Otvara opcije za programere. Vraća false ako još nisu otključane, pa se otvorila stranica o telefonu. */
+export const barDeveloper = () => { try { return bar?.developer() ?? true; } catch (e) { console.warn('Podešavanja nisu otvorena', e); return true; } };
 /** null sklanja traku. */
 export function updateBar(entries: BarEntry[] | null) {
   try { if (entries) bar?.show(JSON.stringify(entries)); else bar?.hide(); } catch (e) { console.warn('Traka nije osvežena', e); }

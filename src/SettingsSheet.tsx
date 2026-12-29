@@ -15,7 +15,7 @@ import { LookSettings } from './LookSettings';
 import { askNotify } from './notify';
 import { alarmSupported } from './phone';
 import { type Settings, withLang } from './store';
-import { barSettings, barState, barSupported } from './telefon';
+import { barDeveloper, barSettings, barState, barSupported } from './telefon';
 import { Chip, Toggle } from './ui';
 import { widgetSupported } from './widget';
 import { C, F, Slot, sheet } from './theme';
@@ -30,7 +30,7 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
   open: boolean; close: () => void; value: Settings; set: (f: (s: Settings) => Settings) => void; calendarOn: boolean; connectCalendar: () => void;
 }) {
   const [q, setQ] = useState(''), [found, setFound] = useState<(Place & { region: string })[] | null>(null);
-  const [busy, setBusy] = useState(false), [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false), [msg, setMsg] = useState(''), [locked, setLocked] = useState(false);
   const [copy, setCopy] = useState<Backup | null>(null), [copyMsg, setCopyMsg] = useState('');
   // Potvrda i poruka o kopiji ispadnu ispod ivice ekrana, pa se dokliže do njih.
   const list = useRef<ComponentRef<typeof ScrollView>>(null), copyY = useRef(0);
@@ -85,8 +85,10 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
           {barSupported && bar && <>
             <View style={[s.between, { marginTop: 24 }]}><Text style={[s.h, { flexShrink: 1 }]}>{tr('Traka na zaključanom ekranu')}</Text>
               {sw(value.bar && bar.notes, v => { if (!v) patch({ bar: false }); else run(async () => { const ok = await askNotify(); patch({ bar: ok }); setBar(barState()); if (!ok) setMsg(tr('Dozvoli obaveštenja za Pregled u podešavanjima telefona.')); }, tr('Traka nije uključena. Pokušaj ponovo.')); }, tr('Traka na zaključanom ekranu'))}</View>
-            <Text style={s.note}>{tr('Vreme i sledeća obaveza na dnu zaključanog ekrana, uz dugmad za obaveze i AI. Ako je skloniš prstom, vraća se u sledećem delu dana.')}</Text>
-            {value.bar && bar.notes && bar.samsung && <Text style={s.note}>{tr('Da bi bila u Now Bar-u, Samsung traži One UI 8 ili noviji i jedno podešavanje: u podešavanjima telefona otvori Developer options i uključi „Live notifications for all apps“. Bez toga je običan red među obaveštenjima.')}</Text>}
+            <Text style={s.note}>{tr('Temperatura, vreme i sledeća obaveza na dnu zaključanog ekrana, uz dugmad za obaveze i AI. Ako je skloniš prstom, vraća se u sledećem delu dana.')}</Text>
+            {value.bar && bar.notes && bar.samsung && <><Text style={s.note}>{tr('Da bi temperatura bila u Now Bar-u, Samsung traži One UI 8 ili noviji i jedno podešavanje: u Developer options uključi „Live notifications for all apps“. Bez toga je običan red među obaveštenjima, a temperatura piše pored sata.')}</Text>
+              <Pressable style={[s.btn, { marginTop: 12, alignSelf: 'flex-start' }]} accessibilityRole="button" onPress={() => setLocked(!barDeveloper())}><Text style={s.btnText}>{tr('Otvori Developer options')}</Text></Pressable>
+              {locked && <Text style={s.note}>{tr('Developer options još nisu otključane. Otvori „Software information“, sedam puta dodirni „Build number“, pa se vrati ovde.')}</Text>}</>}
             {value.bar && bar.notes && bar.sdk >= 36 && !bar.live && <Pressable style={[s.btn, { marginTop: 12, alignSelf: 'flex-start' }]} accessibilityRole="button" onPress={barSettings}><Text style={s.btnText}>{tr('Dozvoli obaveštenja uživo')}</Text></Pressable>}
           </>}
 

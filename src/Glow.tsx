@@ -50,3 +50,9 @@ export function Glow({ g, h, accent, strong = 1, style }: { g: ReturnType<typeof
       {w > 0 && drop(9, w * 0.5, 0, C.dark ? '#DCE9FF' : colors[1], g.think.interpolate({ inputRange: [0, 1], outputRange: [0, full * 0.7] }), g.sweep.interpolate({ inputRange: [0, 1], outputRange: [0, w] }))}
     </View>);
 }
+
+/** Isti sjaj iza donje trake na ostalim karticama. Dok se podaci osvežavaju, svetlo prelazi s kraja na kraj. */
+export function TabGlow({ h, accent, motion, busy }: { h: number; accent: string | null; motion: boolean; busy: boolean }) {
+  const level = useRef(new Animated.Value(0)).current;
+  return <Glow g={useGlow(busy ? 'misli' : 'mir', motion, level)} h={h} accent={accent} strong={0.82} />;
+}

@@ -10,14 +10,19 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.IconCompat
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -75,13 +80,31 @@ object Traka {
     NotificationManagerCompat.from(c).notify(NOTE, build(c, e))
   }
 
+  /** Da li telefon ovoj aplikaciji dozvoljava "Live Update" obaveštenja. */
+  fun live(c: Context) = Build.VERSION.SDK_INT >= 36 && c.getSystemService(NotificationManager::class.java).canPostPromotedNotifications()
+
+  /** Temperatura kao sličica. Telefon od sličice uzima samo oblik, a boju bira sam. */
+  private fun number(text: String): IconCompat {
+    val size = 96f; val bitmap = Bitmap.createBitmap(size.toInt(), size.toInt(), Bitmap.Config.ARGB_8888)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD); textAlign = Paint.Align.CENTER; textSize = 84f }
+    val wide = paint.measureText(text)
+    if (wide > size) paint.textSize *= size / wide
+    Canvas(bitmap).drawText(text, size / 2, size / 2 - (paint.ascent() + paint.descent()) / 2, paint)
+    return IconCompat.createWithBitmap(bitmap)
+  }
+
   private fun base(c: Context, e: JSONObject): NotificationCompat.Builder {
-    // Sličica trenutnog vremena stoji i u traci i pored sata. Bez prognoze ostaje znak aplikacije.
+    // U Now Bar-u temperatura piše pored sličice vremena. Gde toga nema, sama temperatura je sličica pored sata. Bez prognoze ostaje znak aplikacije.
+    val chip = e.optString("chip")
     val weather = e.optString("icon").takeIf { it.isNotEmpty() }?.let { c.resources.getIdentifier(it, "drawable", c.packageName) } ?: 0
     val icon = if (weather != 0) weather else c.resources.getIdentifier("notification_icon", "drawable", c.packageName)
     val color = try { Color.parseColor(e.optString("color")) } catch (x: IllegalArgumentException) { 0xFFE4F91C.toInt() }
-    return NotificationCompat.Builder(c, CHANNEL)
-      .setSmallIcon(if (icon != 0) icon else c.applicationInfo.icon)
+    val b = NotificationCompat.Builder(c, CHANNEL)
+    if (chip.isNotEmpty() && !live(c)) b.setSmallIcon(number(chip)) else b.setSmallIcon(if (icon != 0) icon else c.applicationInfo.icon)
+    // Temperatura nije tajna, pa ide i u verziju za zaključan ekran na kome je sadržaj sakriven.
+    b.extras.putBoolean("android.requestPromotedOngoing", true)
+    if (chip.isNotEmpty()) b.extras.putCharSequence("android.shortCriticalText", chip)
+    return b
       .setColor(color)
       .setContentTitle(e.getString("title"))
       .setShowWhen(false)
@@ -106,8 +129,6 @@ object Traka {
       .setPublicVersion(base(c, e).build())
     val photo = e.optString("photo").takeIf { it.isNotEmpty() }?.let { c.resources.getIdentifier(it, "drawable", c.packageName) } ?: 0
     if (photo != 0) b.setLargeIcon(BitmapFactory.decodeResource(c.resources, photo, BitmapFactory.Options().apply { inSampleSize = 4 }))
-    b.extras.putBoolean("android.requestPromotedOngoing", true)
-    e.optString("chip").takeIf { it.isNotEmpty() }?.let { b.extras.putCharSequence("android.shortCriticalText", it) }
     return b.build()
   }
 }
@@ -125,12 +146,18 @@ class TrakaModule : Module() {
     Function("hide") { Traka.hide(context) }
     Function("state") {
       val notes = NotificationManagerCompat.from(context).areNotificationsEnabled()
-      val live = Build.VERSION.SDK_INT >= 36 && context.getSystemService(NotificationManager::class.java).canPostPromotedNotifications()
-      mapOf("notes" to notes, "live" to live, "sdk" to Build.VERSION.SDK_INT, "samsung" to Build.MANUFACTURER.equals("samsung", true))
+      mapOf("notes" to notes, "live" to Traka.live(context), "sdk" to Build.VERSION.SDK_INT, "samsung" to Build.MANUFACTURER.equals("samsung", true))
     }
     Function("settings") {
       val go = { action: String -> context.startActivity(Intent(action).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
       try { go("android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS") } catch (e: Exception) { go(Settings.ACTION_APP_NOTIFICATION_SETTINGS) }
+    }
+    // Dok opcije za programere nisu otključane, telefon ih ne otvara, pa se otvara stranica na kojoj se otključavaju.
+    Function("developer") {
+      val on = Settings.Global.getInt(context.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1
+      val go = { action: String -> context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+      try { go(if (on) Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS else Settings.ACTION_DEVICE_INFO_SETTINGS) } catch (e: Exception) { go(Settings.ACTION_SETTINGS) }
+      on
     }
   }
 }

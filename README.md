@@ -113,7 +113,7 @@ U podešavanjima (dugme gore desno) menjaš ime, mesto, izvor vesti, vreme obave
 | Vreme po satima | 4×2 | naredne sate kao krivu temperature, sa šansom za padavine |
 | Vreme po danima | 4×3 | danas i naredne dane, sa trakom od najniže do najviše temperature |
 
-Widget **Asistent** ima sjaj koji se talasa pri dnu, kao kod Gemini-ja, i rečenice koje se smenjuju. Dodir na rečenicu je upiše u polje, a mikrofon odmah sluša. Sjaj miruje kad su animacije isključene na telefonu.
+Widget **Asistent** ima sjaj koji se talasa pri dnu, kao kod Gemini-ja, i rečenice koje se smenjuju. Dodir na rečenicu je upiše u polje, a mikrofon odmah sluša. Isti sjaj je pri dnu svake kartice u aplikaciji. Miruje kad su animacije isključene na telefonu.
 
 Zadrži prst na početnom ekranu, izaberi Widgeti, pa Pregled. Za drugu veličinu zadrži prst na widgetu i povuci ivicu: svaki može da se smanji na jedan red i raširi preko celog ekrana, a sadržaj se prilagođava. Prikaz se osvežava na oko 30 minuta, a nova prognoza se u pozadini preuzima otprilike na sat. Android to može da odloži kad štedi bateriju.
 
@@ -123,7 +123,7 @@ Temperatura i sledeća obaveza stoje na dnu zaključanog ekrana, uz dugmad *Obav
 
 | Telefon | Kako izgleda |
 |---|---|
-| Samsung sa One UI 8 ili novijim | u Now Bar-u, kad u podešavanjima telefona, pod *Developer options*, uključiš *Live notifications for all apps* |
+| Samsung sa One UI 8 ili novijim | u Now Bar-u, kad u podešavanjima telefona, pod *Developer options*, uključiš *Live notifications for all apps*. Temperatura stoji uz sličicu vremena |
 | drugi telefoni sa Androidom 16 i novijim | istaknuto obaveštenje i temperatura pored sata |
 | stariji telefoni | obično stalno obaveštenje |
 
@@ -354,7 +354,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `modules/telefon`, `src/telefon.ts`, `src/bar.ts` | Android kod za AI iz telefona i traku na zaključanom ekranu |
 | `src/widgetWeather.ts`, `src/widgetData.ts` | podaci za widgete |
 | `src/asistentWidget.ts`, `modules/telefon/…/AsistentWidget.kt`, `res/drawable/asistent_*.xml` | widget Asistent i njegov sjaj |
-| `src/Glow.tsx`, `src/NavBar.tsx`, `src/Turn.tsx` | sjaj u razgovoru, donja traka i prelazi |
+| `src/Glow.tsx`, `src/NavBar.tsx`, `src/Turn.tsx` | sjaj pri dnu svih kartica, donja traka i prelazi |
 | `plugins/withWidgetRefresh.js` | dopune za Android widgete pri buildu |
 | `src/etcode/core`, `state`, `components`, `screens` | kod iz Etcode Mobile |
 | `src/account.ts`, `src/AccountSheet.tsx` | nalog, prijava u dva koraka, Google i Apple |

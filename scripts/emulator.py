@@ -177,7 +177,10 @@ open('proba/traka.txt', 'w').write('\n'.join(note.split('NotificationRecord')[i]
 print('Android', shell('getprop ro.build.version.sdk_full').strip(), 'POST_PROMOTED', shell(f'appops get {PKG} | grep -i promoted').strip())
 shell('locksettings set-disabled false'); shell('input keyevent SLEEP'); time.sleep(3); shell('input keyevent WAKEUP'); time.sleep(4); shot('8a_zakljucan'); shell('wm dismiss-keyguard'); time.sleep(3)
 shell('cmd statusbar expand-notifications'); time.sleep(3); shot('8b_obavestenja'); shell('cmd statusbar collapse'); time.sleep(2)
-bar = 'channel=traka' in note; print('Traka:', 'ima' if bar else 'NEMA', '| Live Update:', 'PROMOTED_ONGOING' in note)
+bar = 'channel=traka' in note; print('Traka:', 'ima' if bar else 'NEMA', '| Live Update:', 'PROMOTED_ONGOING' in note, '| temperatura:', bool(re.search(r'shortCriticalText=String \(-?\d+°\)', note)))
+# Telefon koji ne dozvoljava "Live Update": sama temperatura postaje sličica pored sata.
+shell(f'appops set {PKG} POST_PROMOTED_NOTIFICATIONS deny'); shell('monkey -p %s -c android.intent.category.LAUNCHER 1' % PKG); time.sleep(12); shell('input keyevent HOME'); time.sleep(3); shot('8c_temperatura')
+shell(f'appops set {PKG} POST_PROMOTED_NOTIFICATIONS allow')
 
 added = 0
 def picker():

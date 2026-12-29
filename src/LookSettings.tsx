@@ -34,7 +34,7 @@ export function LookSettings({ value, set, widgets, short }: { value: Settings; 
       {row(MODES.filter(([m]) => m !== 'svetlost' || lightSupported).map(([m, l]) => [m, tr(l)] as [typeof m, string]), look.mode, mode => setLook({ mode }))}
       {!short && <Text style={x.note}>{tr(MODES.find(([m]) => m === look.mode)?.[2] ?? '')}</Text>}
       <Text style={x.label}>{tr('Boja naglaska')}</Text>{dots('app', look.accent, accent => setLook({ accent }))}
-      {!short && <><Text style={x.label}>{tr('Sjaj uz asistenta')}</Text>{row<Settings['look']['glow']>([['plavi', tr('Plavo-ljubičast')], ['naglasak', tr('U boji naglaska')]], look.glow, glow => setLook({ glow }))}
+      {!short && <><Text style={x.label}>{tr('Sjaj pri dnu')}</Text>{row<Settings['look']['glow']>([['plavi', tr('Plavo-ljubičast')], ['naglasak', tr('U boji naglaska')]], look.glow, glow => setLook({ glow }))}
       <View style={{ marginTop: 10 }}>{sw(tr('Pokretne pozadine i prelazi'), look.motion, motion => setLook({ motion }))}</View>
       <Text style={x.note}>{tr('Slika prati temu: dnevna uz svetlu, noćna uz tamnu. Isto važi za widgete i traku na zaključanom ekranu.')}</Text></>}
 
