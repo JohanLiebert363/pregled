@@ -37,7 +37,7 @@ shell('cmd alarm set-timezone Europe/Belgrade')
 shell('settings put global hide_error_dialogs 1')  # početni ekran emulatora ume da zapne pa mu prozor prekrije aplikaciju
 open('proba/mreza.txt', 'w').write(shell('ping -c 2 api.open-meteo.com 2>&1; ping -c 2 n1info.rs 2>&1; dumpsys connectivity | grep -i validated | head -5'))
 shell('logcat -c'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12)
-tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^No thanks$', tries=3); time.sleep(25); shot('2_pregled')
+tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); time.sleep(3); shot('1b_prijava'); print('Prijava posle uvoda:', tap('^Nastavi bez naloga$')); tap('^No thanks$', tries=3); time.sleep(25); shot('2_pregled')
 shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
 tap('Pokušaj ponovo$', tries=1); time.sleep(8); shot('3a_posle_ponovo')
 for i, t in enumerate(['Vreme', 'Asistent', 'Obaveze', 'Vesti']): tap(f'^{t}$', last=True); time.sleep(3); shot(f'{4 + i}_{t.lower()}')
@@ -70,10 +70,10 @@ u_podesavanja(); tap('^Vrati iz kopije$'); time.sleep(5); shot('a6_izbor'); tap(
 tap('^Obaveze$', last=True); tap('^Kupovina$'); time.sleep(1); shot('a9_vraceno'); print('Mleko vraćeno:', find('^Mleko$', tries=2) is not None)
 open('proba/kopija.txt', 'w').write(shell('cat /sdcard/Download/pregled-*.json /sdcard/Documents/pregled-*.json 2>&1'))
 
-# Nalog na pravom Supabase-u: pogrešna lozinka, prijava, drugi korak, AI, Plus i brisanje. Probni nalog se pravi ručno za ovo pokretanje
-# (mejl i lozinka ispod), a proba ga na kraju sama obriše. Ako ga nema, ostaje samo provera pogrešne lozinke.
-import base64, hashlib, hmac, struct
-RUN = os.environ.get('GITHUB_RUN_ID', '0'); MEJL, SIFRA = f'proba-{RUN}@example.com', 'p' + hashlib.sha256(f'pregled-{RUN}'.encode()).hexdigest()[:20] + '1'
+# Nalog na pravom Supabase-u: pogrešna lozinka, prijava, drugi korak, AI, Posao i brisanje. Probni nalog se pravi ručno za ovo pokretanje:
+# lozinka je slučajna i zna je samo ova mašina, a u bazu se upiše njen bcrypt otisak iz nacrta izdanja `nalog-…`. Proba ga na kraju sama obriše. Ako ga nema, ostaje samo provera pogrešne lozinke.
+import base64, hmac, struct
+RUN = os.environ.get('GITHUB_RUN_ID', '0'); MEJL, SIFRA = f'proba-{RUN}@example.com', os.environ.get('PROBA_SIFRA', 'nema-lozinke1')
 def totp(k):
     h = hmac.new(base64.b32decode(k), struct.pack('>Q', int(time.time()) // 30), 'sha1').digest(); o = h[-1] & 15
     return f"{(struct.unpack('>I', h[o:o + 4])[0] & 0x7fffffff) % 10**6:06d}"
@@ -82,21 +82,28 @@ def spusti(): # Escape bi zatvorio i prozor za prijavu, a Nazad prvo spusti samo
     time.sleep(2)
 def polje(ime, tekst): nadji(f'^{ime}$'); shell('input keyevent KEYCODE_MOVE_END'); shell('input keyevent ' + ' '.join(['67'] * 30)); shell(f"input text '{tekst}'"); time.sleep(1); spusti()
 def ima(ime, rx, tries=5): ok = find(rx, tries=tries) is not None; print('Nalog,', ime + ':', ok, flush=True); return ok
+def posao(): # plan Business: firma, klijent i upit na pravom serveru, pa prava veza sa serverom za poštu, sa pogrešnom lozinkom
+    if not tap('^Posao$', last=True): return print('Nalog, Posao: NIJE NAĐEN')
+    time.sleep(4); shot('p1_posao'); nadji('^Dodaj firmu$'); polje('Naziv firme', 'Proba'); tap('^Sačuvaj$'); time.sleep(4); ima('firma', '^Proba$')
+    tap('^Klijenti$'); tap('^Novi klijent$'); polje('Ime klijenta', 'Petar'); nadji('^Sačuvaj$'); time.sleep(4); shot('p2_klijent'); tap('^Gotovo$', tries=1); ima('klijent', '^Petar$')
+    tap('^Pošta$'); shot('p3_posta'); tap('^Poveži poštu$'); polje('Mejl', 'proba.pregled.nepostoji@gmail.com'); polje('Lozinka za aplikacije', 'abcdabcdabcdabcd'); nadji('^Poveži poštu$'); time.sleep(8)
+    ima('server za poštu odbio pogrešnu lozinku', 'nije prihvatio mejl ili lozinku'); shot('p4_posta'); tap('^Gotovo$')
 def nalog():
-    tap('^Asistent$', last=True); shot('n1_asistent'); nadji('^Etcode$'); time.sleep(1); shot('n2_plus'); tap('^Gotovo$'); time.sleep(1); shell('input swipe 540 700 540 1900 300'); time.sleep(1)
+    tap('^Asistent$', last=True); shot('n1_asistent'); nadji('^Napiši$'); time.sleep(1); ima('planovi', '^Business$'); shot('n2_planovi'); tap('^Gotovo$'); time.sleep(1); shell('input swipe 540 700 540 1900 300'); time.sleep(1)
     if not nadji('^Prijavi se$'): return
     polje('Mejl', MEJL); polje('Lozinka', 'pogresna1'); tap('^Prijavi se$', last=True); ima('pogrešna lozinka', '^Mejl ili lozinka nisu'); shot('n3_prijava')
     polje('Lozinka', SIFRA); tap('^Prijavi se$', last=True)
-    if not ima('prijavljen', '^Besplatan nalog$'): return shot('n4_nalog')
+    if not ima('prijavljen', '^Plan (Free|Pro|Business)$'): return shot('n4_nalog')
     shot('n4_nalog'); tap('^Uključi prijavu u dva koraka$'); k = find('^([A-Z2-7]{4} ){3}'); shot('n5_dva_koraka')
     if k is None: return print('Nalog, ključ: NIJE NAĐEN')
     kljuc = k.get('text').replace(' ', ''); polje('Kod od 6 cifara', totp(kljuc)); nadji('^Uključi$'); ima('drugi korak uključen', '^Uključena je'); shot('n6_ukljuceno')
     tap('^Odjavi se$'); time.sleep(3); polje('Mejl', MEJL); polje('Lozinka', SIFRA); tap('^Prijavi se$', last=True); ima('traži kod', '^Još jedan korak$'); shot('n7_kod')
-    time.sleep(31 - time.time() % 30); polje('Kod od 6 cifara', totp(kljuc)); tap('^Potvrdi$'); ima('prijavljen sa kodom', '^Besplatan nalog$'); tap('^Gotovo$')
+    time.sleep(31 - time.time() % 30); polje('Kod od 6 cifara', totp(kljuc)); tap('^Potvrdi$'); ima('prijavljen sa kodom', '^Plan (Free|Pro|Business)$'); tap('^Gotovo$')
     # Prijava mora da preživi gašenje aplikacije.
     shell(f'am force-stop {PKG}'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12); tap('^Asistent$', last=True); time.sleep(3)
     ima('ostao prijavljen', '^Pitaj bilo šta$|^Pitaj bilo'); polje('Komanda', 'zasto%sje%snebo%splavo'); tap('^Pošalji$'); time.sleep(12); shot('n8_ai')
     tap('^Tvoj AI$'); shot('n9_tvoj_ai'); tap('^Gotovo$')
+    posao()
     tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); tap('^Nalog$'); time.sleep(2); nadji('^Obriši nalog$'); nadji('^Obriši zauvek$'); time.sleep(4); ima('obrisan', '^Imam nalog$'); shot('n10_obrisan')
 try: nalog()
 except Exception as e: print('Nalog, greška:', e)
@@ -109,9 +116,17 @@ def tema(ime):
     ok = tap(f'^{ime}$', tries=3); return ok
 sh('emu', 'sensor', 'set', 'light', '2')
 print('Senzor svetla:', tema('Po osvetljenju')); time.sleep(4); shot('b1_mrak'); sh('emu', 'sensor', 'set', 'light', '900'); time.sleep(5); shot('b2_svetlo'); tap('^Gotovo$')
+# Proba inače radi bez animacija, pa bi aplikacija poštovala to i mirovala. Usporene su da bi snimak uhvatio sličice.
+def pokret(k): [shell(f'settings put global {n}_scale {k}') for n in ('animator_duration', 'transition_animation')]; time.sleep(2)
+def snimi(ime, s, usred=None):
+    film = subprocess.Popen(['adb', 'shell', f'screenrecord --time-limit {s} /sdcard/{ime}.mp4']); time.sleep(2)
+    if usred: usred()
+    film.wait(timeout=90); time.sleep(1); sh('pull', f'/sdcard/{ime}.mp4', f'proba/{ime}.mp4')
 # Širenje teme od mesta dodira i birač boje. Snimak se posle gleda po sličicama.
-tema('Tamna'); time.sleep(2); film = subprocess.Popen(['adb', 'shell', 'screenrecord --time-limit 9 /sdcard/tema.mp4']); time.sleep(2); tap('^Svetla$', tries=1); film.wait(timeout=60); time.sleep(1); sh('pull', '/sdcard/tema.mp4', 'proba/tema.mp4')
-print('Birač boje:', tap('^Sopstvena boja$')); n = find('^Nijansa$', tries=2); f = find('^Jačina boje$', tries=1)
+tema('Tamna'); n = find('^Svetla$', tries=2); pokret(4)
+if n is not None: x, y = mid(n); snimi('tema', 9, lambda: shell(f'input tap {x} {y}'))
+pokret(1); tap('^Gotovo$'); tap('^Vreme$', last=True); snimi('nebo', 5); shot('b8_nebo'); pokret(0); tema('Svetla')
+print('Birač boje:', nadji('^Sopstvena boja$')); [shell('input swipe 540 1500 540 1000 400') for _ in range(1)]; time.sleep(1); n = find('^Nijansa$', tries=2); f = find('^Jačina boje$', tries=1)
 if n is not None and f is not None:
     x, y = mid(n); shell(f'input swipe 200 {y} {x + 160} {y} 500'); time.sleep(1); x, y = mid(f); shell(f'input swipe {x} {y} {x + 330} {y - 120} 500'); time.sleep(2)
 shot('b7_birac_boje'); print('Boja izabrana:', '#' in ((q := find('^#[0-9A-F]{6}$', tries=2)) is not None and q.get('text') or '')); tap('^Limeta$')

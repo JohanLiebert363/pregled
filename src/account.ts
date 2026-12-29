@@ -1,16 +1,19 @@
-// Nalog u Supabase-u: prijava mejlom i lozinkom, drugi korak kodom iz aplikacije za kodove, pretplata i zajednički AI.
-// Na serveru su samo mejl, pretplata i broj AI pitanja po danu. Obaveze, datumi i razgovori ostaju na telefonu.
+// Nalog u Supabase-u: prijava mejlom, Google ili Apple nalogom, drugi korak kodom iz aplikacije za kodove, plan i zajednički AI.
+// Na serveru su mejl, plan, broj AI pitanja po danu, beleške o korisniku i, uz Business, njegove firme, klijenti i upiti.
+// Obaveze, datumi, razgovori i lozinka za poslovnu poštu ostaju na telefonu.
 import { AuthClient, type AuthError, type Session } from '@supabase/auth-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import { useSyncExternalStore } from 'react';
+import * as WebBrowser from 'expo-web-browser';
 import { AppState, Platform } from 'react-native';
 import { setCloud } from './etcode/core/providers/cloud';
 import { AppError } from './etcode/core/types';
 import { secrets } from './etcode/state/secrets';
 import { setSignedIn } from './etcode/state/store';
 import { joinParts, splitParts } from './parts';
-import { tr } from './i18n';
+import { LIMITS, type Limits, type Plan, planOf, readLimits } from './planovi';
+import { lang, tr } from './i18n';
 
 const BASE = 'https://pmiavaszqutzktwzsaez.supabase.co', KEY = 'sb_publishable_VL50HWO93bbOdKnB0Fy00Q_bedcFCGk'; // javni ključ: podatke čuvaju pravila u bazi
 export const BACK = 'pregled://prijava';
@@ -35,11 +38,14 @@ function safe(k: string) { return k.replace(/[^\w.-]/g, '_'); }
 
 /** odjavljen, kod: čeka drugi korak, lozinka: došao sa linka za novu lozinku, prijavljen. */
 export type Stage = 'odjavljen' | 'kod' | 'lozinka' | 'prijavljen';
-export type Account = { ready: boolean; stage: Stage; email: string; /** Uključena provera u dva koraka. */ factor: string | null; plus: boolean };
-let now: Account = { ready: false, stage: 'odjavljen', email: '', factor: null, plus: false }, reset = false;
+export type Account = { ready: boolean; stage: Stage; email: string; /** Prazan dok prijava nije završena. */ uid: string; /** Uključena provera u dva koraka. */ factor: string | null; plan: Plan; /** Preostalo poruka danas, kako je server poslednji put rekao. */ left: { n: number; day: string } | null };
+const OUT: Omit<Account, 'ready'> = { stage: 'odjavljen', email: '', uid: '', factor: null, plan: 'free', left: null };
+let now: Account = { ready: false, ...OUT }, reset = false;
 const listeners = new Set<() => void>();
 const set = (p: Partial<Account>) => { now = { ...now, ...p }; listeners.forEach(f => f()); };
 export const getAccount = () => now;
+const utcDay = () => new Date().toISOString().slice(0, 10); // server broji po UTC danu
+export const messagesLeft = (a: Account) => (a.left?.day === utcDay() ? a.left.n : null);
 export const useAccount = () => useSyncExternalStore(f => { listeners.add(f); return () => { listeners.delete(f); }; }, getAccount, getAccount);
 
 const MESSAGES: Record<string, () => string> = {
@@ -61,26 +67,33 @@ export function explain(e: unknown): string {
 }
 const ok = <R extends { data: unknown; error: AuthError | null }>(r: R): Extract<R, { error: null }>['data'] => { if (r.error) throw r.error; return r.data as Extract<R, { error: null }>['data']; };
 
-async function readPlus(s: Session): Promise<void> {
-  const key = `plus.${s.user.id}`;
-  const until = (v: { do_kada: string | null }[] | null) => !!v?.[0] && (!v[0].do_kada || Date.parse(v[0].do_kada) > Date.now());
-  set({ plus: until(JSON.parse((await AsyncStorage.getItem(key)) ?? 'null')) }); // bez interneta važi poslednje što je server rekao
-  const r = await fetch(`${BASE}/rest/v1/pretplate?select=do_kada`, { headers: { apikey: KEY, authorization: `Bearer ${s.access_token}` } });
+/** Bez interneta važi poslednje što je server rekao. */
+async function savedPlan(uid: string): Promise<Plan> { try { return planOf(JSON.parse((await AsyncStorage.getItem(`plan.${uid}`)) ?? 'null'), Date.now()); } catch { return 'free'; } }
+async function readPlan(s: Session): Promise<void> {
+  const key = `plan.${s.user.id}`;
+  const r = await fetch(`${BASE}/rest/v1/pretplate?select=plan,do_kada`, { headers: { apikey: KEY, authorization: `Bearer ${s.access_token}` } });
   if (!r.ok) return;
   const v = await r.json(); await AsyncStorage.setItem(key, JSON.stringify(v));
-  if (now.stage === 'prijavljen') set({ plus: until(v) });
+  if (now.uid === s.user.id) set({ plan: planOf(v, Date.now()) });
+}
+/** Dnevni brojevi po planu, sa servera. */
+export async function fetchLimits(): Promise<Record<Plan, Limits>> {
+  const r = await fetch(`${BASE}/rest/v1/planovi?select=kod,poruke,predlozi,alati,posta`, { headers: { apikey: KEY } });
+  return r.ok ? readLimits(await r.json()) : LIMITS;
 }
 
 export async function refresh(): Promise<void> {
   const { data: { session }, error } = await auth.getSession();
   if (!session && error) throw error; // bez interneta se ne odjavljuje
-  if (!session) { set({ ready: true, stage: 'odjavljen', email: '', factor: null, plus: false }); await setSignedIn(false); return; }
+  if (!session) { set({ ready: true, ...OUT }); await setSignedIn(false); return; }
   const factor = session.user.factors?.find(f => f.status === 'verified' && f.factor_type === 'totp')?.id ?? null;
   const level = (await auth.mfa.getAuthenticatorAssuranceLevel()).data;
-  const stage: Stage = factor && level?.currentLevel !== 'aal2' ? 'kod' : reset ? 'lozinka' : 'prijavljen';
-  set({ ready: true, stage, email: session.user.email ?? '', factor, ...(stage === 'prijavljen' ? {} : { plus: false }) });
-  await setSignedIn(stage === 'prijavljen');
-  if (stage === 'prijavljen') await readPlus(session).catch(() => {});
+  const stage: Stage = factor && level?.currentLevel !== 'aal2' ? 'kod' : reset ? 'lozinka' : 'prijavljen', inside = stage === 'prijavljen', same = now.uid === session.user.id;
+  // Poslednji poznat plan se čita pre prikaza, da Posao i Etcode ne nestanu na trenutak pri otvaranju.
+  const known: Partial<Account> = inside && same ? {} : { plan: inside ? await savedPlan(session.user.id) : 'free', left: null };
+  set({ ready: true, stage, email: session.user.email ?? '', factor, uid: inside ? session.user.id : '', ...known });
+  await setSignedIn(inside);
+  if (inside) await readPlan(session).catch(() => {});
 }
 
 let started = false;
@@ -105,14 +118,35 @@ export async function signUp(email: string, password: string): Promise<boolean> 
 }
 export async function forgot(email: string): Promise<void> { ok(await auth.resetPasswordForEmail(email.trim(), { redirectTo: BACK })); }
 export async function newPassword(password: string): Promise<void> { ok(await auth.updateUser({ password })); reset = false; await refresh(); }
-export async function signOut(): Promise<void> { reset = false; await auth.signOut({ scope: 'local' }); await refresh(); }
+/** Poslovi pre odjave: šta je na telefonu od ovog naloga čuva se ili briše. */
+const leaving = new Set<(uid: string) => Promise<void>>();
+export const onLeave = (f: (uid: string) => Promise<void>) => { leaving.add(f); return () => { leaving.delete(f); }; };
+export async function signOut(): Promise<void> {
+  reset = false;
+  if (now.uid) for (const f of leaving) await f(now.uid).catch(e => console.warn('Odjava', e instanceof Error ? e.message : e));
+  await auth.signOut({ scope: 'local' }); await refresh();
+}
 
-/** Link iz mejla: potvrda naloga ili nova lozinka. */
+export type Social = 'google' | 'apple';
+const SOCIAL: Record<Social, string> = { google: 'Google', apple: 'Apple' };
+/** Otvara prijavu u pregledaču. Vraća se linkom pregled://prijava, koji završava `openLink`. */
+export async function signInWith(provider: Social): Promise<void> {
+  // Bez ove provere bi se, dok vlasnik ne uključi Google ili Apple, otvorila stranica sa greškom.
+  const r = await fetch(`${BASE}/auth/v1/settings`, { headers: { apikey: KEY } });
+  if (r.ok && !(await r.json()).external?.[provider]) throw new AppError(tr`Prijava preko ${SOCIAL[provider]} još nije uključena. Za sada koristi mejl.`);
+  const { url } = ok(await auth.signInWithOAuth({ provider, options: { redirectTo: BACK, skipBrowserRedirect: true, ...(provider === 'google' ? { queryParams: { prompt: 'select_account' } } : {}) } }));
+  if (url?.startsWith(`${BASE}/auth/v1/authorize`)) await WebBrowser.openBrowserAsync(url);
+}
+
+/** Link iz mejla ili iz prijave preko Google i Apple naloga. Android ume da ga isporuči dva puta, a kod važi jednom. */
 export async function openLink(url: string): Promise<void> {
   const q = new Map(url.split(/[?#&]/).slice(1).map(p => { const [k, v = ''] = p.split('='); return [k, decodeURIComponent(v.replace(/\+/g, ' '))] as const; }));
   if (q.get('error_code')) throw Object.assign(new Error(), { code: q.get('error_code') });
-  const code = q.get('code');
-  if (code) { ok(await auth.exchangeCodeForSession(code)); await refresh(); }
+  const code = q.get('code'), last = 'poslednji-link';
+  if (code && (await AsyncStorage.getItem(last)) !== code.slice(0, 12)) {
+    await AsyncStorage.setItem(last, code.slice(0, 12));
+    ok(await auth.exchangeCodeForSession(code)); await refresh();
+  }
 }
 
 export async function checkCode(code: string): Promise<void> { if (!now.factor) return; ok(await auth.mfa.challengeAndVerify({ factorId: now.factor, code })); await refresh(); }
@@ -126,24 +160,53 @@ export async function startFactor(): Promise<Enroll> {
 export async function finishFactor(id: string, code: string): Promise<void> { ok(await auth.mfa.challengeAndVerify({ factorId: id, code })); await auth.refreshSession(); await refresh(); }
 export async function removeFactor(): Promise<void> { if (!now.factor) return; ok(await auth.mfa.unenroll({ factorId: now.factor })); await auth.refreshSession(); await refresh(); }
 
-async function call(name: string, init: RequestInit): Promise<{ status: number; body: { text?: string; error?: string } }> {
+async function token(): Promise<string> {
   const { session } = ok(await auth.getSession());
   if (!session) throw new AppError(tr('Prijavi se ponovo.'));
-  const r = await fetch(`${BASE}/functions/v1/${name}`, { ...init, headers: { apikey: KEY, authorization: `Bearer ${session.access_token}`, 'content-type': 'application/json' } });
+  return session.access_token;
+}
+/** Tabele korisnika. Pravila u bazi puštaju samo njegove redove. */
+export async function rest<T>(path: string, method: 'GET' | 'POST' | 'PATCH' | 'DELETE' = 'GET', body?: unknown): Promise<T> {
+  const r = await fetch(`${BASE}/rest/v1/${path}`, { method, body: body === undefined ? undefined : JSON.stringify(body), headers: {
+    apikey: KEY, authorization: `Bearer ${await token()}`, 'content-type': 'application/json', prefer: `return=representation${path.includes('on_conflict=') ? ',resolution=merge-duplicates' : ''}` } });
+  const v = await r.json().catch(() => null);
+  if (r.ok) return v as T;
+  if (r.status === 401) throw new AppError(tr('Prijavi se ponovo.'));
+  if (v?.code === '42501') throw new AppError(tr('Za ovo treba Business plan.'));
+  if (v?.message === 'previse') throw new AppError(tr('Dostigao si najveći broj. Obriši nešto staro.'));
+  console.warn('Baza', r.status, v?.code);
+  throw new AppError(tr('Nije sačuvano. Proveri polja i pokušaj ponovo.'));
+}
+
+type Reply = { text?: string; error?: string; ostalo?: number; mejlovi?: MailNote[] };
+export type MailNote = { i: number; sazetak: string; vazno: boolean; vrsta: 'posao' | 'licno' | 'ostalo'; uradi: string };
+async function call(name: string, init: RequestInit): Promise<{ status: number; body: Reply }> {
+  const r = await fetch(`${BASE}/functions/v1/${name}`, { ...init, headers: { apikey: KEY, authorization: `Bearer ${await token()}`, 'content-type': 'application/json' } });
   return { status: r.status, body: await r.json().catch(() => ({})) };
 }
 export async function deleteAccount(): Promise<void> {
-  const { status } = await call('nalog', { method: 'DELETE' });
+  const { uid } = now, { status } = await call('nalog', { method: 'DELETE' });
   if (status !== 200) throw new Error(`nalog ${status}`);
   await signOut();
+  if (uid) await AsyncStorage.multiRemove((await AsyncStorage.getAllKeys()).filter(k => k.includes(uid)));
 }
 
 const REFUSED: Record<string, () => string> = {
-  prijava: () => tr('Prijavi se ponovo.'), kod: () => tr('Prvo upiši kod za prijavu u dva koraka.'), licno: () => tr('Potrošio si današnja AI pitanja. Sutra ih ponovo ima.'), svi: () => tr('AI je danas dostigao zajedničko ograničenje. Sutra ponovo radi.'),
-  'nije-podesen': () => tr('Pregled AI još nije uključen na serveru.'), odbijeno: () => tr('AI ne može da odgovori na to. Pokušaj drugim rečima.'), pitanje: () => tr('Pitanje je predugačko.'),
+  prijava: () => tr('Prijavi se ponovo.'), kod: () => tr('Prvo upiši kod za prijavu u dva koraka.'), licno: () => tr('Potrošio si današnja AI pitanja. Sutra ih ponovo ima, a Pro i Business plan imaju više.'), svi: () => tr('AI je danas dostigao zajedničko ograničenje. Sutra ponovo radi.'),
+  'nije-podesen': () => tr('Pregled AI još nije uključen na serveru.'), plan: () => tr('To nije u tvom planu. Pogledaj Planovi u podešavanjima.'), odbijeno: () => tr('AI ne može da odgovori na to. Pokušaj drugim rečima.'), pitanje: () => tr('Pitanje je predugačko.'),
 };
-setCloud(async ({ system, turns, signal }) => {
-  const { body } = await call('ai', { method: 'POST', body: JSON.stringify({ system, turns }), signal }).catch(e => { if (signal.aborted || e instanceof AppError) throw e; throw new AppError(tr('Nema veze sa serverom. Proveri internet.')); });
-  if (body.text) return body.text;
+async function ask(question: object, signal?: AbortSignal): Promise<Reply> {
+  const { body } = await call('ai', { method: 'POST', body: JSON.stringify({ jezik: lang(), ...question }), signal }).catch(e => { if (signal?.aborted || e instanceof AppError) throw e; throw new AppError(tr('Nema veze sa serverom. Proveri internet.')); });
+  if (body.text || body.mejlovi) return body;
   throw new AppError((REFUSED[body.error ?? ''] ?? (() => tr('AI je trenutno zauzet. Pokušaj ponovo za minut.')))());
-});
+}
+setCloud(async ({ system, turns, signal, own }) => {
+  const { text, ostalo } = await ask({ vrsta: own ? 'predlog' : 'poruka', system, turns }, signal);
+  if (!own && ostalo !== undefined) set({ left: { n: ostalo, day: utcDay() } });
+  return text!;
+}, () => (now.plan === 'free' ? 11_500 : 23_000));
+
+export type Tool = 'nedelja' | 'napisi' | 'sazmi' | 'prevedi' | 'odgovor';
+export const askTool = async (alat: Tool, tekst: string, o_meni = ''): Promise<string> => (await ask({ vrsta: 'alat', alat, tekst, o_meni })).text!;
+/** Najviše deset mejlova odjednom. Server ih ne čuva. */
+export const readMails = async (mejlovi: { od: string; naslov: string; datum: string; tekst: string }[]): Promise<MailNote[]> => (await ask({ vrsta: 'posta', mejlovi })).mejlovi ?? [];

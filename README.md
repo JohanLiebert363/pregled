@@ -1,6 +1,6 @@
 # Pregled
 
-Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz pet widgeta, alarm, glasovne komande lični AI asistent i Etcode za kod.
+Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz pet widgeta, alarm, glasovne komande i lični AI asistent. Uz plan Pro ide i Etcode za kod, a uz Business vođenje klijenata i poslovne pošte.
 
 ![Pregled, vreme, asistent i obaveze](docs/ekrani.jpg)
 
@@ -19,6 +19,8 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 - [Alarm i glasovne komande](#alarm-i-glasovne-komande)
 - [Lični AI](#lični-ai)
 - [Nalog i prijava u dva koraka](#nalog-i-prijava-u-dva-koraka)
+- [Planovi](#planovi)
+- [Posao](#posao)
 - [Etcode](#etcode)
 - [Gde su tvoji podaci](#gde-su-tvoji-podaci)
 - [Bezbednost](#bezbednost)
@@ -35,6 +37,7 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 | **Asistent** | Glasovne komande i lični AI koji odgovara na sva pitanja, zna ko si i, ako dozvoliš, šta te danas čeka. |
 | **Obaveze** | Tvoje obaveze i događaji iz kalendara telefona, po danima. |
 | **Vesti** | N1, Danas ili Hacker News. |
+| **Posao** | Uz plan Business: firme, klijenti, upiti i poslovna pošta. |
 
 Obavezu upisuješ običnom rečenicom, na primer `sutra u 18h trening`. Dodir na obavezu otvara izmenu naziva, dana, vremena i ponavljanja, ili brisanje. Završene obaveze iz prethodnih dana brišu se same.
 
@@ -68,7 +71,7 @@ U podešavanjima *Sačuvaj kopiju* pravi fajl `pregled-datum.json` na mestu koje
 
 ## Instaliranje
 
-1. Na telefonu otvori [Releases](https://github.com/JohanLiebert363/pregled/releases) i preuzmi najnoviji `Pregled.apk`. Repozitorijum je privatan, pa moraš da budeš prijavljen na GitHub.
+1. Na telefonu otvori [Releases](https://github.com/JohanLiebert363/pregled/releases) i preuzmi najnoviji `Pregled.apk`. Repozitorijum je javan, pa ti ne treba nalog.
 2. Otvori fajl i dozvoli pregledaču da instalira aplikacije kad te telefon pita.
 3. Novu verziju instaliraj preko stare. Podaci ostaju, osim kada se promeni [potpis](#potpis).
 
@@ -76,7 +79,7 @@ Izdanja `proba-…` su slike sa automatske probe, nisu za instaliranje.
 
 ## Prvo pokretanje
 
-Aplikacija odmah traži prve tri dozvole. Svaku možeš da odbiješ i kasnije uključiš u podešavanjima.
+Posle prvog ekrana otvara se prijava, gde odmah biraš i jezik, temu i boju. Možeš i *Nastavi bez naloga*. Aplikacija traži prve tri dozvole. Svaku možeš da odbiješ i kasnije uključiš u podešavanjima.
 
 | Dozvola | Zašto |
 |---|---|
@@ -132,7 +135,7 @@ Korisniku ne treba nikakav ključ. Bira se u kartici Asistent, pod *Tvoj AI*:
 
 | Koji AI | Šta treba | Gde se obrađuje |
 |---|---|---|
-| **Pregled AI** | besplatan nalog, 40 pitanja dnevno | preko servera aplikacije kod Anthropic-a ili Google-a |
+| **Pregled AI** | besplatan nalog, broj pitanja zavisi od [plana](#planovi) | preko servera aplikacije kod Anthropic-a ili Google-a |
 | **AI na telefonu** | [podržan telefon](https://developers.google.com/ml-kit/genai) | na samom telefonu, bez interneta |
 | tvoj ključ ili računar | podešeno u Etcode-u | kod izabranog AI-ja |
 
@@ -142,13 +145,42 @@ Kad AI predloži alarm, obavezu ili stavku za spisak, dobiješ dugme. Ništa se 
 
 ## Nalog i prijava u dva koraka
 
-Nalog nije obavezan: sve osim Pregled AI i Pregled Plus radi bez njega. Pravi se mejlom i lozinkom, a potvrđuje linkom iz mejla. U nalogu možeš da uključiš *Prijavu u dva koraka*: posle lozinke se traži i kod iz aplikacije kao što je Google Authenticator. Server tada bez koda ne daje ni AI ni brisanje naloga. Nalog brišeš u aplikaciji.
+Nalog nije obavezan: sve osim Pregled AI i plaćenih planova radi bez njega. Pravi se mejlom i lozinkom, a potvrđuje linkom iz mejla. Dugmad *Nastavi uz Google* i *Nastavi uz Apple* rade kad ih vlasnik uključi na [serveru](#server). Nalog je za starije od 18 godina, jer to traže uslovi za Gemini API.
 
-**Pregled Plus** otključava Etcode i 200 AI pitanja dnevno. Naplata još nije povezana, pa se pretplata za sada upisuje u bazi.
+U nalogu možeš da uključiš *Prijavu u dva koraka*: posle lozinke se traži i kod iz aplikacije kao što je Google Authenticator. Server tada bez koda ne daje ni AI, ni beleške, ni klijente, ni brisanje naloga.
+
+Svaki korisnik ima svoj plan i svoje beleške: ime, tekst *O tebi* i ono što AI pamti. Kad se na istom telefonu prijavi neko drugi, dobija svoje beleške i svoj razgovor sa asistentom, a tvoji te čekaju do sledeće prijave. Obaveze, datumi, spisak i Etcode razgovori pripadaju telefonu, a ne nalogu.
+
+Nalog brišeš u aplikaciji. Sa njim se brišu beleške, klijenti i plan.
+
+## Planovi
+
+| | Free | Pro | Business |
+|---|---|---|---|
+| Poruke asistentu dnevno | 5 | 10 | 30 |
+| AI predlozi dnevno (rezime, saveti, vesti) | 10 | 30 | 60 |
+| AI alati dnevno (plan nedelje, pisanje, sažimanje, prevod) | | 10 | 30 |
+| Jači AI model i duži odgovori | | da | da |
+| Etcode | | da | da |
+| [Posao](#posao): firme, klijenti, upiti | | | da |
+| Poslovna pošta koju AI sam pročita | | | da |
+
+Brojeve i prava određuje server, u tabeli `planovi`, i menjaju se bez nove verzije aplikacije. Kupovina još nije povezana. Do tada vlasnik plan upisuje u bazi, vidi [Server](#server).
+
+## Posao
+
+Radi po uzoru na aplikaciju LeadFlow, uz plan Business.
+
+- **Danas**: ko čeka tvoj odgovor i kome danas treba da se javiš, važna pošta i vrednost poslova. Isto se vidi i na kartici *Pregled*.
+- **Upiti**: šta klijent traži, iznos, podsetnik, beleške i dokle je stiglo (nov, javljeno, ponuda, dogovor, dobijen, izgubljen). Poziv, Viber, WhatsApp i mejl su na dodir.
+- **Klijenti**: imenik sa pretragom. Možeš da vodiš više firmi.
+- **Pošta**: telefon na oko 15 minuta proveri novu poštu, AI kaže ko šta traži i do kada, a za važne mejlove stiže obaveštenje. Mejl može da postane upit, a AI može da predloži odgovor. Šalješ ga ti, iz svoje aplikacije za poštu.
+
+Za poštu treba server sa IMAP-om i *lozinka za aplikacije* (za Gmail se pravi u Google nalogu, uz uključenu prijavu u dva koraka). Outlook i Hotmail ne dozvoljavaju takvu prijavu. Kad telefon štedi bateriju, Android proveru može da odloži.
 
 ## Etcode
 
-Etcode je aplikacija Etcode Mobile ugrađena u Pregled. Deo je pretplate Pregled Plus, a otvara se iz kartice Asistent. Njeni ekrani su na engleskom.
+Etcode je aplikacija Etcode Mobile ugrađena u Pregled. Deo je planova Pro i Business, a otvara se iz kartice Asistent. Njeni ekrani su na engleskom.
 
 **Za razgovor treba samo AI:** dodirni *Choose an AI* i dodaj ključ za Claude, OpenAI ili Gemini, ili poveži svoj računar sa Ollamom (besplatno). Na podržanim telefonima umesto toga dodirni *Use the AI on this phone*. Ključeve plaćaš direktno njima, po potrošnji. GitHub i projekat nisu potrebni.
 
@@ -183,15 +215,16 @@ Za Ollamu na računaru: instaliraj model koji ume da koristi alate (na primer `o
 
 ## Gde su tvoji podaci
 
-Pregled nema reklame ni praćenje. Ako napraviš nalog, na serveru (Supabase, Frankfurt) su samo mejl, zaštićena lozinka, podaci za prijavu u dva koraka, pretplata i broj AI pitanja po danu. Ništa se ne briše kad zatvoriš aplikaciju ili ugasiš telefon.
+Pregled nema reklame ni praćenje. Cela [politika privatnosti](docs/PRIVACY.md) je i u aplikaciji, u podešavanjima pod *Privatnost*. Ako napraviš nalog, na serveru (Supabase, Frankfurt) su mejl, zaštićena lozinka, podaci za prijavu u dva koraka, plan, broj AI pitanja po danu i beleške o tebi, a uz Business i firme, klijenti i upiti. Ništa se ne briše kad zatvoriš aplikaciju ili ugasiš telefon.
 
 | Podatak | Gde je | Kad nestaje |
 |---|---|---|
 | obaveze, spisak, datumi, podešavanja, prognoza, vesti, razgovor sa asistentom (poslednjih 100 poruka) | u privatnom prostoru aplikacije | brisanjem u aplikaciji |
 | Etcode razgovori, neposlate izmene i ono što Etcode zna o tebi | u bazi u privatnom prostoru aplikacije | brisanjem razgovora ili sa *Delete everything* |
-| prijava, AI ključevi i GitHub token | u bezbednom skladištu, šifrovani ključem iz Android Keystore-a | kad ih ukloniš |
+| sažeci i početak teksta poslednjih 100 poslovnih mejlova | u privatnom prostoru aplikacije | prekidom veze sa poštom ili odjavom |
+| prijava, AI ključevi, GitHub token i lozinka za poslovnu poštu | u bezbednom skladištu, šifrovani ključem iz Android Keystore-a | kad ih ukloniš |
 
-Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Ako je na telefonu uključena Google rezervna kopija, Android u nju može da stavi obaveze i razgovore. Ključevi i token su iz nje izuzeti.
+Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Android ne pravi kopiju ovih podataka u oblaku. Zato pre promene telefona napravi svoju [rezervnu kopiju](#rezervna-kopija).
 
 **Šta izlazi iz telefona:**
 
@@ -200,7 +233,9 @@ Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Ako je na t
 | Open-Meteo | koordinate mesta i sačuvanih gradova, zaokružene na oko 100 m, i pretraga grada, za prognozu i kvalitet vazduha |
 | N1, Danas ili Hacker News | samo zahtev za vesti i slike |
 | prepoznavanje govora na telefonu (obično Google) | glas, samo dok je mikrofon uključen |
-| Supabase | mejl i lozinka pri prijavi, i pitanja za Pregled AI. Server ih prosleđuje AI-ju i ne čuva |
+| Supabase | mejl i lozinka pri prijavi, beleške, klijenti i upiti, i pitanja za Pregled AI. Pitanja server prosleđuje Google Gemini API-ju i ne čuva |
+| tvoj server za poštu | mejl i lozinka za aplikacije, šifrovano, samo ako povežeš poštu |
+| Google Gemini preko našeg servera | pošiljalac, naslov i početak teksta novih poslovnih mejlova, bez priloga. Server ih ne čuva |
 | AI koji izabereš | poruke, ime, tekst o tebi i zapamćene stavke, fajlovi koje AI pročita, a dan (vreme, kalendar, obaveze) samo ako to dozvoliš (*Da zna moj dan*, u Etcode-u *Your day*). Isto važi za *Rezime uz AI* i pitanja asistentu |
 | AI iz telefona | ništa ne izlazi iz telefona |
 | GitHub | čitanje projekata i izmene koje pošalješ |
@@ -208,7 +243,7 @@ Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Ako je na t
 
 ## Bezbednost
 
-Provera koda, paketa, dozvola i potpisa, 28. decembra 2026. To je pregled koda, a ne nezavisna revizija.
+Provera koda, paketa, dozvola, baze i potpisa, 29. decembra 2026. To je pregled koda, a ne nezavisna revizija.
 
 **Kako je zaštićeno**
 
@@ -218,7 +253,12 @@ Provera koda, paketa, dozvola i potpisa, 28. decembra 2026. To je pregled koda, 
 - Pre otvaranja linka iz AI odgovora vidiš pravu adresu. Slike iz odgovora se ne učitavaju.
 - Nešifrovan HTTP aplikacija prihvata samo za adrese u privatnoj mreži. Sve ostale veze za podatke idu preko HTTPS-a.
 - Linkovi `pregled://` samo menjaju karticu. `pregled://prijava` prima jednokratan kod iz mejla, koji važi samo na telefonu sa kog je zatražen.
-- Pristup bazi određuju pravila na serveru: korisnik može samo da pročita svoju pretplatu. AI ključ je na serveru, nikad u aplikaciji.
+- Pristup bazi određuju pravila na serveru: svako vidi i menja samo svoje beleške, firme, klijente i upite, a svoj plan može samo da pročita. Provereno je na pravom serveru sa dva naloga: tuđi podaci se ne vide, a plan i ograničenja ne mogu da se promene iz aplikacije.
+- AI ključ je na serveru, nikad u aplikaciji. Broj pitanja se troši pre poziva AI-ja, pa ni više zahteva u isto vreme ne prelazi ograničenje.
+- Lozinka za poštu ide samo tvom serveru za poštu, uvek šifrovano i uz proveru sertifikata. Pregled poštu otvara samo za čitanje.
+- Tekst mejla ne može da pokrene radnju. AI ga dobija kao podatak, a odgovor se samo prikazuje.
+- Android ne pravi kopiju podataka aplikacije u oblaku.
+- `npm audit` ne prijavljuje nijedno upozorenje.
 - U kodu i istoriji repozitorijuma nema ključeva. GitHub akcije su vezane za tačne verzije.
 
 **Šta treba da znaš**
@@ -227,7 +267,9 @@ Provera koda, paketa, dozvola i potpisa, 28. decembra 2026. To je pregled koda, 
 - Tajna upisana usred običnog fajla, na primer lozinka u `config.ts`, nije zaštićena. AI je vidi ako pročita taj fajl.
 - Fajlovi u projektu mogu da sadrže tekst koji pokušava da prevari AI. Pregledaj izmene, naročito u projektima koje nisi ti pisao, i tu ne koristi *Apply everything*.
 - Obaveze i razgovori nisu dodatno šifrovani. Štite ih Android i zaključavanje telefona.
-- `npm audit` prijavljuje 7 upozorenja u paketima koje donose Expo i `react-native-svg`. Tiču se obrade nepoznatih fajlova i alata za build, a Pregled crta samo sopstvene sličice. Ispravke još nema bez vraćanja na stare verzije.
+- Android dozvoljava nešifrovan HTTP celoj aplikaciji, jer Ollama u kućnoj mreži nema HTTPS. Zato kod sam proverava da je takva adresa u privatnoj mreži.
+- Etcode zaključava aplikacija, a ne server. Ko sam izmeni aplikaciju može da ga otvori, ali radi samo sa svojim ključem. AI, alate, poštu i Posao proverava server.
+- Prijava lozinkom je sigurnija uz *Prijavu u dva koraka*. Uključi je, naročito uz Posao.
 
 Ako izgubiš telefon, poništi [GitHub token](https://github.com/settings/personal-access-tokens) i AI ključeve na sajtovima gde su napravljeni.
 
@@ -288,7 +330,12 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/widgetWeather.ts`, `src/widgetData.ts` | podaci za widgete |
 | `plugins/withWidgetRefresh.js` | dopune za Android widgete pri buildu |
 | `src/etcode/core`, `state`, `components`, `screens` | kod iz Etcode Mobile |
-| `src/account.ts`, `src/AccountSheet.tsx`, `src/PlusSheet.tsx` | nalog, prijava u dva koraka i pretplata |
+| `src/account.ts`, `src/AccountSheet.tsx` | nalog, prijava u dva koraka, Google i Apple |
+| `src/planovi.ts`, `src/PlansSheet.tsx`, `src/ToolSheet.tsx` | planovi i AI alati |
+| `src/beleske.ts`, `src/useNotes.ts` | beleške koje prate nalog |
+| `src/posao.ts`, `src/posaoData.ts`, `src/PosaoSheets.tsx`, `src/screens/Posao.tsx` | firme, klijenti i upiti |
+| `src/imap.ts`, `src/mejl.ts`, `src/posta.ts`, `VezaModule.kt` | čitanje poslovne pošte |
+| `src/privatnost.ts` | politika privatnosti; posle izmene pokreni `npm run privatnost` |
 | `src/ai.tsx`, `src/predlozi.ts`, `src/PersonalSheet.tsx` | lični AI: predlozi, dugmad za radnje i šta zna o tebi |
 | `src/press.tsx` | dugme koje se utisne pod prstom |
 | `supabase/` | baza i serverske funkcije `ai` i `nalog` |
@@ -300,11 +347,13 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 
 Projekat je na Supabase-u. U njegovom panelu treba jednom podesiti:
 
-1. *Edge Functions > Secrets*: `ANTHROPIC_API_KEY` ili `GEMINI_API_KEY`. Bez toga Pregled AI ne odgovara. `AI_DNEVNO_UKUPNO` menja zajedničko dnevno ograničenje (2000).
+1. *Edge Functions > Secrets*: `ANTHROPIC_API_KEY` ili `GEMINI_API_KEY`. Bez toga Pregled AI ne odgovara. `GEMINI_MODEL_JACI` menja model za Pro i Business. `AI_DNEVNO_UKUPNO` menja zajedničko dnevno ograničenje (2000).
 2. *Authentication > URL Configuration*: `pregled://prijava` kao *Site URL* i *Redirect URL*.
 3. *Authentication > SMTP*: svoj servis za mejl. Bez njega Supabase šalje mejlove samo članovima tima.
+4. *Google AI Studio*: uključi naplatu za Gemini ključ. [Uslovi](https://ai.google.dev/gemini-api/terms) za korisnike u EU, Švajcarskoj i Velikoj Britaniji dozvoljavaju samo plaćeni pristup.
+5. *Authentication > Providers*: Google i Apple, ako želiš tu prijavu. Kod njih upiši povratnu adresu `https://pmiavaszqutzktwzsaez.supabase.co/auth/v1/callback`. Apple traži plaćen razvojni nalog.
 
-Pretplata se uključuje redom u tabeli `pretplate` (prazno `do_kada` znači bez kraja).
+Plan se uključuje redom u tabeli `pretplate` (`plan` je `pro` ili `business`, a prazno `do_kada` znači bez kraja). Ograničenja su u tabeli `planovi`. Izmene baze su u `supabase/migrations`.
 
 ## Ako nešto ne radi
 

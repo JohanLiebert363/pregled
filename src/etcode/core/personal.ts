@@ -8,11 +8,19 @@ export interface Personal {
 export const MAX_ABOUT = 1_500;
 export const MAX_MEMORY = 40;
 
+/** The newest items that fit, so a long list does not push the question out. */
+const MAX_KEPT = 5000;
+function kept(memory: string[]): string[] {
+  let from = memory.length;
+  for (let room = MAX_KEPT; from > 0 && (room -= memory[from - 1].length) >= 0; ) from--;
+  return memory.slice(from);
+}
+
 export function personalPrompt({ name, about, memory }: Personal): string {
   const parts = [
     name.trim() && `The user's name is ${name.trim()}.`,
     about.trim() && `About the user, in their own words:\n${about.trim().slice(0, MAX_ABOUT)}`,
-    memory.length && `The user asked you to remember:\n${memory.map((item) => `- ${item}`).join('\n')}`,
+    memory.length && `The user asked you to remember:\n${kept(memory).map((item) => `- ${item}`).join('\n')}`,
   ].filter(Boolean);
   return parts.length ? `${parts.join('\n\n')}\n\nUse this when it helps, without repeating it back.` : '';
 }

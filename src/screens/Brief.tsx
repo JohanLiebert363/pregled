@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { Pressable } from '../press';
 import { agendaLine, type Card as Feed, type Day, dayKey, greeting, hourAt, hhmm, iconKey, isNight, longDate, photoKey, type Row, type Task, weatherLine, word } from '../brief';
@@ -16,7 +17,7 @@ const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'V
 type Props = TaskActions & {
   name: string; place: string; slot: Slot; pick: (s: Slot) => void; now: Date; isToday: boolean; day?: Day; rows: Row[]; cards: Feed[];
   news: News[] | null; newsFailed: boolean; weatherFailed: boolean; stale?: number; reload: () => void; openNews: (n: News) => void;
-  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'datumi') => void; act: (command: string) => Promise<string>; aiAuto: boolean; connect?: () => void; demo: boolean; motion: boolean;
+  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'datumi') => void; act: (command: string) => Promise<string>; aiAuto: boolean; connect?: () => void; demo: boolean; motion: boolean; /** Kartica plana Business. */ work?: ReactNode;
 };
 
 export function Brief(p: Props) {
@@ -83,6 +84,7 @@ export function Brief(p: Props) {
       </Pressable>
       {p.demo && <Text style={s.note}>{tr('Ovo je proba sa izmišljenim podacima.')}</Text>}
       {p.weatherFailed && <Pressable onPress={p.reload} accessibilityRole="button"><Text style={s.warn}>{p.stale ? tr`Nema veze, prognoza je od ${hhmm(p.stale)}.` : tr('Proveri internet.')} {tr('Pokušaj ponovo')}</Text></Pressable>}
+      {p.work}
       {p.cards.map(card)}
     </View>);
 }

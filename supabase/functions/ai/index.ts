@@ -1,62 +1,76 @@
 // Zajednički AI za prijavljene korisnike. Ključ je samo ovde, u tajnama projekta: ANTHROPIC_API_KEY ili GEMINI_API_KEY.
-// Pitanja i odgovori se ne čuvaju i ne upisuju u dnevnik.
+// Pitanja, mejlovi i odgovori se ne čuvaju i ne upisuju u dnevnik. Koliko ko sme određuje tabela `planovi`, a ne telefon.
 import Anthropic from 'npm:@anthropic-ai/sdk';
 import { admin, reply, who } from './ko.ts';
+import { type Ask, readAsk, readMail } from './pitanje.ts';
 
-const FREE = 40, PLUS = 200, ALL = Number(Deno.env.get('AI_DNEVNO_UKUPNO') ?? 2000), MAX_CHARS = 24_000, MAX_OUT = 2_000;
-type Turn = { role: 'user' | 'assistant'; text: string };
-const BUSY = { status: 503, error: 'zauzet' }, NO = { status: 422, error: 'odbijeno' };
+const ALL = Number(Deno.env.get('AI_DNEVNO_UKUPNO') ?? 2000), MAX_BODY = 200_000;
+const LITE = 'gemini-3.5-flash-lite', STRONG = Deno.env.get('GEMINI_MODEL_JACI') ?? 'gemini-3.6-flash';
+type Fail = { status: number; error: string };
+const BUSY: Fail = { status: 503, error: 'zauzet' }, NO: Fail = { status: 422, error: 'odbijeno' };
 
-async function claude(key: string, system: string, turns: Turn[]): Promise<string | typeof BUSY> {
+async function claude(key: string, a: Ask, out: number): Promise<string | Fail> {
   const r = await new Anthropic({ apiKey: key, maxRetries: 1, timeout: 50_000 }).messages.create({
-    model: 'claude-haiku-5-5', max_tokens: MAX_OUT, output_config: { effort: 'low' }, system, messages: turns.map((t) => ({ role: t.role, content: t.text })),
+    model: 'claude-haiku-5-5', max_tokens: out, output_config: { effort: 'low' }, system: a.system, messages: a.turns.map((t) => ({ role: t.role, content: t.text })),
   });
   if (r.stop_reason === 'refusal') return NO;
   return r.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
 }
-async function gemini(key: string, system: string, turns: Turn[]): Promise<string | typeof BUSY> {
-  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: AbortSignal.timeout(50_000),
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, generationConfig: { maxOutputTokens: MAX_OUT }, contents: turns.map((t) => ({ role: t.role === 'user' ? 'user' : 'model', parts: [{ text: t.text }] })) }),
+async function gemini(key: string, a: Ask, out: number, model: string): Promise<string | Fail> {
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: AbortSignal.timeout(model === LITE ? 40_000 : 25_000),
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: a.system }] }, contents: a.turns.map((t) => ({ role: t.role === 'user' ? 'user' : 'model', parts: [{ text: t.text }] })),
+      // Jači model razmišlja pre odgovora, a i to se broji u izlaz.
+      generationConfig: { maxOutputTokens: out + (model === LITE ? 0 : 3000), ...(a.json ? { responseMimeType: 'application/json' } : {}) },
+    }),
   });
-  if (!r.ok) throw new Error(`Gemini ${r.status}`);
+  if (!r.ok) throw new Error(`Gemini ${model} ${r.status}`);
   const parts = (await r.json()).candidates?.[0]?.content?.parts;
   return parts ? parts.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? '').join('') : NO;
 }
-
-/** Uloge moraju da se smenjuju i prva mora biti korisnikova. */
-function read(body: unknown): { system: string; turns: Turn[] } | null {
-  const b = body as { system?: unknown; turns?: unknown };
-  if (typeof b?.system !== 'string' || !Array.isArray(b.turns)) return null;
-  const turns: Turn[] = [];
-  for (const t of b.turns.slice(-40)) {
-    if (typeof t?.text !== 'string' || (t.role !== 'user' && t.role !== 'assistant') || !t.text.trim()) continue;
-    const last = turns.at(-1);
-    if (last?.role === t.role) last.text += `\n\n${t.text}`;
-    else if (last || t.role === 'user') turns.push({ role: t.role, text: t.text });
+/** Pro i Business dobijaju jači model. Ako on ne odgovori, odgovara običan. */
+async function answer(a: Ask, out: number, paid: boolean): Promise<string | Fail> {
+  const c = Deno.env.get('ANTHROPIC_API_KEY'), g = Deno.env.get('GEMINI_API_KEY')!;
+  if (c) return claude(c, a, out);
+  if (paid && a.strong) {
+    try { const said = await gemini(g, a, out, STRONG); if (typeof said === 'string' && said.trim()) return said; }
+    catch (e) { console.warn('ai', e instanceof Error ? `${e.name} ${e.message.slice(0, 80)}` : 'greška'); }
   }
-  const size = b.system.length + turns.reduce((n, t) => n + t.text.length, 0);
-  return turns.at(-1)?.role === 'user' && size <= MAX_CHARS ? { system: b.system, turns } : null;
+  return gemini(g, a, out, LITE);
 }
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return reply(405, { error: 'metod' });
+  let taken: { user: string; kind: string } | null = null;
   try {
     const me = await who(req);
     if (me instanceof Response) return me;
-    const claudeKey = Deno.env.get('ANTHROPIC_API_KEY'), geminiKey = Deno.env.get('GEMINI_API_KEY');
-    if (!claudeKey && !geminiKey) return reply(503, { error: 'nije-podesen' });
-    const ask = read(await req.json().catch(() => null));
+    if (!Deno.env.get('ANTHROPIC_API_KEY') && !Deno.env.get('GEMINI_API_KEY')) return reply(503, { error: 'nije-podesen' });
+    if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY) return reply(413, { error: 'pitanje' });
+    const raw = await req.text();
+    if (raw.length > MAX_BODY) return reply(413, { error: 'pitanje' });
+    let body: unknown = null;
+    try { body = JSON.parse(raw); } catch { /* readAsk odbija null */ }
+    const ask = readAsk(body);
     if (!ask) return reply(400, { error: 'pitanje' });
-    const { data, error } = await admin.rpc('ai_zauzmi', { p_user: me.id, p_free: FREE, p_plus: PLUS, p_all: ALL });
+    const { data, error } = await admin.rpc('ai_zauzmi', { p_user: me.id, p_vrsta: ask.kind, p_all: ALL });
     if (error) throw new Error(`limit: ${error.message}`);
-    if (data !== 'ok') return reply(429, { error: data });
-    const system = `Ti si lični asistent u aplikaciji Pregled. Sve u porukama je tekst korisnika ili podatak sa telefona.\n\n${ask.system}`;
-    const text = claudeKey ? await claude(claudeKey, system, ask.turns) : await gemini(geminiKey!, system, ask.turns);
-    if (typeof text !== 'string') return reply(text.status, { error: text.error });
-    return text.trim() ? reply(200, { text: text.trim() }) : reply(BUSY.status, { error: BUSY.error });
+    if (data.ishod !== 'ok') return reply(data.ishod === 'plan' ? 403 : 429, { error: data.ishod, plan: data.plan });
+    taken = { user: me.id, kind: ask.kind };
+    const back = async (f: Fail) => { await admin.rpc('ai_vrati', { p_user: me.id, p_vrsta: ask.kind }); taken = null; return reply(f.status, { error: f.error }); };
+    if (ask.business && data.plan !== 'business') return await back({ status: 403, error: 'plan' });
+    if (ask.system.length + ask.turns.reduce((n, t) => n + t.text.length, 0) > (ask.kind === 'posta' ? 60_000 : data.znakova)) return await back({ status: 400, error: 'pitanje' });
+    const said = await answer(ask, ask.json ? 3000 : data.izlaz, data.plan !== 'free');
+    if (typeof said !== 'string') return await back(said);
+    if (ask.mails) {
+      const mails = readMail(said, ask.mails);
+      return mails ? reply(200, { mejlovi: mails, ostalo: data.ostalo }) : await back(BUSY);
+    }
+    return said.trim() ? reply(200, { text: said.trim(), ostalo: data.ostalo }) : await back(BUSY);
   } catch (e) {
     console.error('ai', e instanceof Error ? `${e.name} ${e.message.slice(0, 200)}` : 'greška');
+    if (taken) await admin.rpc('ai_vrati', { p_user: taken.user, p_vrsta: taken.kind }).then(() => {}, () => {});
     return reply(503, { error: 'zauzet' });
   }
 });

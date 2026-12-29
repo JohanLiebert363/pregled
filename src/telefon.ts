@@ -2,6 +2,7 @@
 import { requireOptionalNativeModule } from 'expo';
 import type { BarEntry } from './bar';
 import type { PhoneAI, PhoneStatus } from './etcode/core/providers/phone';
+import { ImapError, type Line } from './imap';
 
 type Sub = { remove: () => void };
 type NativeAI = {
@@ -37,4 +38,14 @@ export const barSettings = () => { try { bar?.settings(); } catch (e) { console.
 /** null sklanja traku. */
 export function updateBar(entries: BarEntry[] | null) {
   try { if (entries) bar?.show(JSON.stringify(entries)); else bar?.hide(); } catch (e) { console.warn('Traka nije osvežena', e); }
+}
+
+type NativeLine = { open(host: string): Promise<number>; read(id: number): Promise<string>; write(id: number, data: string): Promise<void>; close(id: number): void };
+const veza = requireOptionalNativeModule<NativeLine>('Veza');
+export const mailSupported = !!veza;
+/** Šifrovana veza sa serverom za poštu (port 993). Sertifikat i ime servera proverava Android. */
+export async function mailLine(host: string): Promise<Line> {
+  if (!veza) throw new ImapError('veza');
+  const down = (e: unknown) => { throw new ImapError('veza', e instanceof Error ? e.message : ''); }, id = await veza.open(host).catch(down);
+  return { read: () => veza.read(id).catch(down), write: d => veza.write(id, d).catch(down), close: () => veza.close(id) };
 }

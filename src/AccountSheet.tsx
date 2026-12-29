@@ -3,15 +3,19 @@ import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Text, TextInput, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { checkCode, deleteAccount, type Enroll, explain, finishFactor, forgot, newPassword, removeFactor, signIn, signOut, signUp, startFactor, useAccount } from './account';
-import { f, Page } from './Page';
+import { checkCode, deleteAccount, type Enroll, explain, finishFactor, forgot, newPassword, removeFactor, signIn, signInWith, signOut, signUp, startFactor, useAccount } from './account';
+import { LookSettings } from './LookSettings';
+import { Btn, f, Page } from './Page';
+import { PLAN_NAME } from './planovi';
 import { Pressable } from './press';
+import { type Settings, withLang } from './store';
 import { C } from './theme';
 import { Chip, Lime } from './ui';
-import { tr } from './i18n';
+import { LANGS, tr } from './i18n';
 
 const MIN = 8;
-export function AccountSheet({ open, close, plus, note }: { open: boolean; close: () => void; plus: () => void; /** Poruka sa linka iz mejla. */ note: string }) {
+type Props = { open: boolean; close: () => void; plans: () => void; privacy: () => void; /** Poruka sa linka iz mejla. */ note: string; /** Prvo otvaranje aplikacije. */ first: boolean; value: Settings; set: (f: (s: Settings) => Settings) => void };
+export function AccountSheet({ open, close, plans, privacy, note, first, value, set }: Props) {
   const me = useAccount();
   const [fresh, setFresh] = useState(false), [email, setEmail] = useState(''), [pass, setPass] = useState(''), [code, setCode] = useState('');
   const [busy, setBusy] = useState(false), [bad, setBad] = useState(''), [good, setGood] = useState('');
@@ -43,14 +47,22 @@ export function AccountSheet({ open, close, plus, note }: { open: boolean; close
   return (
     <Page open={open} close={close} title={me.stage === 'odjavljen' ? (fresh ? tr('Novi nalog') : tr('Prijava')) : me.stage === 'kod' ? tr('Još jedan korak') : me.stage === 'lozinka' ? tr('Nova lozinka') : tr('Nalog')}>
       {me.stage === 'odjavljen' && <>
-        <Text style={f.text}>{tr('Uz nalog dobijaš Pregled AI, bez ikakvog ključa. Obaveze, datumi i razgovori ostaju na ovom telefonu.')}</Text>
+        <Text style={f.text}>{tr('Uz nalog dobijaš Pregled AI, bez ikakvog ključa, i beleške koje su samo tvoje. Obaveze, datumi i razgovori ostaju na ovom telefonu.')}</Text>
         <View style={f.row} accessibilityRole="tablist"><Chip label={tr('Imam nalog')} on={!fresh} onPress={() => { setFresh(false); setBad(''); }} /><Chip label={tr('Nemam nalog')} on={fresh} onPress={() => { setFresh(true); setBad(''); }} /></View>
+        <View style={f.row}><Btn label={tr('Nastavi uz Google')} onPress={() => run(() => signInWith('google'))} /><Btn label={tr('Nastavi uz Apple')} onPress={() => run(() => signInWith('apple'))} /></View>
         <Text style={f.label}>{tr('Mejl')}</Text>
         <TextInput style={f.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" accessibilityLabel={tr('Mejl')} />
         {password(tr('Lozinka'), enter)}
         <View style={f.row}><Lime wide label={fresh ? tr('Napravi nalog') : tr('Prijavi se')} onPress={enter} /></View>
         {messages}
+        {fresh && <Text style={f.note}>{tr('Nalog je za starije od 18 godina. Ako ga napraviš, prihvataš politiku privatnosti.')}</Text>}
         {!fresh && <Pressable style={f.link} accessibilityRole="button" onPress={() => { if (!mail) return setBad(tr('Prvo upiši mejl.')); void run(async () => { await forgot(email); return tr('Ako nalog postoji, stići će ti mejl sa linkom za novu lozinku.'); }); }}><Text style={f.btnText}>{tr('Zaboravljena lozinka')}</Text></Pressable>}
+        {first && <Pressable style={f.link} accessibilityRole="button" onPress={close}><Text style={f.btnText}>{tr('Nastavi bez naloga')}</Text></Pressable>}
+
+        <Text style={f.h}>{tr('Jezik i izgled')}</Text>
+        <Text style={f.label}>{tr('Jezik')}</Text><View style={[f.row, { marginTop: 0 }]} accessibilityRole="tablist">{LANGS.map(([k, name]) => <Chip key={k} label={name} on={value.lang === k} onPress={() => set(v => ({ ...v, ...withLang(v, k) }))} />)}</View>
+        <LookSettings value={value} set={set} widgets={false} short />
+        <Pressable style={[f.link, { marginTop: 20 }]} accessibilityRole="button" onPress={privacy}><Text style={f.btnText}>{tr('Politika privatnosti')}</Text></Pressable>
       </>}
 
       {me.stage === 'kod' && <>
@@ -63,7 +75,7 @@ export function AccountSheet({ open, close, plus, note }: { open: boolean; close
 
       {me.stage === 'prijavljen' && <>
         <Text style={f.text}>{me.email}</Text>
-        <View style={f.between}><Text style={f.text}>{me.plus ? tr('Pregled Plus je aktivan') : tr('Besplatan nalog')}</Text><Pressable style={f.btn} accessibilityRole="button" onPress={plus}><Text style={f.btnText}>Pregled Plus</Text></Pressable></View>
+        <View style={f.between}><Text style={f.text}>{tr`Plan ${PLAN_NAME[me.plan]}`}</Text><Btn label={tr('Planovi')} onPress={plans} /></View>
 
         <Text style={f.h}>{tr('Prijava u dva koraka')}</Text>
         {me.factor ? <>
@@ -85,7 +97,7 @@ export function AccountSheet({ open, close, plus, note }: { open: boolean; close
         {!factor && messages}
 
         <Text style={f.h}>{tr('Odjava i brisanje')}</Text>{out}
-        {sure === 'nalog' ? <><Text style={f.note}>{tr('Nalog i pretplata se brišu zauvek. Podaci na telefonu ostaju.')}</Text><View style={f.row}>
+        {sure === 'nalog' ? <><Text style={f.note}>{tr('Nalog, beleške o tebi, klijenti i plan se brišu zauvek. Obaveze i datumi na telefonu ostaju.')}</Text><View style={f.row}>
           <Pressable style={f.btn} accessibilityRole="button" onPress={() => run(async () => { await deleteAccount(); return tr('Nalog je obrisan.'); })}><Text style={[f.btnText, { color: C.red }]}>{tr('Obriši zauvek')}</Text></Pressable>
           <Pressable style={f.btn} accessibilityRole="button" onPress={() => setSure(null)}><Text style={f.btnText}>{tr('Odustani')}</Text></Pressable></View></>
           : <Pressable style={f.link} accessibilityRole="button" onPress={() => setSure('nalog')}><Text style={[f.btnText, { color: C.red }]}>{tr('Obriši nalog')}</Text></Pressable>}

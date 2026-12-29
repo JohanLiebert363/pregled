@@ -83,6 +83,8 @@ export interface CompletionRequest {
   onText: (delta: string) => void;
   /** For Ollama: how many tokens fit in the PC's memory. */
   context?: number;
+  /** For Pregled AI: a suggestion the app makes by itself, counted apart from the person's own messages. */
+  own?: boolean;
 }
 
 export interface Completion {

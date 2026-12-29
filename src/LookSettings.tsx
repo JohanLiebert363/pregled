@@ -14,7 +14,7 @@ import { C, F, sheet } from './theme';
 import { Chip } from './ui';
 import { tr } from './i18n';
 
-export function LookSettings({ value, set, widgets }: { value: Settings; set: (f: (s: Settings) => Settings) => void; widgets: boolean }) {
+export function LookSettings({ value, set, widgets, short }: { value: Settings; set: (f: (s: Settings) => Settings) => void; widgets: boolean; /** Samo tema i boja, za stranicu za prijavu. */ short?: boolean }) {
   const { look, widget } = value;
   const setLook = (p: Partial<Settings['look']>) => set(s => ({ ...s, look: { ...s.look, ...p } })), setWidget = (p: Partial<WidgetSettings>) => set(s => ({ ...s, widget: { ...s.widget, ...p } }));
   const row = <T,>(items: [T, string][], on: T, pick: (v: T) => void) => <View style={x.chips} accessibilityRole="tablist">{items.map(([v, l]) => <Chip key={l} label={l} on={v === on} onPress={() => pick(v)} />)}</View>;
@@ -29,13 +29,13 @@ export function LookSettings({ value, set, widgets }: { value: Settings; set: (f
   const link = (l: LinkId) => { const on = widget.links.includes(l); setWidget({ links: on ? widget.links.filter(q => q !== l) : [...widget.links.slice(-2), l] }); };
   return (
     <>
-      <Text style={[x.h, { marginTop: 32 }]}>{tr('Izgled')}</Text>
+      {!short && <Text style={[x.h, { marginTop: 32 }]}>{tr('Izgled')}</Text>}
       <Text style={x.label}>{tr('Tema')}</Text>
       {row(MODES.filter(([m]) => m !== 'svetlost' || lightSupported).map(([m, l]) => [m, tr(l)] as [typeof m, string]), look.mode, mode => setLook({ mode }))}
-      <Text style={x.note}>{tr(MODES.find(([m]) => m === look.mode)?.[2] ?? '')}</Text>
+      {!short && <Text style={x.note}>{tr(MODES.find(([m]) => m === look.mode)?.[2] ?? '')}</Text>}
       <Text style={x.label}>{tr('Boja naglaska')}</Text>{dots('app', look.accent, accent => setLook({ accent }))}
-      <View style={{ marginTop: 10 }}>{sw(tr('Pokretna pozadina za vreme'), look.motion, motion => setLook({ motion }))}</View>
-      <Text style={x.note}>{tr('Slika prati temu: dnevna uz svetlu, noćna uz tamnu. Isto važi za widgete i traku na zaključanom ekranu.')}</Text>
+      {!short && <><View style={{ marginTop: 10 }}>{sw(tr('Pokretna pozadina za vreme'), look.motion, motion => setLook({ motion }))}</View>
+      <Text style={x.note}>{tr('Slika prati temu: dnevna uz svetlu, noćna uz tamnu. Isto važi za widgete i traku na zaključanom ekranu.')}</Text></>}
 
       {widgets && <><Text style={[x.h, { marginTop: 32 }]}>{tr('Izgled widgeta')}</Text>
         <Preview value={value} />

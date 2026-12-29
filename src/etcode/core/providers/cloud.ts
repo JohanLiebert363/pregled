@@ -2,13 +2,13 @@ import { AppError, type Completion, type CompletionRequest, type Message } from 
 
 export interface CloudTurn { role: 'user' | 'assistant'; text: string }
 /** The shared AI of Pregled. It runs on the Pregled server for people who are signed in, so they need no key. */
-export type CloudAI = (request: { system: string; turns: CloudTurn[]; signal: AbortSignal }) => Promise<string>;
+export type CloudAI = (request: { system: string; turns: CloudTurn[]; signal: AbortSignal; own: boolean }) => Promise<string>;
 export const CLOUD_MODEL = 'Pregled AI';
-/** What the server takes in one question, with some room for its own instructions. */
-const MAX_CHARS = 22_000;
 
 let cloud: CloudAI | null = null;
-export const setCloud = (ai: CloudAI | null) => void (cloud = ai);
+let room = () => 11_000;
+/** `chars` is what the server takes in one question on the person's plan. */
+export const setCloud = (ai: CloudAI | null, chars: () => number = room) => { cloud = ai; room = chars; };
 
 /** The newest messages that fit, oldest first. */
 export function cloudTurns(messages: Message[], room: number): CloudTurn[] {
@@ -26,10 +26,10 @@ export function cloudTurns(messages: Message[], room: number): CloudTurn[] {
   return turns;
 }
 
-export async function completeCloud({ system, messages, tools, signal, onText }: CompletionRequest): Promise<Completion> {
+export async function completeCloud({ system, messages, tools, signal, onText, own }: CompletionRequest): Promise<Completion> {
   if (!cloud) throw new AppError('Sign in to Pregled first.');
   if (tools.length) throw new AppError('Pregled AI answers questions but cannot work on projects. Pick another AI for this chat.');
-  const text = await cloud({ system, turns: cloudTurns(messages, MAX_CHARS - system.length), signal });
+  const text = await cloud({ system, turns: cloudTurns(messages, room() - system.length), signal, own: !!own });
   onText(text);
   return { text, toolCalls: [], usage: { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 } };
 }

@@ -1,5 +1,6 @@
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Modal, Platform, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { backTo } from './Page';
 import { Pressable } from './press';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { type Backup, summary } from './backup';
@@ -23,7 +24,7 @@ const CARDS: [CardId, string][] = [['ai', 'Rezime uz AI'], ['sledece', 'Sledeća
 const shift = (t: string, by: number) => { const [h, m] = t.split(':').map(Number), x = (h * 60 + m + by + 1440) % 1440; return `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; };
 
 export function SettingsSheet({ open, close, value, set, calendarOn, connectCalendar, email, show }: {
-  email: string; show: (w: 'nalog' | 'plus' | 'licno') => void;
+  email: string; show: (w: 'nalog' | 'planovi' | 'licno' | 'privatnost') => void;
   open: boolean; close: () => void; value: Settings; set: (f: (s: Settings) => Settings) => void; calendarOn: boolean; connectCalendar: () => void;
 }) {
   const [q, setQ] = useState(''), [found, setFound] = useState<(Place & { region: string })[] | null>(null);
@@ -40,12 +41,12 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
   const sw = (v: boolean, f: (v: boolean) => void, label: string) => <Switch accessibilityLabel={label} value={v} onValueChange={f} trackColor={{ true: C.lime, false: C.line }} thumbColor={v ? C.text : C.soft} {...(Platform.OS === 'web' ? { activeThumbColor: C.text } : {})} />;
 
   return (
-    <Modal visible={open} animationType="slide" onRequestClose={close}>
+    <Modal visible={open} animationType="slide" onRequestClose={backTo(close)}>
       <SafeAreaView style={s.page}>
         <View style={s.top}><Text style={s.title}>{tr('Podešavanja')}</Text>
           <Pressable onPress={close} style={s.btn} accessibilityRole="button"><Text style={s.btnText}>{tr('Gotovo')}</Text></Pressable></View>
         <ScrollView ref={list} contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
-          {([['nalog', tr('Nalog'), email || tr('Prijavi se za Pregled AI')], ['licno', tr('Tvoj AI'), tr('Šta zna o tebi i šta sme')], ['plus', 'Pregled Plus', tr('Etcode i više AI pitanja')]] as const).map(([k, name, sub]) => (
+          {([['nalog', tr('Nalog'), email || tr('Prijavi se za Pregled AI')], ['licno', tr('Tvoj AI'), tr('Šta zna o tebi i šta sme')], ['planovi', tr('Planovi'), 'Free, Pro, Business'], ['privatnost', tr('Privatnost'), tr('Koji podaci idu gde')]] as const).map(([k, name, sub]) => (
             <Pressable key={k} style={s.between} accessibilityRole="button" onPress={() => show(k)}><View style={{ flexShrink: 1 }}><Text style={s.text}>{name}</Text><Text style={s.sub} numberOfLines={1}>{sub}</Text></View><Icon name="strelica" size={18} /></Pressable>))}
           <Text style={s.label}>{tr('Kako da te oslovljavam')}</Text>
           <TextInput style={s.input} value={value.name} onChangeText={name => patch({ name })} placeholder={tr('Ime')} placeholderTextColor={C.soft} maxLength={24} />

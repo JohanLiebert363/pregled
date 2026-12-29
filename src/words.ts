@@ -413,7 +413,6 @@ Prijava|Sign in|Anmelden|Bejelentkezés
 Još jedan korak|One more step|Noch ein Schritt|Még egy lépés
 Nova lozinka|New password|Neues Passwort|Új jelszó
 Nalog|Account|Konto|Fiók
-Uz nalog dobijaš Pregled AI, bez ikakvog ključa. Obaveze, datumi i razgovori ostaju na ovom telefonu.|An account gives you Pregled AI, with no key needed. To-dos, dates and chats stay on this phone.|Mit einem Konto bekommst du Pregled AI, ganz ohne Schlüssel. Aufgaben, Termine und Gespräche bleiben auf diesem Telefon.|A fiókkal megkapod a Pregled AI-t, kulcs nélkül. A teendők, dátumok és beszélgetések ezen a telefonon maradnak.
 Imam nalog|I have an account|Ich habe ein Konto|Van fiókom
 Nemam nalog|I am new|Ich bin neu|Új vagyok
 Mejl|Email|E-Mail|E-mail
@@ -426,8 +425,6 @@ Zaboravljena lozinka|Forgot password|Passwort vergessen|Elfelejtett jelszó
 Potvrdi|Confirm|Bestätigen|Megerősítés
 Sačuvaj lozinku|Save password|Passwort speichern|Jelszó mentése
 Lozinka je promenjena.|Your password was changed.|Das Passwort wurde geändert.|A jelszó megváltozott.
-Pregled Plus je aktivan|Pregled Plus is active|Pregled Plus ist aktiv|A Pregled Plus aktív
-Besplatan nalog|Free account|Kostenloses Konto|Ingyenes fiók
 Prijava u dva koraka|Two-factor sign-in|Anmeldung in zwei Schritten|Kétlépcsős bejelentkezés
 Uključena je. Posle lozinke upisuješ i kod iz aplikacije za kodove.|It is on. After your password you also enter a code from your authenticator app.|Sie ist an. Nach dem Passwort gibst du auch einen Code aus deiner Authenticator-App ein.|Be van kapcsolva. A jelszó után a hitelesítő alkalmazás kódját is beírod.
 Prijava u dva koraka je isključena.|Two-factor sign-in is off.|Die Anmeldung in zwei Schritten ist aus.|A kétlépcsős bejelentkezés ki van kapcsolva.
@@ -445,7 +442,6 @@ Sačuvaj ključ na sigurnom mestu. Ako izgubiš telefon, bez njega ne možeš da
 Pored lozinke traži i kod sa tvog telefona, pa ukradena lozinka nije dovoljna.|It asks for a code from your phone as well as your password, so a stolen password is not enough.|Neben dem Passwort wird auch ein Code von deinem Telefon verlangt, ein gestohlenes Passwort reicht also nicht.|A jelszó mellett a telefonod kódját is kéri, így egy ellopott jelszó nem elég.
 Uključi prijavu u dva koraka|Turn on two-factor sign-in|Anmeldung in zwei Schritten einschalten|Kétlépcsős bejelentkezés bekapcsolása
 Odjava i brisanje|Sign out and delete|Abmelden und löschen|Kijelentkezés és törlés
-Nalog i pretplata se brišu zauvek. Podaci na telefonu ostaju.|The account and subscription are deleted for good. Data on the phone stays.|Konto und Abo werden endgültig gelöscht. Die Daten auf dem Telefon bleiben.|A fiók és az előfizetés végleg törlődik. A telefonon lévő adatok megmaradnak.
 Nalog je obrisan.|The account was deleted.|Das Konto wurde gelöscht.|A fiók törölve.
 Obriši zauvek|Delete for good|Endgültig löschen|Végleges törlés
 Obriši nalog|Delete account|Konto löschen|Fiók törlése
@@ -471,7 +467,6 @@ Nema veze sa serverom. Proveri internet.|Cannot reach the server. Check your int
 Prvo potvrdi mejl. Poslali smo ti novi link.|Confirm your email first. We sent you a new link.|Bestätige zuerst deine E-Mail. Wir haben dir einen neuen Link geschickt.|Először erősítsd meg az e-mail-címed. Új linket küldtünk.
 Prijavi se ponovo.|Sign in again.|Melde dich erneut an.|Jelentkezz be újra.
 Prvo upiši kod za prijavu u dva koraka.|Enter your two-factor code first.|Gib zuerst den Code für die Anmeldung in zwei Schritten ein.|Először írd be a kétlépcsős bejelentkezés kódját.
-Potrošio si današnja AI pitanja. Sutra ih ponovo ima.|You have used today's AI questions. You get more tomorrow.|Deine KI-Fragen für heute sind aufgebraucht. Morgen gibt es neue.|Elfogytak a mai AI-kérdéseid. Holnap újra lesz.
 AI je danas dostigao zajedničko ograničenje. Sutra ponovo radi.|The AI has reached its shared limit for today. It works again tomorrow.|Die KI hat ihr gemeinsames Tageslimit erreicht. Morgen geht es weiter.|Az AI elérte a mai közös korlátot. Holnap újra működik.
 Pregled AI još nije uključen na serveru.|Pregled AI is not turned on at the server yet.|Pregled AI ist auf dem Server noch nicht eingeschaltet.|A Pregled AI még nincs bekapcsolva a szerveren.
 AI ne može da odgovori na to. Pokušaj drugim rečima.|The AI cannot answer that. Try wording it differently.|Darauf kann die KI nicht antworten. Versuche es mit anderen Worten.|Erre az AI nem tud válaszolni. Próbáld más szavakkal.
@@ -500,14 +495,7 @@ Tvoj telefon ima i svoj AI. Besplatan je i radi bez interneta, najbolje za kratk
 Preuzimam: {0}%|Downloading: {0}%|Wird geladen: {0}%|Letöltés: {0}%
 Prijavi se za Pregled AI|Sign in for Pregled AI|Für Pregled AI anmelden|Jelentkezz be a Pregled AI-hoz
 Šta zna o tebi i šta sme|What it knows about you and may do|Was sie über dich weiß und darf|Mit tud rólad, és mit tehet
-Etcode i više AI pitanja|Etcode and more AI questions|Etcode und mehr KI-Fragen|Etcode és több AI-kérdés
-Za one koji žele više od AI-ja.|For people who want more from AI.|Für alle, die mehr von der KI wollen.|Azoknak, akik többet várnak az AI-tól.
-AI za kod i projekte: razgovori, izmene fajlova i GitHub. Radi sa tvojim ključem ili računarom.|AI for code and projects: chats, file changes and GitHub. It works with your own key or computer.|KI für Code und Projekte: Gespräche, Dateiänderungen und GitHub. Läuft mit deinem Schlüssel oder Computer.|AI kódhoz és projektekhez: beszélgetések, fájlmódosítások és GitHub. A saját kulcsoddal vagy számítógépeddel működik.
-Više AI pitanja|More AI questions|Mehr KI-Fragen|Több AI-kérdés
-200 pitanja dnevno za Pregled AI, umesto 40.|200 Pregled AI questions a day instead of 40.|200 Fragen am Tag an Pregled AI statt 40.|Napi 200 kérdés a Pregled AI-nak 40 helyett.
 Otvori Etcode|Open Etcode|Etcode öffnen|Etcode megnyitása
-Kupovina još nije otvorena. Kad bude, pretplata će važiti za tvoj nalog.|You cannot buy it yet. When you can, the subscription will belong to your account.|Der Kauf ist noch nicht möglich. Später gehört das Abo zu deinem Konto.|Még nem vásárolható meg. Ha megnyílik, az előfizetés a fiókodhoz fog tartozni.
-Raniji Etcode razgovori i ključevi ostaju sačuvani na telefonu.|Earlier Etcode chats and keys stay saved on the phone.|Frühere Etcode-Gespräche und Schlüssel bleiben auf dem Telefon gespeichert.|A korábbi Etcode-beszélgetések és kulcsok megmaradnak a telefonon.
 Pitaj bilo šta|Ask anything|Frag irgendetwas|Kérdezz bármit
 Uključi lični AI|Turn on your personal AI|Persönliche KI einschalten|Személyes AI bekapcsolása
 Komande rade i bez njega. Sa njim možeš da pitaš bilo šta, a predlozi se prave prema tvom danu. Ne treba ti nikakav ključ.|Commands work without it. With it you can ask anything and get suggestions based on your day. You do not need any key.|Befehle funktionieren auch ohne sie. Mit ihr kannst du alles fragen und bekommst Vorschläge zu deinem Tag. Du brauchst keinen Schlüssel.|A parancsok nélküle is működnek. Vele bármit kérdezhetsz, és a napodhoz illő javaslatokat kapsz. Nem kell hozzá kulcs.
@@ -516,7 +504,6 @@ Dozvoli da zna vreme, kalendar i obaveze, i reci mu nešto o sebi.|Let it know y
 Podesi|Set up|Einrichten|Beállítás
 AI može da pogreši. Važne stvari proveri.|AI can make mistakes. Check anything important.|KI kann Fehler machen. Prüfe wichtige Dinge.|Az AI tévedhet. A fontos dolgokat ellenőrizd.
 AI za kod i projekte|AI for code and projects|KI für Code und Projekte|AI kódhoz és projektekhez
-AI za kod i projekte, uz Pregled Plus|AI for code and projects, with Pregled Plus|KI für Code und Projekte, mit Pregled Plus|AI kódhoz és projektekhez, a Pregled Plus része
 Za tebe|For you|Für dich|Neked
 Predlog plana|Suggested plan|Planvorschlag|Tervjavaslat
 Sopstvena boja|Custom color|Eigene Farbe|Saját szín
@@ -524,6 +511,182 @@ Jačina boje|Color strength|Farbstärke|A szín erőssége
 Nijansa|Hue|Farbton|Színárnyalat
 Kod boje|Color code|Farbcode|Színkód
 Prevuci prstom ili upiši kod.|Drag, or type a code.|Ziehen oder Code eingeben.|Húzd az ujjad, vagy írj be kódot.
+Šta još treba da stane u nedelju? Može i prazno.|What else has to fit into the week? You can leave this empty.|Was muss noch in die Woche passen? Kann leer bleiben.|Mi férjen még bele a hétbe? Üresen is hagyhatod.
+Na primer: poruka komšiji da u subotu imam goste|For example: a message to my neighbour that I have guests on Saturday|Zum Beispiel: eine Nachricht an den Nachbarn, dass ich am Samstag Gäste habe|Például: üzenet a szomszédnak, hogy szombaton vendégeim lesznek
+Nalepi tekst|Paste the text|Text einfügen|Illeszd be a szöveget
+Upiši tekst.|Enter some text.|Gib einen Text ein.|Írj be szöveget.
+AI alati|AI tools|KI-Werkzeuge|AI-eszközök
+Isplaniraj nedelju|Plan my week|Woche planen|Heti terv
+Tvoje želje|Your wishes|Deine Wünsche|Kívánságaid
+Šta da napišem|What should I write|Was soll ich schreiben|Mit írjak
+Tekst|Text|Text|Szöveg
+AI dobija tvoje obaveze, kalendar i vreme za narednih sedam dana.|The AI gets your to-dos, calendar and weather for the next seven days.|Die KI bekommt deine Aufgaben, den Kalender und das Wetter für die nächsten sieben Tage.|Az AI megkapja a következő hét nap teendőit, naptárát és időjárását.
+Isplaniraj|Plan it|Planen|Tervezd meg
+Napiši|Write|Schreiben|Írás
+Sažmi|Summarize|Zusammenfassen|Összefoglalás
+Prevedi|Translate|Übersetzen|Fordítás
+Kopirano|Copied|Kopiert|Másolva
+Kopiraj|Copy|Kopieren|Másolás
+Podeli|Share|Teilen|Megosztás
+Uz nalog dobijaš Pregled AI, bez ikakvog ključa, i beleške koje su samo tvoje. Obaveze, datumi i razgovori ostaju na ovom telefonu.|With an account you get Pregled AI without any key, and notes that are only yours. To-dos, dates and conversations stay on this phone.|Mit einem Konto bekommst du Pregled AI ohne Schlüssel und Notizen, die nur dir gehören. Aufgaben, Termine und Gespräche bleiben auf diesem Handy.|A fiókkal kulcs nélkül kapod a Pregled AI-t, és a jegyzeteid csak a tieid. A teendők, dátumok és beszélgetések ezen a telefonon maradnak.
+Nastavi uz Google|Continue with Google|Weiter mit Google|Folytatás Google-lal
+Nastavi uz Apple|Continue with Apple|Weiter mit Apple|Folytatás Apple-lel
+Nalog je za starije od 18 godina. Ako ga napraviš, prihvataš politiku privatnosti.|The account is for people over 18. By creating it you accept the privacy policy.|Das Konto ist für Personen über 18. Mit dem Anlegen akzeptierst du die Datenschutzerklärung.|A fiók 18 éven felülieknek szól. A létrehozásával elfogadod az adatvédelmi szabályzatot.
+Nastavi bez naloga|Continue without an account|Ohne Konto weiter|Folytatás fiók nélkül
+Jezik i izgled|Language and look|Sprache und Aussehen|Nyelv és megjelenés
+Politika privatnosti|Privacy policy|Datenschutzerklärung|Adatvédelmi szabályzat
+Planovi|Plans|Tarife|Csomagok
+Nalog, beleške o tebi, klijenti i plan se brišu zauvek. Obaveze i datumi na telefonu ostaju.|The account, notes about you, clients and plan are deleted forever. To-dos and dates on the phone stay.|Konto, Notizen über dich, Kunden und Tarif werden endgültig gelöscht. Aufgaben und Termine auf dem Handy bleiben.|A fiók, a rólad szóló jegyzetek, az ügyfelek és a csomag végleg törlődnek. A telefonon lévő teendők és dátumok megmaradnak.
+Plan {0}|{0} plan|Tarif {0}|{0} csomag
+Za ovo treba Business plan.|This needs the Business plan.|Dafür brauchst du den Tarif Business.|Ehhez Business csomag kell.
+Dostigao si najveći broj. Obriši nešto staro.|You have reached the limit. Delete something old.|Die Höchstzahl ist erreicht. Lösche etwas Altes.|Elérted a határt. Törölj valami régit.
+Nije sačuvano. Proveri polja i pokušaj ponovo.|Not saved. Check the fields and try again.|Nicht gespeichert. Prüfe die Felder und versuche es noch einmal.|Nem sikerült menteni. Ellenőrizd a mezőket, és próbáld újra.
+Potrošio si današnja AI pitanja. Sutra ih ponovo ima, a Pro i Business plan imaju više.|You have used today's AI questions. There are more tomorrow, and the Pro and Business plans have more.|Deine KI-Fragen für heute sind aufgebraucht. Morgen gibt es neue, und Pro und Business haben mehr.|A mai AI-kérdéseid elfogytak. Holnap újra lesz, a Pro és Business csomagban pedig több van.
+To nije u tvom planu. Pogledaj Planovi u podešavanjima.|That is not in your plan. See Plans in the settings.|Das ist nicht in deinem Tarif. Sieh unter Tarife in den Einstellungen nach.|Ez nincs benne a csomagodban. Nézd meg a Csomagok részt a beállításokban.
+Prijava preko {0} još nije uključena. Za sada koristi mejl.|Sign-in with {0} is not on yet. Use email for now.|Die Anmeldung mit {0} ist noch nicht aktiv. Nutze vorerst die E-Mail.|A(z) {0} bejelentkezés még nincs bekapcsolva. Egyelőre használj e-mailt.
+Što više zna o tebi, to su predlozi korisniji. Beleške su uz tvoj nalog, vidiš ih samo ti, i idu AI-ju koji odgovara.|The more it knows about you, the more useful its suggestions. The notes belong to your account, other users cannot see them, and they go to the AI that answers.|Je mehr sie über dich weiß, desto nützlicher sind die Vorschläge. Die Notizen gehören zu deinem Konto, andere Nutzer sehen sie nicht, und sie gehen an die KI, die antwortet.|Minél többet tud rólad, annál hasznosabbak a javaslatok. A jegyzetek a fiókodhoz tartoznak, más felhasználók nem látják, és a válaszoló AI kapja meg őket.
+Pošta nije pročitana. Pokušaj ponovo.|Your mail was not read. Try again.|Die Post wurde nicht gelesen. Versuche es noch einmal.|A leveleket nem sikerült beolvasni. Próbáld újra.
+Server za poštu nije prihvatio mejl ili lozinku. Proveri da je to lozinka za aplikacije.|The mail server did not accept the email or password. Check that it is an app password.|Der Mailserver hat E-Mail oder Passwort nicht akzeptiert. Prüfe, ob es ein App-Passwort ist.|A levelezőszerver nem fogadta el az e-mailt vagy a jelszót. Ellenőrizd, hogy alkalmazásjelszó-e.
+Server za poštu se ne javlja. Proveri internet i ime servera.|The mail server does not answer. Check the internet and the server name.|Der Mailserver antwortet nicht. Prüfe das Internet und den Servernamen.|A levelezőszerver nem válaszol. Ellenőrizd az internetet és a szerver nevét.
+Server za poštu je odgovorio neočekivano.|The mail server sent an unexpected answer.|Der Mailserver hat unerwartet geantwortet.|A levelezőszerver váratlan választ adott.
+Proveri ime servera, na primer imap.firma.rs.|Check the server name, for example imap.company.com.|Prüfe den Servernamen, zum Beispiel imap.firma.de.|Ellenőrizd a szerver nevét, például imap.ceg.hu.
+Poslovna pošta|Work email|Geschäftliche E-Mail|Céges e-mail
+Novih mejlova: {0}|New emails: {0}|Neue E-Mails: {0}|Új levelek: {0}
+Nema aplikacije za to na telefonu.|There is no app for that on the phone.|Dafür gibt es keine App auf dem Handy.|Nincs hozzá alkalmazás a telefonon.
+Pozovi|Call|Anrufen|Hívás
+Upiši naziv firme.|Enter the business name.|Gib den Firmennamen ein.|Írd be a cég nevét.
+Firma|Business|Firma|Cég
+Nova firma|New business|Neue Firma|Új cég
+Naziv firme|Business name|Firmenname|Cég neve
+Telefon|Phone|Telefon|Telefon
+Valuta|Currency|Währung|Pénznem
+Obriši firmu|Delete business|Firma löschen|Cég törlése
+Sa firmom se brišu svi njeni klijenti i upiti.|All its clients and inquiries are deleted with it.|Mit der Firma werden alle ihre Kunden und Anfragen gelöscht.|A céggel együtt minden ügyfele és érdeklődése törlődik.
+Upiši ime klijenta.|Enter the client's name.|Gib den Namen des Kunden ein.|Írd be az ügyfél nevét.
+Klijent|Client|Kunde|Ügyfél
+Klijenti|Clients|Kunden|Ügyfelek
+Novi klijent|New client|Neuer Kunde|Új ügyfél
+Ime klijenta|Client name|Name des Kunden|Ügyfél neve
+Adresa|Address|Adresse|Cím
+Beleška|Note|Notiz|Jegyzet
+Novi upit|New inquiry|Neue Anfrage|Új érdeklődés
+Upiti|Inquiries|Anfragen|Érdeklődések
+Obriši klijenta|Delete client|Kunden löschen|Ügyfél törlése
+Sa klijentom se brišu i svi njegovi upiti.|All of the client's inquiries are deleted too.|Mit dem Kunden werden auch alle seine Anfragen gelöscht.|Az ügyféllel együtt minden érdeklődése törlődik.
+Upit|Inquiry|Anfrage|Érdeklődés
+Upiši šta klijent traži.|Enter what the client wants.|Gib ein, was der Kunde möchte.|Írd be, mit kér az ügyfél.
+Iznos upiši samo brojem.|Enter the amount as a number only.|Gib den Betrag nur als Zahl ein.|Az összeget csak számmal írd be.
+Šta traži|What they want|Was gewünscht wird|Mit kér
+Na primer: krečenje stana od 60 m²|For example: painting a 60 m² flat|Zum Beispiel: eine Wohnung mit 60 m² streichen|Például: 60 m²-es lakás festése
+Može i kasnije|You can add it later|Geht auch später|Később is ráér
+Odakle je stigao|Where it came from|Woher sie kam|Honnan jött
+Poruka klijenta|Client's message|Nachricht des Kunden|Az ügyfél üzenete
+Ovaj upit više ne postoji.|This inquiry no longer exists.|Diese Anfrage gibt es nicht mehr.|Ez az érdeklődés már nem létezik.
+Za tri dana|In three days|In drei Tagen|Három nap múlva
+Za nedelju dana|In a week|In einer Woche|Egy hét múlva
+Za mesec dana|In a month|In einem Monat|Egy hónap múlva
+Dokle je stiglo|Where it stands|Aktueller Stand|Hol tart
+Zašto je izgubljen|Why it was lost|Warum verloren|Miért veszett el
+Na primer: preskupo|For example: too expensive|Zum Beispiel: zu teuer|Például: túl drága
+Podsetnik|Reminder|Erinnerung|Emlékeztető
+Tog dana upit izlazi na vrh spiska za danas.|On that day the inquiry moves to the top of today's list.|An dem Tag steht die Anfrage oben auf der Liste für heute.|Aznap az érdeklődés a mai lista elejére kerül.
+Šta treba|What to do|Was zu tun ist|Teendő
+Na primer: pitaj da li je odlučio|For example: ask if they have decided|Zum Beispiel: nach der Entscheidung fragen|Például: kérdezd meg, döntött-e
+Skloni|Remove|Entfernen|Eltávolítás
+Beleške|Notes|Notizen|Jegyzetek
+Nova beleška|New note|Neue Notiz|Új jegyzet
+Na primer: traži ponudu do petka|For example: wants an offer by Friday|Zum Beispiel: möchte bis Freitag ein Angebot|Például: péntekig kér ajánlatot
+Obriši upit|Delete inquiry|Anfrage löschen|Érdeklődés törlése
+Brišu se i beleške uz njega.|Its notes are deleted too.|Auch die Notizen dazu werden gelöscht.|A hozzá tartozó jegyzetek is törlődnek.
+Dodaj kao upit|Add as inquiry|Als Anfrage anlegen|Felvétel érdeklődésként
+Odgovor|Reply|Antwort|Válasz
+Šta želiš da kažeš|What you want to say|Was du sagen möchtest|Mit szeretnél mondani
+Na primer: mogu u petak u 10|For example: Friday at 10 works for me|Zum Beispiel: Freitag um 10 passt mir|Például: pénteken 10-kor jó
+Predloži odgovor|Suggest a reply|Antwort vorschlagen|Válasz javaslata
+Predlog, slobodno ga izmeni|Suggestion, change it as you like|Vorschlag, ändere ihn gern|Javaslat, nyugodtan módosítsd
+Otvori u mejlu|Open in email|In E-Mail öffnen|Megnyitás e-mailben
+Pregled ne šalje mejlove. Ti ga pošalješ iz svoje aplikacije za poštu.|Pregled does not send emails. You send it from your own mail app.|Pregled verschickt keine E-Mails. Du sendest sie aus deiner Mail-App.|A Pregled nem küld leveleket. Te küldöd el a saját levelezőappodból.
+Početak mejla|Start of the email|Anfang der E-Mail|A levél eleje
+Telefon na 15 minuta proveri novu poštu, a AI ti kaže ko šta traži. Pregled samo čita: ništa ne briše, ne šalje i ne označava kao pročitano.|Your phone checks for new mail about every 15 minutes, and the AI tells you who wants what. Pregled only reads: it deletes nothing, sends nothing and marks nothing as read.|Dein Handy prüft etwa alle 15 Minuten auf neue Post, und die KI sagt dir, wer was möchte. Pregled liest nur: Es löscht, sendet und markiert nichts als gelesen.|A telefon nagyjából 15 percenként megnézi az új leveleket, az AI pedig elmondja, ki mit kér. A Pregled csak olvas: nem töröl, nem küld, és semmit nem jelöl olvasottnak.
+Microsoft ne dozvoljava ovu vrstu prijave za Outlook i Hotmail. Možeš da preusmeriš tu poštu na Gmail, pa povežeš njega.|Microsoft does not allow this kind of sign-in for Outlook and Hotmail. You can forward that mail to Gmail and connect that instead.|Microsoft erlaubt diese Art der Anmeldung für Outlook und Hotmail nicht. Du kannst die Post an Gmail weiterleiten und das verbinden.|A Microsoft nem engedi ezt a bejelentkezést az Outlooknál és a Hotmailnél. Átirányíthatod a leveleket Gmailre, és azt kötheted be.
+Treba ti lozinka za aplikacije, ne obična lozinka. Napravi je u podešavanjima naloga, uz uključenu prijavu u dva koraka.|You need an app password, not your normal password. Create it in the account settings, with two-step sign-in turned on.|Du brauchst ein App-Passwort, nicht dein normales Passwort. Erstelle es in den Kontoeinstellungen bei aktivierter Anmeldung in zwei Schritten.|Alkalmazásjelszó kell, nem a rendes jelszavad. A fiók beállításaiban hozhatod létre, bekapcsolt kétlépcsős bejelentkezéssel.
+Otvori podešavanja naloga|Open account settings|Kontoeinstellungen öffnen|Fiókbeállítások megnyitása
+Server za poštu (IMAP)|Mail server (IMAP)|Mailserver (IMAP)|Levelezőszerver (IMAP)
+Lozinka za aplikacije|App password|App-Passwort|Alkalmazásjelszó
+Lozinka za poštu|Mail password|E-Mail-Passwort|Levelezés jelszava
+Poveži poštu|Connect mail|E-Mail verbinden|Levelezés bekötése
+Lozinka ostaje samo na ovom telefonu, šifrovana, i ide samo tvom serveru za poštu. Pošiljalac, naslov i početak novog mejla idu AI-ju da ga sažme. Naš server ih ne čuva.|The password stays only on this phone, encrypted, and goes only to your mail server. The sender, subject and start of a new email go to the AI to be summarized. Our server does not store them.|Das Passwort bleibt verschlüsselt nur auf diesem Handy und geht nur an deinen Mailserver. Absender, Betreff und Anfang einer neuen E-Mail gehen zum Zusammenfassen an die KI. Unser Server speichert sie nicht.|A jelszó titkosítva csak ezen a telefonon marad, és csak a levelezőszerveredhez jut el. Az új levél feladóját, tárgyát és elejét az AI kapja meg összefoglalásra. A szerverünk nem tárolja őket.
+Iznos, {0}|Amount, {0}|Betrag, {0}|Összeg, {0}
+Privatnost|Privacy|Datenschutz|Adatvédelem
+Koji podaci idu gde|Which data goes where|Welche Daten wohin gehen|Milyen adat hová kerül
+Pitanja i zahtevi|Questions and requests|Fragen und Anträge|Kérdések és kérések
+Nov|New|Neu|Új
+Javljeno|Contacted|Kontaktiert|Felhívva
+Ponuda|Quoted|Angebot|Ajánlat
+Dogovor|Negotiating|Verhandlung|Egyeztetés
+Dobijen|Won|Gewonnen|Megnyert
+Izgubljen|Lost|Verloren|Elveszett
+Preporuka|Referral|Empfehlung|Ajánlás
+Sajt|Website|Website|Weboldal
+Drugo|Other|Andere|Egyéb
+manje od sata|less than an hour|weniger als eine Stunde|kevesebb mint egy órája
+1 dan|1 day|1 Tag|1 napja
+{0} h|{0} h|{0} Std.|{0} órája
+{0} dana|{0} days|{0} Tage|{0} napja
+Pregled dana i lični AI.|Your day at a glance and a personal AI.|Dein Tag auf einen Blick und eine persönliche KI.|A napod egy pillantásra és személyes AI.
+Vreme, obaveze, datumi, vesti i widgeti|Weather, to-dos, dates, news and widgets|Wetter, Aufgaben, Termine, Nachrichten und Widgets|Időjárás, teendők, dátumok, hírek és widgetek
+Beleške o tebi, samo za tvoj nalog|Notes about you, only for your account|Notizen über dich, nur für dein Konto|Rólad szóló jegyzetek, csak a fiókodhoz
+Za one koji AI koriste svaki dan.|For people who use AI every day.|Für alle, die KI jeden Tag nutzen.|Azoknak, akik naponta használnak AI-t.
+Sve iz plana Free|Everything in Free|Alles aus Free|Minden, ami a Free csomagban van
+Jači AI model i duži odgovori|A stronger AI model and longer answers|Ein stärkeres KI-Modell und längere Antworten|Erősebb AI-modell és hosszabb válaszok
+Etcode, AI za kod i projekte|Etcode, AI for code and projects|Etcode, KI für Code und Projekte|Etcode, AI kódhoz és projektekhez
+Za one koji vode firmu.|For people who run a business.|Für alle, die eine Firma führen.|Azoknak, akik céget vezetnek.
+Sve iz plana Pro|Everything in Pro|Alles aus Pro|Minden, ami a Pro csomagban van
+Firme, klijenti i upiti, sa podsetnicima kome da se javiš|Businesses, clients and inquiries, with reminders of who to contact|Firmen, Kunden und Anfragen, mit Erinnerungen, bei wem du dich melden sollst|Cégek, ügyfelek és érdeklődések, emlékeztetővel, kit keress
+Poslovna pošta: AI sam pročita nove mejlove i javi ti šta je važno|Work email: the AI reads new emails by itself and tells you what matters|Geschäftliche E-Mail: Die KI liest neue Nachrichten von selbst und meldet, was wichtig ist|Céges e-mail: az AI magától elolvassa az új leveleket, és szól, mi fontos
+Predlog odgovora na mejl|Suggested replies to emails|Antwortvorschläge für E-Mails|Válaszjavaslat a levelekre
+Tvoj plan|Your plan|Dein Tarif|A te csomagod
+Kupovina još nije otvorena. Kad bude, plan će važiti za tvoj nalog.|You can't buy a plan yet. When you can, it will belong to your account.|Der Kauf ist noch nicht möglich. Danach gilt der Tarif für dein Konto.|Még nem lehet vásárolni. Ha elindul, a csomag a fiókodhoz fog tartozni.
+{0} poruka asistentu dnevno|{0} assistant messages a day|{0} Nachrichten an den Assistenten pro Tag|Napi {0} üzenet az asszisztensnek
+{0} AI predloga dnevno|{0} AI suggestions a day|{0} KI-Vorschläge pro Tag|Napi {0} AI-javaslat
+{0} poruka asistentu i {1} AI predloga dnevno|{0} assistant messages and {1} AI suggestions a day|{0} Nachrichten an den Assistenten und {1} KI-Vorschläge pro Tag|Napi {0} üzenet az asszisztensnek és {1} AI-javaslat
+AI alati: plan nedelje, pisanje, sažimanje i prevod, {0} dnevno|AI tools: week plan, writing, summaries and translation, {0} a day|KI-Werkzeuge: Wochenplan, Schreiben, Zusammenfassen und Übersetzen, {0} pro Tag|AI-eszközök: heti terv, írás, összefoglalás és fordítás, napi {0}
+AI alati {0} puta dnevno|AI tools {0} times a day|KI-Werkzeuge {0}-mal pro Tag|AI-eszközök napi {0} alkalommal
+Za plan nedelje, pisanje, sažimanje i prevod.|For planning the week, writing, summaries and translation.|Für Wochenplan, Schreiben, Zusammenfassen und Übersetzen.|Heti tervhez, íráshoz, összefoglaláshoz és fordításhoz.
+Za plan nedelje, pisanje, sažimanje i prevod, uz plan Pro.|For planning the week, writing, summaries and translation, with the Pro plan.|Für Wochenplan, Schreiben, Zusammenfassen und Übersetzen, im Tarif Pro.|Heti tervhez, íráshoz, összefoglaláshoz és fordításhoz, a Pro csomagban.
+AI za kod i projekte, uz plan Pro|AI for code and projects, with the Pro plan|KI für Code und Projekte, im Tarif Pro|AI kódhoz és projektekhez, a Pro csomagban
+Preostalo danas: {0}|Left today: {0}|Heute noch übrig: {0}|Ma még maradt: {0}
+Posao|Work|Arbeit|Munka
+Pošta|Mail|Post|Levelek
+Sve firme|All businesses|Alle Firmen|Minden cég
+Dodaj firmu|Add business|Firma hinzufügen|Cég hozzáadása
+Podaci nisu učitani.|The data was not loaded.|Die Daten wurden nicht geladen.|Az adatok nem töltődtek be.
+Dodaj svoju firmu|Add your business|Füge deine Firma hinzu|Add hozzá a cégedet
+Posle toga upisuješ klijente i upite, a Pregled te podseti kome da se javiš. Možeš da vodiš i više firmi.|Then you enter clients and inquiries, and Pregled reminds you who to contact. You can run more than one business.|Danach trägst du Kunden und Anfragen ein, und Pregled erinnert dich, bei wem du dich melden sollst. Du kannst auch mehrere Firmen führen.|Utána felveheted az ügyfeleket és érdeklődéseket, a Pregled pedig emlékeztet, kit keress. Több céget is vezethetsz.
+Na tebe čeka|Waiting for you|Wartet auf dich|Rád vár
+Svima si se javio.|You have answered everyone.|Du hast allen geantwortet.|Mindenkinek válaszoltál.
+Važna pošta|Important mail|Wichtige Post|Fontos levelek
+Sva pošta|All mail|Alle Post|Összes levél
+Vrednost poslova|Value of jobs|Wert der Aufträge|Munkák értéke
+Otvoreni|Open|Offen|Nyitott
+Dobijeni za 30 dana|Won in 30 days|Gewonnen in 30 Tagen|30 nap alatt megnyert
+Ovde još nema upita.|No inquiries here yet.|Hier gibt es noch keine Anfragen.|Itt még nincs érdeklődés.
+Traži po imenu, mejlu ili telefonu|Search by name, email or phone|Nach Name, E-Mail oder Telefon suchen|Keresés név, e-mail vagy telefon szerint
+Traži klijenta|Search clients|Kunden suchen|Ügyfél keresése
+Nema klijenta sa tim podacima.|No client matches that.|Kein Kunde passt dazu.|Nincs ilyen ügyfél.
+Još nema klijenata.|No clients yet.|Noch keine Kunden.|Még nincsenek ügyfelek.
+Poveži poslovni mejl|Connect your work email|Verbinde deine geschäftliche E-Mail|Kösd be a céges e-mailedet
+AI sam čita nove mejlove i javi ti ko šta traži i do kada.|The AI reads new emails by itself and tells you who wants what and by when.|Die KI liest neue E-Mails von selbst und meldet, wer was bis wann möchte.|Az AI magától olvassa az új leveleket, és szól, ki mit kér és mikorra.
+Pošta radi samo u instaliranoj aplikaciji na Androidu.|Mail works only in the installed Android app.|E-Mail funktioniert nur in der installierten Android-App.|A levelezés csak a telepített androidos alkalmazásban működik.
+Čitam poštu|Reading mail|Post wird gelesen|Levelek olvasása
+Nema novih mejlova.|No new emails.|Keine neuen E-Mails.|Nincs új levél.
+Lozinka i sažeci se brišu sa telefona. Mejlovi u sandučetu ostaju.|The password and summaries are deleted from the phone. The emails in your mailbox stay.|Passwort und Zusammenfassungen werden vom Handy gelöscht. Die E-Mails im Postfach bleiben.|A jelszó és az összefoglalók törlődnek a telefonról. A postafiókban lévő levelek megmaradnak.
+Prekini vezu|Disconnect|Trennen|Leválasztás
+Prekini vezu sa poštom|Disconnect mail|E-Mail trennen|Levelezés leválasztása
+Otvori|Open|Öffnen|Megnyitás
+Podsetnik za {0}|Reminder for {0}|Erinnerung für {0}|Emlékeztető: {0}
+Čeka tvoj odgovor {0}|Waiting for your reply: {0}|Wartet auf deine Antwort: {0}|Válaszra vár: {0}
+Nema veze, podaci su od {0}.|No connection, the data is from {0}.|Keine Verbindung, die Daten sind von {0}.|Nincs kapcsolat, az adatok ekkoriak: {0}.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

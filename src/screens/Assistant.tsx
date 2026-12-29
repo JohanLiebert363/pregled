@@ -8,8 +8,9 @@ import { Icon } from '../icons';
 import { useListen } from '../listen';
 import { hush, say } from '../phone';
 import { splitCommands } from '../predlozi';
+import { TOOLS, type ToolId } from '../ToolSheet';
 import { C, F, sheet } from '../theme';
-import { Card, EDGE, Lime, s } from '../ui';
+import { Card, Chip, EDGE, Lime, s } from '../ui';
 import { tr } from '../i18n';
 
 export type Line = { id: number; me: boolean; text: string };
@@ -17,9 +18,9 @@ const EXAMPLES = ['Probudi me sutra u 7', 'Kakvo je vreme sutra', 'Dodaj sutra u
 
 type Props = {
   lines: Line[]; clear: () => void; push: (me: boolean, text: string) => void; run: (text: string) => Promise<string>; /** Pokreće radnju koju je AI predložio. */ act: (command: string) => Promise<string>;
-  /** Predlozi prema današnjem danu. */ ideas: string[]; signedIn: boolean; account: () => void; personal: () => void; etcode: () => void; plus: boolean;
+  /** Predlozi prema današnjem danu. */ ideas: string[]; signedIn: boolean; account: () => void; personal: () => void; etcode: () => void; plus: boolean; tool: (t: ToolId) => void; /** Preostalo poruka danas. */ left: number | null;
 };
-export function Assistant({ lines, push, clear, run, act, ideas, signedIn, account, personal, etcode, plus }: Props) {
+export function Assistant({ lines, push, clear, run, act, ideas, signedIn, account, personal, etcode, plus, tool, left }: Props) {
   const [draft, setDraft] = useState(''), [busy, setBusy] = useState(false);
   const has = useStore(v => v.keys[v.settings.provider]), phone = useStore(v => v.phone), day = useStore(v => v.settings.day || v.settings.provider === 'phone');
   const send = async (text: string, loud: boolean) => {
@@ -45,6 +46,7 @@ export function Assistant({ lines, push, clear, run, act, ideas, signedIn, accou
         <TextInput style={x.input} value={draft} onChangeText={setDraft} onSubmitEditing={typed} returnKeyType="send" submitBehavior="submit" placeholder={has ? tr('Pitaj bilo šta') : tr('Ili upiši komandu')} placeholderTextColor={C.soft} accessibilityLabel={tr('Komanda')} />
         <Pressable onPress={typed} style={x.send} accessibilityRole="button" accessibilityLabel={tr('Pošalji')}><Icon name="strelica" color={C.ink} /></Pressable></View>
 
+      {left !== null && <Text style={[s.sub, { marginTop: 8, marginLeft: 20 }]}>{tr`Preostalo danas: ${left}`}</Text>}
       {busy && <ActivityIndicator color={C.accent} style={{ marginTop: 16 }} accessibilityLabel={tr('AI piše')} />}
       {[...lines].reverse().map(l => <View key={l.id} style={[x.line, l.me ? x.me : x.it]}>{l.me ? <Text style={[x.lineText, { color: C.ink }]}>{l.text}</Text> : <Said text={l.text} act={act} />}</View>)}
       {lines.length > 0 && <Pressable onPress={clear} style={{ height: 48, justifyContent: 'center', marginTop: 8 }} accessibilityRole="button"><Text style={s.link}>{tr('Obriši razgovor')}</Text></Pressable>}
@@ -55,7 +57,8 @@ export function Assistant({ lines, push, clear, run, act, ideas, signedIn, accou
         {tries.map(e => <Pressable key={e} onPress={() => send(e, false)} style={x.example} accessibilityRole="button"><Text style={s.itemText}>{e}</Text></Pressable>)}</View>}
       {has && <Text style={s.note}>{tr('AI može da pogreši. Važne stvari proveri.')}</Text>}
 
-      <Pressable onPress={etcode} style={x.plus} accessibilityRole="button"><Icon name="etcode" /><View style={{ flex: 1 }}><Text style={s.title}>Etcode</Text><Text style={s.text}>{plus ? tr('AI za kod i projekte') : tr('AI za kod i projekte, uz Pregled Plus')}</Text></View><Icon name="strelica" /></Pressable>
+      <Card><Text style={s.title}>{tr('AI alati')}</Text><Text style={s.text}>{plus ? tr('Za plan nedelje, pisanje, sažimanje i prevod.') : tr('Za plan nedelje, pisanje, sažimanje i prevod, uz plan Pro.')}</Text><View style={[x.row, { flexWrap: 'wrap', gap: 8 }]}>{TOOLS.map(([k, l]) => <Chip key={k} raised label={tr(l)} on={false} onPress={() => tool(k)} />)}</View></Card>
+      <Pressable onPress={etcode} style={x.plus} accessibilityRole="button"><Icon name="etcode" /><View style={{ flex: 1 }}><Text style={s.title}>Etcode</Text><Text style={s.text}>{plus ? tr('AI za kod i projekte') : tr('AI za kod i projekte, uz plan Pro')}</Text></View><Icon name="strelica" /></Pressable>
     </View>);
 }
 const x = sheet(() => ({

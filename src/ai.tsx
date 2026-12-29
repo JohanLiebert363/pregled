@@ -1,6 +1,7 @@
 // AI predlozi prilagođeni korisniku. Pitanje sadrži ono što je rekao o sebi i, uz dozvolu, njegov dan.
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Text, View } from 'react-native';
+import { useAccount } from './account';
 import { personalPrompt } from './etcode/core/personal';
 import { askOnce, describe, getState, nameOf, useStore } from './etcode/state/store';
 import { inLanguage, tr } from './i18n';
@@ -22,14 +23,15 @@ export const useAiReady = () => useStore(v => v.loaded && v.keys[v.settings.prov
 export const commandRule = () => `Ako bi koristilo da se nešto upiše, navije alarm ili doda na spisak, dodaj na kraj najviše dva reda oblika "KOMANDA: ...", ${inLanguage()}, napisana kao ovi primeri: "${tr('Dodaj sutra u 18h trening')}", "${tr('Probudi me sutra u 7')}", "${tr('Dodaj mleko i hleb na spisak')}". Korisnik ih potvrđuje dugmetom, pa ne tvrdi da je već urađeno.`;
 
 /** Jedan sačuvan odgovor po `id`. Pravi se sam kad je `auto`, najviše jednom po `id` dok je ekran otvoren. */
-export function useAi(key: string, id: string, auto: boolean, prompt: () => { system: string; text: string }) {
+export function useAi(key: string, topic: string, auto: boolean, prompt: () => { system: string; text: string }) {
+  const who = useAccount().uid, id = who ? `${topic} ${who}` : topic; // odgovor pisan za jednog korisnika ne vidi drugi
   const [saved, setSaved, ready] = useStored<{ id: string; text: string } | null>(key, null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), tried = useRef(''), live = useRef(true), wanted = useRef(id);
   wanted.current = id;
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
   const run = async () => {
     const mine = id; tried.current = mine; setBusy(true); setError('');
-    try { const { system, text } = prompt(), said = await askOnce([system, aboutUser(mayShareDay())].filter(Boolean).join('\n\n'), text); if (live.current && wanted.current === mine) setSaved({ id: mine, text: said }); }
+    try { const { system, text } = prompt(), said = await askOnce([system, aboutUser(mayShareDay())].filter(Boolean).join('\n\n'), text, [], true); if (live.current && wanted.current === mine) setSaved({ id: mine, text: said }); }
     catch (e) { if (live.current) setError(describe(e)); }
     if (live.current) setBusy(false);
   };

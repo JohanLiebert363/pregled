@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { backTo } from './Page';
 import { Pressable } from './press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { placeKey } from './city';
@@ -20,7 +21,7 @@ export function PlaceSheet({ open, close, main, saved, add, remove, setMain }: {
   };
   const act = (label: string, p: Place, f: () => void, color = C.accent) => <Pressable onPress={f} style={x.act} accessibilityRole="button" accessibilityLabel={`${label}: ${p.name}`}><Text style={[x.actText, { color }]}>{label}</Text></Pressable>;
   return (
-    <Modal visible={open} transparent animationType="slide" onRequestClose={close}>
+    <Modal visible={open} transparent animationType="slide" onRequestClose={backTo(close)}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <Pressable still style={x.back} onPress={close} accessibilityLabel={tr('Zatvori')} />
         <View style={[x.sheet, { paddingBottom: inset.bottom + 18 }]}><ScrollView keyboardShouldPersistTaps="handled" bounces={false}>

@@ -1,0 +1,189 @@
+# Pregled: privacy policy / politika privatnosti
+
+[English](#english) | [Srpski](#srpski)
+
+Contact / kontakt: https://github.com/JohanLiebert363/pregled/issues
+
+## English
+
+Last changed: 29 December 2026
+
+### In short
+
+Your to-dos, dates, shopping list and conversations stay on your phone.
+
+If you create an account, the server holds your email, plan, notes about you and the number of AI questions. With the Business plan it also holds the businesses, clients and inquiries you enter.
+
+There are no ads, no tracking and no sale of data. You can delete your account and everything in it yourself, in the app.
+
+### Who is behind the app
+
+Pregled is made by an independent developer. For questions and requests about your data, open an issue on the app’s GitHub page. Issues are public, so do not put personal data in them.
+
+### What stays on your phone
+
+To-dos, dates, the shopping list, conversations with the assistant and in Etcode, the look and the settings.
+
+AI keys you enter yourself and the password for your work email. They are kept encrypted in the phone’s secure storage.
+
+Summaries and the start of the text of the last hundred work emails.
+
+Android does not back this data up to the cloud. You make a backup yourself, in the settings. That file is not encrypted.
+
+### What is on the server with an account
+
+Your email, and your password in a form that cannot be read back. If you sign in with Google or Apple, also what they send: email, name and the address of your picture.
+
+The secret key for two-factor sign-in, if you turn it on.
+
+Your plan, how many AI questions you asked on which day, and notes about you: your name, the “About you” text and what the AI remembers.
+
+With Business: the businesses, clients, inquiries, amounts, reminders and notes you enter.
+
+The database is hosted by Supabase in Frankfurt, Germany. Supabase also keeps short-lived technical logs, which include IP addresses. Rules in the database let each user reach only their own data. The developer has technical access to the database for maintenance.
+
+### AI
+
+When you ask Pregled AI, your question, the last few messages and the notes about you go to our server and on to the Google Gemini API. If you allow “Knows my day”, today’s and tomorrow’s weather, calendar and to-dos go too. The week planner sends seven days.
+
+Our server does not store questions or answers. How Google handles them is described in the Gemini API terms: https://ai.google.dev/gemini-api/terms.
+
+If you enter your own key for Claude, OpenAI or Gemini, questions go straight to that company. The AI on your phone and Ollama on your computer send nothing to us.
+
+AI can be wrong. Do not make important decisions only on the basis of its answer.
+
+### Work email
+
+It works only if you connect it yourself, with the Business plan. Your phone signs in to your mail server over an encrypted connection and only reads new emails. It deletes nothing, sends nothing and marks nothing as read.
+
+The sender, subject and start of the text of new emails go through our server to the Google Gemini API to be summarized. Our server does not store them. Attachments are not sent.
+
+You disconnect it in the Work tab. The password and the summaries are then deleted from the phone.
+
+### Other people’s data
+
+If you enter clients or connect your email, you decide why their data is used and you are responsible for having the right to do so. Enter only what you need.
+
+### Other services
+
+Open-Meteo receives an approximate location or a city, to return the forecast. The news sites you read see a request from your phone, as when you open their website.
+
+Voice commands are turned into text by the speech service on your phone, usually Google’s.
+
+Google and Apple take part only if you choose their sign-in. GitHub receives data only if you connect it in Etcode.
+
+Some of these companies also process data outside the European Union, under their own terms.
+
+### Permissions on your phone
+
+Approximate location, calendar, microphone and notifications. Each one is optional and you can turn it off in the phone’s settings.
+
+### Why and for how long
+
+We use the data in your account to make the app work as you asked, and technical logs for security. It is kept while you have an account. When you delete the account, it is removed from the database at once, and from server backups when they expire.
+
+If your plan ends, your data in Work stays, and you can read and delete it.
+
+### Your rights
+
+You can see, correct and delete your data in the app. You delete the account in the settings, under Account. You can also ask for a copy of your data, ask us to restrict its use, object to it, and complain to the data protection authority in your country.
+
+### Age
+
+The account and the AI are for people over 18, because the Gemini API terms require it.
+
+### Changes
+
+If something important changes, the new policy will be here, with a new date.
+
+## Srpski
+
+Poslednja izmena: 29. decembar 2026.
+
+### Ukratko
+
+Obaveze, datumi, spisak za kupovinu i razgovori ostaju na tvom telefonu.
+
+Ako napraviš nalog, na serveru su tvoj mejl, plan, beleške o tebi i broj AI pitanja. Uz plan Business tu su i firme, klijenti i upiti koje upišeš.
+
+Nema reklama, praćenja ni prodaje podataka. Nalog i sve uz njega brišeš sam, u aplikaciji.
+
+### Ko stoji iza aplikacije
+
+Pregled pravi nezavisni autor. Za pitanja i zahteve o podacima otvori prijavu na GitHub stranici aplikacije. Prijave su javne, pa u njih ne upisuj lične podatke.
+
+### Šta ostaje na telefonu
+
+Obaveze, datumi, spisak, razgovori sa asistentom i u Etcode-u, izgled i podešavanja.
+
+AI ključevi koje sam upišeš i lozinka za poslovnu poštu. Čuvaju se šifrovano u sigurnom skladištu telefona.
+
+Sažeci i početak teksta poslednjih sto poslovnih mejlova.
+
+Android ne pravi kopiju ovih podataka u oblaku. Rezervnu kopiju praviš sam, u podešavanjima. Taj fajl nije šifrovan.
+
+### Šta je na serveru uz nalog
+
+Mejl i lozinka u obliku iz kog ne može da se pročita. Ako se prijaviš preko Google ili Apple naloga, tu su i podaci koje oni pošalju: mejl, ime i adresa slike.
+
+Tajni ključ za prijavu u dva koraka, ako je uključiš.
+
+Plan, koliko si AI pitanja postavio kog dana i beleške o tebi: ime, tekst „O tebi” i šta AI pamti.
+
+Uz Business: firme, klijenti, upiti, iznosi, podsetnici i beleške koje upišeš.
+
+Baza je kod kompanije Supabase, u Frankfurtu u Nemačkoj. Supabase čuva i kratkotrajne tehničke zapise, među njima IP adresu. Pravila u bazi puštaju svakog korisnika samo do njegovih podataka. Autor aplikacije ima tehnički pristup bazi radi održavanja.
+
+### AI
+
+Kad pitaš Pregled AI, na naš server i dalje do Google Gemini API-ja idu pitanje, poslednjih nekoliko poruka i beleške o tebi. Ako dozvoliš „Da zna moj dan”, idu i vreme, kalendar i obaveze za danas i sutra. Alat za plan nedelje šalje sedam dana.
+
+Naš server ne čuva pitanja ni odgovore. Kako ih Google obrađuje piše u uslovima za Gemini API: https://ai.google.dev/gemini-api/terms.
+
+Ako upišeš svoj ključ za Claude, OpenAI ili Gemini, pitanja idu pravo toj kompaniji. AI na telefonu i Ollama na tvom računaru ne šalju ništa nama.
+
+AI može da pogreši. Ne donosi važne odluke samo na osnovu njegovog odgovora.
+
+### Poslovna pošta
+
+Radi samo ako je sam povežeš, uz plan Business. Telefon se šifrovano prijavi tvom serveru za poštu i samo čita nove mejlove. Ništa ne briše, ne šalje i ne označava kao pročitano.
+
+Pošiljalac, naslov i početak teksta novih mejlova idu preko našeg servera do Google Gemini API-ja da se sažmu. Naš server ih ne čuva. Prilozi se ne šalju.
+
+Vezu prekidaš u kartici Posao. Tada se sa telefona brišu lozinka i sažeci.
+
+### Podaci drugih ljudi
+
+Ako upisuješ klijente ili povežeš poštu, ti odlučuješ zašto se njihovi podaci koriste i odgovaraš za to da imaš pravo na to. Upisuj samo ono što ti treba.
+
+### Druge usluge
+
+Open-Meteo dobija približnu lokaciju ili grad, da vrati prognozu. Portali čije vesti čitaš vide zahtev sa tvog telefona, kao kad otvoriš njihov sajt.
+
+Glasovne komande u tekst pretvara servis za govor na tvom telefonu, najčešće Google.
+
+Google i Apple učestvuju samo ako izabereš njihovu prijavu. GitHub dobija podatke samo ako ga povežeš u Etcode-u.
+
+Neke od ovih kompanija obrađuju podatke i van Evropske unije, prema svojim uslovima.
+
+### Dozvole na telefonu
+
+Približna lokacija, kalendar, mikrofon i obaveštenja. Svaka je po izboru i možeš da je isključiš u podešavanjima telefona.
+
+### Zašto i koliko dugo
+
+Podatke uz nalog koristimo da bi aplikacija radila kako si tražio, a tehničke zapise radi bezbednosti. Čuvaju se dok imaš nalog. Kad ga obrišeš, brišu se odmah iz baze, a iz rezervnih kopija servera kad im istekne rok.
+
+Ako plan istekne, podaci u Poslu ostaju i možeš da ih čitaš i brišeš.
+
+### Tvoja prava
+
+Možeš da vidiš, ispraviš i obrišeš svoje podatke u aplikaciji. Nalog brišeš u podešavanjima, pod Nalog. Možeš da tražiš i kopiju podataka, ograničenje obrade ili da uložiš prigovor, i da se žališ organu za zaštitu podataka u svojoj zemlji.
+
+### Uzrast
+
+Nalog i AI su za starije od 18 godina, jer to traže uslovi za Gemini API.
+
+### Izmene
+
+Ako se nešto važno promeni, nova politika će biti ovde, sa novim datumom.

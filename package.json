@@ -47,8 +47,17 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "node --test --experimental-strip-types src/brief.test.ts src/assistant.test.ts src/bar.test.ts src/repeat.test.ts src/lists.test.ts src/look.test.ts src/i18n.test.ts src/predlozi.test.ts src/color.test.ts src/etcode/tests/*.test.ts",
+    "test": "node --test --experimental-strip-types src/brief.test.ts src/assistant.test.ts src/bar.test.ts src/repeat.test.ts src/lists.test.ts src/look.test.ts src/i18n.test.ts src/predlozi.test.ts src/color.test.ts src/posao.test.ts src/privatnost.test.ts src/etcode/tests/*.test.ts",
+    "privatnost": "node --experimental-strip-types scripts/privatnost.mjs",
     "apk": "npx eas-cli@latest build -p android --profile apk"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2",
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.8"
+    }
+  }
 }

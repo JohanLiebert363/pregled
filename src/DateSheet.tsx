@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { backTo } from './Page';
 import { Pressable } from './press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pad } from './brief';
@@ -24,7 +25,7 @@ export function DateSheet({ value, close, save, remove }: { value: Special | nul
     save(v); close();
   };
   return (
-    <Modal visible={!!value} transparent animationType="slide" onRequestClose={close}>
+    <Modal visible={!!value} transparent animationType="slide" onRequestClose={backTo(close)}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <Pressable still style={x.back} onPress={close} accessibilityLabel={tr('Zatvori')} />
         <View style={[x.sheet, { paddingBottom: inset.bottom + 18 }]}><ScrollView keyboardShouldPersistTaps="handled" bounces={false}>

@@ -10,15 +10,22 @@ import { expand } from './repeat';
 import { accentOf, widgetLook } from './look';
 import { setLang } from './i18n';
 import { DEFAULTS, loadStored, Settings } from './store';
+import { getAccount, refresh } from './account';
+import { checkMail } from './posta';
 import { updateBar } from './telefon';
 import { updateWidgets } from './widget';
 import { widgetEntries } from './widgetData';
 import { weatherWidget } from './widgetWeather';
 
-const TASK = 'pregled-osvezi';
+const TASK = 'pregled-osvezi', EVERY = 'pozadina', LAST = 'pozadina.vreme';
 // Mora biti van komponenti: sistem ovo pokreće i kada aplikacija nije otvorena.
 TaskManager.defineTask(TASK, async () => {
   try {
+    // Sa poslovnom poštom posao se budi na 15 minuta. Prognoza se i tada osvežava jednom na sat, da ne troši bateriju.
+    setLang((await loadStored<Settings>('settings', DEFAULTS)).lang);
+    const mail = (await AsyncStorage.getItem(EVERY)) !== '15' ? undefined : refresh().then(() => (getAccount().plan === 'business' ? checkMail() : undefined)).catch(e => console.warn('Pošta u pozadini', e instanceof Error ? e.message : e));
+    if (Date.now() - Number((await AsyncStorage.getItem(LAST)) ?? 0) < 50 * 60e3) { await mail; return BackgroundTask.BackgroundTaskResult.Success; }
+    await AsyncStorage.setItem(LAST, `${Date.now()}`);
     const s = await loadStored<Settings>('settings', DEFAULTS), tasks = expand(await loadStored<Task[]>('tasks', []), new Date());
     const id = `${s.place.lat},${s.place.lon}`;
     setLang(s.lang);
@@ -34,10 +41,17 @@ TaskManager.defineTask(TASK, async () => {
     const look = widgetLook(s);
     updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look));
     await reschedule(s.notify ? plan(s, w, ev, tasks, now, dates) : []);
+    await mail;
     return ok ? BackgroundTask.BackgroundTaskResult.Success : BackgroundTask.BackgroundTaskResult.Failed;
   } catch { return BackgroundTask.BackgroundTaskResult.Failed; }
 });
 
-export async function startBackground() {
-  try { await BackgroundTask.registerTaskAsync(TASK, { minimumInterval: 60 }); } catch (e) { console.warn('Osvežavanje u pozadini nije uključeno', e); }
+/** `often`: povezana je poslovna pošta, pa se proverava na 15 minuta. */
+export async function startBackground(often = false) {
+  const every = often ? 15 : 60;
+  try {
+    // Već prijavljen posao ne preuzima nov razmak, pa se prvo odjavi.
+    if (await TaskManager.isTaskRegisteredAsync(TASK) && (await AsyncStorage.getItem(EVERY)) !== `${every}`) await BackgroundTask.unregisterTaskAsync(TASK);
+    await BackgroundTask.registerTaskAsync(TASK, { minimumInterval: every }); await AsyncStorage.setItem(EVERY, `${every}`);
+  } catch (e) { console.warn('Osvežavanje u pozadini nije uključeno', e); }
 }
