@@ -18,6 +18,9 @@ export function splitCommands(text: string, now = new Date()): { say: string; co
   return { say: say.join('\n').trim(), commands: commands.slice(0, 2) };
 }
 
+/** Odgovor koji još stiže, bez redova sa radnjama, i bez reda koji tek počinje kao takav. */
+export const sayLive = (text: string): string => text.split('\n').filter((l, i, all) => !/^[\s*>-]*KOMANDA\s*:/i.test(l) && !(i === all.length - 1 && /^[\s*>-]*K(O(M(A(N(DA?)?)?)?)?)?\s*$/.test(l))).join('\n').trim();
+
 export function readPicks(text: string, count: number): Pick[] {
   const out: Pick[] = [];
   for (const line of text.split('\n')) {

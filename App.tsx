@@ -1,5 +1,3 @@
-import { Urbanist_500Medium } from '@expo-google-fonts/urbanist/500Medium';
-import { Urbanist_700Bold } from '@expo-google-fonts/urbanist/700Bold';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -39,7 +37,9 @@ import { useKeyboard } from './src/etcode/screens/chat';
 import { MAX_MEMORY, toRemember } from './src/etcode/core/personal';
 import type { Message } from './src/etcode/core/types';
 import { askOnce, describe, getState, load as loadAI, setPerson, updateSettings } from './src/etcode/state/store';
+import { FONTS } from './src/fonts';
 import { Icon } from './src/icons';
+import { Lazy } from './src/Lazy';
 import { person } from './src/osoba';
 import { askNotify, plan, reschedule } from './src/notify';
 import { askModel, openCalculator, setAlarm, showAlarms } from './src/phone';
@@ -52,7 +52,7 @@ import { WeatherScreen } from './src/screens/Weather';
 import { Welcome } from './src/screens/Welcome';
 import { baseId, everyLabel, expand, tidy, toggleTask } from './src/repeat';
 import { SettingsSheet } from './src/SettingsSheet';
-import { DEFAULTS, loadStored, Settings, useStored, withLang } from './src/store';
+import { DEFAULTS, loadStored, preload, Settings, useStored, withLang } from './src/store';
 import { updateBar } from './src/telefon';
 import { TaskSheet } from './src/TaskSheet';
 import { updateWidgets } from './src/widget';
@@ -68,9 +68,13 @@ const ICONS = { pregled: 'pregled', vreme: 'vreme', asistent: 'iskra', obaveze: 
 type Tab = (typeof TABS)[number][0] | 'etcode'; // Etcode je deo pretplate, otvara se iz asistenta
 type Cached<T> = { id: string; at: number; v: T } | null;
 
+/** Kreće dok se ostatak još učitava, pa prvi ekran odmah ima podatke. */
+const saved = preload(['settings', 'tasks', 'weather', 'news', 'alarm', 'razgovor', 'datumi', 'kupovina', 'gradovi', 'ai-rezime']);
+
 export default function App() {
-  const [ok, err] = useFonts({ Urbanist_500Medium, Urbanist_700Bold });
-  if (!ok && !err) return null;
+  const [ok, err] = useFonts(FONTS), [read, setRead] = useState(false);
+  useEffect(() => { void saved.then(() => setRead(true)); }, []);
+  if (!read || (!ok && !err)) return null;
   return <SafeAreaProvider style={{ backgroundColor: C.ground }}><Home /></SafeAreaProvider>;
 }
 
@@ -106,9 +110,11 @@ function Home() {
 
   const placeId = `${settings.place.lat},${settings.place.lon}`;
   const weather = DEMO ? demoWeather() : wx?.id === placeId ? wx.v : null;
-  const system = useColorScheme(), room = useRoomDark(settings.look.mode === 'svetlost'); useTheme();
+  const system = useColorScheme(), room = useRoomDark(settings.look.mode === 'svetlost');
   const dark = isDark(settings.look.mode, { t: now.getTime(), sun: weather?.days.find(d => d.key === today), system, room });
   const themed = useRef(false);
+  if (ready && !themed.current) applyTheme(dark, settings.look.accent); // pre prvog crtanja, da se ekran ne crta dva puta
+  useTheme();
   useLayoutEffect(() => {
     if (!ready) return;
     let on = true;
@@ -131,25 +137,33 @@ function Home() {
   const news = DEMO ? demoNews() : nw?.id === settings.source ? nw.v : null;
   const run = useRef(0), last = useRef(0), tries = useRef(0);
 
-  const load = useCallback(async () => {
+  const have = useRef({ wx, nw }); have.current = { wx, nw };
+  /** Svaki deo se prikaže čim stigne. Bez `force` se ono što je sveže ne traži ponovo. */
+  const load = useCallback(async (force = true) => {
     if (DEMO) return;
-    const id = ++run.current; last.current = Date.now(); setBusy(true); setNow(new Date());
-    const [w, n, e] = await Promise.allSettled([fetchWeather(settings.place), fetchNews(settings.source), fetchEvents(false)]);
-    if (id !== run.current) return;
-    if (w.status === 'fulfilled') setWx({ id: placeId, at: Date.now(), v: w.value });
-    // Open-Meteo odbija GitHub-ove servere (429), pa proba na emulatoru tada koristi izmišljenu prognozu.
-    else if (process.env.EXPO_PUBLIC_PROBA) setWx({ id: placeId, at: Date.now(), v: demoWeather() });
-    if (n.status === 'fulfilled') setNw({ id: settings.source, at: Date.now(), v: n.value });
-    if (e.status === 'fulfilled') setEvents(e.value);
-    for (const r of [w, n]) if (r.status === 'rejected') console.warn('Nije učitano:', String(r.reason?.message ?? r.reason));
-    setFailed({ weather: w.status === 'rejected', news: n.status === 'rejected' }); setBusy(false);
+    const id = ++run.current, live = () => id === run.current, { wx, nw } = have.current, mineW = wx?.id === placeId ? wx : null, mineN = nw?.id === settings.source ? nw : null;
+    const fresh = (c: Cached<unknown>, min: number) => !force && !!c && Date.now() - c.at < min * 60e3;
+    last.current = Date.now(); setNow(new Date()); if (force || !mineW || !mineN) setBusy(true);
+    const put = (v: Weather) => { if (live()) setWx({ id: placeId, at: Date.now(), v }); };
+    const missed = (what: 'weather' | 'news', e: unknown) => { console.warn('Nije učitano:', e instanceof Error ? e.message : String(e)); if (live()) setFailed(f => ({ ...f, [what]: true })); };
+    const got = (what: 'weather' | 'news') => { if (live()) setFailed(f => (f[what] ? { ...f, [what]: false } : f)); };
+    await Promise.all([
+      // Kad nema stare prognoze, nova se prikaže i pre nego što stigne kvalitet vazduha.
+      fresh(mineW, 10) ? null : fetchWeather(settings.place, mineW ? undefined : put).then(v => { put(v); got('weather'); }).catch(e => {
+        // Open-Meteo odbija GitHub-ove servere (429), pa proba na emulatoru tada koristi izmišljenu prognozu.
+        if (process.env.EXPO_PUBLIC_PROBA) put(demoWeather()); missed('weather', e); }),
+      fresh(mineN, 5) ? null : fetchNews(settings.source).then(v => { if (live()) setNw({ id: settings.source, at: Date.now(), v }); got('news'); }).catch(e => missed('news', e)),
+      fetchEvents(false).then(v => { if (live()) setEvents(v); }).catch(() => {}),
+    ]);
+    if (live()) setBusy(false);
   }, [placeId, settings.source]);
 
-  useEffect(() => { if (ready) { SplashScreen.hideAsync().catch(() => {}); load(); } }, [ready, load]);
+  useEffect(() => { if (ready) { SplashScreen.hideAsync().catch(() => {}); void load(false); } }, [ready, load]);
+  const [calm, setCalm] = useState(false); // prvi ekran je nacrtan, pa može i ostalo
+  useEffect(() => { if (!ready || DEMO) return; const t = setTimeout(() => setCalm(true), 50); return () => clearTimeout(t); }, [ready]);
   const often = business && !!inbox.email && inbox.uid === me.uid;
-  useEffect(() => { if (ready && !DEMO && me.ready) startBackground(often); }, [ready, me.ready, often]);
-  useEffect(() => { if (ready && !DEMO) void loadAI(); }, [ready]);
-  useEffect(() => { if (ready && !DEMO) startAccount(); }, [ready]);
+  useEffect(() => { if (calm && me.ready) startBackground(often); }, [calm, me.ready, often]);
+  useEffect(() => { if (calm) { void loadAI(); startAccount(); } }, [calm]);
   useEffect(() => { if (tab === 'etcode' && !plus) { go('asistent'); setWin('planovi'); } if (tab === 'posao' && me.ready && !business) go('pregled'); }, [tab, plus, business, me.ready, go]);
   const talk = useRef(lines); talk.current = lines;
   // Beleške o korisniku i razgovor sa asistentom pripadaju onome ko je prijavljen. Tuđi razgovor se skloni, pa vrati kad se taj neko opet prijavi.
@@ -281,7 +295,7 @@ function Home() {
       case 'otvori': await Linking.openURL(a.url); return tr`Otvaram ${a.name}.`;
     }
   };
-  const command = async (text: string): Promise<string> => {
+  const command = async (text: string, onText?: (piece: string) => void): Promise<string> => {
     const a = understand(text, new Date(), dayKey(new Date()));
     if (a) return act(a);
     await loadAI();
@@ -291,7 +305,7 @@ function Home() {
     if (ai.keys[ai.settings.provider]) { // O danu zna samo ako je to dozvoljeno.
       const before = lines.slice(-8).map((l): Message => (l.me ? { role: 'user', text: l.text, display: l.text } : { role: 'assistant', text: l.text, toolCalls: [], provider: ai.settings.provider, model: '' }));
       while (before.length && before[0].role !== 'user') before.shift();
-      try { return await askOnce([`Ti si lični asistent u aplikaciji Pregled. Odgovori kratko, najviše četiri rečenice, ${inLanguage()}, bez oblikovanja teksta. Prilagodi odgovor onome što znaš o korisniku.`, commandRule(), aboutUser(mayShareDay())].filter(Boolean).join('\n\n'), text, before); }
+      try { return await askOnce([`Ti si lični asistent u aplikaciji Pregled. Odgovori kratko, najviše četiri rečenice, ${inLanguage()}, bez oblikovanja teksta. Prilagodi odgovor onome što znaš o korisniku.`, commandRule(), aboutUser(mayShareDay())].filter(Boolean).join('\n\n'), text, before, false, onText); }
       catch (e) { if (!settings.ollama.trim()) return tr`AI nije odgovorio. ${describe(e)}`; }
     }
     if (!settings.ollama.trim()) return tr('Tu komandu ne znam. Mogu alarm, vreme, obaveze, spisak za kupovinu, datume, vesti, kalkulator, YouTube, Gmail, GitHub i berzu. Za ostala pitanja uključi lični AI.');
@@ -312,7 +326,7 @@ function Home() {
       {tab === 'etcode' ? <Etcode navSpace={80} /> : <ScrollView ref={scroll} onScroll={e => { const b = e.nativeEvent.contentOffset.y > 390; if (b !== below) setBelow(b); }} scrollEventThrottle={64} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: tab === 'vreme' ? 0 : inset.top + 14, paddingBottom: inset.bottom + 116 }}
         refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { load(); if (tab === 'posao') { void loadWork(); void checkMail(); } if (tab === 'vreme' && away) loadCity(away, true); }} colors={[C.ink]} progressBackgroundColor={C.lime} progressViewOffset={inset.top} />}>
         {tab === 'pregled' && <Brief name={settings.name} place={settings.place.name} slot={slot} pick={k => setPicked(k === auto ? null : k)} now={now} isToday={isToday} day={day} rows={rows} cards={cards}
-          news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={load} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={() => setAlarmOpen(true)} act={doIt} aiAuto={settings.aiAuto} work={business ? <PosaoCard work={work} box={inbox} now={now} open={() => go('posao')} /> : undefined} ring={at => { ring(at).then(m => ToastAndroid?.show?.(m, ToastAndroid.LONG)); }} go={k => (k === 'datumi' ? openList('datumi') : go(k))} connect={later} demo={DEMO} motion={settings.look.motion} toggle={toggle} remove={remove} edit={edit} />}
+          news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={() => { void load(); }} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={() => setAlarmOpen(true)} act={doIt} aiAuto={settings.aiAuto} work={business ? <PosaoCard work={work} box={inbox} now={now} open={() => go('posao')} /> : undefined} ring={at => { ring(at).then(m => ToastAndroid?.show?.(m, ToastAndroid.LONG)); }} go={k => (k === 'datumi' ? openList('datumi') : go(k))} connect={later} demo={DEMO} motion={settings.look.motion} toggle={toggle} remove={remove} edit={edit} />}
         {tab === 'vreme' && <WeatherScreen aiAuto={settings.aiAuto} motion={settings.look.motion} key={away ? city : 'glavno'} w={away ? (shown!.w.days.length ? shown!.w : null) : weather} now={shown?.now ?? now} away={!!away} place={away?.name ?? settings.place.name} top={inset.top + 14} failed={away ? cityFailed : failed.weather} reload={() => (away ? loadCity(away, true) : load())}
           cities={[settings.place, ...settings.places].map(p => ({ id: placeKey(p), name: p.name, on: placeKey(p) === (away ? city : placeId), pick: () => { setCity(placeKey(p)); setCityFailed(false); if (placeKey(p) !== placeId) loadCity(p); } }))} add={() => setCities(true)}
           has={(d, r) => tasks.some(t => t.date === d.key && t.title === r.title)} remind={(d, r) => push({ ...r, date: d.key, done: false })} />}
@@ -325,20 +339,20 @@ function Home() {
       {!(tab === 'etcode' && (typing || path !== '/')) && <View style={[x.nav, { bottom: inset.bottom + 16 }]} accessibilityRole="tablist">{TABS.filter(([k]) => k !== 'posao' || business).map(([k, l]) => [k, tr(l)] as const).map(([k, label]) => (
         <Pressable key={k} onPress={() => go(k)} style={[x.tab, tab === k && x.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} accessibilityLabel={label}>
           <Icon name={ICONS[k]} color={tab === k ? C.ink : C.text} />{tab === k && <Text style={x.tabText}>{label}</Text>}</Pressable>))}</View>}
-      <AlarmSheet open={alarmOpen} close={() => setAlarmOpen(false)} last={alarmAt} ring={ring} all={allAlarms} />
-      <TaskSheet task={editing} close={() => setEditing(null)} save={t => setTasks(ts => ts.map(q => (q.id === t.id ? t : q)))} remove={t => drop(t.id)} />
-      <DateSheet value={editDate} close={() => setEditDate(null)} remove={d => setDates(l => l.filter(q => q.id !== d.id))}
-        save={d => (d.id ? setDates(l => l.map(q => (q.id === d.id ? d : q))) : addDate(d))} />
-      <PlaceSheet open={cities} close={() => setCities(false)} main={settings.place} saved={settings.places}
+      <Lazy open={alarmOpen}>{() => <AlarmSheet open={alarmOpen} close={() => setAlarmOpen(false)} last={alarmAt} ring={ring} all={allAlarms} />}</Lazy>
+      <Lazy open={!!editing}>{() => <TaskSheet task={editing} close={() => setEditing(null)} save={t => setTasks(ts => ts.map(q => (q.id === t.id ? t : q)))} remove={t => drop(t.id)} />}</Lazy>
+      <Lazy open={!!editDate}>{() => <DateSheet value={editDate} close={() => setEditDate(null)} remove={d => setDates(l => l.filter(q => q.id !== d.id))}
+        save={d => (d.id ? setDates(l => l.map(q => (q.id === d.id ? d : q))) : addDate(d))} />}</Lazy>
+      <Lazy open={cities}>{() => <PlaceSheet open={cities} close={() => setCities(false)} main={settings.place} saved={settings.places}
         add={p => { if (placeKey(p) !== placeId) setSettings(s => ({ ...s, places: [...s.places.filter(q => placeKey(q) !== placeKey(p)), p] })); setCity(placeKey(p)); if (placeKey(p) !== placeId) loadCity(p); }}
         remove={p => { setSettings(s => ({ ...s, places: s.places.filter(q => placeKey(q) !== placeKey(p)) })); setCityWx(({ [placeKey(p)]: _, ...c }) => c); }}
-        setMain={p => { setSettings(s => ({ ...s, ...makeMain(p, s.place, s.places) })); setCity(null); }} />
-      <SettingsSheet open={open} close={() => setOpen(false)} value={settings} set={setSettings} calendarOn={events !== null} connectCalendar={connect} email={me.stage === 'prijavljen' ? me.email : ''} show={w => { setOpen(false); setWin(w); }} />
-      <AccountSheet open={win === 'nalog'} close={() => { setWin(null); setLinkNote(''); setFirst(false); }} plans={() => setWin('planovi')} privacy={() => { back.current = true; setWin('privatnost'); }} note={linkNote} first={first} value={settings} set={setSettings} />
-      <PlansSheet open={win === 'planovi'} close={() => setWin(null)} account={() => setWin('nalog')} />
-      <PrivacySheet open={win === 'privatnost'} close={() => { setWin(back.current ? 'nalog' : null); back.current = false; }} />
-      <ToolSheet tool={tool} pick={setTool} close={() => setTool(null)} week={week} />
-      <PersonalSheet open={win === 'licno'} close={() => setWin(null)} value={settings} set={setSettings} account={() => setWin('nalog')} signedIn={me.stage === 'prijavljen'} />
+        setMain={p => { setSettings(s => ({ ...s, ...makeMain(p, s.place, s.places) })); setCity(null); }} />}</Lazy>
+      <Lazy open={open}>{() => <SettingsSheet open={open} close={() => setOpen(false)} value={settings} set={setSettings} calendarOn={events !== null} connectCalendar={connect} email={me.stage === 'prijavljen' ? me.email : ''} show={w => { setOpen(false); setWin(w); }} />}</Lazy>
+      <Lazy open={win === 'nalog'}>{() => <AccountSheet open={win === 'nalog'} close={() => { setWin(null); setLinkNote(''); setFirst(false); }} plans={() => setWin('planovi')} privacy={() => { back.current = true; setWin('privatnost'); }} note={linkNote} first={first} value={settings} set={setSettings} />}</Lazy>
+      <Lazy open={win === 'planovi'}>{() => <PlansSheet open={win === 'planovi'} close={() => setWin(null)} account={() => setWin('nalog')} />}</Lazy>
+      <Lazy open={win === 'privatnost'}>{() => <PrivacySheet open={win === 'privatnost'} close={() => { setWin(back.current ? 'nalog' : null); back.current = false; }} />}</Lazy>
+      <Lazy open={!!tool}>{() => <ToolSheet tool={tool} pick={setTool} close={() => setTool(null)} week={week} />}</Lazy>
+      <Lazy open={win === 'licno'}>{() => <PersonalSheet open={win === 'licno'} close={() => setWin(null)} value={settings} set={setSettings} account={() => setWin('nalog')} signedIn={me.stage === 'prijavljen'} />}</Lazy>
     </KeyboardAvoidingView>);
 }
 

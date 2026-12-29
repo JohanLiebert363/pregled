@@ -7,7 +7,6 @@ export function splitParts(v: string): { head: string; parts: string[] } {
 export async function joinParts(head: string | null, get: (i: number) => Promise<string | null>): Promise<string | null> {
   const m = /^(\d+):(\d+)$/.exec(head ?? '');
   if (!m) return null;
-  let out = '';
-  for (let i = 0; i < +m[1]; i++) out += (await get(i)) ?? '';
+  const out = (await Promise.all(Array.from({ length: +m[1] }, (_, i) => get(i)))).map(p => p ?? '').join('');
   return out.length === +m[2] ? out : null;
 }

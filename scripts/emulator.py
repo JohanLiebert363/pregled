@@ -103,7 +103,8 @@ def nalog():
     tap('^Planovi$', last=True); time.sleep(3); shot('n7_planovi'); nadji('^Pređi na Business$'); time.sleep(4); print('Nalog, prešao na Business:', find('^Pređi na (Free|Pro)$', tries=2) is not None and find('^Pređi na Business$', tries=1) is None, flush=True); shot('n7_business'); tap('^Gotovo$')
     # Prijava mora da preživi gašenje aplikacije.
     shell(f'am force-stop {PKG}'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12); tap('^Asistent$', last=True); time.sleep(3)
-    ima('ostao prijavljen', '^Pitaj bilo šta$|^Pitaj bilo'); polje('Komanda', 'zasto%sje%snebo%splavo'); tap('^Pošalji$'); time.sleep(12); shot('n8_ai')
+    ima('ostao prijavljen', '^Pitaj bilo šta$|^Pitaj bilo'); polje('Komanda', 'zasto%sje%snebo%splavo'); tap('^Pošalji$'); time.sleep(1); shot('n8_ai_stize'); time.sleep(11); shot('n8_ai')
+    for i, q in enumerate(['objasni%skako%sradi%sduga%su%spet%srecenica', 'predlozi%stri%sknjige%sza%sodmor']): polje('Komanda', q); tap('^Pošalji$'); time.sleep(8); shot(f'n8_ai{i + 2}')
     tap('^Tvoj AI$'); shot('n9_tvoj_ai'); tap('^Gotovo$')
     posao()
     tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); tap('^Nalog$'); time.sleep(2); nadji('^Obriši nalog$'); nadji('^Obriši zauvek$'); time.sleep(4); ima('obrisan', '^Imam nalog$'); shot('n10_obrisan')

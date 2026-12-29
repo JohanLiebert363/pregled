@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { wakeAI } from '../account';
 import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 import { Said } from '../ai';
 import { PhoneButton } from '../PersonalSheet';
@@ -7,7 +8,7 @@ import { useStore } from '../etcode/state/store';
 import { Icon } from '../icons';
 import { useListen } from '../listen';
 import { hush, say } from '../phone';
-import { splitCommands } from '../predlozi';
+import { sayLive, splitCommands } from '../predlozi';
 import { TOOLS, type ToolId } from '../ToolSheet';
 import { C, F, sheet } from '../theme';
 import { Card, Chip, EDGE, Lime, s } from '../ui';
@@ -17,17 +18,18 @@ export type Line = { id: number; me: boolean; text: string };
 const EXAMPLES = ['Probudi me sutra u 7', 'Kakvo je vreme sutra', 'Dodaj sutra u 18h trening', 'Šta imam danas'];
 
 type Props = {
-  lines: Line[]; clear: () => void; push: (me: boolean, text: string) => void; run: (text: string) => Promise<string>; /** Pokreće radnju koju je AI predložio. */ act: (command: string) => Promise<string>;
+  lines: Line[]; clear: () => void; push: (me: boolean, text: string) => void; run: (text: string, /** Deo odgovora koji je upravo stigao. */ onText: (piece: string) => void) => Promise<string>; /** Pokreće radnju koju je AI predložio. */ act: (command: string) => Promise<string>;
   /** Predlozi prema današnjem danu. */ ideas: string[]; signedIn: boolean; account: () => void; personal: () => void; etcode: () => void; plus: boolean; tool: (t: ToolId) => void; /** Preostalo poruka danas. */ left: number | null;
 };
 export function Assistant({ lines, push, clear, run, act, ideas, signedIn, account, personal, etcode, plus, tool, left }: Props) {
-  const [draft, setDraft] = useState(''), [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState(''), [busy, setBusy] = useState(false), [live, setLive] = useState('');
+  useEffect(() => { if (signedIn) wakeAI(); }, [signedIn]);
   const has = useStore(v => v.keys[v.settings.provider]), phone = useStore(v => v.phone), day = useStore(v => v.settings.day || v.settings.provider === 'phone');
   const send = async (text: string, loud: boolean) => {
     if (!text.trim() || busy) return;
     push(true, text.trim()); setBusy(true);
-    const answer = await run(text).catch(() => tr('Nije uspelo. Pokušaj ponovo.'));
-    push(false, answer); setBusy(false);
+    const answer = await run(text, t => setLive(l => l + t)).catch(() => tr('Nije uspelo. Pokušaj ponovo.'));
+    push(false, answer); setLive(''); setBusy(false);
     if (loud) say(splitCommands(answer).say); // na kucanu komandu ne odgovara glasom
   };
   const mic = useListen(t => send(t, true), why => push(false, why));
@@ -47,7 +49,8 @@ export function Assistant({ lines, push, clear, run, act, ideas, signedIn, accou
         <Pressable onPress={typed} style={x.send} accessibilityRole="button" accessibilityLabel={tr('Pošalji')}><Icon name="strelica" color={C.ink} /></Pressable></View>
 
       {left !== null && <Text style={[s.sub, { marginTop: 8, marginLeft: 20 }]}>{tr`Preostalo danas: ${left}`}</Text>}
-      {busy && <ActivityIndicator color={C.accent} style={{ marginTop: 16 }} accessibilityLabel={tr('AI piše')} />}
+      {!!sayLive(live) && <View style={[x.line, x.it]}><Text style={x.lineText}>{sayLive(live)}</Text></View>}
+      {busy && !sayLive(live) && <ActivityIndicator color={C.accent} style={{ marginTop: 16 }} accessibilityLabel={tr('AI piše')} />}
       {[...lines].reverse().map(l => <View key={l.id} style={[x.line, l.me ? x.me : x.it]}>{l.me ? <Text style={[x.lineText, { color: C.ink }]}>{l.text}</Text> : <Said text={l.text} act={act} />}</View>)}
       {lines.length > 0 && <Pressable onPress={clear} style={{ height: 48, justifyContent: 'center', marginTop: 8 }} accessibilityRole="button"><Text style={s.link}>{tr('Obriši razgovor')}</Text></Pressable>}
       {!has && <Card><Text style={s.title}>{tr('Uključi lični AI')}</Text><Text style={s.text}>{tr('Komande rade i bez njega. Sa njim možeš da pitaš bilo šta, a predlozi se prave prema tvom danu. Ne treba ti nikakav ključ.')}</Text>

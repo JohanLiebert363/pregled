@@ -26,7 +26,8 @@ async function get(url: string) {
   } finally { clearTimeout(id); }
 }
 
-export async function fetchWeather(p: Place): Promise<Weather> {
+/** `early` dobije prognozu čim stigne, pre kvaliteta vazduha. */
+export async function fetchWeather(p: Place, early?: (w: Weather) => void): Promise<Weather> {
   const at = `latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}`;
   // Vazduh je dodatak: ako ga servis ne vrati, prognoza i dalje radi.
   const air = get(`https://air-quality-api.open-meteo.com/v1/air-quality?${at}&hourly=european_aqi,birch_pollen,grass_pollen,ragweed_pollen&timezone=auto&forecast_days=5`).then(JSON.parse).catch(() => null);
@@ -34,7 +35,8 @@ export async function fetchWeather(p: Place): Promise<Weather> {
     `https://api.open-meteo.com/v1/forecast?${at}` +
     '&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m,relative_humidity_2m' +
     '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7&past_days=1'));
-  return withAir(toWeather(j), await air);
+  const w = toWeather(j); early?.(w);
+  return withAir(w, await air);
 }
 const POLLEN = [['birch_pollen', 'breza'], ['grass_pollen', 'trava'], ['ragweed_pollen', 'ambrozija']] as const;
 /** Dodaje kvalitet vazduha po satu i polen kojeg tog dana ima najviše (od 10 zrna po kubnom metru). */

@@ -25,8 +25,9 @@ export function withLang(s: Settings, lang: Lang): Pick<Settings, 'lang' | 'sour
   return { lang, source: now === base || now === '*' ? s.source : (Object.keys(SOURCES) as SourceId[]).find(id => SOURCES[id].lang === base) ?? s.source };
 }
 
-export async function loadStored<T>(key: string, initial: T): Promise<T> {
-  const s = await AsyncStorage.getItem(key); if (!s) return initial;
+export async function loadStored<T>(key: string, initial: T): Promise<T> { return read(await AsyncStorage.getItem(key), initial); }
+function read<T>(s: string | null, initial: T): T {
+  if (!s) return initial;
   const v = JSON.parse(s);
   if (!v || typeof v !== 'object' || Array.isArray(v) || !initial || typeof initial !== 'object') return v;
   // Ono što je dodato u novoj verziji nije u starim podešavanjima, ni unutar njihovih delova.
@@ -35,14 +36,19 @@ export async function loadStored<T>(key: string, initial: T): Promise<T> {
   return out;
 }
 
+const early = new Map<string, string | null>();
+/** Čita odjednom sve što treba prvom ekranu, pa on krene popunjen umesto da se puni deo po deo. */
+export const preload = (keys: string[]): Promise<void> => AsyncStorage.multiGet(keys).then(rows => { for (const [k, v] of rows) early.set(k, v); }).catch(() => {});
+
 /** useState koji se čuva na telefonu. `ready` je tačno kada je sačuvana vrednost učitana. */
 export function useStored<T>(key: string, initial: T) {
-  const [value, set] = useState<T>(initial);
-  const [ready, setReady] = useState(false);
-  const loaded = useRef(false);
+  const [start] = useState(() => { if (early.has(key)) try { return { v: read(early.get(key)!, initial) }; } catch { return { v: initial }; } return null; });
+  const [value, set] = useState<T>(start ? start.v : initial), [ready, setReady] = useState(!!start);
+  const saved = useRef(value); // već na telefonu, pa se ne upisuje ponovo
   useEffect(() => {
-    loadStored(key, initial).then(set).catch(() => {}).finally(() => { loaded.current = true; setReady(true); });
+    if (start) { early.delete(key); return; } // sledeći put se čita sa telefona, jer se u međuvremenu menja
+    loadStored(key, initial).then(v => { saved.current = v; set(v); }).catch(() => {}).finally(() => setReady(true));
   }, [key]);
-  useEffect(() => { if (loaded.current && ready) AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {}); }, [value, ready]);
+  useEffect(() => { if (!ready || saved.current === value) return; saved.current = value; AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {}); }, [value, ready]);
   return [value, set, ready] as const;
 }

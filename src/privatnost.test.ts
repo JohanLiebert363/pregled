@@ -23,3 +23,13 @@ test('rezervni AI se pita samo kad bolji kasni ili ne uspe', async () => {
   assert.equal(await first<string>(after(60, 'bolji'), () => Promise.reject(new Error('503')), 20), 'bolji');
   await assert.rejects(first<string>(after(40, null), () => Promise.reject(new Error('503')), 20), /503/);
 });
+test('odgovor AI-ja stiže deo po deo', async () => {
+  const { geminiText } = await import('../supabase/functions/ai/pitanje.ts'), { sayLive } = await import('./predlozi.ts');
+  const part = (text: string, thought = false) => `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text, thought }] } }] })}\r\n\r\n`;
+  const raw = new TextEncoder().encode(part('razmišljam', true) + part('Čaša ') + part('je puna.') + 'data: {"usageMetadata":{}}');
+  const body = (bytes: Uint8Array) => new ReadableStream<Uint8Array>({ start(c) { for (let i = 0; i < bytes.length; i += 7) c.enqueue(bytes.slice(i, i + 7)); c.close(); } });
+  const got: string[] = []; for await (const t of geminiText(body(raw))) got.push(t);
+  assert.deepEqual(got, ['Čaša ', 'je puna.']);
+  await assert.rejects(async () => { for await (const _ of geminiText(body(new TextEncoder().encode('data: {"error":{"code":503}}\n')))); }, / 503$/);
+  assert.equal(sayLive('Sutra je oblačno.\nKOM'), 'Sutra je oblačno.'); assert.equal(sayLive('Prvo.\nKOMANDA: Probudi me\nDrugo.'), 'Prvo.\nDrugo.'); assert.equal(sayLive('Kad stigneš'), 'Kad stigneš');
+});

@@ -1,7 +1,7 @@
 // Nalog u Supabase-u: prijava mejlom, Google ili Apple nalogom, drugi korak kodom iz aplikacije za kodove, plan i zajednički AI.
 // Na serveru su mejl, plan, broj AI pitanja po danu, beleške o korisniku i, uz Business, njegove firme, klijenti i upiti.
 // Obaveze, datumi, razgovori i lozinka za poslovnu poštu ostaju na telefonu.
-import { AuthClient, type AuthError, type Session } from '@supabase/auth-js';
+import type { AuthError, Session } from '@supabase/auth-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Crypto from 'expo-crypto';
 import { useSyncExternalStore } from 'react';
@@ -10,7 +10,8 @@ import { AppState, Platform } from 'react-native';
 import { setCloud } from './etcode/core/providers/cloud';
 import { AppError } from './etcode/core/types';
 import { secrets } from './etcode/state/secrets';
-import { setSignedIn } from './etcode/state/store';
+import { sseData } from './etcode/core/sse';
+import { fetcher, setSignedIn } from './etcode/state/store';
 import { joinParts, splitParts } from './parts';
 import { LIMITS, type Limits, type Plan, planOf, readLimits } from './planovi';
 import { lang, tr } from './i18n';
@@ -25,15 +26,20 @@ if (Platform.OS !== 'web' && !(g.crypto as Crypto | undefined)?.subtle) g.crypto
   subtle: { digest: (_: unknown, data: BufferSource) => Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256, data) },
 };
 
-const auth = new AuthClient({
+// Sesija se čita pri svakom zahtevu, a svaki deo mora da se dešifruje. Zato pročitano ostaje u memoriji dok aplikacija radi.
+const held = new Map<string, string | null>();
+type Client = InstanceType<typeof import('@supabase/auth-js').AuthClient>;
+let made: Client | null = null;
+/** Pravi se tek kad zatreba, da ne usporava otvaranje. */
+const client = (): Client => (made ??= new (require('@supabase/auth-js') as typeof import('@supabase/auth-js')).AuthClient({
   url: `${BASE}/auth/v1`, headers: { apikey: KEY }, storageKey: 'nalog', autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, flowType: 'pkce',
   // Sesija je duža od 2 KB, koliko sigurno staje u jedan zapis, pa se deli.
   storage: {
-    async getItem(k) { return joinParts(await secrets.get(safe(k)), i => secrets.get(`${safe(k)}.${i}`)); },
-    async setItem(k, v) { const { head, parts } = splitParts(v); for (const [i, p] of parts.entries()) await secrets.set(`${safe(k)}.${i}`, p); await secrets.set(safe(k), head); },
-    async removeItem(k) { await secrets.remove(safe(k)); for (let i = 0; i < 6; i++) await secrets.remove(`${safe(k)}.${i}`); },
+    async getItem(k) { if (!held.has(k)) { const v = await joinParts(await secrets.get(safe(k)), i => secrets.get(`${safe(k)}.${i}`)); if (!held.has(k)) held.set(k, v); } return held.get(k)!; },
+    async setItem(k, v) { held.set(k, v); const { head, parts } = splitParts(v); for (const [i, p] of parts.entries()) await secrets.set(`${safe(k)}.${i}`, p); await secrets.set(safe(k), head); },
+    async removeItem(k) { held.set(k, null); await secrets.remove(safe(k)); for (let i = 0; i < 6; i++) await secrets.remove(`${safe(k)}.${i}`); },
   },
-});
+}));
 function safe(k: string) { return k.replace(/[^\w.-]/g, '_'); }
 
 /** odjavljen, kod: čeka drugi korak, lozinka: došao sa linka za novu lozinku, prijavljen. */
@@ -90,11 +96,11 @@ export async function planTesting(): Promise<boolean> {
 export async function switchPlan(plan: Plan): Promise<void> { await rest('rpc/promeni_plan', 'POST', { p_plan: plan }); set({ left: null }); await refresh(); }
 
 export async function refresh(): Promise<void> {
-  const { data: { session }, error } = await auth.getSession();
+  const { data: { session }, error } = await client().getSession();
   if (!session && error) throw error; // bez interneta se ne odjavljuje
   if (!session) { set({ ready: true, ...OUT }); await setSignedIn(false); return; }
   const factor = session.user.factors?.find(f => f.status === 'verified' && f.factor_type === 'totp')?.id ?? null;
-  const level = (await auth.mfa.getAuthenticatorAssuranceLevel()).data;
+  const level = (await client().mfa.getAuthenticatorAssuranceLevel()).data;
   const stage: Stage = factor && level?.currentLevel !== 'aal2' ? 'kod' : reset ? 'lozinka' : 'prijavljen', inside = stage === 'prijavljen', same = now.uid === session.user.id;
   // Poslednji poznat plan se čita pre prikaza, da Posao i Etcode ne nestanu na trenutak pri otvaranju.
   const known: Partial<Account> = inside && same ? {} : { plan: inside ? await savedPlan(session.user.id) : 'free', left: null };
@@ -109,29 +115,29 @@ export function startAccount(): void {
   started = true;
   const again = () => { refresh().catch(e => { console.warn('Nalog', e); set({ ready: true }); }); };
   // Unutar ovog poziva auth još drži svoje stanje, pa se čita tek posle njega.
-  auth.onAuthStateChange(event => { if (event === 'PASSWORD_RECOVERY') reset = true; setTimeout(again, 0); });
-  AppState.addEventListener('change', s => { if (s === 'active') { auth.startAutoRefresh(); again(); } else auth.stopAutoRefresh(); });
+  client().onAuthStateChange(event => { if (event === 'PASSWORD_RECOVERY') reset = true; setTimeout(again, 0); });
+  AppState.addEventListener('change', s => { if (s === 'active') { client().startAutoRefresh(); again(); } else client().stopAutoRefresh(); });
 }
 
 export async function signIn(email: string, password: string): Promise<void> {
-  const r = await auth.signInWithPassword({ email: email.trim(), password });
-  if (r.error?.code === 'email_not_confirmed') { ok(await auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: BACK } })); throw new AppError(tr('Prvo potvrdi mejl. Poslali smo ti novi link.')); }
+  const r = await client().signInWithPassword({ email: email.trim(), password });
+  if (r.error?.code === 'email_not_confirmed') { ok(await client().resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: BACK } })); throw new AppError(tr('Prvo potvrdi mejl. Poslali smo ti novi link.')); }
   ok(r); await refresh();
 }
 /** true: nalog je odmah aktivan. false: čeka potvrdu mejla. */
 export async function signUp(email: string, password: string): Promise<boolean> {
-  const { session } = ok(await auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: BACK } }));
+  const { session } = ok(await client().signUp({ email: email.trim(), password, options: { emailRedirectTo: BACK } }));
   await refresh(); return !!session;
 }
-export async function forgot(email: string): Promise<void> { ok(await auth.resetPasswordForEmail(email.trim(), { redirectTo: BACK })); }
-export async function newPassword(password: string): Promise<void> { ok(await auth.updateUser({ password })); reset = false; await refresh(); }
+export async function forgot(email: string): Promise<void> { ok(await client().resetPasswordForEmail(email.trim(), { redirectTo: BACK })); }
+export async function newPassword(password: string): Promise<void> { ok(await client().updateUser({ password })); reset = false; await refresh(); }
 /** Poslovi pre odjave: šta je na telefonu od ovog naloga čuva se ili briše. */
 const leaving = new Set<(uid: string) => Promise<void>>();
 export const onLeave = (f: (uid: string) => Promise<void>) => { leaving.add(f); return () => { leaving.delete(f); }; };
 export async function signOut(): Promise<void> {
   reset = false;
   if (now.uid) for (const f of leaving) await f(now.uid).catch(e => console.warn('Odjava', e instanceof Error ? e.message : e));
-  await auth.signOut({ scope: 'local' }); await refresh();
+  await client().signOut({ scope: 'local' }); await refresh();
 }
 
 export type Social = 'google' | 'apple';
@@ -141,7 +147,7 @@ export async function signInWith(provider: Social): Promise<void> {
   // Bez ove provere bi se, dok vlasnik ne uključi Google ili Apple, otvorila stranica sa greškom.
   const r = await fetch(`${BASE}/auth/v1/settings`, { headers: { apikey: KEY } });
   if (r.ok && !(await r.json()).external?.[provider]) throw new AppError(tr`Prijava preko ${SOCIAL[provider]} još nije uključena. Za sada koristi mejl.`);
-  const { url } = ok(await auth.signInWithOAuth({ provider, options: { redirectTo: BACK, skipBrowserRedirect: true, ...(provider === 'google' ? { queryParams: { prompt: 'select_account' } } : {}) } }));
+  const { url } = ok(await client().signInWithOAuth({ provider, options: { redirectTo: BACK, skipBrowserRedirect: true, ...(provider === 'google' ? { queryParams: { prompt: 'select_account' } } : {}) } }));
   if (url?.startsWith(`${BASE}/auth/v1/authorize`)) await WebBrowser.openBrowserAsync(url);
 }
 
@@ -152,23 +158,23 @@ export async function openLink(url: string): Promise<void> {
   const code = q.get('code'), last = 'poslednji-link';
   if (code && (await AsyncStorage.getItem(last)) !== code.slice(0, 12)) {
     await AsyncStorage.setItem(last, code.slice(0, 12));
-    ok(await auth.exchangeCodeForSession(code)); await refresh();
+    ok(await client().exchangeCodeForSession(code)); await refresh();
   }
 }
 
-export async function checkCode(code: string): Promise<void> { if (!now.factor) return; ok(await auth.mfa.challengeAndVerify({ factorId: now.factor, code })); await refresh(); }
+export async function checkCode(code: string): Promise<void> { if (!now.factor) return; ok(await client().mfa.challengeAndVerify({ factorId: now.factor, code })); await refresh(); }
 export type Enroll = { id: string; qr: string; secret: string; uri: string };
 export async function startFactor(): Promise<Enroll> {
-  const { all } = ok(await auth.mfa.listFactors());
-  for (const f of all) if (f.status !== 'verified') await auth.mfa.unenroll({ factorId: f.id }); // započeto, a nezavršeno
-  const f = ok(await auth.mfa.enroll({ factorType: 'totp', issuer: 'Pregled', friendlyName: `Pregled ${Date.now()}` }))!;
+  const { all } = ok(await client().mfa.listFactors());
+  for (const f of all) if (f.status !== 'verified') await client().mfa.unenroll({ factorId: f.id }); // započeto, a nezavršeno
+  const f = ok(await client().mfa.enroll({ factorType: 'totp', issuer: 'Pregled', friendlyName: `Pregled ${Date.now()}` }))!;
   return { id: f.id, qr: f.totp.qr_code.slice(f.totp.qr_code.indexOf('<svg')), secret: f.totp.secret, uri: f.totp.uri };
 }
-export async function finishFactor(id: string, code: string): Promise<void> { ok(await auth.mfa.challengeAndVerify({ factorId: id, code })); await auth.refreshSession(); await refresh(); }
-export async function removeFactor(): Promise<void> { if (!now.factor) return; ok(await auth.mfa.unenroll({ factorId: now.factor })); await auth.refreshSession(); await refresh(); }
+export async function finishFactor(id: string, code: string): Promise<void> { ok(await client().mfa.challengeAndVerify({ factorId: id, code })); await client().refreshSession(); await refresh(); }
+export async function removeFactor(): Promise<void> { if (!now.factor) return; ok(await client().mfa.unenroll({ factorId: now.factor })); await client().refreshSession(); await refresh(); }
 
 async function token(): Promise<string> {
-  const { session } = ok(await auth.getSession());
+  const { session } = ok(await client().getSession());
   if (!session) throw new AppError(tr('Prijavi se ponovo.'));
   return session.access_token;
 }
@@ -204,18 +210,40 @@ const REFUSED: Record<string, () => string> = {
   prijava: () => tr('Prijavi se ponovo.'), kod: () => tr('Prvo upiši kod za prijavu u dva koraka.'), licno: () => tr('Potrošio si današnja AI pitanja. Sutra ih ponovo ima, a Pro i Business plan imaju više.'), svi: () => tr('AI je danas dostigao zajedničko ograničenje. Sutra ponovo radi.'),
   'nije-podesen': () => tr('Pregled AI još nije uključen na serveru.'), plan: () => tr('To nije u tvom planu. Pogledaj Planovi u podešavanjima.'), odbijeno: () => tr('AI ne može da odgovori na to. Pokušaj drugim rečima.'), pitanje: () => tr('Pitanje je predugačko.'),
 };
+const offline = (signal?: AbortSignal) => (e: unknown): never => { if (signal?.aborted || e instanceof AppError) throw e; throw new AppError(tr('Nema veze sa serverom. Proveri internet.')); };
+let woke = 0;
+/** Otvori vezu i probudi server dok korisnik još piše pitanje. */
+export function wakeAI(): void {
+  if (now.stage !== 'prijavljen' || Date.now() - woke < 60e3) return;
+  woke = Date.now(); void token().then(t => fetcher(`${BASE}/functions/v1/ai`, { headers: { apikey: KEY, authorization: `Bearer ${t}` } })).catch(() => {});
+}
+/** Pitanje čiji odgovor stiže deo po deo. */
+async function askLive(question: object, onText: (piece: string) => void, signal?: AbortSignal): Promise<Reply> {
+  const own = new AbortController(), t = await token().catch(offline(signal));
+  const r = await fetcher(`${BASE}/functions/v1/ai`, { method: 'POST', signal: signal ?? own.signal, body: JSON.stringify({ jezik: lang(), ...question, uzivo: true }), headers: { apikey: KEY, authorization: `Bearer ${t}`, 'content-type': 'application/json' } }).catch(offline(signal));
+  if (!r.ok || !r.body || !r.headers.get('content-type')?.includes('event-stream')) { const v = await r.json().catch(() => ({})); if (v.text) onText(v.text); return answered(v); }
+  let text = '', end: Reply | null = null;
+  try { for await (const data of sseData(r.body, signal)) { const v = JSON.parse(data) as Reply & { t?: string; kraj?: boolean }; if (v.t) { text += v.t; onText(v.t); } else end = v; } }
+  catch (e) { offline(signal)(e); }
+  if (signal?.aborted) throw new Error('aborted');
+  if (!end || end.error) throw new AppError(tr('AI je trenutno zauzet. Pokušaj ponovo za minut.'));
+  return answered({ text: text.trim(), ostalo: end.ostalo });
+}
 async function ask(question: object, signal?: AbortSignal): Promise<Reply> {
-  const { body } = await call('ai', { method: 'POST', body: JSON.stringify({ jezik: lang(), ...question }), signal }).catch(e => { if (signal?.aborted || e instanceof AppError) throw e; throw new AppError(tr('Nema veze sa serverom. Proveri internet.')); });
+  const { body } = await call('ai', { method: 'POST', body: JSON.stringify({ jezik: lang(), ...question }), signal }).catch(offline(signal));
+  return answered(body);
+}
+function answered(body: Reply): Reply {
   if (body.text || body.mejlovi) return body;
   throw new AppError((REFUSED[body.error ?? ''] ?? (() => tr('AI je trenutno zauzet. Pokušaj ponovo za minut.')))());
 }
-setCloud(async ({ system, turns, signal, own }) => {
-  const { text, ostalo } = await ask({ vrsta: own ? 'predlog' : 'poruka', system, turns }, signal);
+setCloud(async ({ system, turns, signal, own, onText }) => {
+  const { text, ostalo } = await (own ? ask({ vrsta: 'predlog', system, turns }, signal) : askLive({ vrsta: 'poruka', system, turns }, onText, signal));
   if (!own && ostalo !== undefined) set({ left: { n: ostalo, day: utcDay() } });
   return text!;
 }, () => (now.plan === 'free' ? 11_500 : 23_000));
 
 export type Tool = 'nedelja' | 'napisi' | 'sazmi' | 'prevedi' | 'odgovor';
-export const askTool = async (alat: Tool, tekst: string, o_meni = ''): Promise<string> => (await ask({ vrsta: 'alat', alat, tekst, o_meni })).text!;
+export const askTool = async (alat: Tool, tekst: string, o_meni = '', onText?: (piece: string) => void): Promise<string> => { const q = { vrsta: 'alat', alat, tekst, o_meni }; return (await (onText ? askLive(q, onText) : ask(q))).text!; };
 /** Najviše deset mejlova odjednom. Server ih ne čuva. */
 export const readMails = async (mejlovi: { od: string; naslov: string; datum: string; tekst: string }[]): Promise<MailNote[]> => (await ask({ vrsta: 'posta', mejlovi })).mejlovi ?? [];

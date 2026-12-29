@@ -340,6 +340,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/privatnost.ts` | politika privatnosti; posle izmene pokreni `npm run privatnost` |
 | `src/ai.tsx`, `src/predlozi.ts`, `src/PersonalSheet.tsx` | lični AI: predlozi, dugmad za radnje i šta zna o tebi |
 | `src/press.tsx` | dugme koje se utisne pod prstom |
+| `metro.config.js`, `src/Lazy.tsx` | delovi aplikacije i prozori učitavaju se tek kad zatrebaju, zbog bržeg otvaranja |
 | `supabase/` | baza i serverske funkcije `ai` i `nalog` |
 | `src/osoba.ts` | šta Etcode sme da zna o danu |
 | `src/etcode/Etcode.tsx`, `router.ts` | veza Etcode-a sa ostatkom aplikacije |
