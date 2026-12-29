@@ -15,6 +15,7 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 - [Zdravlje](#zdravlje)
 - [Izgled](#izgled)
 - [Jezici](#jezici)
+- [Isto na svim telefonima](#isto-na-svim-telefonima)
 - [Rezervna kopija](#rezervna-kopija)
 - [Instaliranje](#instaliranje)
 - [Prvo pokretanje](#prvo-pokretanje)
@@ -130,6 +131,10 @@ Traka na zaključanom ekranu dobija sličicu vremena, fotografiju i boju. Njenu 
 ## Jezici
 
 U podešavanjima, pod *Jezik*, ili na prvom ekranu: srpski (latinica i ćirilica), engleski, nemački i mađarski. Jezik važi za aplikaciju, obaveštenja, widgete, traku, glas i AI rezime. I komande i zapisi rade na njemu, na primer „training tomorrow at 18:30“ ili „jeden Montag um 19 Uhr Yoga“. Uz jezik se menja i izvor vesti. Etcode ostaje na engleskom, a imena widgeta u spisku telefona na srpskom.
+
+## Isto na svim telefonima
+
+U podešavanjima, pod *Nalog*, uključi *Uskladi spiskove* na svakom telefonu na kom si prijavljen, i na Androidu i na iPhone-u. Obaveze, datumi, kupovina, navike, računi i ljudi su tada isti svuda. Isključeno je dok ga sam ne uključiš, jer se spiskovi tada čuvaju i na serveru. Bez interneta sve radi, a razlike se sređuju kad se veza vrati. Ako istu stavku izmeniš na dva telefona, ostaje izmena koja je poslednja stigla. Razgovori, zdravlje i tekst poruka se ne usklađuju.
 
 ## Rezervna kopija
 
@@ -297,6 +302,7 @@ Pregled nema reklame ni praćenje. Cela [politika privatnosti](docs/PRIVACY.md) 
 |---|---|---|
 | obaveze, navike, računi, spisak, datumi, podešavanja, prognoza, vesti, razgovor sa asistentom (poslednjih 100 poruka) | u privatnom prostoru aplikacije | brisanjem u aplikaciji |
 | Etcode razgovori, neposlate izmene i ono što Etcode zna o tebi | u bazi u privatnom prostoru aplikacije | brisanjem razgovora ili sa *Delete everything* |
+| usklađeni spiskovi, samo ako to uključiš | i na serveru, uz tvoj nalog | dugmetom *Obriši kopiju sa servera* ili brisanjem naloga |
 | sažeci i početak teksta poslednjih 100 poslovnih mejlova | u privatnom prostoru aplikacije | prekidom veze sa poštom ili odjavom |
 | tekst poruka iz obaveštenja, samo ako uključiš *Dogovori iz poruka* | u privatnom prostoru aplikacije | čim se pročita, obično za par sekundi |
 | prijava, AI ključevi, GitHub token i lozinka za poslovnu poštu | u bezbednom skladištu, šifrovani ključem iz Android Keystore-a | kad ih ukloniš |

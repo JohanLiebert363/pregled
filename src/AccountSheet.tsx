@@ -12,7 +12,10 @@ import { PLAN_NAME } from './planovi';
 import { Pressable } from './press';
 import { type Settings, withLang } from './store';
 import { C, F, sheet } from './theme';
-import { Lime } from './ui';
+import { Lime, Toggle } from './ui';
+import { toast } from './toast';
+import { hhmm } from './brief';
+import { turnSync, useSyncProblem, useSyncState, wipeSync } from './useSinhro';
 import { LANGS, tr } from './i18n';
 
 const MIN = 8;
@@ -128,6 +131,8 @@ export function AccountSheet({ open, close, plans, privacy, note, first, value, 
         <Text style={f.text}>{me.email}</Text>
         <View style={f.between}><Text style={f.text}>{tr`Plan ${PLAN_NAME[me.plan]}`}</Text><Btn label={tr('Planovi')} onPress={plans} /></View>
 
+        <Uskladi uid={me.uid} />
+
         <Text style={f.h}>{tr('Prijava u dva koraka')}</Text>
         {me.factor ? <>
           <Text style={f.note}>{tr('Uključena je. Posle lozinke upisuješ i kod iz aplikacije za kodove.')}</Text>
@@ -148,12 +153,23 @@ export function AccountSheet({ open, close, plans, privacy, note, first, value, 
         {!factor && messages}
 
         <Text style={f.h}>{tr('Odjava i brisanje')}</Text>{out}
-        {sure === 'nalog' ? <><Text style={f.note}>{tr('Nalog, beleške o tebi, klijenti i plan se brišu zauvek. Obaveze i datumi na telefonu ostaju.')}</Text><View style={f.row}>
+        {sure === 'nalog' ? <><Text style={f.note}>{tr('Nalog, beleške o tebi, klijenti, plan i usklađeni spiskovi se brišu sa servera zauvek. Obaveze i datumi na telefonu ostaju.')}</Text><View style={f.row}>
           <Pressable style={f.btn} accessibilityRole="button" onPress={() => run(async () => { await deleteAccount(); return tr('Nalog je obrisan.'); })}><Text style={[f.btnText, { color: C.red }]}>{tr('Obriši zauvek')}</Text></Pressable>
           <Pressable style={f.btn} accessibilityRole="button" onPress={() => setSure(null)}><Text style={f.btnText}>{tr('Odustani')}</Text></Pressable></View></>
           : <Pressable style={f.link} accessibilityRole="button" onPress={() => setSure('nalog')}><Text style={[f.btnText, { color: C.red }]}>{tr('Obriši nalog')}</Text></Pressable>}
       </>}
     </Page>);
+}
+/** Isti spiskovi na svim telefonima. Isključeno dok ga korisnik sam ne uključi, jer spiskovi tada idu na server. */
+function Uskladi({ uid }: { uid: string }) {
+  const s = useSyncState(), bad = useSyncProblem(), [busy, setBusy] = useState(false), [sure, setSure] = useState(false), on = s.on && s.uid === uid;
+  const turn = (v: boolean) => { if (busy) return; setBusy(true); void turnSync(v, uid).finally(() => setBusy(false)); };
+  const wipe = () => { setBusy(true); setSure(false); wipeSync().then(() => toast(tr('Kopija na serveru je obrisana.')), e => toast(e instanceof Error ? e.message : '')).finally(() => setBusy(false)); };
+  return <><Text style={f.h}>{tr('Isto na svim telefonima')}</Text>
+    <View style={f.between}><Text style={f.text}>{tr('Uskladi spiskove')}</Text><Toggle label={tr('Uskladi spiskove')} value={on} onChange={turn} /></View>
+    <Text style={f.note}>{tr('Obaveze, datumi, kupovina, navike, računi i ljudi se čuvaju i na serveru, uz tvoj nalog, pa su isti na svakom telefonu na kom ovo uključiš. Razgovori, zdravlje i tekst poruka ostaju samo na telefonu.')}</Text>
+    {busy ? <ActivityIndicator color={C.accent} style={{ marginTop: 12, alignSelf: 'flex-start' }} /> : on && <Text style={bad ? f.bad : f.note} accessibilityLiveRegion="polite">{bad || (s.at ? tr`Usklađeno u ${hhmm(s.at)}.` : tr('Usklađujem.'))}</Text>}
+    {sure ? <><Text style={f.note}>{tr('Spiskovi na telefonima ostaju. Usklađivanje se isključuje na ovom telefonu, a na drugima ga isključi sam.')}</Text><View style={f.row}><Btn red label={tr('Obriši sa servera')} onPress={wipe} /><Btn label={tr('Odustani')} onPress={() => setSure(false)} /></View></> : <Pressable style={f.link} accessibilityRole="button" onPress={() => setSure(true)}><Text style={f.btnText}>{tr('Obriši kopiju sa servera')}</Text></Pressable>}</>;
 }
 const x = sheet(() => ({
   lang: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 56, borderRadius: 28, paddingHorizontal: 22, backgroundColor: C.raised },

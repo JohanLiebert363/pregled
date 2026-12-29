@@ -40,7 +40,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Turn } from './src/Turn';
 import { startBackground } from './src/background';
 import { calendarSupported, fetchEvents, fetchNews, fetchWeather, myPlace, News, type Place } from './src/data';
-import { Dodaci, Vazno } from './src/Dodaci';
+import { Dodaci, PEOPLE, Vazno } from './src/Dodaci';
+import type { Person } from './src/sadrzaj';
+import { useSinhro } from './src/useSinhro';
 import { SadrzajSheet } from './src/SadrzajSheet';
 import { DEMO, demoEvents, demoNews, demoTasks, demoWeather } from './src/demo';
 import { Etcode } from './src/etcode/Etcode';
@@ -258,6 +260,8 @@ function Home() {
     return () => clearTimeout(id);
   }, [ready, settings, wx, allEvents, tasks, dates, bills, habits]);
   useNewNotes(ready && !DEMO, settings.poruke);
+  const [people] = useStored<Person[]>(PEOPLE, []);
+  useSinhro(calm && me.ready, me.stage === 'prijavljen' ? me.uid : '', [stored, dates, shop, habits, bills, people]);
 
   // Jutarnji pregled naglas: na dugme, iz jutarnjeg obaveštenja ili sam pri prvom otvaranju ujutru.
   const [talking, setTalking] = useState(false), [wantTalk, setWantTalk] = useState(false);

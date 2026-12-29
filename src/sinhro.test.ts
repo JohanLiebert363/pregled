@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { type Base, type Item, merge, pending, print, type Push, type Remote } from './sinhro.ts';
+
+type T = Item & { title: string; date: string; done: boolean };
+const t = (id: string, title: string, done = false): T => ({ id, title, date: '2026-12-30', done });
+/** Mali server i dva telefona. */
+function world() {
+  const db = new Map<string, Remote>(); let tick = 0;
+  const phone = () => { let list: T[] = [], base: Base = {}, since = 0; return {
+    get list() { return list; }, set: (f: (l: T[]) => T[]) => { list = f(list); },
+    sync() {
+      const rows = [...db.values()].filter(r => +r.izmenjeno > since); for (const r of rows) since = Math.max(since, +r.izmenjeno);
+      ({ list, base } = merge(list, base, 'obaveza', rows)); const p = pending(list, base, 'obaveza');
+      p.rows.forEach((r: Push) => db.set(r.id, { ...r, podaci: JSON.parse(JSON.stringify(r.podaci)), izmenjeno: `${++tick}` })); base = p.base;
+    } }; };
+  return { db, a: phone(), b: phone() };
+}
+const titles = (l: T[]) => l.map(x => x.title).sort();
+test('dva telefona se spoje i ostanu isti', () => {
+  const { a, b } = world(); a.set(() => [t('1', 'Zubar')]); b.set(() => [t('2', 'Trening')]);
+  a.sync(); b.sync(); a.sync(); assert.deepEqual(titles(a.list), ['Trening', 'Zubar']); assert.deepEqual(titles(b.list), titles(a.list));
+  a.set(l => l.map(x => (x.id === '1' ? { ...x, done: true } : x))); a.sync(); b.sync(); assert.equal(b.list.find(x => x.id === '1')?.done, true);
+  b.set(l => l.filter(x => x.id !== '2')); b.sync(); a.sync(); assert.deepEqual(titles(a.list), ['Zubar']);
+  const same = a.list; a.sync(); a.sync(); assert.equal(a.list, same); // bez promene se ništa ne crta ponovo
+});
+test('izmena na oba telefona: ništa se ne gubi iz spiska, a poslednji koji usklađuje pobeđuje', () => {
+  const { a, b, db } = world(); a.set(() => [t('1', 'Zubar')]); a.sync(); b.sync();
+  a.set(l => l.map(x => ({ ...x, title: 'Zubar A' }))); b.set(l => l.map(x => ({ ...x, title: 'Zubar B' }))); a.sync(); b.sync(); a.sync();
+  assert.deepEqual([titles(a.list), titles(b.list)], [['Zubar B'], ['Zubar B']]);
+  a.set(() => []); b.set(l => l.map(x => ({ ...x, title: 'Zubar C' }))); a.sync(); b.sync(); a.sync(); assert.deepEqual(titles(a.list), ['Zubar C']); assert.equal(db.get('1')?.obrisano, false);
+});
+test('neispravan red sa servera se ne upisuje', () => {
+  const row = (podaci: object, id = '9', vrsta = 'obaveza'): Remote => ({ vrsta, id, podaci: podaci as Record<string, unknown>, obrisano: false, izmenjeno: '1' });
+  const bad = [row({ title: 5, date: '2026-12-30', done: false }), row({ title: 'x', date: 'sutra', done: false }), row({ title: 'x', date: '2026-12-30', done: false }, '../x'), row({ title: 'x', date: '2026-12-30', done: false }, '9', 'navika'), row({ title: 'x', date: '2026-12-30', done: false, remind: 'a' })];
+  assert.deepEqual(merge([], {}, 'obaveza', bad).list, []);
+});
+test('otisak ne zavisi od redosleda polja', () => { assert.equal(print({ a: 1, b: [1, { c: 2, d: undefined }] }), print({ b: [1, { c: 2 }], a: 1 })); assert.notEqual(print({ a: 1 }), print({ a: '1' })); });

@@ -1,0 +1,47 @@
+// Usklađivanje spiskova između telefona. Čista logika: šta je novo ovde, šta je novo na serveru i ko pobeđuje.
+// `base` je ono što su telefon i server poslednji put imali isto. Po njemu se zna ko je šta promenio.
+export type Item = { id: string };
+export type Remote = { vrsta: string; id: string; podaci: Record<string, unknown>; obrisano: boolean; izmenjeno: string };
+export type Base = Record<string, string>;
+export type Push = { vrsta: string; id: string; podaci: object; obrisano: boolean };
+/** Spisak na telefonu i vrsta reda na serveru. */
+export const KINDS = [['tasks', 'obaveza'], ['datumi', 'datum'], ['kupovina', 'kupovina'], ['navike', 'navika'], ['racuni', 'racun'], ['ljudi', 'covek']] as const;
+/** Server ne prima veću stavku, a jedna takva bi zaustavila i sve ostale. */
+const MAX = 3800;
+const OK = /^[A-Za-z0-9._-]{1,60}$/;
+
+/** Kratak otisak sadržaja, isti bez obzira na redosled polja. */
+export function print(v: unknown): string {
+  const flat = (x: unknown): unknown => Array.isArray(x) ? x.map(flat) : x && typeof x === 'object' ? Object.entries(x).filter(([, y]) => y !== undefined).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, y]) => [k, flat(y)]) : x;
+  const s = JSON.stringify(flat(v)); let a = 5381, b = 52711;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; }
+  return (a >>> 0).toString(36) + (b >>> 0).toString(36) + s.length.toString(36);
+}
+// Red sa servera je pisao ovaj isti korisnik, ali možda starijom ili novijom verzijom. Prolazi samo ono što ekran ume da prikaže.
+const text = (v: unknown, max = 200) => typeof v === 'string' && v.length <= max, date = (v: unknown) => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v);
+const SHAPE: Record<string, (d: Record<string, unknown>) => boolean> = {
+  obaveza: d => text(d.title, 500) && date(d.date) && typeof d.done === 'boolean' && (d.time === undefined || (typeof d.time === 'string' && /^\d\d:\d\d$/.test(d.time))) && ['every', 'doneOn', 'remind'].every(k => d[k] === undefined || Array.isArray(d[k])) && ['place', 'note'].every(k => d[k] === undefined || text(d[k], 500)),
+  datum: d => text(d.title, 500) && typeof d.md === 'string' && /^\d\d-\d\d$/.test(d.md) && typeof d.yearly === 'boolean', kupovina: d => text(d.title, 500) && typeof d.done === 'boolean',
+  navika: d => text(d.title) && Array.isArray(d.days) && d.days.every(date), racun: d => text(d.title) && date(d.due) && text(d.cur, 3) && typeof d.day === 'number' && ['mesec', 'godina', 'jednom'].includes(String(d.every)) && (d.amount === undefined || typeof d.amount === 'number'),
+  covek: d => text(d.name) && typeof d.every === 'number' && typeof d.last === 'number',
+};
+/** Unosi promene sa servera u spisak. Ono što je u međuvremenu menjano i ovde ostaje kako je ovde, pa ide na server. */
+export function merge<T extends Item>(list: T[], base: Base, kind: string, rows: Remote[]): { list: T[]; base: Base } {
+  const next = { ...base }, out = new Map(list.map(x => [x.id, x])); let moved = false;
+  for (const r of rows) {
+    if (r.vrsta !== kind || !OK.test(r.id)) continue;
+    const mine = out.get(r.id), here = mine && print(mine), touched = here !== base[r.id];
+    if (r.obrisano) { if (!mine) delete next[r.id]; else if (!touched) { out.delete(r.id); delete next[r.id]; moved = true; } continue; }
+    const v = { ...r.podaci, id: r.id } as unknown as T; if (!SHAPE[kind]?.(v as unknown as Record<string, unknown>)) continue;
+    const there = print(v);
+    if (here === there) next[r.id] = there; else if (!touched) { out.set(r.id, v); next[r.id] = there; moved = true; }
+  }
+  return { list: moved ? [...out.values()] : list, base: next };
+}
+/** Šta server još nema, i osnova posle slanja. */
+export function pending(list: Item[], base: Base, kind: string): { rows: Push[]; base: Base } {
+  const rows: Push[] = [], next: Base = {};
+  for (const x of list) { if (!OK.test(x.id)) continue; const { id, ...podaci } = x, p = print(x); next[id] = p; if (base[id] !== p && JSON.stringify(podaci).length <= MAX) rows.push({ vrsta: kind, id, podaci, obrisano: false }); }
+  for (const id of Object.keys(base)) if (!next[id]) rows.push({ vrsta: kind, id, podaci: {}, obrisano: true });
+  return { rows, base: next };
+}

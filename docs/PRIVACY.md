@@ -10,7 +10,7 @@ Last changed: 29 December 2026
 
 ### In short
 
-Your to-dos, dates, shopping list and conversations stay on your phone.
+Your to-dos, dates, shopping list and conversations stay on your phone. Lists go to the server only if you turn on syncing between phones yourself.
 
 If you create an account, the server holds your email, plan, notes about you and the number of AI questions. With the Business plan it also holds the businesses, clients and inquiries you enter.
 
@@ -38,6 +38,8 @@ The secret key for two-factor sign-in, if you turn it on.
 
 Your plan, how many AI questions you asked on which day, and notes about you: your name, the “About you” text and what the AI remembers.
 
+If you turn on “Sync my lists”: to-dos with their places and the note about who sent them, dates, shopping, habits, bills and the people you want to keep in touch with and the day you last heard from them. You delete the copy in the app, under Account.
+
 With Business: the businesses, clients, inquiries, amounts, reminders and notes you enter.
 
 The database is hosted by Supabase in Frankfurt, Germany. Supabase also keeps short-lived technical logs, which include IP addresses. Rules in the database let each user reach only their own data. The developer has technical access to the database for maintenance.
@@ -54,7 +56,7 @@ Pregled writes nothing to Health Connect. An assistant answer with this data sta
 
 This works only on Android, and only if you turn on “Plans from messages” and allow notification access in the phone’s settings. Android then gives Pregled all notifications, and it reads only those from message, email and phone apps.
 
-It looks for a plan, a deadline, a missed call or a parcel. Ordinary code on the phone does this, without AI and without the internet. Messages do not go to our server or to anyone else.
+It looks for a plan, a deadline, a missed call or a parcel. Ordinary code on the phone does this, without AI and without the internet. The text of messages does not go to our server or to anyone else.
 
 The text of a message is deleted as soon as it has been read. Only what was found stays: the title, day and time of the plan, the sender’s name and the name of the app, and for a parcel a short part of the message, for two days at most. The plan stays in your to-dos until you delete it.
 
@@ -66,7 +68,7 @@ When you pick or take a photo to turn it into to-dos or bills, it is made smalle
 
 ### Device, people and places
 
-Screen time, Bluetooth device batteries, photos from this day, parking, people, addresses and YouTube channels work only if you turn them on or enter them. All of it is read and kept on the phone. It does not go to our server or to an AI.
+Screen time, Bluetooth device batteries, photos from this day, parking, people, addresses and YouTube channels work only if you turn them on or enter them. All of it is read and kept on the phone, except the list of people if you turn on syncing. None of it goes to an AI.
 
 Screen time and batteries are read while the app is open and are not stored. Your precise location is read only when you tap “I parked here”; the forecast uses the approximate one. For people you add, only the last time they wrote or called you is remembered.
 
@@ -134,7 +136,7 @@ Poslednja izmena: 29. decembar 2026.
 
 ### Ukratko
 
-Obaveze, datumi, spisak za kupovinu i razgovori ostaju na tvom telefonu.
+Obaveze, datumi, spisak za kupovinu i razgovori ostaju na tvom telefonu. Spiskovi idu na server samo ako sam uključiš usklađivanje između telefona.
 
 Ako napraviš nalog, na serveru su tvoj mejl, plan, beleške o tebi i broj AI pitanja. Uz plan Business tu su i firme, klijenti i upiti koje upišeš.
 
@@ -162,6 +164,8 @@ Tajni ključ za prijavu u dva koraka, ako je uključiš.
 
 Plan, koliko si AI pitanja postavio kog dana i beleške o tebi: ime, tekst „O tebi” i šta AI pamti.
 
+Ako uključiš „Uskladi spiskove”: obaveze sa mestima i beleškom od koga su stigle, datumi, kupovina, navike, računi i ljudi sa kojima želiš da se čuješ, sa danom kad ste se poslednji put čuli. Kopiju brišeš u aplikaciji, pod Nalog.
+
 Uz Business: firme, klijenti, upiti, iznosi, podsetnici i beleške koje upišeš.
 
 Baza je kod kompanije Supabase, u Frankfurtu u Nemačkoj. Supabase čuva i kratkotrajne tehničke zapise, među njima IP adresu. Pravila u bazi puštaju svakog korisnika samo do njegovih podataka. Autor aplikacije ima tehnički pristup bazi radi održavanja.
@@ -178,7 +182,7 @@ Pregled ništa ne upisuje u Health Connect. Odgovor asistenta sa ovim podacima o
 
 Radi samo na Androidu i samo ako uključiš „Dogovori iz poruka” i u podešavanjima telefona dozvoliš čitanje obaveštenja. Android tada Pregledu daje sva obaveštenja, a on čita samo ona iz aplikacija za poruke, mejl i pozive.
 
-U njima traži dogovor, rok, propušten poziv ili paket. To radi običan program na telefonu, bez AI-ja i bez interneta. Poruke ne idu ni na naš server ni bilo kome drugom.
+U njima traži dogovor, rok, propušten poziv ili paket. To radi običan program na telefonu, bez AI-ja i bez interneta. Tekst poruka ne ide ni na naš server ni bilo kome drugom.
 
 Tekst poruke briše se čim se pročita. Ostaje samo ono što nađe: naslov, dan i vreme dogovora, ime pošiljaoca i naziv aplikacije, a za paket kratak deo poruke, najduže dva dana. Dogovor ostaje u obavezama dok ga ne obrišeš.
 
@@ -190,7 +194,7 @@ Kad izabereš ili napraviš sliku da od nje nastanu obaveze ili računi, ona se 
 
 ### Uređaj, ljudi i mesta
 
-Vreme uz ekran, baterije Bluetooth uređaja, fotografije na današnji dan, parking, ljudi, adrese i YouTube kanali rade samo ako ih uključiš ili upišeš. Sve se čita i ostaje na telefonu. Ne ide na naš server ni AI-ju.
+Vreme uz ekran, baterije Bluetooth uređaja, fotografije na današnji dan, parking, ljudi, adrese i YouTube kanali rade samo ako ih uključiš ili upišeš. Sve se čita i ostaje na telefonu, osim spiska ljudi ako uključiš usklađivanje. AI-ju ne ide ništa od toga.
 
 Vreme uz ekran i baterije se čitaju dok je aplikacija otvorena i ne čuvaju se. Tačna lokacija se čita samo kad dodirneš „Ovde sam parkirao”, a za prognozu se koristi približna. Za ljude koje dodaš pamti se samo kad su ti poslednji put pisali ili zvali.
 
