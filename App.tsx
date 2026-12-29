@@ -5,7 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
 import { ComponentRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AppState, BackHandler, Keyboard, KeyboardAvoidingView, Linking, LogBox, Platform, RefreshControl, ScrollView, useColorScheme, Text, View } from 'react-native';
+import { AppState, BackHandler, Keyboard, KeyboardAvoidingView, Linking, LogBox, Platform, RefreshControl, ScrollView, useColorScheme, useWindowDimensions, Text, View } from 'react-native';
 import { Pressable } from './src/press';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccountSheet } from './src/AccountSheet';
@@ -32,6 +32,7 @@ import { addItems, type Buy } from './src/shop';
 import { accentOf, isDark, widgetLook } from './src/look';
 import { useRoomDark } from './src/light';
 import { barEntries } from './src/bar';
+import { navSizes } from './src/nav';
 import { startBackground } from './src/background';
 import { calendarSupported, fetchEvents, fetchNews, fetchWeather, myPlace, News, type Place } from './src/data';
 import { DEMO, demoEvents, demoNews, demoTasks, demoWeather } from './src/demo';
@@ -109,7 +110,7 @@ function Home() {
   const [editing, setEditing] = useState<Task | null>(null);
   const today = dayKey(now), tasks = useMemo(() => expand(stored, new Date()), [stored, today]);
   const path = usePath(), typing = useKeyboard();
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null), { width } = useWindowDimensions();
   const me = useAccount(), plus = me.plan !== 'free' || !!process.env.EXPO_PUBLIC_PROBA, business = me.plan === 'business';
   const work = useWork(), inbox = useInbox(), [tool, setTool] = useState<ToolId | null>(null);
   const [win, setWin] = useState<'nalog' | 'planovi' | 'licno' | 'privatnost' | 'zdravlje' | null>(null), [linkNote, setLinkNote] = useState(''), [first, setFirst] = useState(false), back = useRef(false); // politika otvorena sa stranice za prijavu vraća na nju
@@ -333,6 +334,7 @@ function Home() {
   const ideas = [...(nextUp ? [tr`Kako da se spremim za: ${nextUp.title}?`] : []), slot === 'vece' ? tr('Šta je važno za sutra?') : tr('Šta mi je danas najvažnije?'), tr('Predloži mi plan za slobodno vreme')];
   const later = events === null && calendarSupported ? connect : undefined;
 
+  const tabs = TABS.filter(([k]) => k !== 'posao' || business), nav = navSizes(width, tabs.length);
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.ground }} />;
   if (!settings.started) return <><StatusBar style="light" /><Welcome start={start} lang={settings.lang} pick={lang => setSettings(s => ({ ...s, ...withLang(s, lang) }))} /></>;
   return (
@@ -352,9 +354,9 @@ function Home() {
         {tab === 'vesti' && <NewsScreen auto={settings.aiAuto} news={news} failed={failed.news} source={settings.source} setSource={source => setSettings(s => ({ ...s, source }))} open={openNews} />}
       </ScrollView>}
       {tab !== 'etcode' && (tab !== 'vreme' || below || !weather) && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: inset.top, backgroundColor: C.ground }} />}
-      {!(tab === 'etcode' && (typing || path !== '/')) && <View style={[x.nav, { bottom: navY }]} accessibilityRole="tablist">{TABS.filter(([k]) => k !== 'posao' || business).map(([k, l]) => [k, tr(l)] as const).map(([k, label]) => (
-        <Pressable key={k} onPress={() => go(k)} style={[x.tab, tab === k && x.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} accessibilityLabel={label}>
-          <Icon name={ICONS[k]} color={tab === k ? C.ink : C.text} />{tab === k && <Text style={x.tabText}>{label}</Text>}</Pressable>))}</View>}
+      {!(tab === 'etcode' && (typing || path !== '/')) && <View style={[x.nav, { bottom: navY }]} accessibilityRole="tablist">{tabs.map(([k, l]) => [k, tr(l)] as const).map(([k, label]) => (
+        <Pressable key={k} onPress={() => go(k)} style={[x.tab, { width: nav.cell }, tab === k && x.tabOn, tab === k && nav.label && { width: 'auto', maxWidth: nav.on, paddingHorizontal: nav.pad }]} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} accessibilityLabel={label}>
+          <Icon name={ICONS[k]} color={tab === k ? C.ink : C.text} />{tab === k && nav.label && <Text style={x.tabText} numberOfLines={1} maxFontSizeMultiplier={1} adjustsFontSizeToFit minimumFontScale={0.8}>{label}</Text>}</Pressable>))}</View>}
       <Toasts bottom={navY + 78} />
       <Lazy open={alarmOpen}>{() => <AlarmSheet open={alarmOpen} close={() => setAlarmOpen(false)} last={alarmAt} ring={ring} all={allAlarms} />}</Lazy>
       <Lazy open={!!editing}>{() => <TaskSheet task={editing} close={() => setEditing(null)} save={t => setTasks(ts => ts.map(q => (q.id === t.id ? t : q)))} remove={t => drop(t.id)} />}</Lazy>
@@ -376,6 +378,6 @@ function Home() {
 
 const x = sheet(() => ({
   nav: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', gap: 2, padding: 6, borderRadius: 34, borderWidth: 1, borderColor: C.line, backgroundColor: C.nav },
-  tab: { height: 52, minWidth: 50, borderRadius: 26, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }, tabOn: { backgroundColor: C.lime, paddingHorizontal: 15 },
-  tabText: { color: C.ink, fontFamily: F.strong, fontSize: 15 },
+  tab: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 7 }, tabOn: { backgroundColor: C.lime },
+  tabText: { flexShrink: 1, color: C.ink, fontFamily: F.strong, fontSize: 15 },
 }));

@@ -33,4 +33,4 @@ export function Agenda({ now, events, tasks, add, connect, toggle, remove, edit,
       {later.length > 0 && <View><Heading title={tr('Kasnije')} /><Card>{later.map(q => <Item key={q.id} r={{ id: `t${q.id}`, title: q.title, at: 0, task: q, time: q.time, sub: dayMonth(q.date) }} toggle={toggle} remove={remove} edit={edit} />)}</Card></View>}</>}
     </View>);
 }
-const x = sheet(() => ({ big: { color: C.text, fontFamily: F.head, fontSize: 32, marginBottom: 14 }, chips: { flexDirection: 'row', gap: 8, marginBottom: 14 } }));
+const x = sheet(() => ({ big: { color: C.text, fontFamily: F.head, fontSize: 32, marginBottom: 14 }, chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 } }));
