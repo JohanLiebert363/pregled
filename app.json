@@ -81,7 +81,7 @@
         {
           "photosPermission": "Pregled čita listu ili račun sa slike koju izabereš.",
           "cameraPermission": "Pregled čita listu ili račun koji slikaš.",
-          "microphonePermission": false
+          "microphonePermission": "Pregled sluša komandu kada dodirneš mikrofon."
         }
       ],
       [

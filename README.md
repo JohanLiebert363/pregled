@@ -143,7 +143,7 @@ U podešavanjima (dugme gore desno) menjaš ime, mesto, izvor vesti, vreme obave
 |---|---|---|
 | Pregled | 4×2 | temperaturu preko fotografije, rečenicu o danu i obaveze, uveče za sutra. Kad ga razvučeš u visinu, dobija do tri dugmeta, koja biraš u podešavanjima. |
 | Rezime dana | 4×2 | dan u nekoliko rečenica, bez slika: pozdrav, vreme, obaveze i koliko ih je završeno. Uveče govori o sutrašnjem danu. |
-| Navike | 4×2 | današnje navike i koliko dana zaredom ih držiš |
+| Navike | 2×2 | današnje navike i koliko dana zaredom ih držiš |
 | Vreme sada | 2×2 | trenutnu temperaturu preko fotografije i kad počinju padavine |
 | Vreme malo | 2×1 | temperaturu, sličicu i padavine u jednom redu |
 | Vreme po satima | 4×2 | naredne sate kao krivu temperature, sa šansom za padavine |
