@@ -5,7 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
 import { ComponentRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AppState, BackHandler, KeyboardAvoidingView, Linking, LogBox, Platform, RefreshControl, ScrollView, useColorScheme, Text, View } from 'react-native';
+import { AppState, BackHandler, Keyboard, KeyboardAvoidingView, Linking, LogBox, Platform, RefreshControl, ScrollView, useColorScheme, Text, View } from 'react-native';
 import { Pressable } from './src/press';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccountSheet } from './src/AccountSheet';
@@ -113,7 +113,7 @@ function Home() {
   const me = useAccount(), plus = me.plan !== 'free' || !!process.env.EXPO_PUBLIC_PROBA, business = me.plan === 'business';
   const work = useWork(), inbox = useInbox(), [tool, setTool] = useState<ToolId | null>(null);
   const [win, setWin] = useState<'nalog' | 'planovi' | 'licno' | 'privatnost' | 'zdravlje' | null>(null), [linkNote, setLinkNote] = useState(''), [first, setFirst] = useState(false), back = useRef(false); // politika otvorena sa stranice za prijavu vraća na nju
-  const go = useCallback((t: Tab) => { setTab(t); scroll.current?.scrollTo({ y: 0, animated: false }); }, []);
+  const go = useCallback((t: Tab) => { Keyboard.dismiss(); setTab(t); scroll.current?.scrollTo({ y: 0, animated: false }); }, []);
 
   const health = useHealth(ready, settings.health, on => setSettings(s => ({ ...s, health: on, cards: on ? { ...s.cards, zdravlje: true } : s.cards }))), own = useRef(false); // own: poslednji odgovor sadrži podatke o zdravlju
   useEffect(() => setHealthFacts(healthFacts(health.data, settings.steps)), [health.data, settings.steps]);
@@ -338,7 +338,7 @@ function Home() {
   return (
     <KeyboardAvoidingView behavior="padding" enabled={tab !== 'etcode'} style={{ flex: 1, backgroundColor: C.ground }}>
       <StatusBar style={C.dark || (tab === 'vreme' && !below && !!weather) ? 'light' : 'dark'} />
-      {tab === 'etcode' ? <Etcode navSpace={64 + navY - inset.bottom} /> : <ScrollView ref={scroll} onScroll={e => { const b = e.nativeEvent.contentOffset.y > 390; if (b !== below) setBelow(b); }} scrollEventThrottle={64} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: tab === 'vreme' ? 0 : inset.top + 14, paddingBottom: navY + 100 }}
+      {tab === 'etcode' ? <Etcode navSpace={64 + navY - inset.bottom} /> : <ScrollView ref={scroll} onScroll={e => { const b = e.nativeEvent.contentOffset.y > 390; if (b !== below) setBelow(b); }} scrollEventThrottle={64} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingTop: tab === 'vreme' ? 0 : inset.top + 14, paddingBottom: navY + 100 }}
         refreshControl={<RefreshControl refreshing={Platform.OS === 'ios' ? pulled : busy} tintColor={C.accent} onRefresh={() => { setPulled(true); const all = [load(), health.refresh(), ...(tab === 'posao' ? [loadWork(), checkMail()] : []), ...(tab === 'vreme' && away ? [loadCity(away, true)] : [])]; void Promise.allSettled(all).then(() => setPulled(false)); }} colors={[C.ink]} progressBackgroundColor={C.lime} progressViewOffset={inset.top} />}>
         {tab === 'pregled' && <Brief name={settings.name} place={settings.place.name} slot={slot} pick={k => setPicked(k === auto ? null : k)} now={now} isToday={isToday} day={day} rows={rows} cards={cards}
           news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={() => { void load(); }} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={alarmSupported ? () => setAlarmOpen(true) : undefined} mic={speechSupported} act={doIt} aiAuto={settings.aiAuto} work={<>{business && <PosaoCard work={work} box={inbox} now={now} open={() => go('posao')} />}{settings.cards.zdravlje && <HealthCard api={health} goal={settings.steps} open={() => setWin('zdravlje')} hide={() => setSettings(s => ({ ...s, cards: { ...s.cards, zdravlje: false } }))} />}</>} ring={at => { ring(at).then(toast); }} go={k => (k === 'datumi' ? openList('datumi') : go(k))} connect={later} demo={DEMO} motion={settings.look.motion} toggle={toggle} remove={remove} edit={edit} />}
@@ -351,6 +351,7 @@ function Home() {
         {tab === 'obaveze' && <Agenda act={doIt} aiAuto={settings.aiAuto} now={now} events={allEvents} tasks={tasks} add={add} shop={shop} setShop={setShop} dates={dates} addDate={addDate} editDate={setEditDate} view={list} setView={setList} connect={later} toggle={toggle} remove={remove} edit={edit} />}
         {tab === 'vesti' && <NewsScreen auto={settings.aiAuto} news={news} failed={failed.news} source={settings.source} setSource={source => setSettings(s => ({ ...s, source }))} open={openNews} />}
       </ScrollView>}
+      {tab !== 'etcode' && (tab !== 'vreme' || below || !weather) && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: inset.top, backgroundColor: C.ground }} />}
       {!(tab === 'etcode' && (typing || path !== '/')) && <View style={[x.nav, { bottom: navY }]} accessibilityRole="tablist">{TABS.filter(([k]) => k !== 'posao' || business).map(([k, l]) => [k, tr(l)] as const).map(([k, label]) => (
         <Pressable key={k} onPress={() => go(k)} style={[x.tab, tab === k && x.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} accessibilityLabel={label}>
           <Icon name={ICONS[k]} color={tab === k ? C.ink : C.text} />{tab === k && <Text style={x.tabText}>{label}</Text>}</Pressable>))}</View>}

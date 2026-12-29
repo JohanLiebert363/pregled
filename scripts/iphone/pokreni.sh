@@ -13,7 +13,7 @@ xcrun simctl list devices booted | tee slike/telefon.txt
 for i in $(seq 60); do xcrun simctl listapps booted | grep -q host.exp.Exponent && break; sleep 5; done
 xcrun simctl privacy booted grant location host.exp.Exponent
 curl -s -o /dev/null -m 240 "http://127.0.0.1:8081/index.bundle?platform=ios&dev=true&minify=false" || true
-xcrun simctl openurl booted exp://127.0.0.1:8081; sleep 45
+xcrun simctl openurl booted exp://127.0.0.1:8081; sleep 20
 xcrun simctl io booted screenshot slike/0_prvi.png
 maestro --device "$UD" test --debug-output maestro scripts/iphone/tok.yaml 2>&1 | tee slike/tok.txt
 find . -path ./node_modules -prune -o -name '*.png' -path '*slike*' -print | grep -v '^./slike/' | xargs -I{} cp {} slike/ 2>/dev/null

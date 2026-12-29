@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { wakeAI } from '../account';
-import { ActivityIndicator, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Platform, Text, TextInput, View } from 'react-native';
 import { Said } from '../ai';
 import { PhoneButton } from '../PersonalSheet';
 import { Pressable } from '../press';
@@ -33,7 +33,7 @@ export function Assistant({ lines, push, clear, run, act, ideas, signedIn, accou
     if (loud) say(splitCommands(answer).say); // na kucanu komandu ne odgovara glasom
   };
   const mic = useListen(t => send(t, true), why => push(false, why));
-  const typed = () => { const t = draft; setDraft(''); send(t, false); };
+  const typed = () => { if (Platform.OS === 'ios') Keyboard.dismiss(); const t = draft; setDraft(''); send(t, false); };
   const tries = [...(has ? ideas : []), ...EXAMPLES.slice(alarmSupported ? 0 : 1).map(e => tr(e))].slice(0, 5);
   return (
     <View style={{ paddingHorizontal: 18 }}>
@@ -45,7 +45,7 @@ export function Assistant({ lines, push, clear, run, act, ideas, signedIn, accou
         <Text style={x.state} accessibilityLiveRegion="polite">{mic.on ? mic.heard || tr('Slušam') : tr('Dodirni i reci šta ti treba')}</Text>
       </View> : <View style={{ height: 18 }} />}
       <View style={x.bar}>
-        <TextInput style={x.input} value={draft} onChangeText={setDraft} onSubmitEditing={typed} returnKeyType="send" submitBehavior="submit" placeholder={has ? tr('Pitaj bilo šta') : tr('Ili upiši komandu')} placeholderTextColor={C.soft} accessibilityLabel={tr('Komanda')} />
+        <TextInput style={x.input} value={draft} onChangeText={setDraft} onSubmitEditing={typed} returnKeyType="send" submitBehavior={Platform.OS === 'ios' ? 'blurAndSubmit' : 'submit'} placeholder={has ? tr('Pitaj bilo šta') : tr('Ili upiši komandu')} placeholderTextColor={C.soft} accessibilityLabel={tr('Komanda')} />
         <Pressable onPress={typed} style={x.send} accessibilityRole="button" accessibilityLabel={tr('Pošalji')}><Icon name="strelica" color={C.ink} /></Pressable></View>
 
       {left !== null && <Text style={[s.sub, { marginTop: 8, marginLeft: 20 }]}>{tr`Preostalo danas: ${left}`}</Text>}

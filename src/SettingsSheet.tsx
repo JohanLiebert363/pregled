@@ -47,7 +47,7 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
       <SafeAreaView style={s.page}>
         <View style={s.top}><Text style={s.title}>{tr('Podešavanja')}</Text>
           <Pressable onPress={close} style={s.btn} accessibilityRole="button"><Text style={s.btnText}>{tr('Gotovo')}</Text></Pressable></View>
-        <ScrollView ref={list} automaticallyAdjustKeyboardInsets contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={list} automaticallyAdjustKeyboardInsets contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
           {([['nalog', tr('Nalog'), email || tr('Prijavi se za Pregled AI')], ['licno', tr('Tvoj AI'), tr('Šta zna o tebi i šta sme')], ['planovi', tr('Planovi'), 'Free, Pro, Business'], ['privatnost', tr('Privatnost'), tr('Koji podaci idu gde')], ...(health ? [['zdravlje', tr('Zdravlje'), tr('Koraci, san i dnevni cilj')] as const] : [])] as const).map(([k, name, sub]) => (
             <Pressable key={k} style={s.between} accessibilityRole="button" onPress={() => show(k)}><View style={{ flexShrink: 1 }}><Text style={s.text}>{name}</Text><Text style={s.sub} numberOfLines={1}>{sub}</Text></View><Icon name="strelica" size={18} /></Pressable>))}
           <Text style={s.label}>{tr('Kako da te oslovljavam')}</Text>

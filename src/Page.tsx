@@ -24,7 +24,7 @@ export function Page({ open, close, title, steps, children }: { open: boolean; c
           <View style={f.steps} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{Array.from({ length: steps.of }, (_, i) => <View key={i} style={[f.step, i < steps.at && { backgroundColor: C.accent }]} />)}</View></>
         : <View style={f.top}><Text style={f.title} accessibilityRole="header">{title}</Text>
           <Pressable onPress={close} style={f.btn} hitSlop={10} accessibilityRole="button"><Text style={f.btnText}>{tr('Gotovo')}</Text></Pressable></View>}
-        <ScrollView ref={body} style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingTop: 8, paddingBottom: steps ? 20 : 60 }} keyboardShouldPersistTaps="handled">{steps && <Text style={f.big} accessibilityRole="header">{title}</Text>}{children}</ScrollView>
+        <ScrollView ref={body} style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingTop: 8, paddingBottom: steps ? 20 : 60 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">{steps && <Text style={f.big} accessibilityRole="header">{title}</Text>}{children}</ScrollView>
         {steps && (steps.back || steps.next) && <View style={f.foot}>
           {steps.back && <Pressable onPress={steps.back} style={[f.btn, f.wide]} accessibilityRole="button"><Text style={f.btnText}>{tr('Nazad')}</Text></Pressable>}
           {steps.next && <View style={{ flex: 1 }}><Lime wide label={steps.busy ? tr('Sačekaj') : steps.next.label} onPress={steps.next.go} /></View>}</View>}
