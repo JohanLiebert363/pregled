@@ -305,12 +305,13 @@ function Home() {
   const connect = async () => { try { setEvents(await fetchEvents(true)); } catch { setEvents(null); } };
   const openNews = (n: News) => { WebBrowser.openBrowserAsync(n.link, { toolbarColor: C.ground }).catch(() => {}); };
   const start = async () => {
+    // Ekran se menja odmah, a pitanja stižu preko njega. Tako „Kreni” radi i kad telefon dugo traži lokaciju ili ne odgovori.
+    setSettings(s => ({ ...s, started: true })); if (DEMO) return;
+    if (me.stage === 'odjavljen') { setFirst(true); setWin('nalog'); }
     // Svaka dozvola je opciona: ako je odbijena, taj deo ostaje isključen i može da se uključi u podešavanjima.
-    const place = DEMO ? null : await myPlace().catch(() => null);
-    if (!DEMO) await connect();
-    const notify = DEMO ? false : await askNotify().catch(() => false);
-    setSettings(s => ({ ...s, started: true, notify: notify || s.notify, place: place ?? s.place }));
-    if (!DEMO && me.stage === 'odjavljen') { setFirst(true); setWin('nalog'); }
+    const place = await myPlace().catch(() => null); if (place) setSettings(s => ({ ...s, place }));
+    await connect();
+    if (await askNotify().catch(() => false)) setSettings(s => ({ ...s, notify: true }));
   };
   /** Obaveze i vreme za sedam dana, za plan nedelje. */
   const week = () => Array.from({ length: 7 }, (_, i) => { const d = addDays(new Date(), i), k = dayKey(d), w = weather?.days.find(x => x.key === k), rows = agenda(allEvents, tasks, k, i === 0).filter(r => !r.task?.done); return `${dayName(k)} ${k}: ${w ? `${word(w.code).toLowerCase()}, ${Math.round(w.min)} do ${Math.round(w.max)}°, padavine ${w.rain}%. ` : ''}${rows.length ? rows.slice(0, 12).map(r => `${r.time ? `${r.time} ` : ''}${r.title}`).join('; ') : 'nema obaveza'}`; }).join('\n');

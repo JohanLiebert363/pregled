@@ -77,7 +77,7 @@ export async function askPlace(): Promise<boolean> {
 }
 export async function myPlace(): Promise<Place | null> {
   if (!(await askPlace())) return null;
-  const pos = (await Location.getLastKnownPositionAsync({ maxAge: 3600e3 })) ?? (await within(8000, Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low })));
+  const pos = (await within(4000, Location.getLastKnownPositionAsync({ maxAge: 3600e3 })).catch(() => null)) ?? (await within(8000, Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low })));
   const { latitude: lat, longitude: lon } = pos.coords;
   let name = tr('Moja lokacija');
   try { const [a] = await within(5000, Location.reverseGeocodeAsync({ latitude: lat, longitude: lon })); name = a?.city || a?.subregion || a?.region || name; } catch {}

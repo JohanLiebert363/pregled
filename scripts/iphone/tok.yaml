@@ -2,7 +2,7 @@
 # U ispisu tok.txt korak koji nije uspeo ima WARNED.
 appId: host.exp.Exponent
 ---
-- tapOn: { text: "Kreni", optional: true, waitToSettleTimeoutMs: 500 }
+- tapOn: { text: "Kreni", optional: true, waitToSettleTimeoutMs: 500, retryTapIfNoChange: true }
 # Pitanje za obaveštenja ume da stigne tek posle nekoliko sekundi, i dok stoji pokriva sve ostalo.
 - extendedWaitUntil: { visible: "Allow", timeout: 30000, optional: true }
 - tapOn: { text: "Allow", optional: true }
