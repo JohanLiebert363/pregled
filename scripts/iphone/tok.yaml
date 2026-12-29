@@ -30,11 +30,13 @@ appId: host.exp.Exponent
 - takeScreenshot: slike/07_podesavanja_opet
 - tapOn: { text: "Gotovo", optional: true, waitToSettleTimeoutMs: 500 }
 - tapOn: { text: "Asistent", optional: true, waitToSettleTimeoutMs: 500 }
-- tapOn: { text: "Komanda|Ili upiši komandu", optional: true, waitToSettleTimeoutMs: 500 }
+# Polje od više redova Maestro ne nalazi po imenu, pa se dodiruje mesto.
+- tapOn: { point: "40%,78%", waitToSettleTimeoutMs: 500 }
 - inputText: "sta imam danas"
-- pressKey: Enter
+- takeScreenshot: slike/08a_tastatura
+- tapOn: { text: "Pošalji", optional: true, waitToSettleTimeoutMs: 500 }
 - takeScreenshot: slike/08_odgovor
-- tapOn: { text: "AI alati", optional: true, waitToSettleTimeoutMs: 500 }
+- tapOn: { point: "11%,85%", waitToSettleTimeoutMs: 500 }
 - takeScreenshot: slike/08b_alati
 - tapOn: { text: "Obaveze", optional: true, waitToSettleTimeoutMs: 500 }
 - takeScreenshot: slike/09_obaveze
