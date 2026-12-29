@@ -27,4 +27,4 @@ jobs:
       - name: Sačuvaj slike
         if: always()
         env: { GH_TOKEN: "${{ github.token }}", MAC: "${{ matrix.mac }}" }
-        run: tar czf slike.tgz slike && gh release create "proba-iphone-$GITHUB_RUN_NUMBER-$MAC" slike.tgz --prerelease --title "Proba na iPhone-u $GITHUB_RUN_NUMBER" --notes "Slike ekrana iz Expo Go." --target "$GITHUB_SHA"
+        run: tar czf slike.tgz slike && gh release create "proba-iphone-$GITHUB_RUN_NUMBER-$MAC" slike.tgz --prerelease --title "Proba na iPhone-u $GITHUB_RUN_NUMBER" --notes "Slike ekrana iz Expo Go."
