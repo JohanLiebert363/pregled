@@ -13,12 +13,16 @@ export type Settings = {
   aiAuto: boolean;
   /** Korisnik je povezao korake i san. Android oduzetu dozvolu primeni tek kad se aplikacija ugasi, pa se čita samo dok je ovo uključeno. */
   health: boolean; steps: number;
+  /** Dogovori iz poruka i mejlova se upisuju u raspored. */
+  poruke: boolean;
+  /** Jutarnji pregled se čita naglas pri prvom otvaranju ujutru. */
+  jutroGlas: boolean;
   times: Record<Slot, string>; on: Record<Slot, boolean>;
 };
 export const DEFAULTS: Settings = {
   lang: 'sr', name: '', place: { name: 'Beograd', lat: 44.804, lon: 20.465 }, source: 'n1', places: [], notify: false, started: false, lead: 90, ollama: '', bar: true, look: DEFAULT_LOOK, widget: DEFAULT_WIDGET,
-  aiAuto: true, health: false, steps: GOAL.start,
-  cards: { ai: true, alarm: true, sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, datum: true, vesti: true, zdravlje: true },
+  aiAuto: true, health: false, steps: GOAL.start, poruke: false, jutroGlas: false,
+  cards: { ai: true, alarm: true, sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, datum: true, navike: true, racuni: true, vesti: true, zdravlje: true },
   times: { jutro: '07:00', dan: '13:00', vece: '20:00' }, on: { jutro: true, dan: true, vece: true },
 };
 
@@ -71,4 +75,16 @@ export function useStored<T>(key: string, initial: T) {
     tell(c, { ...c.now, v }); if (c.now.ready) AsyncStorage.setItem(key, JSON.stringify(v)).catch(() => {});
   }, [cell, key]);
   return [now.v as T, set, now.ready] as const;
+}
+
+/** Menja sačuvanu vrednost van ekrana, na primer iz obrade poruka. Ako je neki ekran koristi, vidi je odmah. */
+export async function change<T>(key: string, initial: T, f: (old: T) => T): Promise<T> {
+  const c = cells.get(key);
+  if (c) {
+    if (!c.now.ready) await new Promise<void>(done => { const look = () => { if (c.now.ready) { c.seen.delete(look); done(); } }; c.seen.add(look); look(); });
+    const v = f(c.now.v as T); if (v !== c.now.v) { tell(c, { ...c.now, v }); await AsyncStorage.setItem(key, JSON.stringify(v)); }
+    return v;
+  }
+  const old = await loadStored(key, initial), v = f(old); if (v !== old) await AsyncStorage.setItem(key, JSON.stringify(v));
+  return v;
 }

@@ -12,7 +12,9 @@ import { firstDay, WEEK } from './repeat';
 import { C, F, sheet } from './theme';
 import { Chip, Lime } from './ui';
 import { tr } from './i18n';
+import { Trip } from './Trip';
 
+const REMIND: [number, string][] = [[15, '15 min ranije'], [60, 'Sat ranije'], [120, 'Dva sata ranije'], [1440, 'Dan ranije']];
 /** Izmena obaveze: naziv, dan, vreme i ponavljanje. */
 export function TaskSheet({ task, close, save, remove }: { task: Task | null; close: () => void; save: (t: Task) => void; remove: (t: Task) => void }) {
   const inset = useSafeAreaInsets();
@@ -50,6 +52,13 @@ export function TaskSheet({ task, close, save, remove }: { task: Task | null; cl
           {t.time ? <View style={x.time}>{btn(tr('Sat ranije'), '−1h', -60)}{btn(tr('Pet minuta ranije'), '−5', -5)}<Text style={x.clock}>{t.time}</Text>{btn(tr('Pet minuta kasnije'), '+5', 5)}{btn(tr('Sat kasnije'), '+1h', 60)}
             <Pressable onPress={() => patch({ time: undefined })} style={x.clear} accessibilityRole="button" accessibilityLabel={tr('Bez vremena')}><Icon name="minus" color={C.soft} /></Pressable></View>
             : <View style={{ flexDirection: 'row' }}><Chip raised label={tr('Dodaj vreme')} on={false} onPress={() => patch({ time: `${pad(Math.min(23, now.getHours() + 1))}:00` })} /></View>}
+
+          {!!t.time && <><Text style={x.label}>{tr('Podseti me')}</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} keyboardShouldPersistTaps="handled">
+              <Chip raised label={tr('U zakazano vreme')} on onPress={() => {}} />
+              {REMIND.map(([m, l]) => { const on = !!t.remind?.includes(m); return <Chip key={m} raised label={tr(l)} on={on} onPress={() => patch({ remind: on ? t.remind!.filter(q => q !== m) : [...(t.remind ?? []), m] })} />; })}</ScrollView></>}
+
+          <Trip t={t} patch={patch} />
 
           <Text style={x.label}>{tr('Ponavljanje')}</Text>
           <View style={x.week}>{WEEK.map(day)}</View>

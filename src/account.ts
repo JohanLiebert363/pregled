@@ -85,7 +85,7 @@ async function readPlan(s: Session): Promise<void> {
 }
 /** Dnevni brojevi po planu, sa servera. */
 export async function fetchLimits(): Promise<Record<Plan, Limits>> {
-  const r = await fetch(`${BASE}/rest/v1/planovi?select=kod,poruke,predlozi,alati,posta`, { headers: { apikey: KEY } });
+  const r = await fetch(`${BASE}/rest/v1/planovi?select=kod,poruke,predlozi,alati,posta,slike`, { headers: { apikey: KEY } });
   return r.ok ? readLimits(await r.json()) : LIMITS;
 }
 
@@ -197,7 +197,9 @@ export async function rest<T>(path: string, method: 'GET' | 'POST' | 'PATCH' | '
   throw new AppError(tr('Nije sačuvano. Proveri polja i pokušaj ponovo.'));
 }
 
-type Reply = { text?: string; error?: string; ostalo?: number; mejlovi?: MailNote[] };
+type Reply = { text?: string; error?: string; ostalo?: number; mejlovi?: MailNote[]; stavke?: Found[] };
+/** Šta je AI našao na fotografiji. */
+export type Found = { vrsta: 'obaveza' | 'kupovina' | 'racun'; naslov: string; datum: string; vreme: string; iznos: number | null; valuta: string };
 export type MailNote = { i: number; sazetak: string; vazno: boolean; vrsta: 'posao' | 'licno' | 'ostalo'; uradi: string };
 async function call(name: string, init: RequestInit): Promise<{ status: number; body: Reply }> {
   const r = await fetch(`${BASE}/functions/v1/${name}`, { ...init, headers: { apikey: KEY, authorization: `Bearer ${await token()}`, 'content-type': 'application/json' } });
@@ -238,7 +240,7 @@ async function ask(question: object, signal?: AbortSignal): Promise<Reply> {
   return answered(body);
 }
 function answered(body: Reply): Reply {
-  if (body.text || body.mejlovi) return body;
+  if (body.text || body.mejlovi || body.stavke) return body;
   throw new AppError((REFUSED[body.error ?? ''] ?? (() => tr('AI je trenutno zauzet. Pokušaj ponovo za minut.')))());
 }
 setCloud(async ({ system, turns, signal, own, onText }) => {
@@ -251,3 +253,5 @@ export type Tool = 'nedelja' | 'napisi' | 'sazmi' | 'prevedi' | 'odgovor';
 export const askTool = async (alat: Tool, tekst: string, o_meni = '', onText?: (piece: string) => void): Promise<string> => { const q = { vrsta: 'alat', alat, tekst, o_meni }; return (await (onText ? askLive(q, onText) : ask(q))).text!; };
 /** Najviše deset mejlova odjednom. Server ih ne čuva. */
 export const readMails = async (mejlovi: { od: string; naslov: string; datum: string; tekst: string }[]): Promise<MailNote[]> => (await ask({ vrsta: 'posta', mejlovi })).mejlovi ?? [];
+/** Fotografija liste, table ili računa. Server je prosledi AI-ju i ne čuva. */
+export const readPhoto = async (slika: string, danas: string): Promise<Found[]> => (await ask({ vrsta: 'slika', slika, danas })).stavke ?? [];

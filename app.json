@@ -2,7 +2,7 @@
   "expo": {
     "name": "Pregled",
     "slug": "pregled",
-    "version": "2.6.0",
+    "version": "2.7.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -22,7 +22,7 @@
         "POST_NOTIFICATIONS",
         "com.android.alarm.permission.SET_ALARM"
       ],
-      "versionCode": 28,
+      "versionCode": 29,
       "blockedPermissions": [
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -77,6 +77,14 @@
       ],
       "expo-web-browser",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pregled čita listu ili račun sa slike koju izabereš.",
+          "cameraPermission": "Pregled čita listu ili račun koji slikaš.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-widgets",
         {
           "enableAndroid": true,
@@ -113,6 +121,23 @@
                 "minWidth": 250,
                 "minHeight": 110,
                 "initialLayout": "./src/RezimeDana.tsx"
+              }
+            },
+            {
+              "name": "NavikeWidget",
+              "displayName": "Navike",
+              "description": "Koliko dana zaredom držiš svaku naviku",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "minWidth": 110,
+                "minHeight": 110,
+                "initialLayout": "./src/NavikeWidget.tsx"
               }
             },
             {

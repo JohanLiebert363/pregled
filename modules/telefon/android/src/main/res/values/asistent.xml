@@ -2,4 +2,5 @@
 <resources>
   <string name="asistent_widget">Asistent</string>
   <string name="asistent_widget_opis">Pitaj ili reci, uz sjaj koji se talasa</string>
+  <string name="poruke_slusalac">Pregled: dogovori iz poruka</string>
 </resources>

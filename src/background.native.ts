@@ -7,12 +7,15 @@ import { fetchEvents, fetchWeather } from './data';
 import { dateEvents, type Special } from './dates';
 import { barEntries } from './bar';
 import { plan, reschedule } from './notify';
+import { type Habit, habitsWidget } from './navike';
+import { type Bill, billEvents } from './racuni';
 import { expand } from './repeat';
 import { accentOf, widgetLook } from './look';
 import { setLang } from './i18n';
 import { DEFAULTS, loadStored, Settings } from './store';
 import { getAccount, refresh } from './account';
 import { checkMail } from './posta';
+import { drain } from './poruke';
 import { updateBar } from './telefon';
 import { updateWidgets } from './widget';
 import { widgetEntries } from './widgetData';
@@ -27,6 +30,7 @@ TaskManager.defineTask(TASK, async () => {
     const mail = (await AsyncStorage.getItem(EVERY)) !== '15' ? undefined : refresh().then(() => (getAccount().plan === 'business' ? checkMail() : undefined)).catch(e => console.warn('Pošta u pozadini', e instanceof Error ? e.message : e));
     if (Date.now() - Number((await AsyncStorage.getItem(LAST)) ?? 0) < 50 * 60e3) { await mail; return BackgroundTask.BackgroundTaskResult.Success; }
     await AsyncStorage.setItem(LAST, `${Date.now()}`);
+    await drain().catch(e => console.warn('Poruke', e instanceof Error ? e.message : e));
     const s = await loadStored<Settings>('settings', DEFAULTS), tasks = expand(await loadStored<Task[]>('tasks', []), new Date());
     const id = `${s.place.lat},${s.place.lon}`;
     setLang(s.lang);
@@ -36,12 +40,13 @@ TaskManager.defineTask(TASK, async () => {
     let ev: CalEvent[];
     try { ev = (await fetchEvents(false)) ?? []; } catch { ev = await loadStored<CalEvent[]>('events', []); }
     const now = new Date(), dates = await loadStored<Special[]>('datumi', []);
-    ev = [...ev, ...dateEvents(dates, now)];
+    const bills = await loadStored<Bill[]>('racuni', []);
+    ev = [...ev, ...dateEvents(dates, now), ...billEvents(bills, now)];
     const entries = widgetEntries(s, w, ev, tasks, now);
     updateBar(s.bar ? barEntries(entries, accentOf(s.look.accent).fill) : null);
     const look = widgetLook(s);
-    updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look));
-    await reschedule(s.notify ? plan(s, w, ev, tasks, now, dates) : []);
+    updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look), habitsWidget(await loadStored<Habit[]>('navike', []), look));
+    await reschedule(s.notify ? plan(s, w, ev, tasks, now, dates, bills) : []);
     await mail;
     return ok ? BackgroundTask.BackgroundTaskResult.Success : BackgroundTask.BackgroundTaskResult.Failed;
   } catch { return BackgroundTask.BackgroundTaskResult.Failed; }

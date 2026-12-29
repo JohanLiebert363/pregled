@@ -4,6 +4,7 @@ import './src/background';
 import { AppRegistry } from 'react-native';
 import App from './App';
 import Panel from './src/Panel';
+import { drain } from './src/poruke';
 
 // registerRootComponent calls AppRegistry.registerComponent('main', () => App);
 // It also ensures that whether you load the app in Expo Go or in a native build,
@@ -11,3 +12,5 @@ import Panel from './src/Panel';
 registerRootComponent(App);
 // Prozor asistenta sa widgeta, na Androidu (plugins/withPanel.js).
 AppRegistry.registerComponent('panel', () => Panel);
+// Nove poruke iz obaveštenja, na Androidu (PorukeSlusalac.kt).
+AppRegistry.registerHeadlessTask('poruke', () => drain);

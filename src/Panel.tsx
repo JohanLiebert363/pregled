@@ -18,6 +18,8 @@ import { setLang, tr } from './i18n';
 import { accentOf, isDark } from './look';
 import { person } from './osoba';
 import { home, refreshOutside } from './outside';
+import type { Habit } from './navike';
+import { type Bill, billEvents } from './racuni';
 import { setAlarm } from './phone';
 import { Pressable } from './press';
 import { expand } from './repeat';
@@ -43,10 +45,10 @@ function Window({ nacin, upit }: Props) {
   const [settings, setSettings, r1] = useStored<Settings>('settings', DEFAULTS);
   setLang(settings.lang);
   const [stored, setTasks, r2] = useStored<Task[]>('tasks', []), [wx, setWx, r3] = useStored<{ id: string; at: number; v: Weather } | null>('weather', null), [lines, setLines, r4] = useStored<Line[]>('razgovor', []);
-  const [dates, setDates, r5] = useStored<Special[]>('datumi', []), [shop, setShop, r6] = useStored<Buy[]>('kupovina', []), [, setAlarmAt, r7] = useStored<number | null>('alarm', null);
+  const [bills] = useStored<Bill[]>('racuni', []), [habits] = useStored<Habit[]>('navike', []), [dates, setDates, r5] = useStored<Special[]>('datumi', []), [shop, setShop, r6] = useStored<Buy[]>('kupovina', []), [, setAlarmAt, r7] = useStored<number | null>('alarm', null);
   const [events, setEvents] = useState<CalEvent[] | null>(null), ready = r1 && r2 && r3 && r4 && r5 && r6 && r7 && events !== null;
   const placeId = `${settings.place.lat},${settings.place.lon}`, weather = wx?.id === placeId ? wx.v : null;
-  const tasks = useMemo(() => expand(stored, now), [stored, now]), allEvents = useMemo(() => [...(events ?? []), ...dateEvents(dates, now)], [events, dates, now, settings.lang]);
+  const tasks = useMemo(() => expand(stored, now), [stored, now]), allEvents = useMemo(() => [...(events ?? []), ...dateEvents(dates, now), ...billEvents(bills, now)], [events, dates, bills, now, settings.lang]);
   const health = useHealth(ready, settings.health, on => setSettings(s => ({ ...s, health: on })));
 
   // Temu i sve van aplikacije vodi glavni ekran, ako je napravljen. Ako nije, radi to ovaj prozor.
@@ -57,7 +59,7 @@ function Window({ nacin, upit }: Props) {
   useEffect(() => { if (r1 && r3 && !(wx?.id === placeId && Date.now() - wx.at < 30 * 60e3)) fetchWeather(settings.place).then(v => setWx({ id: placeId, at: Date.now(), v })).catch(e => console.warn('Nije učitano:', e instanceof Error ? e.message : String(e))); }, [r1, r3, placeId]);
   useEffect(() => { if (ready) setPerson(person(settings.name, settings.place.name, weather, events, tasks, now, dateEvents(dates, now))); }, [ready, settings, wx, events, tasks, dates]);
   useEffect(() => setHealthFacts(healthFacts(health.data, settings.steps)), [health.data, settings.steps]);
-  useEffect(() => { if (!ready || home.on) return; const t = setTimeout(() => refreshOutside(settings, weather, allEvents, tasks, dates), 600); return () => clearTimeout(t); }, [ready, settings, wx, allEvents, tasks, dates]);
+  useEffect(() => { if (!ready || home.on) return; const t = setTimeout(() => refreshOutside(settings, weather, allEvents, tasks, dates, bills, habits), 600); return () => clearTimeout(t); }, [ready, settings, wx, allEvents, tasks, dates]);
   // Tastatura nestane zajedno sa prozorom, pa glavni ekran ispod ne bi saznao da je spuštena.
   useEffect(() => () => { DeviceEventEmitter.emit('keyboardDidHide', { duration: 0, easing: 'keyboard', endCoordinates: { screenX: 0, screenY: 0, width: 0, height: 0 } }); }, []);
   useEffect(() => { if (r1 && !settings.started) open('pregled://pregled'); }, [r1, settings.started]); // aplikacija još nije podešena

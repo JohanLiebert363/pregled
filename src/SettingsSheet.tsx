@@ -23,11 +23,11 @@ import { C, F, Slot, sheet } from './theme';
 import { LANGS, plural, tr } from './i18n';
 
 const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'Veče']];
-const CARDS: [CardId, string][] = [['ai', 'Rezime uz AI'], ['sledece', 'Sledeća obaveza'], ['alarm', 'Predlog alarma uveče'], ['vreme', 'Promene vremena'], ['rezime', 'Večernji rezime dana'], ['obaveze', 'Obaveze za dan'], ['nedelja', 'Narednih dana'], ['datum', 'Važni datumi'], ['zdravlje', 'Koraci i san'], ['vesti', 'Vesti']];
+const CARDS: [CardId, string][] = [['ai', 'Rezime uz AI'], ['sledece', 'Sledeća obaveza'], ['alarm', 'Predlog alarma uveče'], ['vreme', 'Promene vremena'], ['rezime', 'Večernji rezime dana'], ['obaveze', 'Obaveze za dan'], ['nedelja', 'Narednih dana'], ['navike', 'Navike'], ['racuni', 'Računi i pretplate'], ['datum', 'Važni datumi'], ['zdravlje', 'Koraci i san'], ['vesti', 'Vesti']];
 const shift = (t: string, by: number) => { const [h, m] = t.split(':').map(Number), x = (h * 60 + m + by + 1440) % 1440; return `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; };
 
 export function SettingsSheet({ open, close, value, set, calendarOn, connectCalendar, email, show, health }: {
-  email: string; show: (w: 'nalog' | 'planovi' | 'licno' | 'privatnost' | 'zdravlje') => void; /** Telefon ume da deli korake i san. */ health: boolean;
+  email: string; show: (w: 'nalog' | 'planovi' | 'licno' | 'privatnost' | 'zdravlje' | 'poruke') => void; /** Telefon ume da deli korake i san. */ health: boolean;
   open: boolean; close: () => void; value: Settings; set: (f: (s: Settings) => Settings) => void; calendarOn: boolean; connectCalendar: () => void;
 }) {
   const [q, setQ] = useState(''), [found, setFound] = useState<(Place & { region: string })[] | null>(null);
@@ -49,7 +49,7 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
         <View style={s.top}><Text style={s.title}>{tr('Podešavanja')}</Text>
           <Pressable onPress={close} style={s.btn} accessibilityRole="button"><Text style={s.btnText}>{tr('Gotovo')}</Text></Pressable></View>
         <ScrollView ref={list} automaticallyAdjustKeyboardInsets contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-          {([['nalog', tr('Nalog'), email || tr('Prijavi se za Pregled AI')], ['licno', tr('Tvoj AI'), tr('Šta zna o tebi i šta sme')], ['planovi', tr('Planovi'), 'Free, Pro, Business'], ['privatnost', tr('Privatnost'), tr('Koji podaci idu gde')], ...(health ? [['zdravlje', tr('Zdravlje'), tr('Koraci, san i dnevni cilj')] as const] : [])] as const).map(([k, name, sub]) => (
+          {([['nalog', tr('Nalog'), email || tr('Prijavi se za Pregled AI')], ['licno', tr('Tvoj AI'), tr('Šta zna o tebi i šta sme')], ['planovi', tr('Planovi'), 'Free, Pro, Business'], ['poruke', tr('Dogovori iz poruka'), value.poruke ? tr('Uključeno') : tr('Poruke i mejlovi sami u raspored')], ['privatnost', tr('Privatnost'), tr('Koji podaci idu gde')], ...(health ? [['zdravlje', tr('Zdravlje'), tr('Koraci, san i dnevni cilj')] as const] : [])] as const).map(([k, name, sub]) => (
             <Pressable key={k} style={s.between} accessibilityRole="button" onPress={() => show(k)}><View style={{ flexShrink: 1 }}><Text style={s.text}>{name}</Text><Text style={s.sub} numberOfLines={1}>{sub}</Text></View><Icon name="strelica" size={18} /></Pressable>))}
           <Text style={s.label}>{tr('Kako da te oslovljavam')}</Text>
           <TextInput style={s.input} value={value.name} onChangeText={name => patch({ name })} placeholder={tr('Ime')} placeholderTextColor={C.soft} maxLength={24} />
@@ -82,6 +82,8 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
                 <Pressable style={s.step} accessibilityLabel={tr`${name}, kasnije`} onPress={() => patch({ times: { ...value.times, [k]: shift(value.times[k], 15) } })}><Text style={s.btnText}>+</Text></Pressable>
                 {sw(value.on[k], v => patch({ on: { ...value.on, [k]: v } }), name)}
               </View></View>))}
+
+          <View style={[s.between, { marginTop: 12 }]}><View style={{ flexShrink: 1, paddingRight: 12 }}><Text style={s.text}>{tr('Pročitaj mi jutarnji pregled')}</Text><Text style={s.sub}>{tr('Naglas, kad prvi put otvoriš aplikaciju ujutru')}</Text></View>{sw(value.jutroGlas, v => patch({ jutroGlas: v }), tr('Pročitaj mi jutarnji pregled'))}</View>
 
           {barSupported && bar && <>
             <View style={[s.between, { marginTop: 24 }]}><Text style={[s.h, { flexShrink: 1 }]}>{tr('Traka na zaključanom ekranu')}</Text>

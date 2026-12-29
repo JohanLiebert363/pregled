@@ -1,6 +1,6 @@
 # Pregled
 
-Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz sedam widgeta, alarm, glasovne komande i lični AI asistent. Uz plan Pro ide i Etcode za kod, a uz Business vođenje klijenata i poslovne pošte.
+Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz osam widgeta, alarm, glasovne komande i lični AI asistent. Uz plan Pro ide i Etcode za kod, a uz Business vođenje klijenata i poslovne pošte.
 
 ![Pregled, vreme, asistent i obaveze](docs/ekrani.jpg)
 
@@ -9,6 +9,8 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 ## Sadržaj
 
 - [Šta aplikacija ume](#šta-aplikacija-ume)
+- [Dogovori iz poruka](#dogovori-iz-poruka)
+- [Slika, deljenje i glas](#slika-deljenje-i-glas)
 - [Zdravlje](#zdravlje)
 - [Izgled](#izgled)
 - [Jezici](#jezici)
@@ -46,12 +48,40 @@ Obavezu upisuješ običnom rečenicom, na primer `sutra u 18h trening`. Dodir na
 
 Obaveza može da se ponavlja: `svaki dan u 8h vitamini`, `radnim danima u 7h autobus`, `svake srede i petka u 18h trening`. Svaki dan ima svoju kvačicu, a propušteno ponavljanje se ne prenosi u sledeći dan. Vide se naredne nedelje. Izmena i brisanje važe za sva ponavljanja.
 
-U kartici *Obaveze* su još dva spiska:
+Obaveza može da ima i mesto i podsetnike pre početka. Uz mesto možeš da uključiš *Javi mi kad treba da krenem*: put se proceni po pravoj liniji, bez gužve, a procenu možeš da popraviš. Dugme otvara Google mape sa pravom gužvom.
+
+U kartici *Obaveze* su još četiri spiska:
 
 - **Kupovina**: `mleko, hleb i jaja` dodaje tri stavke. Spisak možeš da pošalješ drugome.
 - **Datumi**: `rođendan Ane 12. marta 1998` se ponavlja svake godine, a `odbrojavaj do 15. jula more` broji dane. Podsetnik stiže dan ranije u 18:00 i tog dana u 9:00, ako su obaveštenja uključena. Datumi se vide i na pregledu, u widgetu i na traci.
 
+- **Navike**: dodirom obeležiš dan, a brojač pokazuje koliko dana zaredom držiš naviku. Imaju i svoj widget.
+- **Računi**: `struja 4500 din 15.` ili `netflix 9.99 eur mesečno`. Podsetnik stiže dan ranije i na dan plaćanja u 10:00, a vidiš i koliko ukupno daješ mesečno.
+
 Obaveza može da ima i datum, na primer `zubar 12. marta u 10h`. U kartici *Vreme* dugme plus dodaje još gradova, sa njihovim mesnim vremenom.
+
+## Dogovori iz poruka
+
+U podešavanjima, pod *Dogovori iz poruka* (samo Android). Kad ti neko napiše `date my house at 12` ili `večera kod mene u 20h`, Pregled to sam upiše u raspored i podseti te sat ranije. Čita nove poruke i mejlove iz obaveštenja: WhatsApp, Viber, Messenger, Instagram, Telegram, Signal, SMS, Gmail, Outlook i druge. Razume srpski, engleski, nemački i mađarski.
+
+- Jasan dogovor se upiše sam i stigne obaveštenje sa dugmetom *Poništi*. Nesiguran čeka na pregledu dok ga ne dodaš ili odbaciš.
+- Propušteni pozivi i paketi se vide na pregledu. Uz poziv možeš da tražiš podsetnik da uzvratiš.
+- Sve se obradi na telefonu, bez AI-ja i bez interneta, a tekst poruke se posle toga briše.
+- Vide se samo poruke za koje stigne obaveštenje. Utišani razgovori se ne vide.
+
+Uključivanje na Androidu 13 i novijem, kad je aplikacija instalirana iz APK fajla:
+
+1. Uključi prekidač. Otvore se podešavanja telefona. Ako kažu da je podešavanje ograničeno, vrati se u Pregled.
+2. Dodirni *Otvori podatke o aplikaciji*, pa tri tačke gore desno i *Dozvoli ograničena podešavanja*.
+3. Vrati se, dodirni *Pokušaj ponovo* i uključi Pregled.
+
+iPhone ne dozvoljava aplikacijama da čitaju tuđe poruke, pa tamo ovo ne postoji.
+
+## Slika, deljenje i glas
+
+- **Slika u obaveze**: dugme sa slikom pored polja za upis. Slikaj spisak, poziv ili račun i dobiješ obaveze, kupovinu i račune koje pregledaš pre upisa. Traži nalog, jer sliku čita Pregled AI.
+- **Podeli u Pregled**: u bilo kojoj Android aplikaciji izaberi *Podeli*, pa *Pregled*, za tekst ili sliku.
+- **Jutro naglas**: u podešavanjima. Kad ujutru prvi put otvoriš aplikaciju, pročita ti dan naglas. Na pregledu je i dugme za slušanje.
 
 ## Zdravlje
 
@@ -101,6 +131,8 @@ Posle prvog ekrana ide prijava korak po korak: način prijave, mejl, lozinka, pa
 | Kalendar | Događaji u pregledu. Android ovde daje čitanje i pisanje zajedno, ali aplikacija samo čita. |
 | Obaveštenja | Pregled ujutru, po danu i uveče, i podsetnici za obaveze sa vremenom. |
 | Mikrofon | Traži se tek kad prvi put dodirneš mikrofon. |
+| Čitanje obaveštenja | [Dogovori iz poruka](#dogovori-iz-poruka). Uključuješ je sam, u podešavanjima telefona. |
+| Kamera | Traži se tek kad slikaš spisak ili račun. |
 | Koraci i san | Kartica *Zdravlje*. Traži se tek kad dodirneš *Poveži*, svaka dozvola posebno. |
 
 U podešavanjima (dugme gore desno) menjaš ime, mesto, izvor vesti, vreme obaveštenja, kartice na pregledu, koliko pre prve obaveze se predlaže alarm i adresu računara za glasovne komande.
@@ -111,6 +143,7 @@ U podešavanjima (dugme gore desno) menjaš ime, mesto, izvor vesti, vreme obave
 |---|---|---|
 | Pregled | 4×2 | temperaturu preko fotografije, rečenicu o danu i obaveze, uveče za sutra. Kad ga razvučeš u visinu, dobija do tri dugmeta, koja biraš u podešavanjima. |
 | Rezime dana | 4×2 | dan u nekoliko rečenica, bez slika: pozdrav, vreme, obaveze i koliko ih je završeno. Uveče govori o sutrašnjem danu. |
+| Navike | 4×2 | današnje navike i koliko dana zaredom ih držiš |
 | Vreme sada | 2×2 | trenutnu temperaturu preko fotografije i kad počinju padavine |
 | Vreme malo | 2×1 | temperaturu, sličicu i padavine u jednom redu |
 | Vreme po satima | 4×2 | naredne sate kao krivu temperature, sa šansom za padavine |
@@ -239,9 +272,10 @@ Pregled nema reklame ni praćenje. Cela [politika privatnosti](docs/PRIVACY.md) 
 
 | Podatak | Gde je | Kad nestaje |
 |---|---|---|
-| obaveze, spisak, datumi, podešavanja, prognoza, vesti, razgovor sa asistentom (poslednjih 100 poruka) | u privatnom prostoru aplikacije | brisanjem u aplikaciji |
+| obaveze, navike, računi, spisak, datumi, podešavanja, prognoza, vesti, razgovor sa asistentom (poslednjih 100 poruka) | u privatnom prostoru aplikacije | brisanjem u aplikaciji |
 | Etcode razgovori, neposlate izmene i ono što Etcode zna o tebi | u bazi u privatnom prostoru aplikacije | brisanjem razgovora ili sa *Delete everything* |
 | sažeci i početak teksta poslednjih 100 poslovnih mejlova | u privatnom prostoru aplikacije | prekidom veze sa poštom ili odjavom |
+| tekst poruka iz obaveštenja, samo ako uključiš *Dogovori iz poruka* | u privatnom prostoru aplikacije | čim se pročita, obično za par sekundi |
 | prijava, AI ključevi, GitHub token i lozinka za poslovnu poštu | u bezbednom skladištu, šifrovani ključem iz Android Keystore-a | kad ih ukloniš |
 
 Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Android ne pravi kopiju ovih podataka u oblaku. Zato pre promene telefona napravi svoju [rezervnu kopiju](#rezervna-kopija).
@@ -256,6 +290,8 @@ Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Android ne 
 | Supabase | mejl i lozinka pri prijavi, beleške, klijenti i upiti, i pitanja za Pregled AI. Pitanja server prosleđuje Google Gemini API-ju i ne čuva |
 | tvoj server za poštu | mejl i lozinka za aplikacije, šifrovano, samo ako povežeš poštu |
 | Google Gemini preko našeg servera | pošiljalac, naslov i početak teksta novih poslovnih mejlova, bez priloga. Server ih ne čuva |
+| Google Gemini preko našeg servera | slika koju izabereš da od nje nastanu obaveze. Server je ne čuva |
+| servis za lokaciju na telefonu (obično Google) | mesto uz obavezu, samo kad tražiš procenu puta |
 | AI koji izabereš | poruke, ime, tekst o tebi i zapamćene stavke, fajlovi koje AI pročita, a dan (vreme, kalendar, obaveze) samo ako to dozvoliš (*Da zna moj dan*, u Etcode-u *Your day*). Isto važi za *Rezime uz AI* i pitanja asistentu |
 | AI iz telefona | ništa ne izlazi iz telefona |
 | GitHub | čitanje projekata i izmene koje pošalješ |
@@ -276,6 +312,8 @@ Provera koda, paketa, dozvola, baze i potpisa, 29. decembra 2026. To je pregled 
 - Pristup bazi određuju pravila na serveru: svako vidi i menja samo svoje beleške, firme, klijente i upite, a svoj plan može samo da pročita, osim u [probnom režimu](#planovi), kad ga bira kroz jednu proverenu funkciju. Provereno je na pravom serveru sa dva naloga: tuđi podaci se ne vide, a plan i ograničenja ne mogu da se promene iz aplikacije.
 - SQL injection nije moguć preko polja za tekst: ono što upišeš baza uvek dobija kao podatak, nikad kao deo naredbe. Provereno je na pravom serveru tekstom `Robert'); drop table public.klijenti;--`, koji se samo sačuva kao ime.
 - Polja ne primaju nevidljive i upravljačke znakove, znakove koji okreću smer teksta ni gomile crtica na jednom slovu, i imaju granicu dužine. Isto čisti i server, za beleške, firme, klijente i upite. Slova svih jezika i emodžiji ostaju, a lozinke se ne menjaju.
+- Tuđa poruka može samo da doda stavku u raspored ili predlog, nikad da pokrene komandu. Najviše deset dogovora na sat se upiše samo, ostali čekaju potvrdu.
+- Slika i tekst iz menija *Podeli* se uvek prvo prikažu, pa ti biraš šta se upisuje.
 - Linkovi iz drugih aplikacija ne mogu da uključe mikrofon ni da pošalju pitanje. Prozor asistenta otvara samo widget.
 - AI ključ je na serveru, nikad u aplikaciji. Broj pitanja se troši pre poziva AI-ja, pa ni više zahteva u isto vreme ne prelazi ograničenje.
 - Lozinka za poštu ide samo tvom serveru za poštu, uvek šifrovano i uz proveru sertifikata. Pregled poštu otvara samo za čitanje.
@@ -356,6 +394,9 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/store.ts` | podešavanja i čuvanje na telefonu |
 | `src/notify.ts`, `src/background.native.ts` | obaveštenja i osvežavanje u pozadini |
 | `src/assistant.ts`, `src/phone.ts`, `src/listen.ts` | komande, alarm, glas i mikrofon |
+| `src/dogovor.ts`, `src/poruke.ts`, `modules/telefon/…/PorukeSlusalac.kt` | čitanje dogovora iz poruka |
+| `src/navike.ts`, `src/racuni.ts`, `src/put.ts`, `src/jutro.ts` | navike, računi, vreme polaska i jutro naglas |
+| `src/UvozSheet.tsx`, `modules/telefon/…/PodeliActivity.kt` | obaveze sa slike i meni Podeli |
 | `src/Vreme*.tsx`, `src/PregledWidget.tsx`, `src/RezimeDana.tsx` | izgled widgeta |
 | `modules/telefon`, `src/telefon.ts`, `src/bar.ts` | Android kod za AI iz telefona i traku na zaključanom ekranu |
 | `src/widgetWeather.ts`, `src/widgetData.ts` | podaci za widgete |
@@ -407,6 +448,8 @@ Probni planovi tada odmah prestaju da važe, a sa `true` se vraćaju. Plaćeni o
 | Trake nema u Now Bar-u | Vidi [Traka na zaključanom ekranu](#traka-na-zaključanom-ekranu). |
 | Widget kasni | U podešavanjima telefona isključi štednju baterije za Pregled. |
 | Nema koraka ili sna | U Samsung Health-u otvori *Podešavanja*, *Health Connect* i proveri da li je upis dozvoljen, pa ga sinhronizuj. Podaci stižu tek kad ih on upiše. |
+| Čitanje obaveštenja ne može da se uključi | Vidi [Dogovori iz poruka](#dogovori-iz-poruka), korak sa ograničenim podešavanjima. |
+| Dogovor iz poruke nije upisan | Proveri da li za tu aplikaciju stižu obaveštenja sa tekstom i da u poruci piše vreme. Na Samsung-u stavi Pregled među aplikacije koje se nikad ne uspavljuju. |
 | Asistent ne razume govor | Proveri dozvolu za mikrofon i internet. Komandu uvek možeš da upišeš. |
 | Asistent ne odgovara glasom | Telefon nema srpski, hrvatski ni bosanski glas. Dodaj ga u podešavanjima za pretvaranje teksta u govor. |
 | Ollama se ne javlja | Telefon i računar moraju biti na istoj mreži, a Ollama otvorena za mrežu. |

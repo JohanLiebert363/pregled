@@ -64,3 +64,14 @@ export async function mailLine(host: string): Promise<Line> {
   const down = (e: unknown) => { throw new ImapError('veza', e instanceof Error ? e.message : ''); }, id = await veza.open(host).catch(down);
   return { read: () => veza.read(id).catch(down), write: d => veza.write(id, d).catch(down), close: () => veza.close(id) };
 }
+
+type NativeNotes = { allowed(): boolean; turn(on: boolean): void; take(): string; settings(): boolean; info(): boolean; shared(key: string): { text?: string; uri?: string } | null };
+const poruke = requireOptionalNativeModule<NativeNotes>('Poruke');
+export const notesSupported = !!poruke;
+export const notesAllowed = () => { try { return poruke?.allowed() ?? false; } catch { return false; } };
+export const notesTurn = (on: boolean) => { try { poruke?.turn(on); } catch (e) { console.warn('Poruke', e); } };
+export const notesTake = (): string => { try { return poruke?.take() ?? '[]'; } catch { return '[]'; } };
+export const notesSettings = () => { try { return poruke?.settings() ?? false; } catch { return false; } };
+export const notesInfo = () => { try { return poruke?.info() ?? false; } catch { return false; } };
+/** Tekst ili slika iz menija Podeli. Ključ važi jednom. */
+export const takeShared = (key: string) => { try { return poruke?.shared(key) ?? null; } catch { return null; } };

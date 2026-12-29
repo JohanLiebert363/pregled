@@ -22,7 +22,7 @@ Pregled is made by an independent developer. For questions and requests about yo
 
 ### What stays on your phone
 
-To-dos, dates, the shopping list, conversations with the assistant and in Etcode, the look and the settings.
+To-dos and their places, habits, bills, dates, the shopping list, conversations with the assistant and in Etcode, the look and the settings.
 
 AI keys you enter yourself and the password for your work email. They are kept encrypted in the phone’s secure storage.
 
@@ -50,6 +50,20 @@ They are read while the app is open and stay on the phone. They do not go to our
 
 Pregled writes nothing to Health Connect. An assistant answer with this data stays in the conversation on the phone until you delete it, and is not included in the backup. You remove the permission in the app, under Health, or in Health Connect.
 
+### Messages, emails and calls
+
+This works only on Android, and only if you turn on “Plans from messages” and allow notification access in the phone’s settings. Android then gives Pregled all notifications, and it reads only those from message, email and phone apps.
+
+It looks for a plan, a deadline, a missed call or a parcel. Ordinary code on the phone does this, without AI and without the internet. Messages do not go to our server or to anyone else.
+
+The text of a message is deleted as soon as it has been read. Only what was found stays: the title, day and time of the plan, the sender’s name and the name of the app, and for a parcel a short part of the message, for two days at most. The plan stays in your to-dos until you delete it.
+
+If you later ask the AI about your day, it receives those to-dos too, like all others. When you turn the option off, everything still waiting to be read is deleted. You remove the permission in the phone’s settings.
+
+### Photos
+
+When you pick or take a photo to turn it into to-dos or bills, it is made smaller and goes through our server to the Google Gemini API. Our server does not store it. Pregled sees only the photo you pick or share with it, not your whole gallery.
+
 ### AI
 
 When you ask Pregled AI, your question, the last few messages and the notes about you go to our server and on to the Google Gemini API. If you allow “Knows my day”, today’s and tomorrow’s weather, calendar and to-dos go too. The week planner sends seven days.
@@ -76,6 +90,8 @@ If you enter clients or connect your email, you decide why their data is used an
 
 Open-Meteo receives an approximate location or a city, to return the forecast. The news sites you read see a request from your phone, as when you open their website.
 
+When you add a place to a to-do and ask for a travel estimate, the location service on your phone, usually Google’s, receives that place. The map button opens Google Maps with that place.
+
 Voice commands are turned into text by the speech service on your phone, usually Google’s.
 
 Google and Apple take part only if you choose their sign-in. GitHub receives data only if you connect it in Etcode.
@@ -84,7 +100,7 @@ Some of these companies also process data outside the European Union, under thei
 
 ### Permissions on your phone
 
-Approximate location, calendar, microphone, notifications, steps and sleep. Each one is optional and you can turn it off in the phone’s settings.
+Approximate location, calendar, microphone, camera, notifications, reading notifications, steps and sleep. Each one is optional and you can turn it off in the phone’s settings.
 
 ### Why and for how long
 
@@ -122,7 +138,7 @@ Pregled pravi nezavisni autor. Za pitanja i zahteve o podacima otvori prijavu na
 
 ### Šta ostaje na telefonu
 
-Obaveze, datumi, spisak, razgovori sa asistentom i u Etcode-u, izgled i podešavanja.
+Obaveze, mesta uz njih, navike, računi, datumi, spisak, razgovori sa asistentom i u Etcode-u, izgled i podešavanja.
 
 AI ključevi koje sam upišeš i lozinka za poslovnu poštu. Čuvaju se šifrovano u sigurnom skladištu telefona.
 
@@ -150,6 +166,20 @@ Ako dozvoliš, Pregled čita korake i san iz Health Connect-a, dela Androida gde
 
 Pregled ništa ne upisuje u Health Connect. Odgovor asistenta sa ovim podacima ostaje u razgovoru na telefonu dok ga ne obrišeš, a ne ulazi u rezervnu kopiju. Dozvolu ukidaš u aplikaciji, pod Zdravlje, ili u Health Connect-u.
 
+### Poruke, mejlovi i pozivi
+
+Radi samo na Androidu i samo ako uključiš „Dogovori iz poruka” i u podešavanjima telefona dozvoliš čitanje obaveštenja. Android tada Pregledu daje sva obaveštenja, a on čita samo ona iz aplikacija za poruke, mejl i pozive.
+
+U njima traži dogovor, rok, propušten poziv ili paket. To radi običan program na telefonu, bez AI-ja i bez interneta. Poruke ne idu ni na naš server ni bilo kome drugom.
+
+Tekst poruke briše se čim se pročita. Ostaje samo ono što nađe: naslov, dan i vreme dogovora, ime pošiljaoca i naziv aplikacije, a za paket kratak deo poruke, najduže dva dana. Dogovor ostaje u obavezama dok ga ne obrišeš.
+
+Ako posle pitaš AI o svom danu, on dobija i te obaveze, kao i sve druge. Kad isključiš opciju, briše se i sve što čeka na obradu. Dozvolu ukidaš u podešavanjima telefona.
+
+### Slike
+
+Kad izabereš ili napraviš sliku da od nje nastanu obaveze ili računi, ona se smanji i preko našeg servera ide do Google Gemini API-ja. Naš server je ne čuva. Pregled vidi samo sliku koju izabereš ili mu podeliš, a ne celu galeriju.
+
 ### AI
 
 Kad pitaš Pregled AI, na naš server i dalje do Google Gemini API-ja idu pitanje, poslednjih nekoliko poruka i beleške o tebi. Ako dozvoliš „Da zna moj dan”, idu i vreme, kalendar i obaveze za danas i sutra. Alat za plan nedelje šalje sedam dana.
@@ -176,6 +206,8 @@ Ako upisuješ klijente ili povežeš poštu, ti odlučuješ zašto se njihovi po
 
 Open-Meteo dobija približnu lokaciju ili grad, da vrati prognozu. Portali čije vesti čitaš vide zahtev sa tvog telefona, kao kad otvoriš njihov sajt.
 
+Kad uz obavezu upišeš mesto i tražiš procenu puta, servis za lokaciju na tvom telefonu, najčešće Google-ov, dobija to mesto. Dugme za mapu otvara Google mape sa tim mestom.
+
 Glasovne komande u tekst pretvara servis za govor na tvom telefonu, najčešće Google.
 
 Google i Apple učestvuju samo ako izabereš njihovu prijavu. GitHub dobija podatke samo ako ga povežeš u Etcode-u.
@@ -184,7 +216,7 @@ Neke od ovih kompanija obrađuju podatke i van Evropske unije, prema svojim uslo
 
 ### Dozvole na telefonu
 
-Približna lokacija, kalendar, mikrofon, obaveštenja, koraci i san. Svaka je po izboru i možeš da je isključiš u podešavanjima telefona.
+Približna lokacija, kalendar, mikrofon, kamera, obaveštenja, čitanje obaveštenja, koraci i san. Svaka je po izboru i možeš da je isključiš u podešavanjima telefona.
 
 ### Zašto i koliko dugo
 

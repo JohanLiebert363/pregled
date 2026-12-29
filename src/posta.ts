@@ -9,6 +9,7 @@ import { fetchNew, ImapError, type Seen, validHost } from './imap';
 import { type Mail, parseMail } from './mejl';
 import { clientByMail } from './posao';
 import { getWork, openWork } from './posaoData';
+import { handle } from './poruke';
 import { mailLine } from './telefon';
 import { tr } from './i18n';
 
@@ -75,6 +76,7 @@ async function check(): Promise<void> {
       }
     }
     if (now.uid !== uid || !(await secrets.get(key(uid)))) return; // odjava ili prekid veze usred čitanja
+    if (!quiet) void handle(fresh.map(m => ({ app: tr('Poslovna pošta'), from: m.name || m.from, text: `${m.subject}.\n${m.text}`, at: m.at || Date.now(), kind: 'mejl' as const }))).catch(() => {});
     const ids = new Set(fresh.map(m => m.id));
     set({ items: [...fresh.reverse(), ...now.items.filter(m => !ids.has(m.id))].slice(0, KEEP), seen, at: Date.now(), error: '' }); await keep();
     if (!quiet) await announce(fresh.filter(m => m.hot || m.kind === 'posao')).catch(e => console.warn('Obaveštenje', e));

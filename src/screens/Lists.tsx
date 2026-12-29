@@ -5,7 +5,10 @@ import { addItems, type Buy, splitItems } from '../shop';
 import { C, F, sheet } from '../theme';
 import { toastUndo } from '../toast';
 import { AddBar, Card, Check, Lime, s } from '../ui';
-import { tr } from '../i18n';
+import { dayKey } from '../brief';
+import { lang, tr } from '../i18n';
+import { doneOn, type Habit, lastSeven, mark, streak, streakText } from '../navike';
+import { type Bill, billSub, dueText, monthly, parseBill, sortBills } from '../racuni';
 
 export function Shop({ list, set }: { list: Buy[]; set: (f: (l: Buy[]) => Buy[]) => void }) {
   const left = list.filter(b => !b.done), done = list.filter(b => b.done);
@@ -37,4 +40,45 @@ export function Dates({ list, now, add, edit }: { list: Special[]; now: Date; ad
         {!rows.length && <Text style={s.note}>{tr('Dodaj rođendan, godišnjicu ili dan koji čekaš, na primer „odbrojavaj do 15. jula more".')}</Text>}</Card>
     </View>);
 }
-const x = sheet(() => ({ row: { flexDirection: 'row', marginTop: 12 }, date: { flexDirection: 'row', alignItems: 'center', minHeight: 60, gap: 12 }, days: { color: C.accent, fontFamily: F.head, fontSize: 16 } }));
+/** Kvačica za danas, poslednjih sedam dana i koliko dana zaredom. */
+export function HabitRow({ h, now, set, drop }: { h: Habit; now: Date; set: SetHabits; drop?: () => void }) {
+  const today = dayKey(now), on = doneOn(h, today);
+  return (
+    <View style={x.habit}>
+      <Pressable style={{ flex: 1 }} disabled={!drop} onLongPress={drop} accessibilityHint={drop ? tr('Zadrži da obrišeš') : undefined}><Text style={s.itemText}>{h.title}</Text>
+        <View style={x.week}>{lastSeven(h, now).map(d => <View key={d.key} style={[x.dot, d.on && { backgroundColor: C.accent }]} />)}<Text style={[s.sub, { marginLeft: 6 }]}>{streakText(streak(h, now))}</Text></View></Pressable>
+      {drop && <Pressable onPress={drop} style={s.hit} accessibilityRole="button" accessibilityLabel={tr`Obriši: ${h.title}`}><Text style={s.sub}>{tr('Obriši')}</Text></Pressable>}
+      <Pressable onPress={() => set(l => mark(l, h.id, today))} style={s.hit} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={h.title}><Check on={on} /></Pressable>
+    </View>);
+}
+type SetHabits = (f: (l: Habit[]) => Habit[]) => void;
+export function Habits({ list, now, set }: { list: Habit[]; now: Date; set: SetHabits }) {
+  return (
+    <View>
+      <AddBar label={tr('Nova navika')} hint={tr('Dodaj: čitanje 20 minuta')} onAdd={t => { const title = t.trim().slice(0, 60); if (!title || list.length >= 30) return false; set(l => [...l, { id: `${Date.now()}`, title: title[0].toUpperCase() + title.slice(1), days: [] }]); return true; }} />
+      <Card>{list.map(h => <HabitRow key={h.id} h={h} now={now} set={set} drop={() => { set(l => l.filter(q => q.id !== h.id)); toastUndo(tr`Obrisano: ${h.title}`, () => set(l => [...l, h])); }} />)}
+        {!list.length && <Text style={s.note}>{tr('Dodaj nešto što želiš da radiš svaki dan. Kvačica svakog dana produžava niz.')}</Text>}</Card>
+    </View>);
+}
+
+export function BillRow({ b, now, paid, edit }: { b: Bill; now: Date; paid: () => void; edit: () => void }) {
+  const late = b.due < dayKey(now);
+  return (
+    <View style={x.date}>
+      <Pressable style={{ flex: 1, minHeight: 48, justifyContent: 'center' }} onPress={edit} accessibilityRole="button" accessibilityHint={tr('Otvara izmenu')}><Text style={s.itemText}>{b.title}</Text><Text style={s.sub}>{billSub(b)}</Text></Pressable>
+      <Text style={[x.days, late && { color: C.red }]}>{dueText(b, now)}</Text>
+      <Pressable onPress={paid} style={x.paid} accessibilityRole="button" accessibilityLabel={tr`Plaćeno: ${b.title}`}><Text style={x.paidText}>{tr('Plaćeno')}</Text></Pressable>
+    </View>);
+}
+export function Bills({ list, now, set, edit, paid }: { list: Bill[]; now: Date; set: (f: (l: Bill[]) => Bill[]) => void; edit: (b: Bill) => void; paid: (b: Bill) => void }) {
+  const rows = sortBills(list), sum = monthly(list), cur = list.at(-1)?.cur ?? (lang() === 'de' ? 'EUR' : lang() === 'hu' ? 'HUF' : 'RSD');
+  return (
+    <View>
+      <AddBar label={tr('Novi račun')} hint={tr('Dodaj: struja 4500 din 15.')} onAdd={t => { const b = parseBill(t, now, cur); if (!b || list.length >= 100) return false; set(l => [...l, { ...b, id: `${Date.now()}` }]); return true; }} />
+      {sum.length > 0 && <Card><Text style={s.sub}>{tr('Mesečno')}</Text><Text style={x.sum}>{sum.join(' + ')}</Text></Card>}
+      <Card>{rows.map(b => <BillRow key={b.id} b={b} now={now} edit={() => edit(b)} paid={() => paid(b)} />)}
+        {!rows.length && <Text style={s.note}>{tr('Dodaj račun ili pretplatu sa iznosom i danom u mesecu, pa stiže podsetnik pred rok.')}</Text>}</Card>
+    </View>);
+}
+const x = sheet(() => ({ habit: { flexDirection: 'row', alignItems: 'center', minHeight: 68, gap: 4 }, week: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 5 }, dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: C.line }, paid: { height: 40, borderRadius: 20, paddingHorizontal: 13, backgroundColor: C.high, justifyContent: 'center' }, paidText: { color: C.text, fontFamily: F.strong, fontSize: 14 }, sum: { color: C.accent, fontFamily: F.head, fontSize: 26, marginTop: 2 },
+  row: { flexDirection: 'row', marginTop: 12 }, date: { flexDirection: 'row', alignItems: 'center', minHeight: 60, gap: 12 }, days: { color: C.accent, fontFamily: F.head, fontSize: 16 } }));

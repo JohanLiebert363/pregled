@@ -792,6 +792,114 @@ Cilj je {0}.|The goal is {0}.|Das Ziel ist {0}.|A cél {0}.
 {0} sna|{0} of sleep|{0} Schlaf|{0} alvás
 Prosek je {0} dnevno. Linija je dnevni cilj.|The average is {0} a day. The line is the daily goal.|Der Durchschnitt ist {0} am Tag. Die Linie ist das Tagesziel.|Az átlag napi {0}. A vonal a napi cél.
 Prosek je {0}. Noć se računa u dan buđenja.|The average is {0}. A night counts towards the day you wake up.|Der Durchschnitt ist {0}. Eine Nacht zählt zum Tag des Aufwachens.|Az átlag {0}. Az éjszaka az ébredés napjához számít.
+Dogovor je sklonjen iz rasporeda.|The plan was removed from your schedule.|Die Verabredung wurde aus dem Plan entfernt.|A program lekerült a naptáradról.
+Telefon nema glas za ovaj jezik. Dodaj ga u podešavanjima telefona, pod Tekst u govor.|Your phone has no voice for this language. Add one in the phone settings, under Text-to-speech.|Dein Handy hat keine Stimme für diese Sprache. Füge sie in den Einstellungen unter Text-in-Sprache hinzu.|A telefonon nincs hang ehhez a nyelvhez. Add hozzá a beállításokban, a Szövegfelolvasás alatt.
+Računi ove nedelje|Bills this week|Rechnungen diese Woche|E heti számlák
+Svi računi|All bills|Alle Rechnungen|Összes számla
+Računi|Bills|Rechnungen|Számlák
+Računi i pretplate|Bills and subscriptions|Rechnungen und Abos|Számlák és előfizetések
+Navike|Habits|Gewohnheiten|Szokások
+Sve navike|All habits|Alle Gewohnheiten|Összes szokás
+Plaćeno: {0}|Paid: {0}|Bezahlt: {0}|Kifizetve: {0}
+Uzvrati poziv: {0}|Call back: {0}|Zurückrufen: {0}|Visszahívás: {0}
+Podsetiću te u {0}.|I will remind you at {0}.|Ich erinnere dich um {0}.|Emlékeztetlek {0}-kor.
+Dodato u raspored: {0}|Added to your schedule: {0}|In deinen Plan eingetragen: {0}|Naptárba írva: {0}
+Upisano: {0}|Added: {0}|Eingetragen: {0}|Beírva: {0}
+Slika je prevelika. Probaj da slikaš bliže.|The photo is too large. Try taking it closer.|Das Foto ist zu groß. Geh näher heran.|A kép túl nagy. Próbáld közelebbről.
+Za čitanje slike treba nalog. Prijavi se, pa pokušaj ponovo.|Reading a photo needs an account. Sign in and try again.|Zum Lesen eines Fotos brauchst du ein Konto. Melde dich an und versuche es erneut.|A kép olvasásához fiók kell. Jelentkezz be, és próbáld újra.
+Na slici nisam našao ništa za upis. Slikaj bliže i pri boljem svetlu.|I found nothing to add in the photo. Take it closer and in better light.|Auf dem Foto war nichts zum Eintragen. Geh näher heran und sorge für mehr Licht.|Nem találtam semmit a képen. Próbáld közelebbről, jobb fényben.
+Dozvoli kameru za Pregled u podešavanjima telefona, ili izaberi sliku iz galerije.|Allow the camera for Pregled in the phone settings, or pick a photo from the gallery.|Erlaube Pregled die Kamera in den Einstellungen oder wähle ein Foto aus der Galerie.|Engedélyezd a kamerát a Pregled számára a beállításokban, vagy válassz képet a galériából.
+Slika nije otvorena. Pokušaj ponovo.|The photo did not open. Try again.|Das Foto wurde nicht geöffnet. Versuche es erneut.|A kép nem nyílt meg. Próbáld újra.
+U tekstu nema ničega za upis.|There is nothing to add in the text.|Im Text ist nichts zum Eintragen.|A szövegben nincs mit beírni.
+Podeljeno nije pročitano. Pokušaj ponovo.|What you shared could not be read. Try again.|Das Geteilte konnte nicht gelesen werden. Versuche es erneut.|A megosztott tartalmat nem sikerült beolvasni. Próbáld újra.
+Obaveza|To-do|Aufgabe|Teendő
+Račun|Bill|Rechnung|Számla
+Sa slike ili teksta|From a photo or text|Aus Foto oder Text|Képből vagy szövegből
+Slikaj listu, tablu, poziv ili račun, a Pregled od toga napravi obaveze.|Take a photo of a list, board, invitation or bill, and Pregled turns it into to-dos.|Fotografiere eine Liste, Tafel, Einladung oder Rechnung, und Pregled macht daraus Aufgaben.|Fényképezz le egy listát, táblát, meghívót vagy számlát, és a Pregled teendőket készít belőle.
+Slikaj|Take a photo|Fotografieren|Fényképezz
+Iz galerije|From gallery|Aus Galerie|Galériából
+Slika ide preko našeg servera do Google Gemini-ja da se pročita. Server je ne čuva.|The photo goes through our server to Google Gemini to be read. The server does not keep it.|Das Foto geht über unseren Server zu Google Gemini, um gelesen zu werden. Der Server speichert es nicht.|A kép a szerverünkön át a Google Geminihez kerül beolvasásra. A szerver nem tárolja.
+Ili nalepi tekst|Or paste text|Oder Text einfügen|Vagy illessz be szöveget
+Svaki red postaje jedna obaveza|Each line becomes one to-do|Jede Zeile wird eine Aufgabe|Minden sor egy teendő lesz
+Pročitaj tekst|Read the text|Text lesen|Szöveg beolvasása
+Čitam sliku.|Reading the photo.|Foto wird gelesen.|Kép olvasása.
+Šta da upišem|What to add|Was eintragen|Mit írjak be
+Menja vrstu|Changes the type|Ändert die Art|Típus váltása
+Upiši ({0})|Add ({0})|Eintragen ({0})|Beírás ({0})
+Dogovori iz poruka|Plans from messages|Pläne aus Nachrichten|Programok az üzenetekből
+Poništi|Undo|Rückgängig|Visszavonás
+Da upišem? {0}|Add this? {0}|Eintragen? {0}|Beírjam? {0}
+Kad ti neko napiše „večera kod mene u 12“, Pregled to sam upiše u raspored i podseti te sat ranije. Čita nove poruke i mejlove iz obaveštenja: WhatsApp, Viber, Messenger, Instagram, Telegram, SMS, Gmail, Outlook i druge.|When someone texts you “date my house at 12”, Pregled adds it to your schedule by itself and reminds you an hour before. It reads new messages and emails from notifications: WhatsApp, Viber, Messenger, Instagram, Telegram, SMS, Gmail, Outlook and others.|Wenn dir jemand „Essen bei mir um 12“ schreibt, trägt Pregled es selbst ein und erinnert dich eine Stunde vorher. Es liest neue Nachrichten und Mails aus Benachrichtigungen: WhatsApp, Viber, Messenger, Instagram, Telegram, SMS, Gmail, Outlook und andere.|Ha valaki azt írja: „vacsora nálam 12-kor”, a Pregled magától beírja a naptáradba, és egy órával előtte emlékeztet. Az új üzeneteket és leveleket az értesítésekből olvassa: WhatsApp, Viber, Messenger, Instagram, Telegram, SMS, Gmail, Outlook és mások.
+iPhone ne dozvoljava aplikacijama da čitaju poruke i obaveštenja drugih aplikacija. Ovo radi samo na Androidu.|iPhone does not let apps read messages or notifications from other apps. This works only on Android.|Das iPhone lässt Apps keine Nachrichten oder Benachrichtigungen anderer Apps lesen. Das geht nur auf Android.|Az iPhone nem engedi, hogy egy app más appok üzeneteit vagy értesítéseit olvassa. Ez csak Androidon működik.
+Ovo radi samo u instaliranoj aplikaciji na Androidu.|This works only in the installed Android app.|Das geht nur in der installierten Android-App.|Ez csak a telepített androidos appban működik.
+Upisuj dogovore iz poruka|Add plans from messages|Pläne aus Nachrichten eintragen|Programok beírása üzenetekből
+Uključeno. Jasan dogovor se upiše sam, a nesiguran čeka tvoju potvrdu u pregledu.|On. A clear plan is added by itself, and an unclear one waits for your OK in the overview.|An. Klare Pläne werden selbst eingetragen, unklare warten in der Übersicht auf dein OK.|Bekapcsolva. A világos program magától bekerül, a bizonytalan az áttekintésben vár a jóváhagyásodra.
+U Android podešavanjima koja su se otvorila uključi „Pregled“, pa se vrati ovde.|In the Android settings that opened, turn on “Pregled”, then come back here.|Schalte in den geöffneten Android-Einstellungen „Pregled“ ein und komm hierher zurück.|A megnyílt Android-beállításokban kapcsold be a „Pregled” appot, majd gyere vissza ide.
+Ako Android kaže da je podešavanje ograničeno: otvori podatke o aplikaciji, dodirni tri tačke gore desno, izaberi „Dozvoli ograničena podešavanja“, pa pokušaj ponovo.|If Android says the setting is restricted: open the app info, tap the three dots at the top right, choose “Allow restricted settings”, then try again.|Wenn Android sagt, die Einstellung sei eingeschränkt: Öffne die App-Info, tippe oben rechts auf die drei Punkte, wähle „Eingeschränkte Einstellungen zulassen“ und versuche es erneut.|Ha az Android szerint a beállítás korlátozott: nyisd meg az appinformációt, koppints a jobb felső három pontra, válaszd a „Korlátozott beállítások engedélyezése” lehetőséget, és próbáld újra.
+Otvori podatke o aplikaciji|Open app info|App-Info öffnen|Appinformáció megnyitása
+Šta se čita|What is read|Was gelesen wird|Mit olvas be
+Android daje pristup svim obaveštenjima, a Pregled gleda samo poruke, mejlove, propuštene pozive i pošiljke. Sve se obradi na telefonu. Tekst poruka se ne šalje nikome i ne čuva, ostaje samo ono što vidiš u rasporedu.|Android gives access to all notifications, but Pregled looks only at messages, emails, missed calls and parcels. Everything is handled on the phone. The text of messages is not sent to anyone and not kept, only what you see in the schedule stays.|Android gibt Zugriff auf alle Benachrichtigungen, Pregled beachtet aber nur Nachrichten, Mails, verpasste Anrufe und Pakete. Alles geschieht auf dem Handy. Der Text wird niemandem gesendet und nicht gespeichert, es bleibt nur, was du im Plan siehst.|Az Android minden értesítéshez hozzáférést ad, de a Pregled csak az üzeneteket, leveleket, nem fogadott hívásokat és csomagokat nézi. Minden a telefonon történik. Az üzenetek szövegét senkinek nem küldi el és nem tárolja, csak az marad, amit a naptárban látsz.
+Vidi samo poruke za koje stigne obaveštenje. Utišani razgovori i oni koje već čitaš se ne vide.|It sees only messages that show a notification. Muted chats and ones you already have open are not seen.|Es sieht nur Nachrichten mit Benachrichtigung. Stumme und gerade geöffnete Chats sieht es nicht.|Csak azokat az üzeneteket látja, amelyekről értesítés jön. A némított és a már megnyitott beszélgetéseket nem.
+Iz poruka|From messages|Aus Nachrichten|Üzenetekből
+Odbaci|Dismiss|Verwerfen|Elvetés
+Pošiljka|Parcel|Paket|Csomag
+Podseti me da uzvratim|Remind me to call back|Ans Zurückrufen erinnern|Emlékeztess a visszahívásra
+Propušten poziv: {0}|Missed call: {0}|Verpasster Anruf: {0}|Nem fogadott hívás: {0}
+Vreme je da kreneš|Time to leave|Zeit loszugehen|Ideje indulni
+Proveri iznos.|Check the amount.|Prüfe den Betrag.|Ellenőrizd az összeget.
+{0}, u {1}.|{0}, at {1}.|{0}, um {1}.|{0}, {1}-kor.
+{0} u {1}. Put traje oko {2} min.|{0} at {1}. The trip takes about {2} min.|{0} um {1}. Der Weg dauert etwa {2} Min.|{0}, {1}-kor. Az út kb. {2} perc.
+Sutra je rok: {0}|Due tomorrow: {0}|Morgen fällig: {0}|Holnap esedékes: {0}
+Danas je rok: {0}|Due today: {0}|Heute fällig: {0}|Ma esedékes: {0}
+Podseti me|Remind me|Erinnere mich|Emlékeztess
+U zakazano vreme|At the time|Zur Uhrzeit|Az időpontban
+15 min ranije|15 min before|15 Min. vorher|15 perccel előtte
+Dva sata ranije|Two hours earlier|Zwei Stunden früher|Két órával korábban
+Dan ranije|A day earlier|Einen Tag früher|Egy nappal korábban
+Danas te čeka: {0}.|Today you have: {0}.|Heute steht an: {0}.|Ma ez vár: {0}.
+Bez vremena: {0}.|Without a time: {0}.|Ohne Uhrzeit: {0}.|Időpont nélkül: {0}.
+Vesti: {0}|News: {0}|Nachrichten: {0}|Hírek: {0}
+Kasni|Overdue|Überfällig|Lejárt
+Račun: {0}|Bill: {0}|Rechnung: {0}|Számla: {0}
+Iznos nije ispravan.|The amount is not valid.|Der Betrag ist ungültig.|Az összeg érvénytelen.
+Dan je od 1 do 31.|The day is from 1 to 31.|Der Tag liegt zwischen 1 und 31.|A nap 1 és 31 közötti.
+Izmeni račun|Edit bill|Rechnung bearbeiten|Számla szerkesztése
+Novi račun|New bill|Neue Rechnung|Új számla
+Na primer: Struja|For example: Electricity|Zum Beispiel: Strom|Például: Villany
+Iznos|Amount|Betrag|Összeg
+Dan u mesecu|Day of the month|Tag im Monat|A hónap napja
+Svakog meseca|Every month|Jeden Monat|Minden hónapban
+Podsetnik stiže dan ranije i na dan roka, u 10:00.|A reminder comes the day before and on the due date, at 10:00.|Eine Erinnerung kommt am Vortag und am Fälligkeitstag um 10:00.|Emlékeztető jön előző nap és az esedékesség napján, 10:00-kor.
+Uključeno|On|An|Bekapcsolva
+Poruke i mejlovi sami u raspored|Messages and emails into your schedule|Nachrichten und Mails in den Plan|Üzenetek és levelek a naptárba
+Pročitaj mi jutarnji pregled|Read me the morning briefing|Morgenüberblick vorlesen|Reggeli áttekintés felolvasása
+Naglas, kad prvi put otvoriš aplikaciju ujutru|Out loud, when you first open the app in the morning|Laut, wenn du die App morgens zum ersten Mal öffnest|Hangosan, amikor reggel először megnyitod az appot
+Mesto nije pronađeno, pa podesi sam koliko ti treba.|The place was not found, so set the travel time yourself.|Der Ort wurde nicht gefunden, stelle die Wegzeit selbst ein.|A hely nem található, állítsd be magad az utazási időt.
+Procena bez gužve. Popravi je ako znaš bolje.|An estimate without traffic. Change it if you know better.|Schätzung ohne Verkehr. Ändere sie, wenn du es besser weißt.|Becslés forgalom nélkül. Javítsd, ha jobban tudod.
+Mesto|Place|Ort|Hely
+Adresa ili naziv, ne mora|Address or name, optional|Adresse oder Name, optional|Cím vagy név, nem kötelező
+Javi mi kad treba da krenem|Tell me when to leave|Sag mir, wann ich losmuss|Szólj, mikor induljak
+Kolima|By car|Mit dem Auto|Autóval
+Prevozom|By transit|Mit Bus und Bahn|Tömegközlekedéssel
+Peške|On foot|Zu Fuß|Gyalog
+Računam put.|Working out the trip.|Weg wird berechnet.|Út kiszámítása.
+Pet minuta kraće|Five minutes less|Fünf Minuten weniger|Öt perccel kevesebb
+Pet minuta duže|Five minutes more|Fünf Minuten mehr|Öt perccel több
+Put i gužva u Google mapama|Route and traffic in Google Maps|Route und Verkehr in Google Maps|Útvonal és forgalom a Google Térképen
+Počni danas|Start today|Fang heute an|Kezdd ma
+Dodaj prvu naviku u aplikaciji.|Add your first habit in the app.|Füge deine erste Gewohnheit in der App hinzu.|Add hozzá az első szokásod az appban.
+{0} zaredom|{0} in a row|{0} in Folge|{0} egymás után
+Lista ili račun sa fotografije, {0} dnevno|A list or bill from a photo, {0} a day|Liste oder Rechnung vom Foto, {0} pro Tag|Lista vagy számla fotóról, napi {0}
+Zadrži da obrišeš|Hold to delete|Zum Löschen halten|Tartsd nyomva a törléshez
+Nova navika|New habit|Neue Gewohnheit|Új szokás
+Dodaj: čitanje 20 minuta|Add: read for 20 minutes|Hinzufügen: 20 Minuten lesen|Add hozzá: 20 perc olvasás
+Dodaj nešto što želiš da radiš svaki dan. Kvačica svakog dana produžava niz.|Add something you want to do every day. A check each day keeps the streak going.|Füge etwas hinzu, das du täglich tun willst. Jeder Haken verlängert die Serie.|Adj hozzá valamit, amit minden nap meg akarsz tenni. Minden napi pipa növeli a sorozatot.
+Plaćeno|Paid|Bezahlt|Kifizetve
+Dodaj: struja 4500 din 15.|Add: rent 300 eur 15th|Hinzufügen: Strom 45 eur 15.|Add hozzá: villany 9000 ft 15.
+Mesečno|Per month|Pro Monat|Havonta
+Dodaj račun ili pretplatu sa iznosom i danom u mesecu, pa stiže podsetnik pred rok.|Add a bill or subscription with its amount and day of the month, and a reminder comes before it is due.|Füge eine Rechnung oder ein Abo mit Betrag und Tag hinzu, dann kommt vor Fälligkeit eine Erinnerung.|Adj hozzá számlát vagy előfizetést összeggel és nappal, és esedékesség előtt emlékeztetünk.
+Zaustavi čitanje|Stop reading|Vorlesen stoppen|Felolvasás leállítása
+Pročitaj mi pregled|Read me the overview|Überblick vorlesen|Áttekintés felolvasása
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

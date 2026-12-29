@@ -104,6 +104,23 @@ u_podesavanja(); tap('^Vrati iz kopije$'); time.sleep(5); shot('a6_izbor'); tap(
 tap('^Obaveze$', last=True); tap('^Kupovina$'); time.sleep(1); shot('a9_vraceno'); print('Mleko vraćeno:', find('^Mleko$', tries=2) is not None)
 open('proba/kopija.txt', 'w').write(shell('cat /sdcard/Download/pregled-*.json /sdcard/Documents/pregled-*.json 2>&1'))
 
+# Dogovori iz poruka: pravi SMS na emulatoru stigne kao obaveštenje aplikacije za poruke, a Pregled od njega napravi obavezu sa podsetnikom. Drugi put aplikacija nije u memoriji.
+def nase(): return shell(f"dumpsys notification --noredact | grep -A60 'pkg={PKG}' | grep -E 'android.title=|android.text='")
+def poruke():
+    ime = f'{PKG}/rs.mrrobot.telefon.PorukeSlusalac'; print('Poruke, dozvola:', shell(f'cmd notification allow_listener {ime}').strip() or 'ok'); time.sleep(2)
+    tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); nadji('^Dogovori iz poruka'); time.sleep(1); shot('p1_poruke'); tap('^Upisuj dogovore iz poruka$', last=True); time.sleep(3); shot('p2_ukljuceno'); print('Poruke uključene:', find('^Uključeno\\. Jasan', tries=2) is not None)
+    tap('^Gotovo$'); time.sleep(1); tap('^Gotovo$', tries=1); shell('input keyevent HOME'); time.sleep(2)
+    print('SMS:', sh('emu', 'sms', 'send', '0641234567', 'date my house at 12').decode().strip()); time.sleep(12); shell('cmd statusbar expand-notifications'); time.sleep(3); shot('p3_obavestenje'); shell('cmd statusbar collapse'); print('Poruke, obaveštenje:', nase()[:400], flush=True)
+    shell(f'am kill {PKG}'); time.sleep(3); ziva = shell(f'pidof {PKG}').strip(); sh('emu', 'sms', 'send', '0641234567', 'dinner tomorrow at 19:30 at Marija'); time.sleep(20); print('Poruke, posle gašenja (pid pre poruke:', ziva or 'ugašena', '):', nase()[:600], flush=True)
+    sh('emu', 'gsm', 'call', '0649998887'); time.sleep(5); sh('emu', 'gsm', 'cancel', '0649998887'); time.sleep(8)
+    shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(5); tap('^Pregled$', last=True); shot('p4_pregled'); print('Propušten poziv na pregledu:', find('^Propušten poziv', tries=2) is not None)
+    tap('^Obaveze$', last=True); time.sleep(2); shot('p5_obaveze'); print('Poruke u obavezama:', [n.get('text') for n in nodes() if re.search('(?i)date|dinner|Marija|0641|12:00|19:30', n.get('text') or '')])
+    open('proba/podsetnici.txt', 'w').write(shell(f'dumpsys alarm | grep -A6 {PKG}'))
+    shell(f"am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'zubar sutra u 9h' -n {PKG}/rs.mrrobot.telefon.PodeliActivity"); time.sleep(4); shot('p6_podeljeno'); print('Podeljen tekst:', find('(?i)zubar', tries=2) is not None); tap('^Gotovo$')
+    shell(f'am start -a android.intent.action.VIEW -d pregled://navike {PKG}'); time.sleep(3); upisi('^Nova navika$|^Dodaj: čit', 'voda'); shot('p7_navike'); shell(f'am start -a android.intent.action.VIEW -d pregled://racuni {PKG}'); time.sleep(3); upisi('^Novi račun$|^Dodaj: struja', 'struja%s4500%sdin%s15.'); shot('p8_racuni'); print('Račun upisan:', find('4\\.500', tries=2) is not None)
+try: poruke()
+except Exception as e: print('Poruke, greška:', e)
+
 # Nalog na pravom Supabase-u: pogrešna lozinka, prijava, drugi korak, AI, Posao i brisanje. Probni nalog se pravi ručno za ovo pokretanje:
 # lozinka je slučajna i zna je samo ova mašina, a u bazu se upiše njen bcrypt otisak iz nacrta izdanja `nalog-…`. Proba ga na kraju sama obriše. Ako ga nema, ostaje samo provera pogrešne lozinke.
 import base64, hmac, struct
@@ -199,7 +216,7 @@ def picker():
         shell(f'input swipe 540 {y} 540 {y} 1500'); time.sleep(2)
         if tap('^Widgets$', tries=2): time.sleep(3); return True
     return False
-for k, name in enumerate(['Vreme sada', 'Vreme malo', 'Pregled', 'Vreme po satima', 'Vreme po danima', 'Rezime dana', 'Asistent']):
+for k, name in enumerate(['Vreme sada', 'Vreme malo', 'Pregled', 'Vreme po satima', 'Vreme po danima', 'Rezime dana', 'Navike', 'Asistent']):
     if not picker(): shot(f'x_meni_{k}'); continue
     if tap('^Search', tries=3): shell('input text Pregled'); time.sleep(3)
     tap('^Pregled$', tries=3); time.sleep(3)  # poslednji je polje za pretragu
@@ -261,7 +278,7 @@ try: asistent()
 except Exception as e: print('Asistent widget, greška:', e)
 log = shell('logcat -d'); open('proba/log.txt', 'w').write('\n'.join(l for l in log.splitlines() if re.search(r'ReactNativeJS|AndroidRuntime|Glance|ExpoWidgets|expo\.modules|pregled', l)))
 open('proba/widgeti.txt', 'w').write(shell('dumpsys appwidget | grep -A12 mrrobot'))
-print(f'Dodato widgeta: {added}/7')
+print(f'Dodato widgeta: {added}/8')
 if 'FATAL EXCEPTION' in log and PKG in log.split('FATAL EXCEPTION')[1][:600]: sys.exit('Aplikacija je pukla')
 if not bar: sys.exit('Traka se nije pojavila')
 if not started: sys.exit('Početni ekran se nije prikazao')

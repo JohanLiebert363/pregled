@@ -43,6 +43,9 @@ export const UI = {
   stani: '<rect x="7" y="7" width="10" height="10" rx="2" fill="C"/>',
   zatvori: '<path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/>',
   dole: '<path d="M5.500 9 12 15.500 18.500 9"/>',
+  telefon: '<path d="M6.500 4.500h3l1.500 4-2 1.500a11 11 0 0 0 5 5l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A15.500 15.500 0 0 1 4.500 6.700a2 2 0 0 1 2-2.200z" fill="C"/>',
+  paket: '<path d="M4.500 8 12 4.500 19.500 8v8L12 19.500 4.500 16z"/><path d="M4.500 8 12 11.500 19.500 8M12 11.500v8"/>',
+  slika: '<path d="M4.500 8H8l1.500-2.500h5L16 8h3.500v11h-15z"/><circle cx="12" cy="13" r="3.200"/>',
   sat: '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/>',
 };
 export const svg = (body: string, color: string) =>

@@ -3,12 +3,13 @@ import { dayMonth, findDate, inDays, nextKey, type Special, upcoming } from './d
 import { toSerbian } from './govor.ts';
 import { plural, tr } from './i18n.ts';
 import { everyLabel, firstDay } from './repeat.ts';
+import type { Mode } from './put.ts';
 import type { Slot } from './theme';
 
 export type Hour = { t: number; temp: number; feels: number; rain: number; code: number; wind?: number; hum?: number; aqi?: number };
 export type Day = { key: string; min: number; max: number; code: number; rain: number; sunrise: number; sunset: number; hours: Hour[]; uv?: number; pollen?: { name: string; n: number } };
 export type Weather = { fetched: number; days: Day[]; /** Razlika od UTC u sekundama. */ offset?: number };
-export type Task = { id: string; title: string; date: string; time?: string; done: boolean; /** Dani u nedelji (0 je nedelja) kad se ponavlja. */ every?: number[]; /** Dani kad je ponavljana završena. */ doneOn?: string[] };
+export type Task = { id: string; title: string; date: string; time?: string; done: boolean; /** Dani u nedelji (0 je nedelja) kad se ponavlja. */ every?: number[]; /** Dani kad je ponavljana završena. */ doneOn?: string[]; /** Mesto, za podsetnik kad da se krene. */ place?: string; /** Odakle je stigla, na primer „Ana, WhatsApp”. */ note?: string; /** Podsetnici, u minutima ranije. Uz njih uvek ide i onaj u zakazano vreme. */ remind?: number[]; /** Minuti puta do mesta i kako se ide. */ go?: number; mode?: Mode };
 export type CalEvent = { id: string; title: string; start: number; end: number; allDay: boolean; place?: string };
 export type Row = { id: string; title: string; time?: string; allDay?: boolean; sub?: string; at: number; task?: Task };
 
@@ -87,7 +88,7 @@ export function agenda(events: CalEvent[], tasks: Task[], key: string, isToday: 
   for (const t of tasks) {
     const late = isToday && !t.done && t.date < key;
     if (t.date !== key && !late) continue;
-    rows.push({ id: 't' + t.id, title: t.title, time: late ? undefined : t.time, task: t, at: t.time && !late ? atTime(key, t.time) : end, sub: late ? tr('Ostalo od ranije') : t.every?.length ? everyLabel(t.every) : undefined });
+    rows.push({ id: 't' + t.id, title: t.title, time: late ? undefined : t.time, task: t, at: t.time && !late ? atTime(key, t.time) : end, sub: late ? tr('Ostalo od ranije') : t.every?.length ? everyLabel(t.every) : [t.place, t.note].filter(Boolean).join(', ') || undefined });
   }
   return rows.sort((a, b) => a.at - b.at);
 }
@@ -166,7 +167,7 @@ export const airWord = (aqi: number) => tr(['dobar', 'prihvatljiv', 'umeren', 'l
 export const uvWord = (uv: number) => tr(uv < 3 ? 'slabo' : uv < 6 ? 'umereno' : uv < 8 ? 'jako' : uv < 11 ? 'veoma jako' : 'ekstremno');
 
 /** Kartice pregleda. Kartica postoji samo kada ima šta da kaže, a redosled zavisi od doba dana. */
-export type CardId = 'ai' | 'alarm' | 'sledece' | 'vreme' | 'rezime' | 'obaveze' | 'nedelja' | 'datum' | 'vesti' | 'zdravlje';
+export type CardId = 'ai' | 'alarm' | 'sledece' | 'vreme' | 'rezime' | 'obaveze' | 'nedelja' | 'datum' | 'vesti' | 'zdravlje' | 'navike' | 'racuni';
 export type Card =
   | { id: 'sledece'; row: Row; title: string; text: string }
   | { id: 'ai' }

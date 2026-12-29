@@ -2,9 +2,9 @@
 // Pitanja, mejlovi i odgovori se ne čuvaju i ne upisuju u dnevnik. Koliko ko sme određuje tabela `planovi`, a ne telefon.
 import Anthropic from 'npm:@anthropic-ai/sdk';
 import { admin, claims, reply, who } from './ko.ts';
-import { type Ask, first, geminiText, readAsk, readMail } from './pitanje.ts';
+import { type Ask, first, geminiText, MAX_IMAGE, readAsk, readMail, readPhoto } from './pitanje.ts';
 
-const ALL = Number(Deno.env.get('AI_DNEVNO_UKUPNO') ?? 2000), MAX_BODY = 200_000;
+const ALL = Number(Deno.env.get('AI_DNEVNO_UKUPNO') ?? 2000), MAX_BODY = 200_000, MAX_ALL = MAX_IMAGE + 2000; // slika je jedina veća
 declare const EdgeRuntime: { waitUntil(p: PromiseLike<unknown>): void };
 const LITE = 'gemini-3.5-flash-lite', STRONG = Deno.env.get('GEMINI_MODEL_JACI') ?? 'gemini-3.6-flash';
 // Običan model počne za oko pola sekunde, a ponekad čeka u redu kod Google-a i deset. Jači na besplatnom nalogu ume da čeka i četrdeset.
@@ -14,7 +14,7 @@ const BUSY: Fail = { status: 503, error: 'zauzet' }, NO: Fail = { status: 422, e
 
 async function claude(key: string, a: Ask, out: number): Promise<string | Fail> {
   const r = await new Anthropic({ apiKey: key, maxRetries: 1, timeout: 50_000 }).messages.create({
-    model: 'claude-haiku-5-5', max_tokens: out, output_config: { effort: 'low' }, system: a.system, messages: a.turns.map((t) => ({ role: t.role, content: t.text })),
+    model: 'claude-haiku-5-5', max_tokens: out, output_config: { effort: 'low' }, system: a.system, messages: a.turns.map((t, i) => ({ role: t.role, content: a.image && !i ? [{ type: 'image' as const, source: { type: 'base64' as const, media_type: 'image/jpeg' as const, data: a.image } }, { type: 'text' as const, text: t.text }] : t.text })),
   });
   if (r.stop_reason === 'refusal') return NO;
   return r.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
@@ -28,7 +28,7 @@ async function gemini(key: string, a: Ask, out: number, model: string, off: Abor
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: AbortSignal.any([ctl.signal, off]),
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: a.system }] }, contents: a.turns.map((t) => ({ role: t.role === 'user' ? 'user' : 'model', parts: [{ text: t.text }] })),
+        systemInstruction: { parts: [{ text: a.system }] }, contents: a.turns.map((t, i) => ({ role: t.role === 'user' ? 'user' : 'model', parts: [...(a.image && !i ? [{ inlineData: { mimeType: 'image/jpeg', data: a.image } }] : []), { text: t.text }] })),
         // Jači model i na najnižem nivou ume malo da razmišlja, a i to se broji u izlaz.
         generationConfig: { maxOutputTokens: out + (model === LITE ? 0 : 3000), ...(model === LITE ? {} : { thinkingConfig: { thinkingLevel: 'minimal' } }), ...(a.json ? { responseMimeType: 'application/json' } : {}) },
       }),
@@ -91,13 +91,14 @@ Deno.serve(async (req) => {
   let taken: { user: string; kind: string } | null = null;
   try {
     if (!Deno.env.get('ANTHROPIC_API_KEY') && !Deno.env.get('GEMINI_API_KEY')) return reply(503, { error: 'nije-podesen' });
-    if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY) return reply(413, { error: 'pitanje' });
+    if (Number(req.headers.get('content-length') ?? 0) > MAX_ALL) return reply(413, { error: 'pitanje' });
     const raw = await req.text();
-    if (raw.length > MAX_BODY) return reply(413, { error: 'pitanje' });
+    if (raw.length > MAX_ALL) return reply(413, { error: 'pitanje' });
     let body: unknown = null;
     try { body = JSON.parse(raw); } catch { /* readAsk odbija null */ }
     const ask = readAsk(body);
     if (!ask) return reply(400, { error: 'pitanje' });
+    if (raw.length > MAX_BODY && !ask.image) return reply(413, { error: 'pitanje' });
     // Potpis tokena je već proverio Supabase, pa se korisnik i njegovo ograničenje proveravaju istovremeno.
     const id = claims(req).sub;
     const [me, { data, error }, state] = await Promise.all([
@@ -119,6 +120,10 @@ Deno.serve(async (req) => {
     if (ask.mails) {
       const mails = readMail(said, ask.mails);
       return mails ? reply(200, { mejlovi: mails, ostalo: data.ostalo }) : await back(BUSY);
+    }
+    if (ask.image) {
+      const list = readPhoto(said);
+      return list ? reply(200, { stavke: list, ostalo: data.ostalo }) : await back(BUSY);
     }
     return said.trim() ? reply(200, { text: said.trim(), ostalo: data.ostalo }) : await back(BUSY);
   } catch (e) {

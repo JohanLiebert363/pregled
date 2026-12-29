@@ -63,8 +63,8 @@ const date = (d: string, m: string, y: string | undefined, l: Lang) => `${d}. ${
 const swap = (s: string, [p, f]: Rule) => s.replace(new RegExp(`(^|[\\s,])(?:${p.replace(/ (?![?*])/g, '\\s+')})(?=[\\s,.!?]|$)`, 'gi'), (_, before: string, ...g: unknown[]) => before + f(...(g.slice(0, g.findIndex(x => typeof x === 'number')) as string[])));
 
 /** `command` uključuje i reči za komande ("weather", "wetter"), koje u nazivu obaveze ne smeju da se diraju. */
-export function toSerbian(text: string, command = false): string {
-  const sp = SPEECH[lang()];
+export function toSerbian(text: string, command = false, from: Lang = lang()): string {
+  const sp = SPEECH[from];
   if (!sp) return text;
   const rules = sp.rules(`(?:${sp.days.join('|')})`, `(?:${sp.months.join('|')})`), out = rules.reduce(swap, text);
   if (!command) return out;

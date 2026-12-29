@@ -5,7 +5,7 @@ import { date, fetchNew, guessHost, ImapError, type Line, noPassword, validHost 
 import { address, decodeWords, htmlToText, parseMail } from './mejl.ts';
 import { planOf, readLimits } from './planovi.ts';
 import { chatUrl, type Client, findClient, type Lead, mailUrl, money, moneyAll, queue, readMoney, totals } from './posao.ts';
-import { readAsk, readMail } from '../supabase/functions/ai/pitanje.ts';
+import { readAsk, readMail, readPhoto } from '../supabase/functions/ai/pitanje.ts';
 
 const latin = (s: string) => Buffer.from(s, 'utf8').toString('latin1');
 test('mejl: naslov, ime i tekst u raznim zapisima', () => {
@@ -102,4 +102,11 @@ test('server: pitanje se proverava, a uputstva alata i pošte su na serveru', ()
   const m = readAsk({ vrsta: 'posta', mejlovi: [{ od: 'a', naslov: 'b', tekst: 'c'.repeat(9000) }] })!; assert.equal(m.mails, 1); assert.equal(JSON.parse(m.turns[0].text)[0].tekst.length, 4000); assert.equal(readAsk({ vrsta: 'posta', mejlovi: Array(11).fill({}) }), null);
   assert.deepEqual(readMail('```json\n[{"i":0,"sazetak":"Ana traži ponudu.","vazno":true,"vrsta":"posao","uradi":"Pošalji ponudu"},{"i":5,"sazetak":"x"},{"i":1,"sazetak":""}]\n```', 2), [{ i: 0, sazetak: 'Ana traži ponudu.', vazno: true, vrsta: 'posao', uradi: 'Pošalji ponudu' }]);
   assert.equal(readMail('izvini', 2), null);
+});
+
+test('server: samo JPEG do granice, a stavke sa slike se proveravaju', () => {
+  assert.equal(readAsk({ vrsta: 'slika', slika: 'iVBORw0' }), null); assert.equal(readAsk({ vrsta: 'slika', slika: `/9j/${'A'.repeat(1_400_000)}` }), null); assert.equal(readAsk({ vrsta: 'slika', slika: '/9j/4AAQ', danas: 'utorak' })?.image, '/9j/4AAQ');
+  assert.deepEqual(readPhoto('[{"vrsta":"racun","naslov":"EPS","datum":"2027-01-15","vreme":"","iznos":4500,"valuta":"RSD"},{"vrsta":"zlo","naslov":"Zubar","datum":"sutra","vreme":"25:00","iznos":-1,"valuta":"XXX"},{"naslov":""}]'),
+    [{ vrsta: 'racun', naslov: 'EPS', datum: '2027-01-15', vreme: '', iznos: 4500, valuta: 'RSD' }, { vrsta: 'obaveza', naslov: 'Zubar', datum: '', vreme: '', iznos: null, valuta: '' }]);
+  assert.deepEqual(readPhoto('[]'), []); assert.equal(readPhoto('ne vidim'), null);
 });

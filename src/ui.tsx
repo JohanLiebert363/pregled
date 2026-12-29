@@ -31,12 +31,13 @@ export const Toggle = ({ label, value, onChange }: { label: string; value: boole
   <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: C.lime, false: C.line }}
     {...(Platform.OS === 'ios' ? { ios_backgroundColor: C.line } : { thumbColor: value ? C.text : C.soft })} {...(Platform.OS === 'web' ? { activeThumbColor: C.text } : {})} />);
 
-export function AddBar({ onAdd, mic, label = tr('Nova obaveza'), hint = tr('Dodaj: sutra u 18h trening') }: { onAdd: (text: string) => boolean; mic?: () => void; label?: string; hint?: string }) {
+export function AddBar({ onAdd, mic, photo, label = tr('Nova obaveza'), hint = tr('Dodaj: sutra u 18h trening') }: { onAdd: (text: string) => boolean; mic?: () => void; /** Lista ili račun sa slike. */ photo?: () => void; label?: string; hint?: string }) {
   const [draft, setDraft] = useState('');
   const add = () => { if (onAdd(draft)) setDraft(''); };
   return (
     <View style={s.add}>
       <TextInput style={s.input} value={draft} onChangeText={setDraft} onSubmitEditing={add} returnKeyType="done" submitBehavior="submit" placeholder={hint} placeholderTextColor={C.soft} accessibilityLabel={label} />
+      {photo && <Pressable onPress={photo} style={s.micBtn} accessibilityRole="button" accessibilityLabel={tr('Sa slike ili teksta')}><Icon name="slika" /></Pressable>}
       {mic && <Pressable onPress={mic} style={s.micBtn} accessibilityRole="button" accessibilityLabel={tr('Glasovna komanda')}><Icon name="asistent" /></Pressable>}
       <Pressable onPress={add} style={s.addBtn} accessibilityRole="button" accessibilityLabel={tr('Dodaj')}><Icon name="plus" color={C.ink} /></Pressable>
     </View>);
