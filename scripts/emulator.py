@@ -122,7 +122,10 @@ def poruke():
 def sadrzaj():
     shell(f'appops set {PKG} GET_USAGE_STATS allow'); [shell(f'pm grant {PKG} android.permission.{p}') for p in ('BLUETOOTH_CONNECT', 'READ_MEDIA_IMAGES', 'ACCESS_FINE_LOCATION')]; sh('emu', 'geo', 'fix', '20.4651', '44.8040')
     tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); nadji('^Sadržaj pregleda$'); time.sleep(2); shot('s1_sadrzaj')
-    for ime in ('Vreme uz ekran', 'Ovde sam parkirao', 'Baterije slušalica i sata', 'Sećanja iz galerije'): print('Sadržaj,', ime + ':', nadji(f'^{ime}$')); time.sleep(1); shot('s2_' + ime.split()[0].lower())
+    for ime in ('Vreme uz ekran', 'Ovde sam parkirao', 'Baterije slušalica i sata', 'Sećanja iz galerije'):
+        print('Sadržaj,', ime + ':', nadji(f'^{ime}$')); time.sleep(1)
+        if 'parkirao' in ime: tap('^Turn on$', tries=3) # Google pita za tačniju lokaciju
+        shot('s2_' + ime.split()[0].lower())
     time.sleep(6); tap('^Gotovo$'); time.sleep(4); shot('s3_pregled'); print('Parking na pregledu:', find('^Auto je parkiran$', tries=2) is not None)
     for _ in range(9):
         if find('^Baterije$', tries=1) is not None: break
