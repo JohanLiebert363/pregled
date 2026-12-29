@@ -12,12 +12,18 @@ xcrun simctl list devices booted | tee slike/telefon.txt
 (CI=1 EXPO_PUBLIC_PROBA=1 npx expo start --ios --port 8081 > slike/metro.txt 2>&1 &)
 for i in $(seq 60); do xcrun simctl listapps booted | grep -q host.exp.Exponent && break; sleep 5; done
 xcrun simctl privacy booted grant location host.exp.Exponent
+# Kad joj istekne vreme za otvaranje aplikacije, komanda sa --ios se ugasi zajedno sa serverom. Tada ga pokrećemo samog.
+server() { curl -s -m 10 http://127.0.0.1:8081/status | grep -q running; }
+server || sleep 20; server || { (CI=1 EXPO_PUBLIC_PROBA=1 npx expo start --port 8081 >> slike/metro.txt 2>&1 &); for i in $(seq 24); do server && break; sleep 5; done; }
 curl -s -o /dev/null -m 240 "http://127.0.0.1:8081/index.bundle?platform=ios&dev=true&minify=false" || true
 # Na sporijem Mac-u prvi pokušaj ume da istekne, pa aplikacija ostane neotvorena.
 for i in 1 2 3 4 5; do xcrun simctl openurl booted exp://127.0.0.1:8081 && break; sleep 15; done; sleep 25
+server || { (CI=1 EXPO_PUBLIC_PROBA=1 npx expo start --port 8081 >> slike/metro.txt 2>&1 &); for i in $(seq 24); do server && break; sleep 5; done; xcrun simctl openurl booted exp://127.0.0.1:8081; sleep 60; }
 xcrun simctl io booted screenshot slike/0_prvi.png
 maestro --device "$UD" test --debug-output maestro scripts/iphone/tok.yaml 2>&1 | tee slike/tok.txt
 find . -path ./node_modules -prune -o -name '*.png' -path '*slike*' -print | grep -v '^./slike/' | xargs -I{} cp {} slike/ 2>/dev/null
 xcrun simctl io booted screenshot slike/99_kraj.png
 for f in slike/*.png; do sips -Z 1100 "$f" >/dev/null; done
 ls -la slike
+# Koraci u toku su neobavezni, pa se ovde proverava da li se aplikacija uopšte otvorila.
+grep -qE 'Tap on \(Optional\) "Asistent"\.\.\. COMPLETED' slike/tok.txt || { echo "::error::Aplikacija se nije otvorila u Expo Go"; exit 1; }

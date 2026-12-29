@@ -82,7 +82,7 @@ def sakrij():
 def upisi(polje, tekst): tap(polje); shell(f"input text '{tekst}'"); shell('input keyevent ENTER'); time.sleep(1); sakrij()
 def u_podesavanja():
     tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2)
-    for _ in range(9):
+    for _ in range(16): # na sporijoj mašini jedan potez pomeri manje
         n = find('^Vrati iz kopije$', tries=1)
         if n is not None and mid(n)[1] < 1950: return
         shell('input swipe 540 1800 540 900 300'); time.sleep(1)

@@ -17,8 +17,9 @@ export function useGlow(mood: Mood, motion: boolean, level: Animated.Value) {
   const [still, setStill] = useState(true);
   useEffect(() => {
     let on = true;
-    AccessibilityInfo.isReduceMotionEnabled().catch(() => false).then(r => { if (on) setStill(r || !motion); });
-    return () => { on = false; };
+    const set = (r: boolean) => { if (on) setStill(r || !motion); }, sub = AccessibilityInfo.addEventListener('reduceMotionChanged', set);
+    AccessibilityInfo.isReduceMotionEnabled().catch(() => false).then(set);
+    return () => { on = false; sub.remove(); };
   }, [motion]);
   useEffect(() => {
     if (still) return;
