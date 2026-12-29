@@ -1,8 +1,12 @@
 // Podešavanja izgleda aplikacije i widgeta, sa malim prikazom widgeta.
+import { useState } from 'react';
 import { Image, ScrollView, Switch, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { isHex } from './color';
+import { ColorPicker } from './ColorPicker';
 import { Pressable } from './press';
 import { Icon, WxIcon } from './icons';
-import { ACCENTS, type AccentId, isDark, LINKS, type LinkId, MODES, themedPhoto, widgetLook, type WidgetSettings } from './look';
+import { accentOf, ACCENTS, type AccentId, isDark, LINKS, type LinkId, MODES, themedPhoto, widgetLook, type WidgetSettings } from './look';
 import { lightSupported } from './light';
 import { PHOTOS } from './photos';
 import type { Settings } from './store';
@@ -14,9 +18,13 @@ export function LookSettings({ value, set, widgets }: { value: Settings; set: (f
   const { look, widget } = value;
   const setLook = (p: Partial<Settings['look']>) => set(s => ({ ...s, look: { ...s.look, ...p } })), setWidget = (p: Partial<WidgetSettings>) => set(s => ({ ...s, widget: { ...s.widget, ...p } }));
   const row = <T,>(items: [T, string][], on: T, pick: (v: T) => void) => <View style={x.chips} accessibilityRole="tablist">{items.map(([v, l]) => <Chip key={l} label={l} on={v === on} onPress={() => pick(v)} />)}</View>;
-  const dots = (on: string, pick: (a: AccentId) => void, app?: () => void) => (
-    <View style={x.chips}>{app && <Chip label={tr('Kao aplikacija')} on={on === 'app'} onPress={app} />}
-      {(Object.keys(ACCENTS) as AccentId[]).map(a => <Pressable key={a} onPress={() => pick(a)} style={[x.dot, { backgroundColor: ACCENTS[a].fill }]} accessibilityRole="radio" accessibilityState={{ checked: on === a }} accessibilityLabel={tr(ACCENTS[a].name)}>{on === a && <Icon name="kvaka" color={C.ink} />}</Pressable>)}</View>);
+  const [open, setOpen] = useState<'app' | 'widget' | null>(null); // koji birač boje je otvoren
+  const dots = (where: 'app' | 'widget', on: string, pick: (a: AccentId) => void, app?: () => void) => (
+    <><View style={x.chips}>{app && <Chip label={tr('Kao aplikacija')} on={on === 'app'} onPress={app} />}
+      {(Object.keys(ACCENTS) as (keyof typeof ACCENTS)[]).map(a => <Pressable key={a} onPress={() => { setOpen(null); pick(a); }} style={[x.dot, { backgroundColor: ACCENTS[a].fill }]} accessibilityRole="radio" accessibilityState={{ checked: on === a }} accessibilityLabel={tr(ACCENTS[a].name)}>{on === a && <Icon name="kvaka" color="#101102" />}</Pressable>)}
+      <Pressable onPress={() => setOpen(open === where ? null : where)} style={[x.dot, x.own, isHex(on) && { borderColor: C.text }]} accessibilityRole="button" accessibilityState={{ expanded: open === where }} accessibilityLabel={tr('Sopstvena boja')}>
+        <LinearGradient colors={['#FF5F6D', '#FFC371', '#7CE38B', '#5AB0FF', '#B388FF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={x.mix}>{isHex(on) && <View style={[x.mine, { backgroundColor: on }]} />}</LinearGradient></Pressable></View>
+      {open === where && <ColorPicker value={isHex(on) ? on : accentOf(on === 'app' ? look.accent : on).fill} pick={c => pick(c as AccentId)} />}</>);
   const sw = (label: string, v: boolean, f: (v: boolean) => void) => <View style={x.between}><Text style={[x.text, { flexShrink: 1 }]}>{label}</Text><Switch accessibilityLabel={label} value={v} onValueChange={f} trackColor={{ true: C.lime, false: C.line }} thumbColor={v ? C.text : C.soft} /></View>;
   const link = (l: LinkId) => { const on = widget.links.includes(l); setWidget({ links: on ? widget.links.filter(q => q !== l) : [...widget.links.slice(-2), l] }); };
   return (
@@ -25,7 +33,7 @@ export function LookSettings({ value, set, widgets }: { value: Settings; set: (f
       <Text style={x.label}>{tr('Tema')}</Text>
       {row(MODES.filter(([m]) => m !== 'svetlost' || lightSupported).map(([m, l]) => [m, tr(l)] as [typeof m, string]), look.mode, mode => setLook({ mode }))}
       <Text style={x.note}>{tr(MODES.find(([m]) => m === look.mode)?.[2] ?? '')}</Text>
-      <Text style={x.label}>{tr('Boja naglaska')}</Text>{dots(look.accent, accent => setLook({ accent }))}
+      <Text style={x.label}>{tr('Boja naglaska')}</Text>{dots('app', look.accent, accent => setLook({ accent }))}
       <View style={{ marginTop: 10 }}>{sw(tr('Pokretna pozadina za vreme'), look.motion, motion => setLook({ motion }))}</View>
       <Text style={x.note}>{tr('Slika prati temu: dnevna uz svetlu, noćna uz tamnu. Isto važi za widgete i traku na zaključanom ekranu.')}</Text>
 
@@ -35,7 +43,7 @@ export function LookSettings({ value, set, widgets }: { value: Settings; set: (f
         {!widget.photo && <><Text style={x.label}>{tr('Providnost')}</Text>{row<number>([[100, tr('Puna')], [75, tr('Blaga')], [45, tr('Jaka')], [0, tr('Bez pozadine')]], widget.fill, fill => setWidget({ fill }))}</>}
         <Text style={x.label}>{tr('Tema widgeta')}</Text>{row<WidgetSettings['mode']>([['app', tr('Kao aplikacija')], ['tamna', tr('Tamna')], ['svetla', tr('Svetla')]], widget.mode, mode => setWidget({ mode }))}
         {look.mode === 'svetlost' && widget.mode === 'app' && <Text style={x.note}>{tr('Widget ne može da meri osvetljenje, pa se menja po dobu dana.')}</Text>}
-        <Text style={x.label}>{tr('Boja naglaska widgeta')}</Text>{dots(widget.accent, accent => setWidget({ accent }), () => setWidget({ accent: 'app' }))}
+        <Text style={x.label}>{tr('Boja naglaska widgeta')}</Text>{dots('widget', widget.accent, accent => setWidget({ accent }), () => { setOpen(null); setWidget({ accent: 'app' }); })}
         <Text style={x.label}>{tr('Uglovi')}</Text>{row<number>([[8, tr('Oštri')], [16, tr('Blagi')], [24, tr('Okrugli')]], widget.round, round => setWidget({ round }))}
         <Text style={x.label}>{tr('Dugmad na visokom widgetu Pregled, najviše tri')}</Text><View style={x.chips}>{(Object.keys(LINKS) as LinkId[]).map(l => <Chip key={l} label={tr(LINKS[l])} on={widget.links.includes(l)} onPress={() => link(l)} />)}</View>
         <Text style={x.note}>{tr('Dodavanje: zadrži prst na početnom ekranu, otvori Widgets i izaberi Pregled. Ima ih pet, od malog 2×1 do Vreme po danima. Za drugu veličinu zadrži prst na widgetu i povuci ivicu: sadržaj se prilagođava. Izgled važi za sve.')}</Text></>}
@@ -57,5 +65,6 @@ function Preview({ value }: { value: Settings }) {
 const x = sheet(() => ({
   h: { fontFamily: F.head, fontSize: 20, color: C.text }, label: { fontFamily: F.strong, fontSize: 15, color: C.text, marginTop: 20, marginBottom: 10 }, text: { fontFamily: F.body, fontSize: 17, color: C.text },
   note: { fontFamily: F.body, fontSize: 15, color: C.soft, marginTop: 10, lineHeight: 21 }, chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 52, gap: 12 },
-  dot: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }, stage: { marginTop: 14, borderRadius: 26, backgroundColor: '#6C7C93', flexGrow: 0 },
+  own: { borderWidth: 2, borderColor: 'transparent', padding: 2 }, mix: { flex: 1, alignSelf: 'stretch', borderRadius: 20, alignItems: 'center', justifyContent: 'center' }, mine: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: '#FFFFFF' },
+  dot: { width: 43, height: 43, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }, stage: { marginTop: 14, borderRadius: 26, backgroundColor: '#6C7C93', flexGrow: 0 },
 }));

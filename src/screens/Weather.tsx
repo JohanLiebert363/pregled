@@ -90,7 +90,7 @@ const x = sheet(() => ({
   cities: { gap: 8, paddingHorizontal: 18 }, plus: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' },
   hero: { height: 420, justifyContent: 'space-between', borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden', backgroundColor: C.raised },
   heroRow: { flexDirection: 'row', alignItems: 'flex-end', padding: 20, paddingBottom: 74 }, name: { color: C.photo, fontFamily: F.head, fontSize: 30, lineHeight: 36 }, word: { color: C.photo, fontFamily: F.body, fontSize: 16 },
-  temp: { color: C.lime, fontFamily: F.head, fontSize: 72, lineHeight: 78 },
+  temp: { color: C.glow, fontFamily: F.head, fontSize: 72, lineHeight: 78 },
   days: { gap: 10, paddingHorizontal: 18 }, day: { width: 92, height: 104, borderRadius: 22, overflow: 'hidden', justifyContent: 'space-between', padding: 11, borderWidth: 2, borderColor: 'transparent', backgroundColor: C.raised },
   dayName: { color: C.photo, fontFamily: F.strong, fontSize: 14 }, dayTemp: { color: C.photo, fontFamily: F.head, fontSize: 24 },
   stats: { flexDirection: 'row', gap: 8, marginTop: 16 }, stat: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.raised, borderRadius: 28, padding: 8 },

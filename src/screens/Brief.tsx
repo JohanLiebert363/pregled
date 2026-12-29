@@ -30,7 +30,7 @@ export function Brief(p: Props) {
   const card = (c: Feed) => {
     switch (c.id) {
       case 'sledece': return (
-        <View key={c.id} style={[x.next]}><View style={x.nextIcon}><Icon name="sat" color={C.lime} size={24} /></View>
+        <View key={c.id} style={[x.next]}><View style={x.nextIcon}><Icon name="sat" color={C.glow} size={24} /></View>
           <View style={{ flex: 1 }}><Text style={x.nextTitle}>{c.title}</Text><Text style={x.nextText}>{c.text}{c.row.sub ? `, ${c.row.sub}` : ''}</Text></View></View>);
       case 'ai': return p.demo ? null : <AiCard key={c.id} id={`${dayKey(p.now)} ${slot}`} evening={!isToday} auto={p.aiAuto} act={p.act} choose={() => p.go('asistent')} />;
       case 'padavine': case 'promena': case 'vazduh': return (
@@ -97,7 +97,7 @@ const x = sheet(() => ({
   hero: { height: 340, borderRadius: 30, overflow: 'hidden', marginTop: 12, padding: 20, justifyContent: 'space-between', backgroundColor: C.raised },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, place: { color: C.photo, fontFamily: F.strong, fontSize: 16 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, borderRadius: 19, paddingHorizontal: 13, backgroundColor: 'rgba(12,12,13,0.6)' }, badgeText: { color: C.photo, fontFamily: F.strong, fontSize: 14 },
-  temp: { color: C.lime, fontFamily: F.head, fontSize: 64, lineHeight: 70 }, lead: { color: C.photo, fontFamily: F.head, fontSize: 23, lineHeight: 29 },
+  temp: { color: C.glow, fontFamily: F.head, fontSize: 64, lineHeight: 70 }, lead: { color: C.photo, fontFamily: F.head, fontSize: 23, lineHeight: 29 },
   next: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: C.lime, borderRadius: 26, padding: 14, marginTop: 12 }, nextIcon: { width: 46, height: 46, borderRadius: 23, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' },
   nextTitle: { color: C.ink, fontFamily: F.head, fontSize: 18 }, nextText: { color: C.ink, fontFamily: F.body, fontSize: 15 },
   special: { flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: 12 }, when: { color: C.accent, fontFamily: F.head, fontSize: 16 },

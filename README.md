@@ -51,8 +51,8 @@ Obaveza može da ima i datum, na primer `zubar 12. marta u 10h`. U kartici *Vrem
 
 U podešavanjima, pod *Izgled*:
 
-- **Tema**: po dobu dana (od izlaska do zalaska sunca je svetla), po osvetljenju prostorije, kao telefon, tamna ili svetla. Osvetljenje meri senzor telefona, samo dok je aplikacija otvorena. Izbor se ne vidi ako telefon nema senzor.
-- **Boja naglaska**: šest boja, za aplikaciju, widgete i traku.
+- **Tema**: po dobu dana (od izlaska do zalaska sunca je svetla), po osvetljenju prostorije, kao telefon, tamna ili svetla. Osvetljenje meri senzor telefona, samo dok je aplikacija otvorena. Izbor se ne vidi ako telefon nema senzor. Nova tema se raširi preko ekrana od mesta koje si dodirnuo (na telefonima sa Androidom 14 i novijim i u podešavanjima).
+- **Boja naglaska**: šest gotovih boja ili bilo koja sopstvena, izabrana prstom na skali boja ili upisom koda. Važi za aplikaciju, widgete i traku. Tekst u toj boji se po potrebi posvetli ili potamni, da ostane čitljiv.
 - **Pokretna pozadina za vreme**: kiša, sneg, oblaci, magla, zvezde, sunce i munje preko fotografije. Miruje ako su u telefonu isključene animacije. Fotografija je dnevna uz svetlu, a noćna uz tamnu temu.
 - **Widgeti**: fotografija ili boja u pozadini, providnost, tema, naglasak, uglovi i dugmad na widgetu Pregled. Izgled važi za sve widgete.
 
@@ -278,6 +278,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/look.ts`, `src/theme.ts`, `src/light.ts` | teme, naglasci, senzor svetla, boje i fontovi |
 | `src/i18n.ts`, `src/words.ts`, `src/govor.ts` | jezici, prevodi i razumevanje komandi na drugim jezicima |
 | `src/Sky.tsx`, `src/LookSettings.tsx` | pokretna pozadina i podešavanja izgleda |
+| `src/color.ts`, `src/ColorPicker.tsx`, `src/spread.ts` | birač boje i širenje nove teme |
 | `src/data.ts` | prognoza, vesti (novi izvor dodaješ u `SOURCES`) i kalendar |
 | `src/store.ts` | podešavanja i čuvanje na telefonu |
 | `src/notify.ts`, `src/background.native.ts` | obaveštenja i osvežavanje u pozadini |

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
-import { ACCENTS, type AccentId } from './look';
+import { accentColors, ACCENTS, type AccentId } from './look';
 
 const DARK = { ground: '#0C0C0D', raised: '#1B1B1D', high: '#2A2A2D', line: '#2A2A2D', text: '#FFFFFF', soft: '#A6A6AB', red: '#FF8A7A', nav: 'rgba(42,42,45,0.96)' };
 const LIGHT: typeof DARK = { ground: '#EEF0F3', raised: '#FFFFFF', high: '#E3E6EA', line: '#D3D7DD', text: '#121214', soft: '#595C63', red: '#B3261E', nav: 'rgba(255,255,255,0.97)' };
@@ -9,8 +9,9 @@ const LIGHT: typeof DARK = { ground: '#EEF0F3', raised: '#FFFFFF', high: '#E3E6E
 export const C = {
   ...DARK,
   lime: ACCENTS.limeta.fill as string, // površina u boji naglaska
+  glow: ACCENTS.limeta.fill as string, // naglasak preko fotografije, čitljiv u obe teme
   accent: ACCENTS.limeta.fill as string, // tekst i linije u boji naglaska
-  ink: '#101102', // tekst i ikone na naglasku
+  ink: '#101102' as string, // tekst i ikone na naglasku
   photo: '#FFFFFF', // tekst preko fotografije, isti u obe teme
   dark: true,
 };
@@ -27,8 +28,7 @@ export function applyTheme(dark: boolean, accent: AccentId) {
   const next = `${dark ? 'tamna' : 'svetla'} ${accent}`;
   if (next === now) return;
   now = next; version++;
-  const a = ACCENTS[accent] ?? ACCENTS.limeta;
-  Object.assign(C, dark ? DARK : LIGHT, { lime: a.fill, accent: dark ? a.fill : a.text, dark });
+  Object.assign(C, dark ? DARK : LIGHT, accentColors(accent, dark), { dark });
   listeners.forEach(f => f());
 }
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };

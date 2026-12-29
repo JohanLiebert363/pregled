@@ -106,6 +106,12 @@ def tema(ime):
     ok = tap(f'^{ime}$', tries=3); return ok
 sh('emu', 'sensor', 'set', 'light', '2')
 print('Senzor svetla:', tema('Po osvetljenju')); time.sleep(4); shot('b1_mrak'); sh('emu', 'sensor', 'set', 'light', '900'); time.sleep(5); shot('b2_svetlo'); tap('^Gotovo$')
+# Širenje teme od mesta dodira i birač boje. Snimak se posle gleda po sličicama.
+tema('Tamna'); time.sleep(2); film = subprocess.Popen(['adb', 'shell', 'screenrecord --time-limit 9 /sdcard/tema.mp4']); time.sleep(2); tap('^Svetla$', tries=1); film.wait(timeout=60); time.sleep(1); sh('pull', '/sdcard/tema.mp4', 'proba/tema.mp4')
+print('Birač boje:', tap('^Sopstvena boja$')); n = find('^Nijansa$', tries=2); f = find('^Jačina boje$', tries=1)
+if n is not None and f is not None:
+    x, y = mid(n); shell(f'input swipe 200 {y} {x + 160} {y} 500'); time.sleep(1); x, y = mid(f); shell(f'input swipe {x} {y} {x + 330} {y - 120} 500'); time.sleep(2)
+shot('b7_birac_boje'); print('Boja izabrana:', '#' in ((q := find('^#[0-9A-F]{6}$', tries=2)) is not None and q.get('text') or '')); tap('^Limeta$')
 tema('Svetla'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('b3_widgeti'); tap('^Gotovo$'); time.sleep(2); shot('b4_pregled'); tap('^Vreme$', last=True); time.sleep(3); shot('b5_vreme'); tap('^Asistent$', last=True); time.sleep(2); shot('b6_asistent'); time.sleep(3)
 
 # Jezik: engleski ostaje i za traku i widgete. Izvori vesti se proveravaju odavde.

@@ -52,6 +52,7 @@ import { TaskSheet } from './src/TaskSheet';
 import { updateWidgets } from './src/widget';
 import { widgetEntries } from './src/widgetData';
 import { weatherWidget } from './src/widgetWeather';
+import { spreadTheme } from './src/spread';
 import { applyTheme, C, F, sheet, Slot, useTheme } from './src/theme';
 import { inLanguage, low, setLang, tr } from './src/i18n';
 
@@ -100,7 +101,15 @@ function Home() {
   const weather = DEMO ? demoWeather() : wx?.id === placeId ? wx.v : null;
   const system = useColorScheme(), room = useRoomDark(settings.look.mode === 'svetlost'); useTheme();
   const dark = isDark(settings.look.mode, { t: now.getTime(), sun: weather?.days.find(d => d.key === today), system, room });
-  useLayoutEffect(() => { if (ready) applyTheme(dark, settings.look.accent); }, [ready, dark, settings.look.accent]);
+  const themed = useRef(false);
+  useLayoutEffect(() => {
+    if (!ready) return;
+    let on = true;
+    const change = () => { if (on) applyTheme(dark, settings.look.accent); };
+    if (themed.current && dark !== C.dark) void spreadTheme(change); else change(); // prvi put bez animacije
+    themed.current = true;
+    return () => { on = false; };
+  }, [ready, dark, settings.look.accent]);
   const [below, setBelow] = useState(false); // na kartici Vreme je pri vrhu fotografija, pa je statusna traka svetla
   const away = city === placeId ? undefined : settings.places.find(p => placeKey(p) === city);
   const loadCity = useCallback(async (p: Place, force = false) => {

@@ -519,6 +519,11 @@ AI za kod i projekte|AI for code and projects|KI für Code und Projekte|AI kódh
 AI za kod i projekte, uz Pregled Plus|AI for code and projects, with Pregled Plus|KI für Code und Projekte, mit Pregled Plus|AI kódhoz és projektekhez, a Pregled Plus része
 Za tebe|For you|Für dich|Neked
 Predlog plana|Suggested plan|Planvorschlag|Tervjavaslat
+Sopstvena boja|Custom color|Eigene Farbe|Saját szín
+Jačina boje|Color strength|Farbstärke|A szín erőssége
+Nijansa|Hue|Farbton|Színárnyalat
+Kod boje|Color code|Farbcode|Színkód
+Prevuci prstom ili upiši kod.|Drag, or type a code.|Ziehen oder Code eingeben.|Húzd az ujjad, vagy írj be kódot.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
