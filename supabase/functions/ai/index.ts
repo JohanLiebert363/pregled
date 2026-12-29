@@ -18,18 +18,26 @@ async function claude(key: string, a: Ask, out: number): Promise<string | Fail> 
 }
 async function gemini(key: string, a: Ask, out: number, model: string): Promise<string | Fail> {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: AbortSignal.timeout(model === LITE ? 40_000 : 25_000),
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: AbortSignal.timeout(model === LITE ? 40_000 : a.kind === 'alat' ? 20_000 : 10_000),
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: a.system }] }, contents: a.turns.map((t) => ({ role: t.role === 'user' ? 'user' : 'model', parts: [{ text: t.text }] })),
       // Jači model razmišlja pre odgovora, a i to se broji u izlaz.
-      generationConfig: { maxOutputTokens: out + (model === LITE ? 0 : 3000), ...(a.json ? { responseMimeType: 'application/json' } : {}) },
+      generationConfig: { maxOutputTokens: out + (model === LITE ? 0 : 3000), ...(model === LITE ? {} : { thinkingConfig: { thinkingLevel: 'low' } }), ...(a.json ? { responseMimeType: 'application/json' } : {}) },
     }),
   });
   if (!r.ok) throw new Error(`Gemini ${model} ${r.status}`);
   const parts = (await r.json()).candidates?.[0]?.content?.parts;
   return parts ? parts.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? '').join('') : NO;
 }
-/** Pro i Business dobijaju jači model. Ako on ne odgovori, odgovara običan. */
+/** Google ume da vrati 503 kad je model preopterećen, a sledeći pokušaj obično prođe. */
+async function sure(g: string, a: Ask, out: number): Promise<string | Fail> {
+  for (let i = 0; ; i++) {
+    try { return await gemini(g, a, out, LITE); }
+    catch (e) { if (i === 2 || !(e instanceof Error) || !/ 50\d$/.test(e.message)) throw e; }
+    await new Promise((r) => setTimeout(r, 700 * (i + 1)));
+  }
+}
+/** Pro i Business dobijaju jači model. Ako on ne odgovori na vreme, odgovara običan, da korisnik ne čeka. */
 async function answer(a: Ask, out: number, paid: boolean): Promise<string | Fail> {
   const c = Deno.env.get('ANTHROPIC_API_KEY'), g = Deno.env.get('GEMINI_API_KEY')!;
   if (c) return claude(c, a, out);
@@ -37,7 +45,7 @@ async function answer(a: Ask, out: number, paid: boolean): Promise<string | Fail
     try { const said = await gemini(g, a, out, STRONG); if (typeof said === 'string' && said.trim()) return said; }
     catch (e) { console.warn('ai', e instanceof Error ? `${e.name} ${e.message.slice(0, 80)}` : 'greška'); }
   }
-  return gemini(g, a, out, LITE);
+  return sure(g, a, out);
 }
 
 Deno.serve(async (req) => {

@@ -27,7 +27,7 @@ export function PersonalSheet({ open, close, value, set, account, signedIn }: { 
   const sw = (v: boolean, on: (v: boolean) => void, label: string) => <View style={f.between}><Text style={f.text}>{label}</Text><Switch accessibilityLabel={label} value={v} onValueChange={on} trackColor={{ true: C.lime, false: C.line }} thumbColor={v ? C.text : C.soft} {...(Platform.OS === 'web' ? { activeThumbColor: C.text } : {})} /></View>;
   return (
     <Page open={open} close={close} title={tr('Tvoj AI')}>
-      <Text style={f.text}>{signedIn ? tr('Što više zna o tebi, to su predlozi korisniji. Beleške su uz tvoj nalog, vidiš ih samo ti, i idu AI-ju koji odgovara.') : tr('Što više zna o tebi, to su predlozi korisniji. Sve se čuva na ovom telefonu i ide samo AI-ju koji odgovara.')}</Text>
+      <Text style={f.text}>{signedIn ? tr('Što više zna o tebi, to su predlozi korisniji. Beleške su uz tvoj nalog, drugi korisnici ih ne vide, i idu AI-ju koji odgovara.') : tr('Što više zna o tebi, to su predlozi korisniji. Sve se čuva na ovom telefonu i ide samo AI-ju koji odgovara.')}</Text>
       <Text style={f.label}>{tr('Kako da te oslovljavam')}</Text>
       <TextInput style={f.input} value={value.name} onChangeText={name => set(v => ({ ...v, name }))} placeholder={tr('Ime')} placeholderTextColor={C.soft} maxLength={24} accessibilityLabel={tr('Ime')} />
       <Text style={f.label}>{tr('O tebi')}</Text>
