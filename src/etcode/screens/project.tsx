@@ -1,6 +1,7 @@
 import { router } from '@/router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable } from '../../press';
 
 import { F } from '../../theme';
 import { useColors } from '@/components/theme';

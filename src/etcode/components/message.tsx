@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Pressable } from '../../press';
 
 import { costOf } from '@/core/providers/index.ts';
 import type { Message, ToolResult, Usage } from '@/core/types.ts';

@@ -29,10 +29,10 @@ export function isDark(mode: Mode, now: { t: number; sun?: { sunrise: number; su
 /** Svetla tema dobija dnevnu, a tamna noćnu fotografiju istog vremena. */
 export const themedPhoto = <T extends string>(photo: T, dark: boolean): T => (/_zora$/.test(photo) ? photo : photo.replace(/_(dan|noc)$/, dark ? '_noc' : '_dan')) as T;
 
-export const LINKS = { obaveze: 'Obaveze', asistent: 'Glasom', etcode: 'Etcode', vreme: 'Vreme', vesti: 'Vesti', kupovina: 'Kupovina' } as const;
+export const LINKS = { obaveze: 'Obaveze', asistent: 'Asistent', vreme: 'Vreme', vesti: 'Vesti', kupovina: 'Kupovina' } as const;
 export type LinkId = keyof typeof LINKS;
 export type WidgetSettings = { mode: 'app' | 'tamna' | 'svetla'; photo: boolean; fill: number; accent: 'app' | AccentId; round: number; links: LinkId[] };
-export const DEFAULT_WIDGET: WidgetSettings = { mode: 'app', photo: true, fill: 100, accent: 'app', round: 24, links: ['obaveze', 'asistent', 'etcode'] };
+export const DEFAULT_WIDGET: WidgetSettings = { mode: 'app', photo: true, fill: 100, accent: 'app', round: 24, links: ['obaveze', 'asistent', 'kupovina'] };
 
 export type WidgetWords = { now: string; today: string; rain: string; rainFrom: string; from: string; range: string; none: string; tap: string };
 const widgetWords = (): WidgetWords => ({ now: tr('Sada'), today: tr('Danas'), rain: tr('Padavine'), rainFrom: tr('Padavine od {0}'), from: tr('od {0}'), range: tr('{0}° do {1}°'), none: tr('Nema prognoze'), tap: tr('Dodirni da je učitaš') });

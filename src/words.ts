@@ -153,7 +153,6 @@ Otvaram vesti.|Opening the news.|Ich öffne die Nachrichten.|Megnyitom a híreke
 Otvaram kalkulator.|Opening the calculator.|Ich öffne den Rechner.|Megnyitom a számológépet.
 Otvaram {0}.|Opening {0}.|Ich öffne {0}.|Megnyitom: {0}.
 AI nije odgovorio. {0}|The AI did not answer. {0}|Die KI hat nicht geantwortet. {0}|Az AI nem válaszolt. {0}
-Tu komandu ne znam. Mogu alarm, vreme, obaveze, spisak za kupovinu, datume, vesti, kalkulator, YouTube, Gmail, GitHub i berzu. Za ostala pitanja izaberi AI u Etcode-u.|I do not know that command. I can do alarms, weather, to-dos, the shopping list, dates, news, the calculator, YouTube, Gmail, GitHub and stocks. For other questions, choose an AI in Etcode.|Diesen Befehl kenne ich nicht. Ich kann Wecker, Wetter, Aufgaben, Einkaufsliste, Termine, Nachrichten, Rechner, YouTube, Gmail, GitHub und Börse. Für andere Fragen wähle eine KI in Etcode.|Ezt a parancsot nem ismerem. Ezeket tudom: ébresztő, időjárás, teendők, bevásárlólista, dátumok, hírek, számológép, YouTube, Gmail, GitHub és tőzsde. Más kérdésekhez válassz AI-t az Etcode-ban.
 Tu komandu ne znam.|I do not know that command.|Diesen Befehl kenne ich nicht.|Ezt a parancsot nem ismerem.
 Adresa računara u podešavanjima nije ispravna. Treba adresa iz tvoje mreže, na primer 192.168.1.5.|The computer address in settings is not valid. Use an address from your network, for example 192.168.1.5.|Die Adresse des Computers in den Einstellungen ist ungültig. Nimm eine Adresse aus deinem Netz, zum Beispiel 192.168.1.5.|A beállításokban a számítógép címe hibás. A saját hálózatod egyik címe kell, például 192.168.1.5.
 Model na računaru se ne javlja. Proveri da li je Ollama uključena i da li ste na istoj mreži.|The model on your computer is not responding. Check that Ollama is running and that you are on the same network.|Das Modell auf dem Computer antwortet nicht. Prüfe, ob Ollama läuft und ihr im selben Netz seid.|A számítógépen futó modell nem válaszol. Ellenőrizd, hogy fut-e az Ollama, és ugyanazon a hálózaton vagytok-e.
@@ -162,10 +161,7 @@ AI-ju ({0})|the AI ({0})|die KI ({0})|az AI-hoz ({0})
 Rezime uz AI|AI summary|KI-Zusammenfassung|AI-összefoglaló
 Osveži|Refresh|Aktualisieren|Frissítés
 AI ti u par rečenica kaže šta je važno.|The AI tells you what matters in a few sentences.|Die KI sagt dir in ein paar Sätzen, was wichtig ist.|Az AI néhány mondatban elmondja, mi a fontos.
-Izaberi AI u Etcode-u, pa ti ovde sažme dan.|Choose an AI in Etcode and it will sum up your day here.|Wähle eine KI in Etcode, dann fasst sie hier deinen Tag zusammen.|Válassz AI-t az Etcode-ban, és itt összefoglalja a napod.
-Vreme, kalendar i obaveze za danas i sutra idu {0}, ovde i u Etcode razgovorima. Isključuješ to u Etcode-u, pod About you.|The weather, calendar and to-dos for today and tomorrow go to {0}, here and in Etcode chats. You can turn this off in Etcode, under About you.|Wetter, Kalender und Aufgaben für heute und morgen gehen an {0}, hier und in Etcode-Chats. Das schaltest du in Etcode unter About you aus.|A mai és holnapi időjárás, naptár és teendők ide kerülnek: {0}, itt és az Etcode-beszélgetésekben is. Az Etcode-ban, az About you alatt kapcsolhatod ki.
 AI piše|The AI is writing|Die KI schreibt|Az AI ír
-Izaberi AI|Choose an AI|KI wählen|AI választása
 Dozvoli i sažmi|Allow and sum up|Erlauben und zusammenfassen|Engedélyezés és összefoglalás
 Sažmi mi sutra|Sum up tomorrow|Morgen zusammenfassen|Holnap összefoglalása
 Sažmi mi dan|Sum up my day|Tag zusammenfassen|A napom összefoglalása
@@ -400,6 +396,129 @@ Vreme, obaveze i vesti, ujutru, popodne i uveče. Telefon će te pitati za lokac
 Pripremam pregled|Preparing your brief|Überblick wird vorbereitet|Áttekintés előkészítése
 Kreni|Start|Los|Kezdés
 Oblačno|Cloudy|Bewölkt|Felhős
+Tu komandu ne znam. Mogu alarm, vreme, obaveze, spisak za kupovinu, datume, vesti, kalkulator, YouTube, Gmail, GitHub i berzu. Za ostala pitanja uključi lični AI.|I do not know that command. I can do alarms, weather, to-dos, the shopping list, dates, news, the calculator, YouTube, Gmail, GitHub and stocks. For other questions, turn on your personal AI.|Diesen Befehl kenne ich nicht. Ich kann Wecker, Wetter, Aufgaben, Einkaufsliste, Termine, Nachrichten, Rechner, YouTube, Gmail, GitHub und Börse. Für andere Fragen schalte deine persönliche KI ein.|Ezt a parancsot nem ismerem. Ezeket tudom: ébresztő, időjárás, teendők, bevásárlólista, dátumok, hírek, számológép, YouTube, Gmail, GitHub és tőzsde. Más kérdésekhez kapcsold be a személyes AI-t.
+Šta je važno za sutra?|What matters tomorrow?|Was ist morgen wichtig?|Mi a fontos holnap?
+Šta mi je danas najvažnije?|What matters most today?|Was ist heute am wichtigsten?|Mi a legfontosabb ma?
+Predloži mi plan za slobodno vreme|Suggest a plan for my free time|Schlag mir einen Plan für meine freie Zeit vor|Javasolj programot a szabadidőmre
+Zapamtio sam: {0}|I will remember: {0}|Gemerkt: {0}|Megjegyeztem: {0}
+Kako da se spremim za: {0}?|How do I get ready for: {0}?|Wie bereite ich mich vor auf: {0}?|Hogyan készüljek fel erre: {0}?
+Proveri mejl adresu.|Check the email address.|Prüfe die E-Mail-Adresse.|Ellenőrizd az e-mail-címet.
+Upiši lozinku.|Enter your password.|Gib dein Passwort ein.|Írd be a jelszavad.
+Poslali smo ti mejl. Otvori link iz njega na ovom telefonu, pa se prijavi. Ako već imaš nalog, samo se prijavi.|We sent you an email. Open its link on this phone, then sign in. If you already have an account, just sign in.|Wir haben dir eine E-Mail geschickt. Öffne den Link auf diesem Telefon und melde dich dann an. Wenn du schon ein Konto hast, melde dich einfach an.|Küldtünk egy e-mailt. Nyisd meg a benne lévő linket ezen a telefonon, majd jelentkezz be. Ha már van fiókod, csak jelentkezz be.
+Kod od 6 cifara|6-digit code|6-stelliger Code|6 jegyű kód
+Upiši svih 6 cifara.|Enter all 6 digits.|Gib alle 6 Ziffern ein.|Írd be mind a 6 számjegyet.
+Odjavi se|Sign out|Abmelden|Kijelentkezés
+Novi nalog|New account|Neues Konto|Új fiók
+Prijava|Sign in|Anmelden|Bejelentkezés
+Još jedan korak|One more step|Noch ein Schritt|Még egy lépés
+Nova lozinka|New password|Neues Passwort|Új jelszó
+Nalog|Account|Konto|Fiók
+Uz nalog dobijaš Pregled AI, bez ikakvog ključa. Obaveze, datumi i razgovori ostaju na ovom telefonu.|An account gives you Pregled AI, with no key needed. To-dos, dates and chats stay on this phone.|Mit einem Konto bekommst du Pregled AI, ganz ohne Schlüssel. Aufgaben, Termine und Gespräche bleiben auf diesem Telefon.|A fiókkal megkapod a Pregled AI-t, kulcs nélkül. A teendők, dátumok és beszélgetések ezen a telefonon maradnak.
+Imam nalog|I have an account|Ich habe ein Konto|Van fiókom
+Nemam nalog|I am new|Ich bin neu|Új vagyok
+Mejl|Email|E-Mail|E-mail
+Lozinka|Password|Passwort|Jelszó
+Napravi nalog|Create account|Konto erstellen|Fiók létrehozása
+Prijavi se|Sign in|Anmelden|Bejelentkezés
+Prvo upiši mejl.|Enter your email first.|Gib zuerst deine E-Mail ein.|Először írd be az e-mail-címed.
+Ako nalog postoji, stići će ti mejl sa linkom za novu lozinku.|If the account exists, you will get an email with a link for a new password.|Wenn das Konto existiert, bekommst du eine E-Mail mit einem Link für ein neues Passwort.|Ha a fiók létezik, kapsz egy e-mailt az új jelszó linkjével.
+Zaboravljena lozinka|Forgot password|Passwort vergessen|Elfelejtett jelszó
+Potvrdi|Confirm|Bestätigen|Megerősítés
+Sačuvaj lozinku|Save password|Passwort speichern|Jelszó mentése
+Lozinka je promenjena.|Your password was changed.|Das Passwort wurde geändert.|A jelszó megváltozott.
+Pregled Plus je aktivan|Pregled Plus is active|Pregled Plus ist aktiv|A Pregled Plus aktív
+Besplatan nalog|Free account|Kostenloses Konto|Ingyenes fiók
+Prijava u dva koraka|Two-factor sign-in|Anmeldung in zwei Schritten|Kétlépcsős bejelentkezés
+Uključena je. Posle lozinke upisuješ i kod iz aplikacije za kodove.|It is on. After your password you also enter a code from your authenticator app.|Sie ist an. Nach dem Passwort gibst du auch einen Code aus deiner Authenticator-App ein.|Be van kapcsolva. A jelszó után a hitelesítő alkalmazás kódját is beírod.
+Prijava u dva koraka je isključena.|Two-factor sign-in is off.|Die Anmeldung in zwei Schritten ist aus.|A kétlépcsős bejelentkezés ki van kapcsolva.
+Da, isključi|Yes, turn it off|Ja, ausschalten|Igen, kikapcsolom
+Isključi|Turn off|Ausschalten|Kikapcsolás
+1. Otvori aplikaciju za kodove, na primer Google Authenticator, i dodaj Pregled. 2. Upiši kod koji pokaže.|1. Open an authenticator app, such as Google Authenticator, and add Pregled. 2. Enter the code it shows.|1. Öffne eine Authenticator-App, zum Beispiel Google Authenticator, und füge Pregled hinzu. 2. Gib den angezeigten Code ein.|1. Nyiss meg egy hitelesítő alkalmazást, például a Google Authenticator appot, és add hozzá a Pregled appot. 2. Írd be a megjelenő kódot.
+Dodaj u aplikaciju za kodove|Add to authenticator app|Zur Authenticator-App hinzufügen|Hozzáadás a hitelesítőhöz
+Nema aplikacije za kodove. Instaliraj je, ili prepiši ključ.|There is no authenticator app. Install one, or type in the key.|Keine Authenticator-App gefunden. Installiere eine oder gib den Schlüssel ein.|Nincs hitelesítő alkalmazás. Telepíts egyet, vagy írd be a kulcsot.
+Ključ je kopiran.|The key was copied.|Der Schlüssel wurde kopiert.|A kulcs a vágólapon van.
+Kopiraj ključ|Copy key|Schlüssel kopieren|Kulcs másolása
+Ili skeniraj ovaj kod drugim telefonom:|Or scan this code with another phone:|Oder scanne diesen Code mit einem anderen Telefon:|Vagy olvasd be ezt a kódot egy másik telefonnal:
+Prijava u dva koraka je uključena.|Two-factor sign-in is on.|Die Anmeldung in zwei Schritten ist an.|A kétlépcsős bejelentkezés be van kapcsolva.
+Uključi|Turn on|Einschalten|Bekapcsolás
+Sačuvaj ključ na sigurnom mestu. Ako izgubiš telefon, bez njega ne možeš da se prijaviš.|Keep the key somewhere safe. If you lose your phone, you cannot sign in without it.|Bewahre den Schlüssel sicher auf. Wenn du dein Telefon verlierst, kannst du dich ohne ihn nicht anmelden.|Őrizd meg a kulcsot biztonságos helyen. Ha elveszíted a telefonod, nélküle nem tudsz bejelentkezni.
+Pored lozinke traži i kod sa tvog telefona, pa ukradena lozinka nije dovoljna.|It asks for a code from your phone as well as your password, so a stolen password is not enough.|Neben dem Passwort wird auch ein Code von deinem Telefon verlangt, ein gestohlenes Passwort reicht also nicht.|A jelszó mellett a telefonod kódját is kéri, így egy ellopott jelszó nem elég.
+Uključi prijavu u dva koraka|Turn on two-factor sign-in|Anmeldung in zwei Schritten einschalten|Kétlépcsős bejelentkezés bekapcsolása
+Odjava i brisanje|Sign out and delete|Abmelden und löschen|Kijelentkezés és törlés
+Nalog i pretplata se brišu zauvek. Podaci na telefonu ostaju.|The account and subscription are deleted for good. Data on the phone stays.|Konto und Abo werden endgültig gelöscht. Die Daten auf dem Telefon bleiben.|A fiók és az előfizetés végleg törlődik. A telefonon lévő adatok megmaradnak.
+Nalog je obrisan.|The account was deleted.|Das Konto wurde gelöscht.|A fiók törölve.
+Obriši zauvek|Delete for good|Endgültig löschen|Végleges törlés
+Obriši nalog|Delete account|Konto löschen|Fiók törlése
+Lozinka treba da ima bar {0} znakova.|The password needs at least {0} characters.|Das Passwort braucht mindestens {0} Zeichen.|A jelszó legalább {0} karakter legyen.
+Upiši kod za {0} iz aplikacije za kodove.|Enter the code for {0} from your authenticator app.|Gib den Code für {0} aus deiner Authenticator-App ein.|Írd be a hitelesítő alkalmazás kódját ehhez: {0}.
+Dodaj mleko i hleb na spisak|Add milk and bread to the list|Setze Milch und Brot auf die Liste|Tedd a tejet és a kenyeret a listára
+Predloži mi|Suggest something|Schlag mir etwas vor|Javasolj valamit
+Uključi lični AI, pa ti ovde sažme dan. Ne treba ti ključ.|Turn on your personal AI and it will sum up your day here. You do not need a key.|Schalte deine persönliche KI ein, dann fasst sie hier deinen Tag zusammen. Du brauchst keinen Schlüssel.|Kapcsold be a személyes AI-t, és itt összefoglalja a napod. Nem kell hozzá kulcs.
+Uključi AI|Turn on AI|KI einschalten|AI bekapcsolása
+Vreme, kalendar i obaveze za danas i sutra idu {0}, uz rezime, predloge i razgovore. Isključuješ to u kartici Asistent, pod Tvoj AI.|The weather, calendar and to-dos for today and tomorrow go to {0}, with the summary, suggestions and chats. You can turn this off on the Assistant tab, under Your AI.|Wetter, Kalender und Aufgaben für heute und morgen gehen an {0}, für Zusammenfassung, Vorschläge und Gespräche. Das schaltest du im Tab Assistent unter Deine KI aus.|A mai és holnapi időjárás, naptár és teendők ide kerülnek: {0}, az összefoglalóhoz, a javaslatokhoz és a beszélgetésekhez. Az Asszisztens lapon, A te AI-d alatt kapcsolhatod ki.
+Mejl ili lozinka nisu tačni.|The email or password is wrong.|E-Mail oder Passwort ist falsch.|Hibás e-mail vagy jelszó.
+Nalog sa tim mejlom već postoji. Prijavi se.|An account with that email already exists. Sign in.|Ein Konto mit dieser E-Mail gibt es schon. Melde dich an.|Ezzel az e-maillel már van fiók. Jelentkezz be.
+Lozinka je preslaba. Uzmi dužu, sa slovima i brojevima.|The password is too weak. Use a longer one with letters and numbers.|Das Passwort ist zu schwach. Nimm ein längeres mit Buchstaben und Zahlen.|A jelszó túl gyenge. Válassz hosszabbat, betűkkel és számokkal.
+Nova lozinka mora da bude drugačija od stare.|The new password must be different from the old one.|Das neue Passwort muss sich vom alten unterscheiden.|Az új jelszó nem egyezhet a régivel.
+Kod nije tačan. Sačekaj novi, pa pokušaj ponovo.|The code is wrong. Wait for a new one and try again.|Der Code ist falsch. Warte auf einen neuen und versuche es noch einmal.|Hibás kód. Várd meg az újat, és próbáld újra.
+Poslato je previše mejlova. Pokušaj ponovo za sat vremena.|Too many emails were sent. Try again in an hour.|Es wurden zu viele E-Mails verschickt. Versuche es in einer Stunde wieder.|Túl sok e-mail ment ki. Próbáld újra egy óra múlva.
+Previše pokušaja. Sačekaj malo.|Too many attempts. Wait a little.|Zu viele Versuche. Warte kurz.|Túl sok próbálkozás. Várj egy kicsit.
+Slanje mejlova na ovu adresu još nije podešeno.|Sending email to this address is not set up yet.|Der E-Mail-Versand an diese Adresse ist noch nicht eingerichtet.|Erre a címre még nincs beállítva az e-mail-küldés.
+Novi nalozi su trenutno zatvoreni.|New accounts are closed for now.|Neue Konten sind gerade geschlossen.|Új fiók most nem hozható létre.
+Link je istekao. Zatraži novi.|The link has expired. Request a new one.|Der Link ist abgelaufen. Fordere einen neuen an.|A link lejárt. Kérj újat.
+Otvori link na telefonu na kom si ga zatražio.|Open the link on the phone you requested it from.|Öffne den Link auf dem Telefon, auf dem du ihn angefordert hast.|A linket azon a telefonon nyisd meg, amelyiken kérted.
+Nema veze sa serverom. Proveri internet.|Cannot reach the server. Check your internet.|Keine Verbindung zum Server. Prüfe dein Internet.|A szerver nem érhető el. Ellenőrizd az internetet.
+Prvo potvrdi mejl. Poslali smo ti novi link.|Confirm your email first. We sent you a new link.|Bestätige zuerst deine E-Mail. Wir haben dir einen neuen Link geschickt.|Először erősítsd meg az e-mail-címed. Új linket küldtünk.
+Prijavi se ponovo.|Sign in again.|Melde dich erneut an.|Jelentkezz be újra.
+Prvo upiši kod za prijavu u dva koraka.|Enter your two-factor code first.|Gib zuerst den Code für die Anmeldung in zwei Schritten ein.|Először írd be a kétlépcsős bejelentkezés kódját.
+Potrošio si današnja AI pitanja. Sutra ih ponovo ima.|You have used today's AI questions. You get more tomorrow.|Deine KI-Fragen für heute sind aufgebraucht. Morgen gibt es neue.|Elfogytak a mai AI-kérdéseid. Holnap újra lesz.
+AI je danas dostigao zajedničko ograničenje. Sutra ponovo radi.|The AI has reached its shared limit for today. It works again tomorrow.|Die KI hat ihr gemeinsames Tageslimit erreicht. Morgen geht es weiter.|Az AI elérte a mai közös korlátot. Holnap újra működik.
+Pregled AI još nije uključen na serveru.|Pregled AI is not turned on at the server yet.|Pregled AI ist auf dem Server noch nicht eingeschaltet.|A Pregled AI még nincs bekapcsolva a szerveren.
+AI ne može da odgovori na to. Pokušaj drugim rečima.|The AI cannot answer that. Try wording it differently.|Darauf kann die KI nicht antworten. Versuche es mit anderen Worten.|Erre az AI nem tud válaszolni. Próbáld más szavakkal.
+Pitanje je predugačko.|The question is too long.|Die Frage ist zu lang.|Túl hosszú a kérdés.
+AI je trenutno zauzet. Pokušaj ponovo za minut.|The AI is busy right now. Try again in a minute.|Die KI ist gerade ausgelastet. Versuche es in einer Minute wieder.|Az AI most foglalt. Próbáld újra egy perc múlva.
+Pripremam AI na telefonu.|Preparing the AI on the phone.|Die KI auf dem Telefon wird vorbereitet.|A telefon AI-jának előkészítése.
+Uključi AI na telefonu|Turn on the phone's AI|KI auf dem Telefon einschalten|A telefon AI-jának bekapcsolása
+Tvoj AI|Your AI|Deine KI|A te AI-d
+Što više zna o tebi, to su predlozi korisniji. Sve se čuva na ovom telefonu i ide samo AI-ju koji odgovara.|The more it knows about you, the better its suggestions. It is all kept on this phone and only goes to the AI that answers.|Je mehr sie über dich weiß, desto besser sind die Vorschläge. Alles bleibt auf diesem Telefon und geht nur an die KI, die antwortet.|Minél többet tud rólad, annál hasznosabbak a javaslatok. Minden ezen a telefonon marad, és csak a válaszoló AI kapja meg.
+O tebi|About you|Über dich|Rólad
+Čime se baviš, šta te zanima, šta treniraš i kakve savete voliš.|What you do, what interests you, which sports you do and what kind of advice you like.|Was du machst, was dich interessiert, welchen Sport du treibst und welche Tipps du magst.|Mivel foglalkozol, mi érdekel, mit sportolsz, és milyen tanácsokat szeretsz.
+Šta pamti|What it remembers|Was sie sich merkt|Mire emlékszik
+Na primer: utorkom treniram|For example: I train on Tuesdays|Zum Beispiel: Dienstags trainiere ich|Például: keddenként edzek
+Šta sme|What it may do|Was sie darf|Mit tehet
+Da zna moj dan|Know my day|Meinen Tag kennen|Ismerheti a napomat
+AI na telefonu radi bez interneta, pa podaci ne napuštaju telefon.|The phone's AI works offline, so your data never leaves the phone.|Die KI auf dem Telefon arbeitet offline, deine Daten verlassen das Telefon also nicht.|A telefon AI-ja internet nélkül működik, így az adatok nem hagyják el a telefont.
+Vreme, kalendar i obaveze za danas i sutra idu AI-ju uz pitanje. Pregled ih ne čuva na serveru.|The weather, calendar and to-dos for today and tomorrow go to the AI with your question. Pregled does not store them on the server.|Wetter, Kalender und Aufgaben für heute und morgen gehen mit deiner Frage an die KI. Pregled speichert sie nicht auf dem Server.|A mai és holnapi időjárás, naptár és teendők a kérdéseddel együtt az AI-hoz kerülnek. A Pregled nem tárolja őket a szerveren.
+Da sam pravi predloge|Make suggestions on its own|Von selbst Vorschläge machen|Magától készíthet javaslatokat
+Rezime dana, savet uz vreme, plan obaveza i vesti za tebe spremni su kad otvoriš karticu.|The day summary, weather tip, to-do plan and news for you are ready when you open the tab.|Tagesüberblick, Wettertipp, Aufgabenplan und Nachrichten für dich sind fertig, wenn du den Tab öffnest.|A napi összefoglaló, az időjárási tipp, a teendőterv és a neked való hírek készen várnak, amikor megnyitod a lapot.
+Koji AI odgovara|Which AI answers|Welche KI antwortet|Melyik AI válaszol
+Na telefonu|On this phone|Auf dem Telefon|A telefonon
+Moj računar|My computer|Mein Computer|A számítógépem
+Pregled AI je uz nalog i ne traži ključ.|Pregled AI comes with an account and needs no key.|Pregled AI gehört zum Konto und braucht keinen Schlüssel.|A Pregled AI a fiókhoz jár, és nem kell hozzá kulcs.
+Isključi AI na telefonu|Turn off the phone's AI|KI auf dem Telefon ausschalten|A telefon AI-jának kikapcsolása
+Tvoj telefon ima i svoj AI. Besplatan je i radi bez interneta, najbolje za kratka pitanja.|Your phone has its own AI too. It is free and works offline, best for short questions.|Dein Telefon hat auch eine eigene KI. Sie ist kostenlos und arbeitet offline, am besten für kurze Fragen.|A telefonodnak saját AI-ja is van. Ingyenes és internet nélkül működik, rövid kérdésekhez a legjobb.
+Preuzimam: {0}%|Downloading: {0}%|Wird geladen: {0}%|Letöltés: {0}%
+Prijavi se za Pregled AI|Sign in for Pregled AI|Für Pregled AI anmelden|Jelentkezz be a Pregled AI-hoz
+Šta zna o tebi i šta sme|What it knows about you and may do|Was sie über dich weiß und darf|Mit tud rólad, és mit tehet
+Etcode i više AI pitanja|Etcode and more AI questions|Etcode und mehr KI-Fragen|Etcode és több AI-kérdés
+Za one koji žele više od AI-ja.|For people who want more from AI.|Für alle, die mehr von der KI wollen.|Azoknak, akik többet várnak az AI-tól.
+AI za kod i projekte: razgovori, izmene fajlova i GitHub. Radi sa tvojim ključem ili računarom.|AI for code and projects: chats, file changes and GitHub. It works with your own key or computer.|KI für Code und Projekte: Gespräche, Dateiänderungen und GitHub. Läuft mit deinem Schlüssel oder Computer.|AI kódhoz és projektekhez: beszélgetések, fájlmódosítások és GitHub. A saját kulcsoddal vagy számítógépeddel működik.
+Više AI pitanja|More AI questions|Mehr KI-Fragen|Több AI-kérdés
+200 pitanja dnevno za Pregled AI, umesto 40.|200 Pregled AI questions a day instead of 40.|200 Fragen am Tag an Pregled AI statt 40.|Napi 200 kérdés a Pregled AI-nak 40 helyett.
+Otvori Etcode|Open Etcode|Etcode öffnen|Etcode megnyitása
+Kupovina još nije otvorena. Kad bude, pretplata će važiti za tvoj nalog.|You cannot buy it yet. When you can, the subscription will belong to your account.|Der Kauf ist noch nicht möglich. Später gehört das Abo zu deinem Konto.|Még nem vásárolható meg. Ha megnyílik, az előfizetés a fiókodhoz fog tartozni.
+Raniji Etcode razgovori i ključevi ostaju sačuvani na telefonu.|Earlier Etcode chats and keys stay saved on the phone.|Frühere Etcode-Gespräche und Schlüssel bleiben auf dem Telefon gespeichert.|A korábbi Etcode-beszélgetések és kulcsok megmaradnak a telefonon.
+Pitaj bilo šta|Ask anything|Frag irgendetwas|Kérdezz bármit
+Uključi lični AI|Turn on your personal AI|Persönliche KI einschalten|Személyes AI bekapcsolása
+Komande rade i bez njega. Sa njim možeš da pitaš bilo šta, a predlozi se prave prema tvom danu. Ne treba ti nikakav ključ.|Commands work without it. With it you can ask anything and get suggestions based on your day. You do not need any key.|Befehle funktionieren auch ohne sie. Mit ihr kannst du alles fragen und bekommst Vorschläge zu deinem Tag. Du brauchst keinen Schlüssel.|A parancsok nélküle is működnek. Vele bármit kérdezhetsz, és a napodhoz illő javaslatokat kapsz. Nem kell hozzá kulcs.
+Da te bolje upozna|Help it get to know you|Damit sie dich besser kennenlernt|Hogy jobban megismerjen
+Dozvoli da zna vreme, kalendar i obaveze, i reci mu nešto o sebi.|Let it know your weather, calendar and to-dos, and tell it something about yourself.|Lass sie Wetter, Kalender und Aufgaben kennen und erzähl ihr etwas über dich.|Engedd, hogy lássa az időjárást, a naptárat és a teendőket, és mesélj neki magadról.
+Podesi|Set up|Einrichten|Beállítás
+AI može da pogreši. Važne stvari proveri.|AI can make mistakes. Check anything important.|KI kann Fehler machen. Prüfe wichtige Dinge.|Az AI tévedhet. A fontos dolgokat ellenőrizd.
+AI za kod i projekte|AI for code and projects|KI für Code und Projekte|AI kódhoz és projektekhez
+AI za kod i projekte, uz Pregled Plus|AI for code and projects, with Pregled Plus|KI für Code und Projekte, mit Pregled Plus|AI kódhoz és projektekhez, a Pregled Plus része
+Za tebe|For you|Für dich|Neked
+Predlog plana|Suggested plan|Planvorschlag|Tervjavaslat
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

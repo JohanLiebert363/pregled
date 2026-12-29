@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Text, View } from 'react-native';
+import { Pressable } from './press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { clock } from './assistant';
 import { pad } from './brief';
@@ -21,7 +22,7 @@ export function AlarmSheet({ open, close, last, ring, all }: { open: boolean; cl
       <Pressable style={x.step} onPress={() => step(-by)} accessibilityRole="button" accessibilityLabel={tr`${label}, manje`}><Icon name="minus" /></Pressable></View>);
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={close}>
-      <Pressable style={x.back} onPress={close} accessibilityLabel={tr('Zatvori')} />
+      <Pressable still style={x.back} onPress={close} accessibilityLabel={tr('Zatvori')} />
       <View style={[x.sheet, { paddingBottom: inset.bottom + 22 }]}>
         <Text style={x.title} accessibilityRole="header">{tr('Alarm')}</Text>
         <View style={x.time}>{col(tr('Sati'), pad(Math.floor(min / 60)), 60)}<Text style={x.num}>:</Text>{col(tr('Minuti'), pad(min % 60), 5)}</View>

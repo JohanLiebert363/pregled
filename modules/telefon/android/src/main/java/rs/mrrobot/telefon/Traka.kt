@@ -100,7 +100,7 @@ object Traka {
       .setStyle(NotificationCompat.BigTextStyle().bigText(e.optString("more").ifEmpty { e.optString("text") }))
       .setDeleteIntent(broadcast(c, CLOSED))
       .addAction(0, e.optString("tasks").ifEmpty { "Obaveze" }, open(c, "obaveze"))
-      .addAction(0, e.optString("ask").ifEmpty { "Pitaj AI" }, open(c, "etcode"))
+      .addAction(0, e.optString("ask").ifEmpty { "Pitaj AI" }, open(c, "asistent"))
       // Ako telefon krije osetljiva obaveštenja, na zaključanom ekranu ostaje samo vreme, bez obaveza.
       .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
       .setPublicVersion(base(c, e).build())

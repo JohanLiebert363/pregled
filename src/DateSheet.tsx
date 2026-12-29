@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable } from './press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pad } from './brief';
 import { daysTo, dateOf, MONTHS, nextKey, type Special } from './dates';
@@ -25,7 +26,7 @@ export function DateSheet({ value, close, save, remove }: { value: Special | nul
   return (
     <Modal visible={!!value} transparent animationType="slide" onRequestClose={close}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <Pressable style={x.back} onPress={close} accessibilityLabel={tr('Zatvori')} />
+        <Pressable still style={x.back} onPress={close} accessibilityLabel={tr('Zatvori')} />
         <View style={[x.sheet, { paddingBottom: inset.bottom + 18 }]}><ScrollView keyboardShouldPersistTaps="handled" bounces={false}>
           <View style={x.top}><Text style={x.title} accessibilityRole="header">{value?.id ? tr('Izmeni datum') : tr('Novi datum')}</Text>
             {!!value?.id && <Pressable onPress={() => { remove(value); close(); }} style={x.del} accessibilityRole="button"><Text style={x.delText}>{tr('Obriši')}</Text></Pressable>}</View>

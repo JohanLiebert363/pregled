@@ -19,7 +19,7 @@ export function personalPrompt({ name, about, memory }: Personal): string {
 
 /** "Remember that I use Python" or "Zapamti da koristim Python". Returns what to keep, or null. */
 export function toRemember(input: string): string | null {
-  const match = /^\s*(?:please\s+)?(?:remember|zapamti|upamti|запамти|упамти)(?:\s+(?:that|da|да)(?=\s)|\s*[:,])?\s+(\S[\s\S]*)$/i.exec(input);
+  const match = /^\s*(?:please\s+)?(?:remember|zapamti|upamti|запамти|упамти|merk dir|merke dir|jegyezd meg)(?:\s*[:,])?(?:\s+(?:that|da|да|dass|hogy)(?=\s))?\s+(\S[\s\S]*)$/i.exec(input);
   const text = match?.[1].replace(/\s+/g, ' ').trim();
   // A question such as "remember when we...?" is not something to keep.
   return text && !text.endsWith('?') ? text.slice(0, 300) : null;

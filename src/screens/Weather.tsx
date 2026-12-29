@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { Pressable } from '../press';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { hourLabel, advice, airWord, type Day, dayKey, hhmm, hourAt, iconKey, isNight, photoKey, shortDay, umbrella, uvWord, type Weather, weatherLine, word } from '../brief';
+import { AiTip } from '../ai';
+import { slotFor, hourLabel, advice, airWord, type Day, dayKey, hhmm, hourAt, iconKey, isNight, photoKey, shortDay, umbrella, uvWord, type Weather, weatherLine, word } from '../brief';
 import { Icon, WxIcon } from '../icons';
 import { themedPhoto } from '../look';
 import { Sky } from '../Sky';
@@ -13,7 +15,7 @@ import { low, tr } from '../i18n';
 const COL = 58, CH = 74;
 const noon = (d: Day) => d.hours.find(h => new Date(h.t).getHours() === 12) ?? d.hours[0];
 
-export function WeatherScreen({ w, now, place, top, failed, reload, remind, has, cities, add, away, motion }: { motion: boolean; cities: { id: string; name: string; on: boolean; pick: () => void }[]; add: () => void; /** Prikazan je grad koji nije glavno mesto. */ away: boolean; w: Weather | null; now: Date; place: string; top: number; failed: boolean; reload: () => void; remind: (d: Day, r: { title: string; time: string }) => void; has: (d: Day, r: { title: string; time: string }) => boolean }) {
+export function WeatherScreen({ w, now, place, top, failed, reload, remind, has, cities, add, away, motion, aiAuto }: { motion: boolean; aiAuto: boolean; cities: { id: string; name: string; on: boolean; pick: () => void }[]; add: () => void; /** Prikazan je grad koji nije glavno mesto. */ away: boolean; w: Weather | null; now: Date; place: string; top: number; failed: boolean; reload: () => void; remind: (d: Day, r: { title: string; time: string }) => void; has: (d: Day, r: { title: string; time: string }) => boolean }) {
   const today = dayKey(now), t = now.getTime(), days = w?.days.filter(d => d.key >= today) ?? [];
   const [picked, setPicked] = useState<string | null>(null);
   const day = days.find(d => d.key === picked) ?? days[0];
@@ -71,6 +73,7 @@ export function WeatherScreen({ w, now, place, top, failed, reload, remind, has,
         </View></ScrollView>
 
       <View style={{ paddingHorizontal: 18 }}>
+        {live && !away && <AiTip name="vreme" id={`${today} ${slotFor(now)} ${place}`} title={tr('Za tebe')} auto={aiAuto} ask="Kako da se obučem i kada da izađem danas, prema vremenu i mojim obavezama?" />}
         <Heading title={live ? tr('Za danas') : tr('Za taj dan')} />
         <Card><Text style={s.title}>{weatherLine(day, live ? t : 0)}</Text><Text style={s.text}>{tip ? `${tip} ` : ''}{tr`Izlazak sunca je u ${hhmm(day.sunrise)}, a zalazak u ${hhmm(day.sunset)}.`}</Text></Card>
         {air.length > 0 && <><Heading title={tr('Vazduh i sunce')} />

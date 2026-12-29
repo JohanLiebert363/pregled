@@ -1,5 +1,6 @@
 // Podešavanja izgleda aplikacije i widgeta, sa malim prikazom widgeta.
-import { Image, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Image, ScrollView, Switch, Text, View } from 'react-native';
+import { Pressable } from './press';
 import { Icon, WxIcon } from './icons';
 import { ACCENTS, type AccentId, isDark, LINKS, type LinkId, MODES, themedPhoto, widgetLook, type WidgetSettings } from './look';
 import { lightSupported } from './light';

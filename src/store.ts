@@ -8,10 +8,13 @@ import { type Place, type SourceId, SOURCES } from './data';
 
 export type Settings = {
   lang: Lang; name: string; place: Place; source: SourceId; notify: boolean; cards: Shown; started: boolean; places: Place[]; lead: number; ollama: string; bar: boolean; look: Look; widget: WidgetSettings;
+  /** AI predlozi se prave sami, bez dodira. */
+  aiAuto: boolean;
   times: Record<Slot, string>; on: Record<Slot, boolean>;
 };
 export const DEFAULTS: Settings = {
   lang: 'sr', name: '', place: { name: 'Beograd', lat: 44.804, lon: 20.465 }, source: 'n1', places: [], notify: false, started: false, lead: 90, ollama: '', bar: true, look: DEFAULT_LOOK, widget: DEFAULT_WIDGET,
+  aiAuto: true,
   cards: { ai: true, alarm: true, sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, datum: true, vesti: true },
   times: { jutro: '07:00', dan: '13:00', vece: '20:00' }, on: { jutro: true, dan: true, vece: true },
 };

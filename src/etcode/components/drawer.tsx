@@ -1,6 +1,7 @@
 import { router } from '@/router';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Alert, Animated, FlatList, Modal, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Alert, Animated, FlatList, Modal, Platform, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { Pressable } from '../../press';
 import { F } from '../../theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -92,7 +93,7 @@ export function Drawer({ visible, close }: { visible: boolean; close: () => void
     <Modal visible={mounted} transparent animationType="none" onRequestClose={close} statusBarTranslucent navigationBarTranslucent>
       <View style={styles.fill} pointerEvents={visible ? 'auto' : 'none'}>
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: progress }]}>
-          <Pressable accessibilityLabel="Close menu" accessibilityRole="button" onPress={close} style={styles.shade} />
+          <Pressable accessibilityLabel="Close menu" accessibilityRole="button" still onPress={close} style={styles.shade} />
         </Animated.View>
         <Animated.View style={[styles.panel, motion, { width, backgroundColor: colors.background, borderColor: colors.line, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8, paddingLeft: insets.left + 12 }]}>
           <View style={styles.top}>

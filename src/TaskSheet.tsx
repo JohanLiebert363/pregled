@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable } from './press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addDays, dayKey, dayName, pad, shortDay, type Task, weekdayName } from './brief';
 import { dayMonth } from './dates';
@@ -32,7 +33,7 @@ export function TaskSheet({ task, close, save, remove }: { task: Task | null; cl
   return (
     <Modal visible={!!task} transparent animationType="slide" onRequestClose={close}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-        <Pressable style={x.back} onPress={close} accessibilityLabel={tr('Zatvori')} />
+        <Pressable still style={x.back} onPress={close} accessibilityLabel={tr('Zatvori')} />
         <View style={[x.sheet, { paddingBottom: inset.bottom + 18 }]}><ScrollView keyboardShouldPersistTaps="handled" bounces={false}>
           <View style={x.top}><Text style={x.title} accessibilityRole="header">{tr('Izmeni obavezu')}</Text>
             <Pressable onPress={() => { remove(t); close(); }} style={x.del} accessibilityRole="button"><Text style={x.delText}>{tr('Obriši')}</Text></Pressable></View>

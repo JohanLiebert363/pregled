@@ -1,4 +1,5 @@
-import { Pressable, Share, Text, View } from 'react-native';
+import { Share, Text, View } from 'react-native';
+import { Pressable } from '../press';
 import { dayMonth, inDays, parseSpecial, type Special, upcoming } from '../dates';
 import { Icon } from '../icons';
 import { addItems, type Buy, splitItems } from '../shop';

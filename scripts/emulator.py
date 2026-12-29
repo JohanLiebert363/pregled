@@ -32,11 +32,11 @@ shell('logcat -c'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 
 tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^No thanks$', tries=3); time.sleep(25); shot('2_pregled')
 shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
 tap('Pokušaj ponovo$', tries=1); time.sleep(8); shot('3a_posle_ponovo')
-for i, t in enumerate(['Vreme', 'Etcode', 'Obaveze', 'Vesti']): tap(f'^{t}$', last=True); time.sleep(3); shot(f'{4 + i}_{t.lower()}')
+for i, t in enumerate(['Vreme', 'Asistent', 'Obaveze', 'Vesti']): tap(f'^{t}$', last=True); time.sleep(3); shot(f'{4 + i}_{t.lower()}')
 shell(f"am start -a android.intent.action.VIEW -d pregled://vreme {PKG}"); time.sleep(3); shot('7_link_sa_widgeta')
 for _ in range(3): shell('input swipe 540 1700 540 500 400'); time.sleep(1)
 print('vazduh', find('Kvalitet vazduha', tries=2) is not None); shot('7b_vazduh')
-tap('^Etcode$', last=True); shot('7b_etcode_pocetak'); tap('^Choose an AI$'); shot('7c_etcode_podesavanja'); tap('^Add Claude key$'); tap('^Claude key$'); time.sleep(2); shot('7d_etcode_tastatura'); shell('input keyevent 111'); time.sleep(1); shell('input keyevent BACK'); time.sleep(2); shot('7e_etcode_nazad')
+shell(f'am start -a android.intent.action.VIEW -d pregled://etcode {PKG}'); time.sleep(3); shot('7b_etcode_pocetak'); tap('^Choose an AI$'); shot('7c_etcode_podesavanja'); tap('^Add Claude key$'); tap('^Claude key$'); time.sleep(2); shot('7d_etcode_tastatura'); shell('input keyevent 111'); time.sleep(1); shell('input keyevent BACK'); time.sleep(2); shot('7e_etcode_nazad')
 shell(f"am start -a android.intent.action.VIEW -d pregled://asistent {PKG}"); time.sleep(3); tap('^Kakvo je vreme sutra$'); time.sleep(2); tap('^Komanda$|^Ili upi'); shell('input text navij%salarm%su%s7'); tap('^Po.alji$'); time.sleep(6); shot('7a_posle_alarma')
 open('proba/alarmi.txt', 'w').write(shell('dumpsys alarm | grep -i -B2 -A8 deskclock'))
 shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(4); shot('7b_asistent')
@@ -61,6 +61,37 @@ u_podesavanja(); tap('^Vrati iz kopije$'); time.sleep(5); shot('a6_izbor'); tap(
 tap('^Obaveze$', last=True); tap('^Kupovina$'); time.sleep(1); shot('a9_vraceno'); print('Mleko vraćeno:', find('^Mleko$', tries=2) is not None)
 open('proba/kopija.txt', 'w').write(shell('cat /sdcard/Download/pregled-*.json /sdcard/Documents/pregled-*.json 2>&1'))
 
+# Nalog na pravom Supabase-u: pogrešna lozinka, prijava, drugi korak, AI, Plus i brisanje. Probni nalog se pravi ručno za ovo pokretanje
+# (mejl i lozinka ispod), a proba ga na kraju sama obriše. Ako ga nema, ostaje samo provera pogrešne lozinke.
+import base64, hashlib, hmac, struct
+RUN = os.environ.get('GITHUB_RUN_ID', '0'); MEJL, SIFRA = f'proba-{RUN}@example.com', 'p' + hashlib.sha256(f'pregled-{RUN}'.encode()).hexdigest()[:20] + '1'
+def totp(k):
+    h = hmac.new(base64.b32decode(k), struct.pack('>Q', int(time.time()) // 30), 'sha1').digest(); o = h[-1] & 15
+    return f"{(struct.unpack('>I', h[o:o + 4])[0] & 0x7fffffff) % 10**6:06d}"
+def polje(ime, tekst): tap(f'^{ime}$', last=True); shell('input keyevent KEYCODE_MOVE_END'); shell('input keyevent ' + ' '.join(['67'] * 30)); shell(f"input text '{tekst}'"); time.sleep(1); sakrij()
+def dole(): shell('input swipe 540 1700 540 700 300'); time.sleep(1)
+def ima(ime, rx, tries=5): ok = find(rx, tries=tries) is not None; print('Nalog,', ime + ':', ok, flush=True); return ok
+def nalog():
+    tap('^Asistent$', last=True); shot('n1_asistent'); tap('^Etcode$'); shot('n2_plus'); tap('^Gotovo$'); time.sleep(1)
+    if not tap('^Prijavi se$'): return
+    polje('Mejl', MEJL); polje('Lozinka', 'pogresna1'); tap('^Prijavi se$', last=True); ima('pogrešna lozinka', '^Mejl ili lozinka nisu'); shot('n3_prijava')
+    polje('Lozinka', SIFRA); tap('^Prijavi se$', last=True)
+    if not ima('prijavljen', '^Besplatan nalog$'): return shot('n4_nalog')
+    shot('n4_nalog'); tap('^Uključi prijavu u dva koraka$'); k = find('^([A-Z2-7]{4} ){3}'); shot('n5_dva_koraka')
+    if k is None: return print('Nalog, ključ: NIJE NAĐEN')
+    kljuc = k.get('text').replace(' ', ''); dole()
+    polje('Kod od 6 cifara', totp(kljuc)); tap('^Uključi$'); ima('drugi korak uključen', '^Uključena je'); shot('n6_ukljuceno')
+    tap('^Odjavi se$'); time.sleep(3); polje('Mejl', MEJL); polje('Lozinka', SIFRA); tap('^Prijavi se$', last=True); ima('traži kod', '^Još jedan korak$'); shot('n7_kod')
+    time.sleep(31 - time.time() % 30); polje('Kod od 6 cifara', totp(kljuc)); tap('^Potvrdi$'); ima('prijavljen sa kodom', '^Besplatan nalog$'); tap('^Gotovo$')
+    # Prijava mora da preživi gašenje aplikacije.
+    shell(f'am force-stop {PKG}'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12); tap('^Asistent$', last=True); time.sleep(3)
+    ima('ostao prijavljen', '^Pitaj bilo šta$|^Pitaj bilo'); polje('Komanda', 'zasto%sje%snebo%splavo'); tap('^Pošalji$'); time.sleep(12); shot('n8_ai')
+    tap('^Tvoj AI$'); shot('n9_tvoj_ai'); tap('^Gotovo$')
+    tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); tap('^Nalog$'); time.sleep(2); tap('^Obriši nalog$'); tap('^Obriši zauvek$'); time.sleep(4); ima('obrisan', '^Imam nalog$'); shot('n10_obrisan')
+try: nalog()
+except Exception as e: print('Nalog, greška:', e)
+for _ in range(2): tap('^Gotovo$', tries=1)
+
 # Teme: senzor svetla (emulator ume da ga glumi), pa svetla tema koja ostaje i za widgete.
 def tema(ime):
     tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2)
@@ -68,7 +99,7 @@ def tema(ime):
     ok = tap(f'^{ime}$', tries=3); return ok
 sh('emu', 'sensor', 'set', 'light', '2')
 print('Senzor svetla:', tema('Po osvetljenju')); time.sleep(4); shot('b1_mrak'); sh('emu', 'sensor', 'set', 'light', '900'); time.sleep(5); shot('b2_svetlo'); tap('^Gotovo$')
-tema('Svetla'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('b3_widgeti'); tap('^Gotovo$'); time.sleep(2); shot('b4_pregled'); tap('^Vreme$', last=True); time.sleep(3); shot('b5_vreme'); tap('^Etcode$', last=True); time.sleep(2); shot('b6_etcode'); time.sleep(3)
+tema('Svetla'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('b3_widgeti'); tap('^Gotovo$'); time.sleep(2); shot('b4_pregled'); tap('^Vreme$', last=True); time.sleep(3); shot('b5_vreme'); tap('^Asistent$', last=True); time.sleep(2); shot('b6_asistent'); time.sleep(3)
 
 # Jezik: engleski ostaje i za traku i widgete. Izvori vesti se proveravaju odavde.
 tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2); tap('^English$'); time.sleep(2); shot('c1_jezik')

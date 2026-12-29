@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable } from '../press';
 import { agendaLine, type Card as Feed, type Day, dayKey, greeting, hourAt, hhmm, iconKey, isNight, longDate, photoKey, type Row, type Task, weatherLine, word } from '../brief';
 import { AiCard } from '../AiCard';
 import type { News } from '../data';
@@ -15,7 +16,7 @@ const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'V
 type Props = TaskActions & {
   name: string; place: string; slot: Slot; pick: (s: Slot) => void; now: Date; isToday: boolean; day?: Day; rows: Row[]; cards: Feed[];
   news: News[] | null; newsFailed: boolean; weatherFailed: boolean; stale?: number; reload: () => void; openNews: (n: News) => void;
-  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'etcode' | 'datumi') => void; connect?: () => void; demo: boolean; motion: boolean;
+  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'datumi') => void; act: (command: string) => Promise<string>; aiAuto: boolean; connect?: () => void; demo: boolean; motion: boolean;
 };
 
 export function Brief(p: Props) {
@@ -31,7 +32,7 @@ export function Brief(p: Props) {
       case 'sledece': return (
         <View key={c.id} style={[x.next]}><View style={x.nextIcon}><Icon name="sat" color={C.lime} size={24} /></View>
           <View style={{ flex: 1 }}><Text style={x.nextTitle}>{c.title}</Text><Text style={x.nextText}>{c.text}{c.row.sub ? `, ${c.row.sub}` : ''}</Text></View></View>);
-      case 'ai': return p.demo ? null : <AiCard key={c.id} id={`${dayKey(p.now)} ${slot}`} evening={!isToday} choose={() => p.go('etcode')} />;
+      case 'ai': return p.demo ? null : <AiCard key={c.id} id={`${dayKey(p.now)} ${slot}`} evening={!isToday} auto={p.aiAuto} act={p.act} choose={() => p.go('asistent')} />;
       case 'padavine': case 'promena': case 'vazduh': return (
         <Card key={c.id}><View style={x.line}><View style={x.dot}><WxIcon name={c.icon} color={C.ink} size={22} /></View>
           <View style={{ flex: 1 }}><Text style={s.title}>{c.title}</Text><Text style={s.text}>{c.text}</Text></View></View></Card>);

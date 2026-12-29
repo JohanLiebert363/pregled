@@ -16,7 +16,7 @@ const PregledWidget = (props: WidgetProps, env: any) => {
   const tile = W < 230 || H < 66 ? 0 : W >= 460 ? 150 : W >= 300 ? 112 : 88, text = tile ? W - tile - 38 : W - 24;
   const L = props.look; const photo = !L || L.photo, light = !!L && (L.m === 'light' || (L.m === 'sys' && !!env && env.colorScheme === 'light') || (L.m === 'sun' && !!e && !e.n));
   const on = light ? '#121214' : '#FFFFFF', soft = light ? '#595C63' : '#A6A6AB', acc = L ? (light ? L.accL : L.acc) : '#E4F91C', back = (light ? '#FFFFFF' : '#0F0F10') + (L ? L.a : 'FF'), round = L ? L.r : 24;
-  const links: [string, string][] = L ? L.links : [['Obaveze', 'pregled://obaveze'], ['Glasom', 'pregled://asistent'], ['Etcode', 'pregled://etcode']];
+  const links: [string, string][] = L ? L.links : [['Obaveze', 'pregled://obaveze'], ['Asistent', 'pregled://asistent'], ['Kupovina', 'pregled://kupovina']];
   // Niski widget prima samo rečenicu, a visok i dugmad na dnu.
   const buttons = H >= 200 && W >= 200 && links.length > 0, hello = H >= 92, room = H - 24 - (hello ? 18 : 0) - (buttons ? 50 : 0), big = room >= 100, size1 = big ? (W >= 460 && H >= 200 ? 20 : 17) : H < 70 ? 13 : 15;
   const long = e.lead.length > (text / (big ? 9 : 8)) * 2, lines = Math.max(1, Math.min(long ? (tile ? (room >= 116 ? 4 : 3) : 5) : tile ? 2 : 3, Math.floor(room / (size1 * 1.25)))), leadH = lines * size1 * 1.25;

@@ -1,6 +1,7 @@
 import { router } from '@/router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, StyleSheet, View } from 'react-native';
+import { Pressable } from '../../press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Composer } from '@/components/composer';

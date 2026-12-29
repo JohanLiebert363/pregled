@@ -6,9 +6,14 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
 import { ComponentRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AppState, BackHandler, KeyboardAvoidingView, Linking, Pressable, RefreshControl, ScrollView, useColorScheme, Text, ToastAndroid, View } from 'react-native';
+import { AppState, BackHandler, KeyboardAvoidingView, Linking, RefreshControl, ScrollView, useColorScheme, Text, ToastAndroid, View } from 'react-native';
+import { Pressable } from './src/press';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { aboutUser, mayShareDay } from './src/AiCard';
+import { AccountSheet } from './src/AccountSheet';
+import { BACK, explain, openLink, startAccount, useAccount } from './src/account';
+import { aboutUser, commandRule, mayShareDay } from './src/ai';
+import { PersonalSheet } from './src/PersonalSheet';
+import { PlusSheet } from './src/PlusSheet';
 import { AlarmSheet } from './src/AlarmSheet';
 import { type Action, clock, understand } from './src/assistant';
 import { addDays, agenda, agendaLine, CalEvent, dayKey, dayName, feed, parseTask, Row, slotFor, targetDate, Task, Weather, weatherLine } from './src/brief';
@@ -26,7 +31,9 @@ import { DEMO, demoEvents, demoNews, demoTasks, demoWeather } from './src/demo';
 import { Etcode } from './src/etcode/Etcode';
 import { router, usePath } from './src/etcode/router';
 import { useKeyboard } from './src/etcode/screens/chat';
-import { askOnce, describe, getState, load as loadAI, setPerson } from './src/etcode/state/store';
+import { MAX_MEMORY, toRemember } from './src/etcode/core/personal';
+import type { Message } from './src/etcode/core/types';
+import { askOnce, describe, getState, load as loadAI, setPerson, updateSettings } from './src/etcode/state/store';
 import { Icon } from './src/icons';
 import { person } from './src/osoba';
 import { askNotify, plan, reschedule } from './src/notify';
@@ -49,8 +56,9 @@ import { applyTheme, C, F, sheet, Slot, useTheme } from './src/theme';
 import { inLanguage, low, setLang, tr } from './src/i18n';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
-const TABS = [['pregled', 'Pregled'], ['vreme', 'Vreme'], ['etcode', 'Etcode'], ['obaveze', 'Obaveze'], ['vesti', 'Vesti']] as const;
-type Tab = (typeof TABS)[number][0] | 'asistent'; // glasovne komande se otvaraju mikrofonom na pregledu
+const TABS = [['pregled', 'Pregled'], ['vreme', 'Vreme'], ['asistent', 'Asistent'], ['obaveze', 'Obaveze'], ['vesti', 'Vesti']] as const;
+const ICONS = { pregled: 'pregled', vreme: 'vreme', asistent: 'iskra', obaveze: 'obaveze', vesti: 'vesti' } as const;
+type Tab = (typeof TABS)[number][0] | 'etcode'; // Etcode je deo pretplate, otvara se iz asistenta
 type Cached<T> = { id: string; at: number; v: T } | null;
 
 export default function App() {
@@ -84,6 +92,8 @@ function Home() {
   const today = dayKey(now), tasks = useMemo(() => expand(stored, new Date()), [stored, today]);
   const path = usePath(), typing = useKeyboard();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const me = useAccount(), plus = me.plus || !!process.env.EXPO_PUBLIC_PROBA;
+  const [win, setWin] = useState<'nalog' | 'plus' | 'licno' | null>(null), [linkNote, setLinkNote] = useState('');
   const go = useCallback((t: Tab) => { setTab(t); scroll.current?.scrollTo({ y: 0, animated: false }); }, []);
 
   const placeId = `${settings.place.lat},${settings.place.lon}`;
@@ -122,6 +132,8 @@ function Home() {
   useEffect(() => { if (ready) { SplashScreen.hideAsync().catch(() => {}); load(); } }, [ready, load]);
   useEffect(() => { if (ready && !DEMO) startBackground(); }, [ready]);
   useEffect(() => { if (ready && !DEMO) void loadAI(); }, [ready]);
+  useEffect(() => { if (ready && !DEMO) startAccount(); }, [ready]);
+  useEffect(() => { if (tab === 'etcode' && !plus) { go('asistent'); setWin('plus'); } }, [tab, plus, go]);
   useEffect(() => { // posle neuspeha probaj ponovo sam, dok je aplikacija otvorena
     if (busy) return;
     if (!failed.weather && !failed.news) { tries.current = 0; return; }
@@ -139,7 +151,7 @@ function Home() {
     return () => { clearInterval(t); sub.remove(); };
   }, [ready, load]);
   useEffect(() => { // widget sa vremenom otvara pregled://vreme
-    const route = (u?: string | null) => { if (u?.startsWith('pregled://kupovina')) { setList('kupovina'); go('obaveze'); } else if (u?.startsWith('pregled:')) go(([...TABS.map(([k]) => k), 'asistent'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); };
+    const route = (u?: string | null) => { if (u?.startsWith(BACK)) { setLinkNote(''); setWin('nalog'); openLink(u).catch(e => setLinkNote(explain(e))); } else if (u?.startsWith('pregled://kupovina')) { setList('kupovina'); go('obaveze'); } else if (u?.startsWith('pregled:')) go(([...TABS.map(([k]) => k), 'etcode'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); };
     Linking.getInitialURL().then(route).catch(() => {});
     const sub = Linking.addEventListener('url', e => route(e.url));
     return () => sub.remove();
@@ -235,15 +247,23 @@ function Home() {
     const a = understand(text, new Date(), dayKey(new Date()));
     if (a) return act(a);
     await loadAI();
+    const keep = toRemember(text);
+    if (keep) { const m = getState().settings.memory; updateSettings({ memory: [...m.filter(x => x !== keep), keep].slice(-MAX_MEMORY) }); return tr`Zapamtio sam: ${keep}`; }
     const ai = getState();
-    if (ai.keys[ai.settings.provider]) { // AI izabran u Etcode-u. O danu zna samo ako je to dozvoljeno.
-      try { return await askOnce([`Ti si glasovni asistent u aplikaciji Pregled. Odgovori kratko, najviše tri rečenice, ${inLanguage()}, bez oblikovanja teksta. Ne možeš da pokrećeš radnje na telefonu, pa ne tvrdi da jesi.`, aboutUser(mayShareDay())].filter(Boolean).join('\n\n'), text); }
+    if (ai.keys[ai.settings.provider]) { // O danu zna samo ako je to dozvoljeno.
+      const before = lines.slice(-8).map((l): Message => (l.me ? { role: 'user', text: l.text, display: l.text } : { role: 'assistant', text: l.text, toolCalls: [], provider: ai.settings.provider, model: '' }));
+      while (before.length && before[0].role !== 'user') before.shift();
+      try { return await askOnce([`Ti si lični asistent u aplikaciji Pregled. Odgovori kratko, najviše četiri rečenice, ${inLanguage()}, bez oblikovanja teksta. Prilagodi odgovor onome što znaš o korisniku.`, commandRule(), aboutUser(mayShareDay())].filter(Boolean).join('\n\n'), text, before); }
       catch (e) { if (!settings.ollama.trim()) return tr`AI nije odgovorio. ${describe(e)}`; }
     }
-    if (!settings.ollama.trim()) return tr('Tu komandu ne znam. Mogu alarm, vreme, obaveze, spisak za kupovinu, datume, vesti, kalkulator, YouTube, Gmail, GitHub i berzu. Za ostala pitanja izaberi AI u Etcode-u.');
+    if (!settings.ollama.trim()) return tr('Tu komandu ne znam. Mogu alarm, vreme, obaveze, spisak za kupovinu, datume, vesti, kalkulator, YouTube, Gmail, GitHub i berzu. Za ostala pitanja uključi lični AI.');
     try { const m = await askModel(settings.ollama, text); return m.action ? await act(m.action) : m.answer || tr('Tu komandu ne znam.'); }
     catch (e) { if (e instanceof Error && e.message === 'adresa') return tr('Adresa računara u podešavanjima nije ispravna. Treba adresa iz tvoje mreže, na primer 192.168.1.5.'); return tr('Model na računaru se ne javlja. Proveri da li je Ollama uključena i da li ste na istoj mreži.'); }
   };
+  /** Radnja koju je AI predložio, tek kad je korisnik potvrdi dugmetom. */
+  const doIt = async (text: string) => { const a = understand(text, new Date(), dayKey(new Date())); try { return a ? await act(a) : tr('Tu komandu ne znam.'); } catch { return tr('Nije uspelo. Pokušaj ponovo.'); } };
+  const nextUp = agenda(allEvents, tasks, today, true).find(r => !r.task?.done && r.time && r.at > now.getTime());
+  const ideas = [...(nextUp ? [tr`Kako da se spremim za: ${nextUp.title}?`] : []), slot === 'vece' ? tr('Šta je važno za sutra?') : tr('Šta mi je danas najvažnije?'), tr('Predloži mi plan za slobodno vreme')];
   const later = events === null && calendarSupported ? connect : undefined;
 
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.ground }} />;
@@ -254,17 +274,18 @@ function Home() {
       {tab === 'etcode' ? <Etcode navSpace={80} /> : <ScrollView ref={scroll} onScroll={e => { const b = e.nativeEvent.contentOffset.y > 390; if (b !== below) setBelow(b); }} scrollEventThrottle={64} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: tab === 'vreme' ? 0 : inset.top + 14, paddingBottom: inset.bottom + 116 }}
         refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { load(); if (tab === 'vreme' && away) loadCity(away, true); }} colors={[C.ink]} progressBackgroundColor={C.lime} progressViewOffset={inset.top} />}>
         {tab === 'pregled' && <Brief name={settings.name} place={settings.place.name} slot={slot} pick={k => setPicked(k === auto ? null : k)} now={now} isToday={isToday} day={day} rows={rows} cards={cards}
-          news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={load} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={() => setAlarmOpen(true)} ring={at => { ring(at).then(m => ToastAndroid?.show?.(m, ToastAndroid.LONG)); }} go={k => (k === 'datumi' ? openList('datumi') : go(k))} connect={later} demo={DEMO} motion={settings.look.motion} toggle={toggle} remove={remove} edit={edit} />}
-        {tab === 'vreme' && <WeatherScreen motion={settings.look.motion} key={away ? city : 'glavno'} w={away ? (shown!.w.days.length ? shown!.w : null) : weather} now={shown?.now ?? now} away={!!away} place={away?.name ?? settings.place.name} top={inset.top + 14} failed={away ? cityFailed : failed.weather} reload={() => (away ? loadCity(away, true) : load())}
+          news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={load} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={() => setAlarmOpen(true)} act={doIt} aiAuto={settings.aiAuto} ring={at => { ring(at).then(m => ToastAndroid?.show?.(m, ToastAndroid.LONG)); }} go={k => (k === 'datumi' ? openList('datumi') : go(k))} connect={later} demo={DEMO} motion={settings.look.motion} toggle={toggle} remove={remove} edit={edit} />}
+        {tab === 'vreme' && <WeatherScreen aiAuto={settings.aiAuto} motion={settings.look.motion} key={away ? city : 'glavno'} w={away ? (shown!.w.days.length ? shown!.w : null) : weather} now={shown?.now ?? now} away={!!away} place={away?.name ?? settings.place.name} top={inset.top + 14} failed={away ? cityFailed : failed.weather} reload={() => (away ? loadCity(away, true) : load())}
           cities={[settings.place, ...settings.places].map(p => ({ id: placeKey(p), name: p.name, on: placeKey(p) === (away ? city : placeId), pick: () => { setCity(placeKey(p)); setCityFailed(false); if (placeKey(p) !== placeId) loadCity(p); } }))} add={() => setCities(true)}
           has={(d, r) => tasks.some(t => t.date === d.key && t.title === r.title)} remind={(d, r) => push({ ...r, date: d.key, done: false })} />}
-        {tab === 'asistent' && <Assistant lines={lines} push={(me, text) => setLines(l => [...l.slice(-99), { id: (l.at(-1)?.id ?? 0) + 1, me, text }])} clear={() => setLines([])} run={command} />}
-        {tab === 'obaveze' && <Agenda now={now} events={allEvents} tasks={tasks} add={add} shop={shop} setShop={setShop} dates={dates} addDate={addDate} editDate={setEditDate} view={list} setView={setList} connect={later} toggle={toggle} remove={remove} edit={edit} />}
-        {tab === 'vesti' && <NewsScreen news={news} failed={failed.news} source={settings.source} setSource={source => setSettings(s => ({ ...s, source }))} open={openNews} />}
+        {tab === 'asistent' && <Assistant lines={lines} push={(me, text) => setLines(l => [...l.slice(-99), { id: (l.at(-1)?.id ?? 0) + 1, me, text }])} clear={() => setLines([])} run={command} act={doIt} ideas={ideas}
+          signedIn={me.stage === 'prijavljen'} plus={me.plus} account={() => setWin('nalog')} personal={() => setWin('licno')} etcode={() => (me.plus ? go('etcode') : setWin('plus'))} />}
+        {tab === 'obaveze' && <Agenda act={doIt} aiAuto={settings.aiAuto} now={now} events={allEvents} tasks={tasks} add={add} shop={shop} setShop={setShop} dates={dates} addDate={addDate} editDate={setEditDate} view={list} setView={setList} connect={later} toggle={toggle} remove={remove} edit={edit} />}
+        {tab === 'vesti' && <NewsScreen auto={settings.aiAuto} news={news} failed={failed.news} source={settings.source} setSource={source => setSettings(s => ({ ...s, source }))} open={openNews} />}
       </ScrollView>}
       {!(tab === 'etcode' && (typing || path !== '/')) && <View style={[x.nav, { bottom: inset.bottom + 16 }]} accessibilityRole="tablist">{TABS.map(([k, l]) => [k, tr(l)] as const).map(([k, label]) => (
         <Pressable key={k} onPress={() => go(k)} style={[x.tab, tab === k && x.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} accessibilityLabel={label}>
-          <Icon name={k} color={tab === k ? C.ink : C.text} />{tab === k && <Text style={x.tabText}>{label}</Text>}</Pressable>))}</View>}
+          <Icon name={ICONS[k]} color={tab === k ? C.ink : C.text} />{tab === k && <Text style={x.tabText}>{label}</Text>}</Pressable>))}</View>}
       <AlarmSheet open={alarmOpen} close={() => setAlarmOpen(false)} last={alarmAt} ring={ring} all={allAlarms} />
       <TaskSheet task={editing} close={() => setEditing(null)} save={t => setTasks(ts => ts.map(q => (q.id === t.id ? t : q)))} remove={t => drop(t.id)} />
       <DateSheet value={editDate} close={() => setEditDate(null)} remove={d => setDates(l => l.filter(q => q.id !== d.id))}
@@ -273,7 +294,10 @@ function Home() {
         add={p => { if (placeKey(p) !== placeId) setSettings(s => ({ ...s, places: [...s.places.filter(q => placeKey(q) !== placeKey(p)), p] })); setCity(placeKey(p)); if (placeKey(p) !== placeId) loadCity(p); }}
         remove={p => { setSettings(s => ({ ...s, places: s.places.filter(q => placeKey(q) !== placeKey(p)) })); setCityWx(({ [placeKey(p)]: _, ...c }) => c); }}
         setMain={p => { setSettings(s => ({ ...s, ...makeMain(p, s.place, s.places) })); setCity(null); }} />
-      <SettingsSheet open={open} close={() => setOpen(false)} value={settings} set={setSettings} calendarOn={events !== null} connectCalendar={connect} />
+      <SettingsSheet open={open} close={() => setOpen(false)} value={settings} set={setSettings} calendarOn={events !== null} connectCalendar={connect} email={me.stage === 'prijavljen' ? me.email : ''} show={w => { setOpen(false); setWin(w); }} />
+      <AccountSheet open={win === 'nalog'} close={() => { setWin(null); setLinkNote(''); }} plus={() => setWin('plus')} note={linkNote} />
+      <PlusSheet open={win === 'plus'} close={() => setWin(null)} account={() => setWin('nalog')} etcode={() => { setWin(null); go('etcode'); }} />
+      <PersonalSheet open={win === 'licno'} close={() => setWin(null)} value={settings} set={setSettings} account={() => setWin('nalog')} signedIn={me.stage === 'prijavljen'} />
     </KeyboardAvoidingView>);
 }
 

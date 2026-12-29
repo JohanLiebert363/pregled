@@ -17,7 +17,7 @@ test('svaki prevod je potpun i ima ista mesta za podatke', () => {
 });
 test('prevod, ćirilica i množina', () => {
   assert.equal(tr('Vreme#sat'), 'Vreme'); assert.equal(tr`Alarm za ${'7:00'}?`, 'Alarm za 7:00?'); assert.equal(tr('nepoznato'), 'nepoznato');
-  setLang('sr-Cyrl'); assert.equal(tr('Izaberi AI u Etcode-u, pa ti ovde sažme dan.'), 'Изабери AI у Etcode-у, па ти овде сажме дан.'); assert.equal(tr`Obriši: ${'Ana'}`, 'Обриши: Ana'); assert.equal(plural(3, 'dan', 'dana', 'dana'), '3 дана'); assert.equal(cyrillic('Ljubičasta, njuška, Džep, tema widgeta'), 'Љубичаста, њушка, Џеп, тема виџета');
+  setLang('sr-Cyrl'); assert.equal(tr('Otvori Etcode'), 'Отвори Etcode'); assert.equal(tr`Obriši: ${'Ana'}`, 'Обриши: Ana'); assert.equal(plural(3, 'dan', 'dana', 'dana'), '3 дана'); assert.equal(cyrillic('Ljubičasta, njuška, Džep, tema widgeta'), 'Љубичаста, њушка, Џеп, тема виџета');
   setLang('en'); assert.deepEqual([tr('Vreme'), tr('Vreme#sat'), plural(1, 'dan', 'dana', 'dana'), plural(2, 'dan', 'dana', 'dana'), longDate(now), hourLabel(now.getTime())], ['Weather', 'Time', '1 day', '2 days', 'Monday, 28 December', '10:00']);
   setLang('de'); assert.equal(longDate(now), 'Montag, 28. Dezember'); setLang('hu'); assert.equal(longDate(now), 'December 28. hétfő');
 });

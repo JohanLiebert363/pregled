@@ -1,6 +1,7 @@
 import { router } from '@/router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
+import { Pressable } from '../../press';
 
 import { tick } from '@/components/haptics';
 import { useColors } from '@/components/theme';
@@ -69,8 +70,9 @@ export default function ModelScreen() {
   const now = loaded?.provider === provider ? loaded : null;
   const local = provider === 'ollama';
   const inPhone = provider === 'phone';
+  const shared = provider === 'pregled';
   const phone = useStore((state) => state.phone);
-  const shown = PROVIDER_IDS.filter((id) => id !== 'phone' || phone !== 'none' || keys.phone || inPhone);
+  const shown = PROVIDER_IDS.filter((id) => (id !== 'phone' || phone !== 'none' || keys.phone || inPhone) && (id !== 'pregled' || keys.pregled || shared));
   const models = [...new Set([PROVIDERS[provider].model, chosen, ...(now?.models ?? [])])].filter(Boolean);
   return (
     <FlatList
@@ -80,7 +82,7 @@ export default function ModelScreen() {
       ListHeaderComponent={
         <View style={styles.head}>
           <Choice options={shown.map((id) => ({ value: id, label: PROVIDERS[id].label }))} value={provider} onChange={(id) => updateSettings({ provider: id })} />
-          {inPhone ? <Txt quiet style={styles.note}>Free and works offline. Your messages stay on the phone. It is small, so it is best for short questions and cannot work on projects.</Txt> : local ? hasKey && !!chosen && (
+          {inPhone ? <Txt quiet style={styles.note}>Free and works offline. Your messages stay on the phone. It is small, so it is best for short questions and cannot work on projects.</Txt> : shared ? <Txt quiet style={styles.note}>Comes with your Pregled account, with a daily limit. It answers questions but cannot work on projects.</Txt> : local ? hasKey && !!chosen && (
             <>
               <View style={styles.gap}><Label>Memory</Label></View>
               <Memory key={chosen} model={chosen} disabled={running} />
@@ -94,7 +96,7 @@ export default function ModelScreen() {
           )}
           {running && <Txt quiet>Changes here count from your next message.</Txt>}
           <View style={styles.gap}><Label>Model</Label></View>
-          {!hasKey && <Txt quiet>{inPhone ? 'Turn it on in Settings first.' : local ? 'Connect your PC in Settings first.' : `Add a key for ${PROVIDERS[provider].label} in Settings first.`}</Txt>}
+          {!hasKey && <Txt quiet>{shared ? 'Sign in to Pregled first.' : inPhone ? 'Turn it on in Settings first.' : local ? 'Connect your PC in Settings first.' : `Add a key for ${PROVIDERS[provider].label} in Settings first.`}</Txt>}
           {!hasKey && <Button kind="plain" title="Open Settings" onPress={() => router.push('/settings')} />}
           {!!now?.error && <Txt style={{ color: colors.danger }}>{now.error}</Txt>}
         </View>

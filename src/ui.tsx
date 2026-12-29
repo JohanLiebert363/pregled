@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode, useState } from 'react';
-import { Image, type ImageSourcePropType, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, type ImageSourcePropType, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable } from './press';
 import type { Row } from './brief';
 import { Icon } from './icons';
 import { C, F, sheet } from './theme';
@@ -22,7 +23,7 @@ export const Chip = ({ label, on, onPress, icon, raised }: { label: string; on: 
   <Pressable onPress={onPress} style={[s.chip, raised && { backgroundColor: C.high }, on && { backgroundColor: C.lime }]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
     {icon}<Text style={[s.chipText, on && { color: C.ink }]}>{label}</Text></Pressable>);
 export const Lime = ({ label, onPress, wide }: { label: string; onPress: () => void; wide?: boolean }) => (
-  <Pressable onPress={onPress} style={({ pressed }) => [s.lime, wide && { height: 56, borderRadius: 28 }, pressed && { opacity: 0.8 }]} accessibilityRole="button"><Text style={[s.limeText, wide && { fontSize: 17 }]}>{label}</Text></Pressable>);
+  <Pressable onPress={onPress} style={[s.lime, wide && { height: 56, borderRadius: 28 }]} accessibilityRole="button"><Text style={[s.limeText, wide && { fontSize: 17 }]}>{label}</Text></Pressable>);
 
 export function AddBar({ onAdd, mic, label = tr('Nova obaveza'), hint = tr('Dodaj: sutra u 18h trening') }: { onAdd: (text: string) => boolean; mic?: () => void; label?: string; hint?: string }) {
   const [draft, setDraft] = useState('');
@@ -51,12 +52,15 @@ export function Item({ r, past, lead, toggle, remove, edit }: { r: Row; past?: b
     </View>);
 }
 
+/** Svetla gornja i tamna donja ivica, da dugme deluje ispupčeno dok nije pritisnuto. */
+export const EDGE = 'inset 0px 1px 0px rgba(255,255,255,0.45), inset 0px -3px 0px rgba(0,0,0,0.16)';
+
 export const s = sheet(() => ({
   card: { backgroundColor: C.raised, borderRadius: 26, paddingHorizontal: 18, paddingVertical: 14, marginTop: 12 },
   heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 22, gap: 12 },
   h: { color: C.text, fontFamily: F.head, fontSize: 20, flexShrink: 1 }, link: { color: C.accent, fontFamily: F.strong, fontSize: 15 },
   chip: { flexDirection: 'row', gap: 7, height: 44, borderRadius: 22, paddingHorizontal: 18, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }, chipText: { color: C.text, fontFamily: F.strong, fontSize: 15 },
-  lime: { height: 46, borderRadius: 23, paddingHorizontal: 20, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }, limeText: { color: C.ink, fontFamily: F.strong, fontSize: 15 },
+  lime: { height: 46, borderRadius: 23, paddingHorizontal: 20, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center', boxShadow: EDGE }, limeText: { color: C.ink, fontFamily: F.strong, fontSize: 15 },
   add: { flexDirection: 'row', alignItems: 'center', height: 54, borderRadius: 27, backgroundColor: C.raised, paddingRight: 5 },
   micBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, minWidth: 0, height: 54, color: C.text, paddingLeft: 20, paddingRight: 8, fontFamily: F.body, fontSize: 16 },

@@ -95,7 +95,7 @@ let state: State = {
   ready: false,
   person: { name: '', day: '', next: '' },
   settings: FRESH,
-  keys: { claude: false, openai: false, gemini: false, ollama: false, phone: false },
+  keys: { claude: false, openai: false, gemini: false, ollama: false, phone: false, pregled: false },
   phone: 'none',
   fits: {},
   chats: [], chat: null, loadingChat: false, truncated: false, running: false, busy: false,
@@ -215,7 +215,7 @@ export async function start(): Promise<void> {
 const ONCE_TIMEOUT = 90_000;
 
 /** One question outside the chats, for the rest of Pregled. Nothing of it is saved. */
-export async function askOnce(system: string, text: string): Promise<string> {
+export async function askOnce(system: string, text: string, before: Message[] = []): Promise<string> {
   await load();
   const { settings } = state;
   const { provider } = settings;
@@ -226,7 +226,7 @@ export async function askOnce(system: string, text: string): Promise<string> {
   try {
     const context = await contextFor(provider, model, true, controller.signal);
     const reply = await complete(provider, {
-      apiKey: apiKeys[provider]!, model, effort: settings.effort, system, messages: [{ role: 'user', text, display: text }], tools: [], signal: controller.signal, onText: () => {}, context,
+      apiKey: apiKeys[provider]!, model, effort: settings.effort, system, messages: [...before, { role: 'user', text, display: text }], tools: [], signal: controller.signal, onText: () => {}, context,
     }, fetcher, WEB);
     if (!reply.text.trim()) throw new AppError('The AI sent an empty reply. Try again.');
     return reply.text.trim();
@@ -280,6 +280,20 @@ export async function connectPhone(onProgress: (done: number, total: number) => 
   warm();
 }
 
+/** The shared AI follows the Pregled account. It becomes the chosen AI only when no other one is set up. */
+export async function setSignedIn(on: boolean): Promise<void> {
+  await load();
+  if (on === Boolean(apiKeys.pregled)) return;
+  if (on) apiKeys.pregled = 'on';
+  else delete apiKeys.pregled;
+  const keys = { ...state.keys, pregled: on };
+  set({ keys });
+  if (!keys[state.settings.provider]) {
+    const other = PROVIDER_IDS.find((id) => keys[id]);
+    if (other) updateSettings({ provider: other });
+  }
+}
+
 export async function removeKey(provider: ProviderId): Promise<void> {
   await secrets.remove(`key.${provider}`);
   delete apiKeys[provider];
@@ -289,7 +303,7 @@ export async function removeKey(provider: ProviderId): Promise<void> {
 }
 
 const missingKey = (provider: ProviderId) =>
-  new AppError(provider === 'ollama' ? 'Connect your PC in Settings first.' : provider === 'phone' ? 'Turn on the AI of this phone in Settings first.' : `Add a key for ${PROVIDERS[provider].label} in Settings first.`);
+  new AppError(provider === 'ollama' ? 'Connect your PC in Settings first.' : provider === 'phone' ? 'Turn on the AI of this phone in Settings first.' : provider === 'pregled' ? 'Sign in to Pregled first.' : `Add a key for ${PROVIDERS[provider].label} in Settings first.`);
 
 /** Measuring loads the model up to three times, so the result is kept for the next start. */
 function saveFits(fits: Record<string, Fit>): void {

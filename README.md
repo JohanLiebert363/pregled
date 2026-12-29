@@ -1,8 +1,8 @@
 # Pregled
 
-Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz pet widgeta, alarm, glasovne komande i Etcode, ličnog AI pomoćnika.
+Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz pet widgeta, alarm, glasovne komande lični AI asistent i Etcode za kod.
 
-![Pregled, vreme, Etcode i obaveze](docs/ekrani.jpg)
+![Pregled, vreme, asistent i obaveze](docs/ekrani.jpg)
 
 Slike su iz probnog prikaza sa izmišljenim podacima.
 
@@ -17,6 +17,8 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 - [Widgeti](#widgeti)
 - [Traka na zaključanom ekranu](#traka-na-zaključanom-ekranu)
 - [Alarm i glasovne komande](#alarm-i-glasovne-komande)
+- [Lični AI](#lični-ai)
+- [Nalog i prijava u dva koraka](#nalog-i-prijava-u-dva-koraka)
 - [Etcode](#etcode)
 - [Gde su tvoji podaci](#gde-su-tvoji-podaci)
 - [Bezbednost](#bezbednost)
@@ -30,7 +32,7 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 |---|---|
 | **Pregled** | Menja se tokom dana. Ujutru i po danu pokazuje današnji dan, a uveče sutrašnji. Kartice se pojave samo kad imaju šta da kažu: sledeća obaveza, kiša večeras, promena temperature, predlog alarma, loš vazduh, večernji rezime, naredni dani i vesti. *Rezime uz AI* na dodir sažme dan u par rečenica. |
 | **Vreme** | Trenutno vreme preko fotografije, prognoza po satima i za naredne dane, vetar, vlažnost, kvalitet vazduha, UV zračenje, polen i saveti, na primer da poneseš kišobran. |
-| **Etcode** | AI razgovor koji zna ko si i, ako dozvoliš, šta te danas čeka. Po želji čita i menja kod u tvojim GitHub projektima. |
+| **Asistent** | Glasovne komande i lični AI koji odgovara na sva pitanja, zna ko si i, ako dozvoliš, šta te danas čeka. |
 | **Obaveze** | Tvoje obaveze i događaji iz kalendara telefona, po danima. |
 | **Vesti** | N1, Danas ili Hacker News. |
 
@@ -122,11 +124,31 @@ Mikrofon na kartici Pregled otvara asistenta. Komandu možeš i da upišeš:
 - `Dodaj rođendan Ane 12. marta`, `Kad je sledeći rođendan`
 - `Vesti`, `Kalkulator`, `Otvori YouTube` (i Gmail, GitHub, berza)
 
-Komande rade bez AI modela. Na druga pitanja odgovara AI izabran u Etcode-u, ako ga imaš. O tvom danu zna samo ako je *Your day* uključeno ili ako koristiš AI iz telefona. Bez njega, ako u podešavanjima upišeš adresu računara sa [Ollamom](https://ollama.com), asistent odgovara i na druga pitanja dok ste na istoj mreži. Model sme samo da izabere komandu sa spiska ili da odgovori tekstom. Alarm i obaveze ne može da menja.
+Komande rade bez AI modela i bez naloga. Na druga pitanja odgovara [lični AI](#lični-ai). Ako ga nema, a u podešavanjima upišeš adresu računara sa [Ollamom](https://ollama.com), odgovara model sa računara dok ste na istoj mreži.
+
+## Lični AI
+
+Korisniku ne treba nikakav ključ. Bira se u kartici Asistent, pod *Tvoj AI*:
+
+| Koji AI | Šta treba | Gde se obrađuje |
+|---|---|---|
+| **Pregled AI** | besplatan nalog, 40 pitanja dnevno | preko servera aplikacije kod Anthropic-a ili Google-a |
+| **AI na telefonu** | [podržan telefon](https://developers.google.com/ml-kit/genai) | na samom telefonu, bez interneta |
+| tvoj ključ ili računar | podešeno u Etcode-u | kod izabranog AI-ja |
+
+AI piše rezime dana, savet uz vreme, predlog plana za obaveze i bira vesti za tebe. Prvi put te pita da li sme da zna tvoj dan. Posle toga predloge pravi sam, najviše jednom za svaki deo dana, a to se gasi sa *Da sam pravi predloge*. Pod *O tebi* i *Šta pamti* vidiš i menjaš šta zna. Poruka koja počinje sa `zapamti` dodaje se na taj spisak.
+
+Kad AI predloži alarm, obavezu ili stavku za spisak, dobiješ dugme. Ništa se ne upisuje dok ga ne dodirneš, i AI ne može da predloži druge radnje.
+
+## Nalog i prijava u dva koraka
+
+Nalog nije obavezan: sve osim Pregled AI i Pregled Plus radi bez njega. Pravi se mejlom i lozinkom, a potvrđuje linkom iz mejla. U nalogu možeš da uključiš *Prijavu u dva koraka*: posle lozinke se traži i kod iz aplikacije kao što je Google Authenticator. Server tada bez koda ne daje ni AI ni brisanje naloga. Nalog brišeš u aplikaciji.
+
+**Pregled Plus** otključava Etcode i 200 AI pitanja dnevno. Naplata još nije povezana, pa se pretplata za sada upisuje u bazi.
 
 ## Etcode
 
-Etcode je aplikacija Etcode Mobile ugrađena kao kartica. Njeni ekrani su na engleskom.
+Etcode je aplikacija Etcode Mobile ugrađena u Pregled. Deo je pretplate Pregled Plus, a otvara se iz kartice Asistent. Njeni ekrani su na engleskom.
 
 **Za razgovor treba samo AI:** dodirni *Choose an AI* i dodaj ključ za Claude, OpenAI ili Gemini, ili poveži svoj računar sa Ollamom (besplatno). Na podržanim telefonima umesto toga dodirni *Use the AI on this phone*. Ključeve plaćaš direktno njima, po potrošnji. GitHub i projekat nisu potrebni.
 
@@ -161,13 +183,13 @@ Za Ollamu na računaru: instaliraj model koji ume da koristi alate (na primer `o
 
 ## Gde su tvoji podaci
 
-Pregled nema svoj server, nalog, reklame ni praćenje. Ništa se ne briše kad zatvoriš aplikaciju ili ugasiš telefon.
+Pregled nema reklame ni praćenje. Ako napraviš nalog, na serveru (Supabase, Frankfurt) su samo mejl, zaštićena lozinka, podaci za prijavu u dva koraka, pretplata i broj AI pitanja po danu. Ništa se ne briše kad zatvoriš aplikaciju ili ugasiš telefon.
 
 | Podatak | Gde je | Kad nestaje |
 |---|---|---|
 | obaveze, spisak, datumi, podešavanja, prognoza, vesti, razgovor sa asistentom (poslednjih 100 poruka) | u privatnom prostoru aplikacije | brisanjem u aplikaciji |
 | Etcode razgovori, neposlate izmene i ono što Etcode zna o tebi | u bazi u privatnom prostoru aplikacije | brisanjem razgovora ili sa *Delete everything* |
-| AI ključevi i GitHub token | u bezbednom skladištu, šifrovani ključem iz Android Keystore-a | kad ih ukloniš |
+| prijava, AI ključevi i GitHub token | u bezbednom skladištu, šifrovani ključem iz Android Keystore-a | kad ih ukloniš |
 
 Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Ako je na telefonu uključena Google rezervna kopija, Android u nju može da stavi obaveze i razgovore. Ključevi i token su iz nje izuzeti.
 
@@ -178,7 +200,8 @@ Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Ako je na t
 | Open-Meteo | koordinate mesta i sačuvanih gradova, zaokružene na oko 100 m, i pretraga grada, za prognozu i kvalitet vazduha |
 | N1, Danas ili Hacker News | samo zahtev za vesti i slike |
 | prepoznavanje govora na telefonu (obično Google) | glas, samo dok je mikrofon uključen |
-| AI koji izabereš u Etcode-u | poruke, ime, tekst o tebi i zapamćene stavke, fajlovi koje AI pročita, a dan (vreme, kalendar, obaveze) samo ako je *Your day* uključeno. Isto važi za *Rezime uz AI* i pitanja asistentu |
+| Supabase | mejl i lozinka pri prijavi, i pitanja za Pregled AI. Server ih prosleđuje AI-ju i ne čuva |
+| AI koji izabereš | poruke, ime, tekst o tebi i zapamćene stavke, fajlovi koje AI pročita, a dan (vreme, kalendar, obaveze) samo ako to dozvoliš (*Da zna moj dan*, u Etcode-u *Your day*). Isto važi za *Rezime uz AI* i pitanja asistentu |
 | AI iz telefona | ništa ne izlazi iz telefona |
 | GitHub | čitanje projekata i izmene koje pošalješ |
 | tvoj računar | pitanja za Ollamu, bez šifrovanja, samo u lokalnoj mreži |
@@ -194,7 +217,8 @@ Provera koda, paketa, dozvola i potpisa, 28. decembra 2026. To je pregled koda, 
 - AI ne vidi fajlove koji liče na tajne (`.env`, `*.pem`, `*.key`, `*.keystore`, `.npmrc`, `credentials.json`, `secrets.yaml`, `*.tfvars` i slične). Spisak je u `src/etcode/core/safety.ts`.
 - Pre otvaranja linka iz AI odgovora vidiš pravu adresu. Slike iz odgovora se ne učitavaju.
 - Nešifrovan HTTP aplikacija prihvata samo za adrese u privatnoj mreži. Sve ostale veze za podatke idu preko HTTPS-a.
-- Linkovi `pregled://` samo menjaju karticu.
+- Linkovi `pregled://` samo menjaju karticu. `pregled://prijava` prima jednokratan kod iz mejla, koji važi samo na telefonu sa kog je zatražen.
+- Pristup bazi određuju pravila na serveru: korisnik može samo da pročita svoju pretplatu. AI ključ je na serveru, nikad u aplikaciji.
 - U kodu i istoriji repozitorijuma nema ključeva. GitHub akcije su vezane za tačne verzije.
 
 **Šta treba da znaš**
@@ -263,9 +287,23 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/widgetWeather.ts`, `src/widgetData.ts` | podaci za widgete |
 | `plugins/withWidgetRefresh.js` | dopune za Android widgete pri buildu |
 | `src/etcode/core`, `state`, `components`, `screens` | kod iz Etcode Mobile |
+| `src/account.ts`, `src/AccountSheet.tsx`, `src/PlusSheet.tsx` | nalog, prijava u dva koraka i pretplata |
+| `src/ai.tsx`, `src/predlozi.ts`, `src/PersonalSheet.tsx` | lični AI: predlozi, dugmad za radnje i šta zna o tebi |
+| `src/press.tsx` | dugme koje se utisne pod prstom |
+| `supabase/` | baza i serverske funkcije `ai` i `nalog` |
 | `src/osoba.ts` | šta Etcode sme da zna o danu |
 | `src/etcode/Etcode.tsx`, `router.ts` | veza Etcode-a sa ostatkom aplikacije |
 | `src/glyphs.ts` | sličice; posle izmene pokreni `scripts/slike.mjs`, a za birač widgeta `scripts/widgeti.mjs` |
+
+### Server
+
+Projekat je na Supabase-u. U njegovom panelu treba jednom podesiti:
+
+1. *Edge Functions > Secrets*: `ANTHROPIC_API_KEY` ili `GEMINI_API_KEY`. Bez toga Pregled AI ne odgovara. `AI_DNEVNO_UKUPNO` menja zajedničko dnevno ograničenje (2000).
+2. *Authentication > URL Configuration*: `pregled://prijava` kao *Site URL* i *Redirect URL*.
+3. *Authentication > SMTP*: svoj servis za mejl. Bez njega Supabase šalje mejlove samo članovima tima.
+
+Pretplata se uključuje redom u tabeli `pretplate` (prazno `do_kada` znači bez kraja).
 
 ## Ako nešto ne radi
 
