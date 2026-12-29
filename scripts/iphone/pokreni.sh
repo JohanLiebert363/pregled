@@ -1,0 +1,22 @@
+#!/bin/bash
+# Pokreće Pregled u Expo Go na iPhone simulatoru i slika ekrane. Radi samo na macOS-u.
+set -x
+mkdir -p slike
+UD=$(xcrun simctl list devices available -j | python3 -c "
+import json,sys
+d=json.load(sys.stdin)['devices']
+l=[(k,x) for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone') and 'SE' not in x['name']]
+l.sort(key=lambda p:([int(n) for n in p[0].split('iOS-')[1].split('-')], p[1]['name']=='iPhone 17')); print(l[-1][1]['udid'])")
+xcrun simctl boot "$UD"; xcrun simctl bootstatus "$UD" -b
+xcrun simctl list devices booted | tee slike/telefon.txt
+(CI=1 EXPO_PUBLIC_PROBA=1 npx expo start --ios --port 8081 > slike/metro.txt 2>&1 &)
+for i in $(seq 60); do xcrun simctl listapps booted | grep -q host.exp.Exponent && break; sleep 5; done
+xcrun simctl privacy booted grant location host.exp.Exponent
+curl -s -o /dev/null -m 240 "http://127.0.0.1:8081/index.bundle?platform=ios&dev=true&minify=false" || true
+xcrun simctl openurl booted exp://127.0.0.1:8081; sleep 45
+xcrun simctl io booted screenshot slike/0_prvi.png
+maestro --device "$UD" test --debug-output maestro scripts/iphone/tok.yaml 2>&1 | tee slike/tok.txt
+find . -path ./node_modules -prune -o -name '*.png' -path '*slike*' -print | grep -v '^./slike/' | xargs -I{} cp {} slike/ 2>/dev/null
+xcrun simctl io booted screenshot slike/99_kraj.png
+for f in slike/*.png; do sips -Z 1100 "$f" >/dev/null; done
+ls -la slike

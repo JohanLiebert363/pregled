@@ -1,0 +1,43 @@
+# Prolaz kroz aplikaciju u Expo Go na iPhone simulatoru (Maestro). Koraci su po izboru, da jedan promašaj ne prekine slike.
+appId: host.exp.Exponent
+---
+- takeScreenshot: slike/00_start
+- tapOn: { text: "Continue", optional: true }
+- tapOn: { text: "Close|close", optional: true }
+- swipe: { start: "50%,45%", end: "50%,95%", optional: true }
+- takeScreenshot: slike/01_dobrodoslica
+- tapOn: { text: "Kreni", optional: true }
+- tapOn: { text: "Allow While Using App", optional: true }
+- tapOn: { text: "Allow", optional: true }
+- waitForAnimationToEnd: { timeout: 8000 }
+- takeScreenshot: slike/02_posle_uvoda
+- tapOn: { text: "Nastavi bez naloga", optional: true }
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: slike/03_pregled
+- swipe: { start: "50%,70%", end: "50%,25%" }
+- takeScreenshot: slike/04_pregled_dole
+- swipe: { start: "50%,30%", end: "50%,85%" }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: slike/05_povuceno
+- tapOn: { text: "Vreme", optional: true }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: slike/06_vreme
+- tapOn: { text: "Asistent", optional: true }
+- takeScreenshot: slike/07_asistent
+- tapOn: { text: "Komanda|Ili upiši komandu", optional: true }
+- inputText: "sta imam danas"
+- takeScreenshot: slike/08_tastatura
+- pressKey: Enter
+- takeScreenshot: slike/09_odgovor
+- tapOn: { text: "Obaveze", optional: true }
+- takeScreenshot: slike/10_obaveze
+- tapOn: { text: "Vesti", optional: true }
+- takeScreenshot: slike/11_vesti
+- tapOn: { text: "Pregled", optional: true }
+- swipe: { start: "50%,30%", end: "50%,85%" }
+- tapOn: { text: "Podešavanja", optional: true }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: slike/12_podesavanja
+- tapOn: { text: "Nalog.*", optional: true }
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: slike/13_nalog
