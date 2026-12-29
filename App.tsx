@@ -1,10 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { isRunningInExpoGo } from 'expo';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
 import { ComponentRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AppState, BackHandler, KeyboardAvoidingView, Linking, Platform, RefreshControl, ScrollView, useColorScheme, Text, View } from 'react-native';
+import { AppState, BackHandler, KeyboardAvoidingView, Linking, LogBox, Platform, RefreshControl, ScrollView, useColorScheme, Text, View } from 'react-native';
 import { Pressable } from './src/press';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccountSheet } from './src/AccountSheet';
@@ -67,6 +68,7 @@ import { spreadTheme } from './src/spread';
 import { applyTheme, C, F, sheet, Slot, useTheme } from './src/theme';
 import { inLanguage, low, setLang, tr } from './src/i18n';
 
+if (isRunningInExpoGo()) LogBox.ignoreAllLogs(); // poruke za programera inače pokriju donju traku, pa dugmad ne reaguju
 SplashScreen.preventAutoHideAsync().catch(() => {});
 const TABS = [['pregled', 'Pregled'], ['vreme', 'Vreme'], ['asistent', 'Asistent'], ['obaveze', 'Obaveze'], ['vesti', 'Vesti'], ['posao', 'Posao']] as const;
 const ICONS = { pregled: 'pregled', vreme: 'vreme', asistent: 'iskra', obaveze: 'obaveze', vesti: 'vesti', posao: 'posao' } as const;

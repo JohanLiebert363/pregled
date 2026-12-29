@@ -18,8 +18,6 @@ appId: host.exp.Exponent
 - tapOn: { text: "Dalje", optional: true }
 - waitForAnimationToEnd: { timeout: 3000 }
 - takeScreenshot: slike/02c_lozinka
-- tapOn: { text: "Nazad", optional: true }
-- tapOn: { text: "Nazad", optional: true }
 - tapOn: { text: "Nastavi bez naloga", optional: true }
 - waitForAnimationToEnd: { timeout: 3000 }
 - takeScreenshot: slike/02d_jezik

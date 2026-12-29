@@ -62,8 +62,8 @@ def zdravlje():
     for _ in range(2): shell('input swipe 540 1700 540 700 400'); time.sleep(1)
     shot('z4_san'); print('Zdravlje, faze sna:', find('^Dubok san$', tries=2) is not None); tap('^Gotovo$'); time.sleep(2); shot('z5_kartica')
     shell(f'am start -a android.intent.action.VIEW -d pregled://asistent {PKG}'); time.sleep(3); tap('^Komanda$|^Ili upi'); shell('input text koliko%ssam%skoraka%snapravio'); tap('^Po.alji$'); time.sleep(3); shot('z6_asistent'); print('Zdravlje, asistent:', find('Danas je 6.432 koraka', tries=2) is not None, flush=True)
-    shell(f'am start -a android.intent.action.VIEW_PERMISSION_USAGE -c android.intent.category.HEALTH_PERMISSIONS {PKG}'); time.sleep(1)
-    shell(f'am start -a androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE {PKG}'); time.sleep(3); print('Zdravlje, politika iz Health Connect-a:', find('^Koraci i san$|^Ukratko$', tries=3) is not None); shot('z7_politika'); tap('^Gotovo$', tries=2)
+    # Health Connect je otvara po imenu, a ovako nepovezan poziv bez imena Android odbija.
+    shell(f'am start -n {PKG}/rs.mrrobot.telefon.ZdravljeRazlogActivity -a androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE'); time.sleep(3); print('Zdravlje, politika iz Health Connect-a:', find('^Koraci i san$|^Ukratko$', tries=3) is not None); shot('z7_politika'); tap('^Gotovo$', tries=2)
 try: zdravlje()
 except Exception as e: print('Zdravlje, greška:', e)
 shell(f"am start -a android.intent.action.VIEW -d pregled://vreme {PKG}"); time.sleep(3); shot('7_link_sa_widgeta')

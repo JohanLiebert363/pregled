@@ -422,6 +422,7 @@ Prijavi se mejlom|Sign in with email|Mit E-Mail anmelden|Bejelentkezés e-maille
 Napravi novi nalog|Create a new account|Neues Konto erstellen|Új fiók létrehozása
 Na njega stiže link za potvrdu.|We send a confirmation link to it.|Dorthin schicken wir einen Bestätigungslink.|Ide küldjük a megerősítő linket.
 Mejl sa kojim je nalog napravljen.|The email you created the account with.|Die E-Mail, mit der du das Konto erstellt hast.|Az e-mail-cím, amellyel a fiókot létrehoztad.
+Sačekaj|Wait|Warte|Várj
 Dalje|Next|Weiter|Tovább
 Mejl je potvrđen|I confirmed my email|E-Mail ist bestätigt|Megerősítettem az e-mailt
 Možeš da ga promeniš i kasnije, u podešavanjima.|You can change it later in settings.|Du kannst sie später in den Einstellungen ändern.|Később is módosíthatod a beállításokban.

@@ -103,12 +103,27 @@ class ZdravljeModule : Module() {
   private suspend fun allowed(): Set<String> = client.permissionController.getGrantedPermissions().intersect(names.keys)
 
   /** Zbir preko `aggregate` ne broji iste korake dvaput kad ih upišu i telefon i sat. */
-  private suspend fun readSteps(from: LocalDate, now: LocalDateTime): List<Map<String, Any>> =
-    client.aggregateGroupByPeriod(
+  private suspend fun readSteps(from: LocalDate, now: LocalDateTime): List<Map<String, Any>> {
+    val sums = client.aggregateGroupByPeriod(
       AggregateGroupByPeriodRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(from.atStartOfDay(), now), Period.ofDays(1))
-    ).mapNotNull { part ->
-      part.result[StepsRecord.COUNT_TOTAL]?.let { mapOf("day" to part.startTime.toLocalDate().toString(), "count" to it.toDouble()) }
-    }
+    ).mapNotNull { part -> part.result[StepsRecord.COUNT_TOTAL]?.let { part.startTime.toLocalDate() to it } }
+    return sums.ifEmpty { stepsByApp(from, now) }.map { (day, count) -> mapOf("day" to day.toString(), "count" to count.toDouble()) }
+  }
+
+  /** Zbir računa samo aplikacije sa spiska prioriteta u Health Connect-u. Ako su sve van njega, uzima se aplikacija koja je tog dana izbrojala najviše, jer bi sabiranje iste korake brojalo dvaput. */
+  private suspend fun stepsByApp(from: LocalDate, now: LocalDateTime): List<Pair<LocalDate, Long>> {
+    val sums = mutableMapOf<LocalDate, MutableMap<String, Long>>()
+    var page: String? = null
+    do {
+      val part = client.readRecords(ReadRecordsRequest(StepsRecord::class, TimeRangeFilter.between(from.atStartOfDay(), now), pageToken = page))
+      for (r in part.records) {
+        val day = r.startTime.atZone(r.startZoneOffset ?: ZoneId.systemDefault()).toLocalDate()
+        if (!day.isBefore(from)) sums.getOrPut(day) { mutableMapOf() }.merge(r.metadata.dataOrigin.packageName, r.count, Long::plus)
+      }
+      page = part.pageToken
+    } while (page != null)
+    return sums.toSortedMap().map { (day, apps) -> day to apps.values.max() }
+  }
 
   private suspend fun readSleep(from: LocalDate): List<Map<String, Any>> {
     val start = from.minusDays(1).atTime(LocalTime.NOON).atZone(ZoneId.systemDefault()).toInstant()
