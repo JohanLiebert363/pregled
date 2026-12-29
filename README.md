@@ -41,14 +41,14 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 | **Vreme** | Trenutno vreme preko fotografije, prognoza po satima i za naredne dane, vetar, vlažnost, kvalitet vazduha, UV zračenje, polen i saveti, na primer da poneseš kišobran. |
 | **Asistent** | Glasovne komande i lični AI koji odgovara na sva pitanja, zna ko si i, ako dozvoliš, šta te danas čeka. |
 | **Obaveze** | Tvoje obaveze i događaji iz kalendara telefona, po danima. |
-| **Vesti** | N1, Danas ili Hacker News. |
+| **Vesti** | N1, Danas ili Hacker News. Na dnu upisuješ reči, a vesti koje ih imaju u naslovu se ne vide. |
 | **Posao** | Uz plan Business: firme, klijenti, upiti i poslovna pošta. |
 
 Kartice menjaš dodirom na donju traku ili tako što prevučeš prst preko nje i pustiš na željenoj kartici.
 
 Obavezu upisuješ običnom rečenicom, na primer `sutra u 18h trening`. Dodir na obavezu otvara izmenu naziva, dana, vremena i ponavljanja, ili brisanje. Završene obaveze iz prethodnih dana brišu se same.
 
-Obaveza može da se ponavlja: `svaki dan u 8h vitamini`, `radnim danima u 7h autobus`, `svake srede i petka u 18h trening`. Svaki dan ima svoju kvačicu, a propušteno ponavljanje se ne prenosi u sledeći dan. Vide se naredne nedelje. Izmena i brisanje važe za sva ponavljanja.
+Obaveza može da se ponavlja: `svaki dan u 8h vitamini`, `radnim danima u 7h autobus`, `svake srede i petka u 18h trening`, `svake druge srede u 18h trening`, `svakog 15. u mesecu kirija`, `poslednjeg dana u mesecu izveštaj`, `svaka 3 dana zalij cveće`. Izmena i brisanje mogu da važe za sva ponavljanja ili samo za jedan dan. Svaki dan ima svoju kvačicu, a propušteno ponavljanje se ne prenosi u sledeći dan. Vide se naredne nedelje. Izmena i brisanje važe za sva ponavljanja.
 
 Obaveza može da ima i mesto i podsetnike pre početka. Uz mesto možeš da uključiš *Javi mi kad treba da krenem*: put se proceni po pravoj liniji, bez gužve, a procenu možeš da popraviš. Dugme otvara Google mape sa pravom gužvom.
 
@@ -57,7 +57,7 @@ U kartici *Obaveze* su još četiri spiska:
 - **Kupovina**: `mleko, hleb i jaja` dodaje tri stavke. Spisak možeš da pošalješ drugome.
 - **Datumi**: `rođendan Ane 12. marta 1998` se ponavlja svake godine, a `odbrojavaj do 15. jula more` broji dane. Podsetnik stiže dan ranije u 18:00 i tog dana u 9:00, ako su obaveštenja uključena. Datumi se vide i na pregledu, u widgetu i na traci.
 
-- **Navike**: dodirom obeležiš dan, a brojač pokazuje koliko dana zaredom držiš naviku. Imaju i svoj widget.
+- **Navike**: dodirom obeležiš dan, a brojač pokazuje koliko dana zaredom držiš naviku. Dodir na naziv otvara cilj: na primer 3 puta nedeljno, pa jedan propušten dan ne ruši niz. Prošlih sedam dana može naknadno da se obeleži. Imaju i svoj widget.
 - **Računi**: `struja 4500 din 15.` ili `netflix 9.99 eur mesečno`. Podsetnik stiže dan ranije i na dan plaćanja u 10:00, a vidiš i koliko ukupno daješ mesečno.
 
 Obaveza može da ima i datum, na primer `zubar 12. marta u 10h`. U kartici *Vreme* dugme plus dodaje još gradova, sa njihovim mesnim vremenom.
@@ -87,7 +87,7 @@ iPhone ne dozvoljava aplikacijama da čitaju tuđe poruke, pa tamo ovo ne postoj
 
 ## Sadržaj pregleda
 
-Po uzoru na *Now brief sadržaj*. U podešavanjima, pod *Sadržaj pregleda*, svaki deo ima svoj prekidač, a kartica se pojavi samo kad ima šta da kaže.
+Po uzoru na *Now brief sadržaj*. U podešavanjima, pod *Sadržaj pregleda*, svaki deo ima svoj prekidač, a kartica se pojavi samo kad ima šta da kaže. Kad je deo uključen, a kartice nema, ispod njega piše zašto.
 
 | Deo | Šta radi | Šta traži |
 |---|---|---|
@@ -156,7 +156,8 @@ Posle prvog ekrana ide prijava korak po korak: način prijave, mejl, lozinka, pa
 |---|---|
 | Približna lokacija | Prognoza za mesto gde si. Umesto toga možeš ručno da izabereš grad. |
 | Kalendar | Događaji u pregledu. Android ovde daje čitanje i pisanje zajedno, ali aplikacija samo čita. |
-| Obaveštenja | Pregled ujutru, po danu i uveče, i podsetnici za obaveze sa vremenom. |
+| Obaveštenja | Pregled ujutru, po danu i uveče, i podsetnici za obaveze sa vremenom. Podsetnici iz istog minuta stižu kao jedno obaveštenje. |
+| Alarmi i podsetnici | Da podsetnik stigne tačno u minut. Od Androida 14 je uključuješ sam, a bez nje podsetnik može da kasni. |
 | Mikrofon | Traži se tek kad prvi put dodirneš mikrofon. |
 | Čitanje obaveštenja | [Dogovori iz poruka](#dogovori-iz-poruka). Uključuješ je sam, u podešavanjima telefona. |
 | Fotografije, Bluetooth uređaji, pristup korišćenju, tačna lokacija | Svaka tek kad uključiš [deo pregleda](#sadržaj-pregleda) kom treba. |
@@ -409,7 +410,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 |---|---|
 | `App.tsx` | stanje, kartice i povezivanje delova |
 | `src/brief.ts` | rečenice, saveti, raspored i kartice pregleda (`feed`) |
-| `src/repeat.ts`, `src/TaskSheet.tsx` | ponavljanje i izmena obaveza |
+| `src/repeat.ts`, `src/TaskSheet.tsx`, `src/Mesec.tsx` | ponavljanje i izmena obaveza |
 | `src/dates.ts`, `src/shop.ts`, `src/screens/Lists.tsx` | datumi i kupovina |
 | `src/city.ts`, `src/PlaceSheet.tsx` | više gradova |
 | `src/backup.ts`, `src/backupFile.ts` | rezervna kopija |
@@ -421,7 +422,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/color.ts`, `src/ColorPicker.tsx`, `src/spread.ts` | birač boje i širenje nove teme |
 | `src/data.ts` | prognoza, vesti (novi izvor dodaješ u `SOURCES`) i kalendar |
 | `src/store.ts` | podešavanja i čuvanje na telefonu |
-| `src/notify.ts`, `src/background.native.ts` | obaveštenja i osvežavanje u pozadini |
+| `src/notify.ts`, `src/PodsetniciSheet.tsx`, `src/background.native.ts` | obaveštenja, provera da li stižu i osvežavanje u pozadini |
 | `src/assistant.ts`, `src/phone.ts`, `src/listen.ts` | komande, alarm, glas i mikrofon |
 | `src/dogovor.ts`, `src/poruke.ts`, `modules/telefon/…/PorukeSlusalac.kt` | čitanje dogovora iz poruka |
 | `src/navike.ts`, `src/racuni.ts`, `src/put.ts`, `src/jutro.ts` | navike, računi, vreme polaska i jutro naglas |
@@ -476,7 +477,7 @@ Probni planovi tada odmah prestaju da važe, a sa `true` se vraćaju. Plaćeni o
 |---|---|
 | APK neće da se instalira preko stare verzije | Potpis je promenjen. Deinstaliraj staru, uz gubitak njenih podataka. |
 | Trake nema u Now Bar-u | Vidi [Traka na zaključanom ekranu](#traka-na-zaključanom-ekranu). |
-| Widget kasni | U podešavanjima telefona isključi štednju baterije za Pregled. |
+| Widget ili podsetnik kasni | U podešavanjima otvori *Da li podsetnici stižu*. Tu piše šta telefon ne dozvoljava, dugme *Popravi* vodi na pravo mesto, a probni podsetnik stiže za 10 sekundi. |
 | Nema koraka ili sna | U Samsung Health-u otvori *Podešavanja*, *Health Connect* i proveri da li je upis dozvoljen, pa ga sinhronizuj. Podaci stižu tek kad ih on upiše. |
 | Čitanje obaveštenja ne može da se uključi | Vidi [Dogovori iz poruka](#dogovori-iz-poruka), korak sa ograničenim podešavanjima. |
 | Dogovor iz poruke nije upisan | Proveri da li za tu aplikaciju stižu obaveštenja sa tekstom i da u poruci piše vreme. Na Samsung-u stavi Pregled među aplikacije koje se nikad ne uspavljuju. |

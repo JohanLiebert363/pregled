@@ -8,7 +8,7 @@ import { Icon } from './icons';
 import type { UI } from './glyphs';
 import { Btn, f, Field, Page } from './Page';
 import { Pressable } from './press';
-import { type Channel, type Person, silence } from './sadrzaj';
+import { type Channel, type Person, quiet, silence, type Why, why } from './sadrzaj';
 import { type Settings, useStored } from './store';
 import { deviceSupported, notesInfo, notesSupported, usageAllowed, usageSettings } from './telefon';
 import { C, F, sheet } from './theme';
@@ -30,8 +30,10 @@ const GROUPS: [string, Part[]][] = [
 ];
 const NATIVE: CardId[] = ['ekran', 'baterije', 'secanja'];
 
-export function SadrzajSheet({ open, close, value, set, health, show }: { open: boolean; close: () => void; value: Settings; set: (f: (s: Settings) => Settings) => void; health: boolean; show: (w: 'poruke' | 'zdravlje') => void }) {
+export function SadrzajSheet({ open, close, value, set, health, show, facts }: { facts: Omit<Why, 'places' | 'people' | 'silent' | 'channels'>; open: boolean; close: () => void; value: Settings; set: (f: (s: Settings) => Settings) => void; health: boolean; show: (w: 'poruke' | 'zdravlje') => void }) {
   const [asked, setAsked] = useState(false), want = useRef(false), [note, setNote] = useState<Partial<Record<CardId, string>>>({});
+  const [people] = useStored<Person[]>(PEOPLE, []), [channels] = useStored<Channel[]>(CHANNELS, []), [places] = useStored<Places>(PLACES, NONE);
+  const all: Why = { ...facts, people: people.length, silent: quiet(people, new Date()).length, channels: channels.length, places: !!(places.kuca.trim() || places.posao.trim()) }, reason = (k: CardId) => (value.cards[k] ? why(k, all) : '');
   const put = (k: CardId, on: boolean) => set(v => ({ ...v, cards: { ...v.cards, [k]: on } }));
   useEffect(() => { if (!open) return; const look = () => { if (want.current && usageAllowed()) { want.current = false; setAsked(false); put('ekran', true); } }; const sub = AppState.addEventListener('change', st => { if (st === 'active') look(); }); return () => sub.remove(); }, [open]);
   const ask = async (k: CardId, permission: string, since: number): Promise<boolean> => {
@@ -54,10 +56,10 @@ export function SadrzajSheet({ open, close, value, set, health, show }: { open: 
   };
   return (
     <Page open={open} close={close} title={tr('Sadržaj pregleda')}>
-      <Text style={f.note}>{tr('Kartica se pojavi samo kada ima šta da kaže.')}</Text>
+      <Text style={f.note}>{tr('Kartica se pojavi samo kada ima šta da kaže. Ispod uključene piše zašto je sada nema.')}</Text>
       {notesSupported && <Pressable style={f.between} accessibilityRole="button" onPress={() => show('poruke')}><View style={x.icon}><Icon name="mejl" color={C.ink} size={20} /></View><View style={{ flex: 1 }}><Text style={f.text}>{tr('Dogovori iz poruka')}</Text><Text style={x.sub}>{value.poruke ? tr('Uključeno') : tr('Poruke, mejlovi, propušteni pozivi i pošiljke')}</Text></View><Icon name="strelica" size={18} /></Pressable>}
       {GROUPS.map(([title, parts]) => { const list = parts.filter(([k]) => usable(k)); return !!list.length && <View key={title}><Text style={f.h}>{tr(title)}</Text>
-        {list.map(([k, icon, name, about]) => <View key={k}><View style={[f.between, { minHeight: 68, paddingVertical: 8 }]}><View style={x.icon}><Icon name={icon} color={C.ink} size={20} /></View><View style={{ flex: 1 }}><Text style={f.text}>{tr(name)}</Text><Text style={x.sub}>{tr(about)}</Text></View><Toggle label={tr(name)} value={value.cards[k]} onChange={on => { void turn(k, on); }} /></View>
+        {list.map(([k, icon, name, about]) => <View key={k}><View style={[f.between, { minHeight: 68, paddingVertical: 8 }]}><View style={x.icon}><Icon name={icon} color={C.ink} size={20} /></View><View style={{ flex: 1 }}><Text style={f.text}>{tr(name)}</Text><Text style={x.sub}>{tr(about)}</Text>{!!reason(k) && <Text style={x.why}>{reason(k)}</Text>}</View><Toggle label={tr(name)} value={value.cards[k]} onChange={on => { void turn(k, on); }} /></View>
           {!!note[k] && <Text style={f.note}>{note[k]}</Text>}{!!more[k] && <View style={x.more}>{more[k]}</View>}</View>)}</View>; })}
       <Text style={[f.note, { marginTop: 28 }]}>{tr('Analiza vožnje i živa gužva u saobraćaju nisu dostupne drugim aplikacijama, pa za gužvu otvaramo Google mape.')}</Text>
     </Page>);
@@ -66,7 +68,7 @@ function Adrese() {
   const [v, set] = useStored<Places>(PLACES, NONE);
   return <><Field label={tr('Adresa kuće')} value={v.kuca} onChangeText={kuca => set(o => ({ ...o, kuca }))} maxLength={120} /><Field label={tr('Adresa posla ili škole')} value={v.posao} onChangeText={posao => set(o => ({ ...o, posao }))} maxLength={120} /><Text style={f.note}>{tr('Ujutru radnim danom vidiš put do posla, a uveče do kuće. Adrese ostaju na telefonu.')}</Text></>;
 }
-const EVERY = [[7, 'Nedeljno'], [14, 'Na dve nedelje'], [30, 'Mesečno']] as const;
+const EVERY = [[7, 'Nedeljno'], [14, 'Na dve nedelje'], [30, 'Svakog meseca']] as const;
 function Ljudi({ messages }: { messages: boolean }) {
   const [list, set] = useStored<Person[]>(PEOPLE, []), [name, setName] = useState(''), [every, setEvery] = useState(14), now = new Date();
   const add = () => { const n = name.trim(); if (!n || list.length >= 30) return; if (list.some(p => p.name.toLowerCase() === n.toLowerCase())) { toast(tr('Ta osoba je već na spisku.')); return; } set(l => [...l, { id: `${Date.now()}`, name: n, every, last: Date.now() }]); setName(''); };
@@ -83,5 +85,5 @@ function Kanali() {
 }
 const x = sheet(() => ({
   icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }, sub: { fontFamily: F.body, fontSize: 14, lineHeight: 19, color: C.soft },
-  more: { paddingLeft: 52, paddingBottom: 14 }, item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 },
+  why: { fontFamily: F.strong, fontSize: 14, lineHeight: 19, color: C.accent, marginTop: 2 }, more: { paddingLeft: 52, paddingBottom: 14 }, item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 },
 }));

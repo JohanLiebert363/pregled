@@ -128,6 +128,13 @@ def sadrzaj():
         if find('^Baterije$', tries=1) is not None: break
         shell('input swipe 540 1700 540 800 400')
     time.sleep(1); shot('s4_dole'); print('Vreme uz ekran:', find('^Vreme uz ekran$', tries=1) is not None, '| baterije:', find('^Ovaj telefon$', tries=1) is not None, [n.get('text') for n in nodes() if re.search(r'(min|%)$', n.get('text') or '')][:8], flush=True)
+# Provera podsetnika: dozvole iz telefona, pa probno obaveštenje koje mora da stigne.
+def podsetnici():
+    tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); nadji('^Obaveštenja$'); time.sleep(3); nadji('^Da li podsetnici stižu$'); time.sleep(2); shot('o1_podsetnici')
+    print('Podsetnici:', [n.get('text') for n in nodes() if re.search('Uključena|Isključena|Podsetnik stiže|sme da|Štednja|Sledeće|nijedan', n.get('text') or '')], flush=True)
+    shell(f'appops set {PKG} SCHEDULE_EXACT_ALARM allow'); nadji('^Pošalji probni podsetnik$'); time.sleep(16); print('Probni podsetnik stigao:', 'Podsetnici rade' in nase(), nase()[:300], flush=True); shot('o2_proba'); tap('^Gotovo$')
+try: podsetnici()
+except Exception as e: print('Podsetnici, greška:', e)
 try: sadrzaj()
 except Exception as e: print('Sadržaj, greška:', e)
 try: poruke()

@@ -1,6 +1,8 @@
 // Delovi pregleda po uzoru na Now Brief: upozorenja na vreme, putovanje, ljudi, muzika, video i ideje. Samo računanje, bez ekrana i interneta.
-import { addDays, atTime, type CalEvent, type Day, dayKey, hhmm, type Task, type Weather } from './brief.ts';
+import { addDays, agenda, atTime, type CalEvent, type Day, dayKey, hhmm, type Task, type Weather } from './brief.ts';
+import { plain as simple } from './assistant.ts';
 import { tr } from './i18n.ts';
+import { repeating } from './repeat.ts';
 import type { Slot } from './theme.ts';
 
 export type Warning = { id: string; title: string; text: string; from: number };
@@ -27,7 +29,7 @@ const TO = /(?:^|\s)(?:za|do|u|na|to|in|nach|at)\s+(\p{Lu}[\p{L}'-]*\p{Ll}(?![\p
 /** Prvo putovanje u narednih `days` dana, iz kalendara i obaveza. */
 export function findTrip(events: CalEvent[], tasks: Task[], now: Date, days = 10): Travel | null {
   const from = dayKey(now), to = dayKey(addDays(now, days));
-  const all = [...events.map(e => ({ id: e.id, title: e.title, date: dayKey(new Date(e.start)), place: e.place })), ...tasks.filter(t => !t.done && !t.every).map(t => ({ id: t.id, title: t.title, date: t.date, place: t.place }))]
+  const all = [...events.map(e => ({ id: e.id, title: e.title, date: dayKey(new Date(e.start)), place: e.place })), ...tasks.filter(t => !t.done && !repeating(t)).map(t => ({ id: t.id, title: t.title, date: t.date, place: t.place }))]
     .filter(x => x.date >= from && x.date <= to && GO.test(x.title)).sort((a, b) => a.date.localeCompare(b.date));
   for (const x of all) { const city = x.title.match(TO)?.[1] ?? x.place?.split(',')[0].trim(); if (city) return { id: x.id, to: city, date: x.date, title: x.title }; }
   return null;
@@ -95,3 +97,28 @@ export const lowOnes = (l: Battery[]) => l.filter(b => b.level <= 20);
 export type Spot = { lat: number; lon: number; at: number; /** Tačnost u metrima. */ near: number };
 const spot = (n: number) => n.toFixed(6);
 export const walkTo = (s: Spot) => `https://www.google.com/maps/dir/?api=1&destination=${spot(s.lat)},${spot(s.lon)}&travelmode=walking`;
+
+export type Why = { slot: Slot; calendar: boolean; today: number; week: number; dates: number; bills: number; due: number; habits: number; weather: boolean; warned: boolean; trip: boolean; places: boolean; people: number; silent: number; channels: number; health: boolean };
+/** Zašto uključena kartica sada nije na ekranu. Prazno kad jeste, ili kad se to ne zna. */
+export function why(k: string, c: Why): string {
+  const plan = !c.calendar ? tr('Kalendar nije povezan, pa vidi samo obaveze.') : '';
+  switch (k) {
+    case 'sledece': case 'obaveze': return c.today ? '' : plan || tr('Danas nema ničega u rasporedu.');
+    case 'nedelja': return c.slot === 'dan' ? tr('Pojavi se ujutru i uveče.') : c.week ? '' : plan || tr('Narednih dana nema ničega u rasporedu.');
+    case 'datum': return c.dates ? '' : tr('Još nema upisanih datuma. Dodaj ih u Obavezama.');
+    case 'racuni': return !c.bills ? tr('Još nema upisanih računa. Dodaj ih u Obavezama.') : c.due ? '' : tr('Ništa ne treba da platiš narednih 7 dana.');
+    case 'navike': return c.habits ? '' : tr('Još nema navika. Dodaj ih u Obavezama.');
+    case 'alarm': case 'rezime': return c.slot === 'vece' ? '' : tr('Pojavi se uveče.');
+    case 'zdravlje': return c.health ? '' : tr('Još nije povezano.');
+    case 'vreme': case 'upozorenje': return !c.weather ? tr('Prognoza još nije učitana.') : k === 'upozorenje' && !c.warned ? tr('Trenutno nema opasnog vremena.') : '';
+    case 'put': return c.trip ? '' : tr('Nema putovanja u kalendaru ni u obavezama.');
+    case 'saobracaj': return c.places ? '' : tr('Upiši adrese ispod.');
+    case 'ljudi': return !c.people ? tr('Dodaj prvu osobu ispod.') : c.silent ? '' : tr('Ni sa kim još nije prošlo previše vremena.');
+    case 'video': return c.channels ? '' : tr('Dodaj prvi kanal ispod.');
+    default: return '';
+  }
+}
+/** Vest se sklanja ako joj je u naslovu neka od reči. Kvačice, ćirilica i velika slova nisu važni. */
+export const wanted = <T extends { title: string }>(list: T[], words: string[]): T[] => { const w = words.map(x => simple(x).trim()).filter(Boolean); return w.length ? list.filter(n => { const t = simple(n.title); return !w.some(q => t.includes(q)); }) : list; };
+/** Koliko toga još čeka danas i narednih šest dana. */
+export const plans = (events: CalEvent[], tasks: Task[], now: Date) => ({ today: agenda(events, tasks, dayKey(now), true).length, week: Array.from({ length: 6 }, (_, i) => agenda(events, tasks, dayKey(addDays(now, i + 1)), false).length).reduce((a, b) => a + b, 0) });

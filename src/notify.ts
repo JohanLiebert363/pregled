@@ -44,29 +44,52 @@ export function plan(s: Settings, w: Weather | null, events: CalEvent[], tasks: 
     const go = t.go ? at - (t.go + READY) * 60e3 : 0;
     if (t.place && go > now.getTime()) out.push({ at: go, title: tr('Vreme je da kreneš'), body: tr`${t.title} u ${t.time}. Put traje oko ${t.go} min.`, url: mapsUrl(t.place, t.mode ?? 'kola') });
   }
-  for (const b of bills) for (const [key, title] of [[dayKey(addDays(new Date(atTime(b.due, '10:00')), -1)), tr`Sutra je rok: ${b.title}`], [b.due, tr`Danas je rok: ${b.title}`]]) {
+  if (s.tell?.racuni !== false) for (const b of bills) for (const [key, title] of [[dayKey(addDays(new Date(atTime(b.due, '10:00')), -1)), tr`Sutra je rok: ${b.title}`], [b.due, tr`Danas je rok: ${b.title}`]]) {
     const at = atTime(key, '10:00'); if (at > now.getTime() && at - now.getTime() < 40 * 864e5) out.push({ at, title, body: b.amount ? money(b.amount, b.cur) : tr('Proveri iznos.'), url: 'pregled://racuni' });
   }
   if (s.cards.upozorenje) for (const v of warnings(w, now)) { const at = v.from - 2 * 3600e3; if (at > now.getTime()) out.push({ at, title: v.title, body: v.text, url: 'pregled://vreme' }); }
-  for (const d of dates) {
+  if (s.tell?.datumi !== false) for (const d of dates) {
     const key = dateOf(d, now), day = new Date(atTime(key, '09:00')), eve = atTime(dayKey(addDays(day, -1)), '18:00');
     if (day.getTime() - now.getTime() > 40 * 864e5) continue;
     if (eve > now.getTime()) out.push({ at: eve, title: tr`Sutra: ${d.title}`, body: tr('Još imaš vremena da se spremiš.') });
     if (day.getTime() > now.getTime()) out.push({ at: day.getTime(), title: tr`Danas: ${d.title}`, body: d.yearly ? tr('Ne zaboravi da se javiš.') : tr('Stigao je dan koji čekaš.') });
   }
-  return out;
+  return gather(out);
+}
+/** Više obaveštenja u istom minutu je jedno, da ujutru ne stigne gomila. */
+export function gather(items: Planned[]): Planned[] {
+  const by = new Map<number, Planned[]>();
+  for (const p of items) { const k = Math.floor(p.at / 60e3); by.set(k, [...(by.get(k) ?? []), p]); }
+  return [...by.values()].map(l => (l.length === 1 ? l[0] : { at: l[0].at, title: l.length === 2 ? l.map(p => p.title).join(', ') : tr`${l[0].title} i još ${l.length - 1}`, body: l.map(p => `${p.title}: ${p.body}`).join('\n'), ...(l.find(p => p.url) && { url: l.find(p => p.url)!.url }) }));
 }
 
 let queue = Promise.resolve();
+const TEST = 'proba';
 export function reschedule(items: Planned[]): Promise<void> {
   if (web()) return queue;
   queue = queue.then(async () => {
     const N = lib();
-    await N.cancelAllScheduledNotificationsAsync();
+    const old = await N.getAllScheduledNotificationsAsync(); // proba ostaje, da je izmena podešavanja ne otkaže
+    if (old.some(r => r.identifier === TEST)) await Promise.all(old.filter(r => r.identifier !== TEST).map(r => N.cancelScheduledNotificationAsync(r.identifier))); else await N.cancelAllScheduledNotificationsAsync();
     for (const p of items) await N.scheduleNotificationAsync({
       content: { title: p.title, body: p.body, ...(p.url && { data: { url: p.url } }) },
       trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: new Date(p.at), channelId: 'pregled' },
     });
   }).catch(e => console.warn('Obaveštenja nisu zakazana', e));
   return queue;
+}
+
+export type Pending = { count: number; next?: { title: string; at: number } };
+/** Šta je zaista zakazano u telefonu, a ne šta bi trebalo da bude. */
+export async function pending(): Promise<Pending> {
+  if (web()) return { count: 0 };
+  await queue;
+  const list = (await lib().getAllScheduledNotificationsAsync()).filter(r => r.identifier !== TEST).flatMap(r => { const t = r.trigger as { value?: number; date?: number | Date } | null, at = Number(t?.value ?? t?.date); return at > Date.now() ? [{ title: r.content.title ?? '', at }] : []; }).sort((a, b) => a.at - b.at);
+  return { count: list.length, next: list[0] };
+}
+export const notifyAllowed = async (): Promise<boolean> => !web() && (await lib().getPermissionsAsync()).granted;
+/** Proba stiže za deset sekundi, da stigne da se zaključa ekran. */
+export async function testNotify(): Promise<void> {
+  const N = lib();
+  await N.scheduleNotificationAsync({ identifier: TEST, content: { title: tr('Podsetnici rade'), body: tr('Ovo je proba iz Pregleda.') }, trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: new Date(Date.now() + 10e3), channelId: 'pregled' } });
 }

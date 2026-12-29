@@ -1,5 +1,7 @@
 package rs.mrrobot.telefon
 
+import android.app.ActivityManager
+import android.app.AlarmManager
 import android.app.AppOpsManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
@@ -13,6 +15,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
+import android.os.PowerManager
 import android.os.Process
 import android.provider.MediaStore
 import android.provider.Settings
@@ -97,6 +100,23 @@ class UredjajModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("Uredjaj")
     Function("usageAllowed") { usageAllowed() }
+    // Da li telefon sme da odloži ili ugasi podsetnike i widgete.
+    Function("reminders") {
+      val alarms = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+      val power = c.getSystemService(Context.POWER_SERVICE) as PowerManager
+      val apps = c.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+      mapOf(
+        "exact" to (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()),
+        "awake" to (power.isIgnoringBatteryOptimizations(c.packageName) && !(Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && apps.isBackgroundRestricted)),
+      )
+    }
+    /** Dozvola za tačno vreme. Od Androida 14 je korisnik uključuje sam. */
+    Function("exactSettings") {
+      try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) c.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.fromParts("package", c.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+      } catch (e: Exception) { false }
+    }
     Function("usageSettings") {
       fun open(i: Intent) = try { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (e: Exception) { false }
       open(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.fromParts("package", c.packageName, null))) || open(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))

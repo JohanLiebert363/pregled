@@ -9,7 +9,7 @@ import type { Message } from './etcode/core/types';
 import { askOnce, describe, getState, load as loadAI, updateSettings } from './etcode/state/store';
 import { inLanguage, low, tr } from './i18n';
 import { alarmSupported, askModel, openCalculator } from './phone';
-import { everyLabel } from './repeat';
+import { repeating, repeatLabel } from './repeat';
 import type { Line } from './screens/Assistant';
 import { addItems, type Buy } from './shop';
 import type { Settings } from './store';
@@ -32,7 +32,7 @@ export function commands(d: Deps) {
       case 'zapisi': {
         if (!a.task) return tr('Reci i šta da zapišem, na primer: dodaj sutra u 18h trening.');
         d.push(a.task); const on = a.task.date;
-        if (a.task.every) return tr`Zapisano: ${a.task.title}, ${low(everyLabel(a.task.every))}${a.task.time ? tr` u ${a.task.time}` : ''}.`;
+        if (repeating(a.task)) return tr`Zapisano: ${a.task.title}, ${low(repeatLabel(a.task))}${a.task.time ? tr` u ${a.task.time}` : ''}.`;
         return tr`Zapisano: ${a.task.title}, ${on === dayKey(n) ? tr('danas') : on === dayKey(addDays(n, 1)) ? tr('sutra') : on === dayKey(addDays(n, 2)) ? tr('prekosutra') : on > dayKey(addDays(n, 7)) ? dayMonth(on) : low(dayName(on))}${a.task.time ? tr` u ${a.task.time}` : ''}.`;
       }
       case 'kupi':

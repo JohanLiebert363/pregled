@@ -5,6 +5,7 @@ import { TextInput } from './TextInput';
 import { Pressable } from './press';
 import type { Row } from './brief';
 import { Icon } from './icons';
+import { repeating } from './repeat';
 import { C, F, sheet } from './theme';
 import { tr } from './i18n';
 
@@ -60,7 +61,7 @@ export function Item({ r, past, lead, toggle, remove, edit }: { r: Row; past?: b
         <Text style={[s.itemText, dim && { color: C.soft }, t?.done && { textDecorationLine: 'line-through' }]}>{r.title}</Text>
         {(r.sub || (lead && r.time)) && <Text style={s.sub} numberOfLines={1}>{[lead && r.time, r.sub].filter(Boolean).join(', ')}</Text>}
       </Pressable>
-      {t?.done && !t.every?.length && <Pressable onPress={() => remove(r)} style={s.hit} accessibilityRole="button" accessibilityLabel={tr`Obriši: ${r.title}`}><Text style={s.sub}>{tr('Obriši')}</Text></Pressable>}
+      {t?.done && !repeating(t) && <Pressable onPress={() => remove(r)} style={s.hit} accessibilityRole="button" accessibilityLabel={tr`Obriši: ${r.title}`}><Text style={s.sub}>{tr('Obriši')}</Text></Pressable>}
       {t && <Pressable onPress={() => toggle(r)} style={s.hit} accessibilityRole="checkbox" accessibilityState={{ checked: t.done }} accessibilityLabel={r.title}>
         <Check on={t.done} /></Pressable>}
     </View>);

@@ -296,7 +296,6 @@ Kalendar|Calendar|Kalender|Naptár
 Povezan|Connected|Verbunden|Csatlakoztatva
 Poveži|Connect|Verbinden|Csatlakoztatás
 Kalendar radi u instaliranoj aplikaciji, ne u Expo Go.|The calendar works in the installed app, not in Expo Go.|Der Kalender funktioniert in der installierten App, nicht in Expo Go.|A naptár a telepített alkalmazásban működik, az Expo Go-ban nem.
-Kartica se pojavi samo kada ima šta da kaže.|A card appears only when it has something to say.|Eine Karte erscheint nur, wenn sie etwas zu sagen hat.|Egy kártya csak akkor jelenik meg, ha van mondanivalója.
 Alarm pre prve obaveze|Alarm before the first plan|Wecker vor dem ersten Termin|Ébresztő az első program előtt
 Kraće|Shorter|Kürzer|Rövidebb
 Duže|Longer|Länger|Hosszabb
@@ -328,7 +327,6 @@ Bez vremena|No time|Ohne Uhrzeit|Időpont nélkül
 Dodaj vreme|Add time|Uhrzeit hinzufügen|Időpont hozzáadása
 Ponavljanje|Repeat|Wiederholung|Ismétlés
 Izmena važi za sva ponavljanja.|The change applies to every repeat.|Die Änderung gilt für alle Wiederholungen.|A módosítás minden ismétlésre érvényes.
-Izaberi dane ako se obaveza ponavlja svake nedelje.|Choose days if this repeats every week.|Wähle Tage, wenn sich das jede Woche wiederholt.|Válassz napokat, ha ez hetente ismétlődik.
 Nova obaveza|New to-do|Neue Aufgabe|Új teendő
 Dodaj: sutra u 18h trening|Add: training tomorrow 18:00|Neu: morgen um 18 Uhr Training|Új: holnap 18:00 edzés
 Glasovna komanda|Voice command|Sprachbefehl|Hangparancs
@@ -898,7 +896,6 @@ Počni danas|Start today|Fang heute an|Kezdd ma
 Dodaj prvu naviku u aplikaciji.|Add your first habit in the app.|Füge deine erste Gewohnheit in der App hinzu.|Add hozzá az első szokásod az appban.
 {0} zaredom|{0} in a row|{0} in Folge|{0} egymás után
 Lista ili račun sa fotografije, {0} dnevno|A list or bill from a photo, {0} a day|Liste oder Rechnung vom Foto, {0} pro Tag|Lista vagy számla fotóról, napi {0}
-Zadrži da obrišeš|Hold to delete|Zum Löschen halten|Tartsd nyomva a törléshez
 Nova navika|New habit|Neue Gewohnheit|Új szokás
 Dodaj: čitanje 20 minuta|Add: read for 20 minutes|Hinzufügen: 20 Minuten lesen|Add hozzá: 20 perc olvasás
 Dodaj nešto što želiš da radiš svaki dan. Kvačica svakog dana produžava niz.|Add something you want to do every day. A check each day keeps the streak going.|Füge etwas hinzu, das du täglich tun willst. Jeder Haken verlängert die Serie.|Adj hozzá valamit, amit minden nap meg akarsz tenni. Minden napi pipa növeli a sorozatot.
@@ -1059,9 +1056,84 @@ Ideja za sliku|Picture idea|Bildidee|Képötlet
 Svaki dan opis za Gemini (Nano Banana)|A new prompt for Gemini every day (Nano Banana)|Jeden Tag eine Beschreibung für Gemini (Nano Banana)|Minden nap egy leírás a Gemininek (Nano Banana)
 Nedeljno|Weekly|Wöchentlich|Hetente
 Na dve nedelje|Every two weeks|Alle zwei Wochen|Kéthetente
+Podsetnici ne stižu|Reminders are not arriving|Erinnerungen kommen nicht an|Az emlékeztetők nem érkeznek meg
+Podsetnici mogu da kasne|Reminders can be late|Erinnerungen können zu spät kommen|Az emlékeztetők késhetnek
+Telefon je isključio obaveštenja za Pregled.|Your phone turned off notifications for Pregled.|Dein Handy hat die Mitteilungen für Pregled ausgeschaltet.|A telefonod kikapcsolta a Pregled értesítéseit.
+Telefon sme da ih pomeri za više minuta.|Your phone may delay them by several minutes.|Dein Handy darf sie um mehrere Minuten verschieben.|A telefonod több perccel is eltolhatja őket.
+Popravi|Fix|Beheben|Javítás
+Otvori put|Open route|Route öffnen|Útvonal megnyitása
+Kalendar nije povezan, pa vidi samo obaveze.|Your calendar is not connected, so it only sees your to-dos.|Dein Kalender ist nicht verbunden, deshalb zählen nur deine Aufgaben.|A naptárad nincs csatlakoztatva, ezért csak a teendőidet látja.
+Danas nema ničega u rasporedu.|There is nothing on the schedule today.|Heute steht nichts an.|Mára nincs semmi a programban.
+Pojavi se ujutru i uveče.|Shows up in the morning and evening.|Erscheint morgens und abends.|Reggel és este jelenik meg.
+Narednih dana nema ničega u rasporedu.|There is nothing on the schedule in the next few days.|In den nächsten Tagen steht nichts an.|A következő napokban nincs semmi a programban.
+Još nema upisanih datuma. Dodaj ih u Obavezama.|No dates yet. Add them under To-dos.|Noch keine Daten. Füge sie unter Aufgaben hinzu.|Még nincs dátum. A Teendőknél adhatsz hozzá.
+Još nema upisanih računa. Dodaj ih u Obavezama.|No bills yet. Add them under To-dos.|Noch keine Rechnungen. Füge sie unter Aufgaben hinzu.|Még nincs számla. A Teendőknél adhatsz hozzá.
+Ništa ne treba da platiš narednih 7 dana.|Nothing is due in the next 7 days.|In den nächsten 7 Tagen ist nichts fällig.|A következő 7 napban semmit nem kell fizetned.
+Još nema navika. Dodaj ih u Obavezama.|No habits yet. Add them under To-dos.|Noch keine Gewohnheiten. Füge sie unter Aufgaben hinzu.|Még nincs szokás. A Teendőknél adhatsz hozzá.
+Pojavi se uveče.|Shows up in the evening.|Erscheint abends.|Este jelenik meg.
+Još nije povezano.|Not connected yet.|Noch nicht verbunden.|Még nincs csatlakoztatva.
+Trenutno nema opasnog vremena.|No dangerous weather right now.|Zurzeit kein gefährliches Wetter.|Jelenleg nincs veszélyes időjárás.
+Nema putovanja u kalendaru ni u obavezama.|No trips in your calendar or to-dos.|Keine Reise im Kalender oder in den Aufgaben.|Nincs utazás a naptárban vagy a teendők között.
+Upiši adrese ispod.|Enter your addresses below.|Trag unten deine Adressen ein.|Írd be lent a címeidet.
+Dodaj prvu osobu ispod.|Add the first person below.|Füge unten die erste Person hinzu.|Add hozzá lent az első személyt.
+Ni sa kim još nije prošlo previše vremena.|It has not been too long with anyone yet.|Bei niemandem ist es schon zu lange her.|Még senkivel sem telt el túl sok idő.
+Dodaj prvi kanal ispod.|Add the first channel below.|Füge unten den ersten Kanal hinzu.|Add hozzá lent az első csatornát.
+Podsetnici|Reminders|Erinnerungen|Emlékeztetők
+Ovde vidiš da li podsetnici i widgeti zaista rade na ovom telefonu.|See here whether reminders and widgets really work on this phone.|Hier siehst du, ob Erinnerungen und Widgets auf diesem Handy wirklich funktionieren.|Itt látod, hogy az emlékeztetők és a widgetek tényleg működnek-e ezen a telefonon.
+Uključena su.|They are on.|Sie sind an.|Be vannak kapcsolva.
+Isključena su, pa podsetnici ne stižu.|They are off, so reminders do not arrive.|Sie sind aus, deshalb kommen keine Erinnerungen an.|Ki vannak kapcsolva, ezért nem érkeznek emlékeztetők.
+Tačno u minut|On the minute|Auf die Minute genau|Percre pontosan
+Podsetnik stiže u zakazano vreme.|Reminders arrive at the set time.|Erinnerungen kommen zur eingestellten Zeit.|Az emlékeztetők a beállított időben érkeznek.
+Telefon sme da ga pomeri za više minuta.|Your phone may delay them by several minutes.|Dein Handy darf sie um mehrere Minuten verschieben.|A telefonod több perccel is eltolhatja őket.
+Baterija|Battery|Akku|Akkumulátor
+Štednja baterije ne gasi Pregled.|Battery saving does not stop Pregled.|Der Akkusparmodus stoppt Pregled nicht.|Az energiatakarékosság nem állítja le a Pregledet.
+Telefon sme da uspava Pregled, pa podsetnici i widgeti kasne.|Your phone may put Pregled to sleep, which delays reminders and widgets.|Dein Handy darf Pregled schlafen legen. Dann kommen Erinnerungen und Widgets zu spät.|A telefonod elaltathatja a Pregledet, ezért az emlékeztetők és a widgetek késnek.
+Dodirni dugme, pa „Baterija“, i izaberi „Neograničeno“. Na Samsungu proveri i da Pregled nije među uspavanim aplikacijama.|Tap the button, then “Battery”, and choose “Unrestricted”. On a Samsung, also check that Pregled is not among the sleeping apps.|Tippe auf den Knopf, dann auf „Akku“, und wähle „Nicht eingeschränkt“. Prüfe bei Samsung auch, dass Pregled nicht bei den Apps im Standby steht.|Koppints a gombra, majd az „Akkumulátor” pontra, és válaszd a „Nem korlátozott” lehetőséget. Samsungon nézd meg azt is, hogy a Pregled nincs-e az alvó alkalmazások között.
+Otvori podešavanja|Open settings|Einstellungen öffnen|Beállítások megnyitása
+Trenutno nijedan podsetnik nije zakazan.|No reminder is scheduled right now.|Zurzeit ist keine Erinnerung geplant.|Jelenleg nincs beállított emlékeztető.
+Pošalji probni podsetnik|Send a test reminder|Testerinnerung senden|Próbaemlékeztető küldése
+Stiže za 10 sekundi. Zaključaj ekran i sačekaj.|It arrives in 10 seconds. Lock the screen and wait.|Sie kommt in 10 Sekunden. Sperr den Bildschirm und warte.|10 másodperc múlva érkezik. Zárold a képernyőt, és várj.
+Javi mi i za|Also notify me about|Informiere mich auch über|Erről is értesíts
+Račune i pretplate|Bills and subscriptions|Rechnungen und Abos|Számlák és előfizetések
+Rođendane i datume|Birthdays and dates|Geburtstage und Daten|Születésnapok és dátumok
+Opasno vreme|Dangerous weather|Gefährliches Wetter|Veszélyes időjárás
+Kad se više podsetnika poklopi, stižu kao jedno obaveštenje.|When several reminders fall at the same time, they arrive as one notification.|Fallen mehrere Erinnerungen zusammen, kommen sie als eine Mitteilung.|Ha több emlékeztető egybeesik, egy értesítésként érkeznek.
+Sledeće: {0}, {1}{2} u {3}. Ukupno zakazano: {4}.|Next: {0}, {1}{2} at {3}. Scheduled in total: {4}.|Als Nächstes: {0}, {1}{2} um {3}. Insgesamt geplant: {4}.|Következő: {0}, {1}{2}, {3}. Összesen beállítva: {4}.
+Prethodni mesec|Previous month|Vorheriger Monat|Előző hónap
+Sledeći mesec|Next month|Nächster Monat|Következő hónap
+Svaki dan|Every day|Jeden Tag|Minden nap
+poslednjeg dana|on the last day|am letzten Tag|az utolsó napon
+Poslednjeg dana u mesecu|On the last day of the month|Am letzten Tag des Monats|A hónap utolsó napján
+Na {0}|Every {0}|Im Abstand von {0}|Ismétlődés: {0}
+Svakog {0}. u mesecu|Monthly on day {0}|Monatlich am {0}.|Minden hónap {0}. napján
+Podsetnici rade|Reminders work|Erinnerungen funktionieren|Az emlékeztetők működnek
+Ovo je proba iz Pregleda.|This is a test from Pregled.|Das ist ein Test von Pregled.|Ez egy próba a Pregledtől.
+Sva ponavljanja|All repeats|Alle Wiederholungen|Minden ismétlődés
+Počinje|Starts|Beginnt|Kezdete
+Drugi dan|Another day|Anderer Tag|Másik nap
+Poslednji dan|Last day|Letzter Tag|Utolsó nap
+Češće|More often|Öfter|Gyakrabban
+Ređe|Less often|Seltener|Ritkábban
+Ostala ponavljanja ostaju kako jesu.|The other repeats stay as they are.|Die anderen Wiederholungen bleiben, wie sie sind.|A többi ismétlődés változatlan marad.
+Samo {0} {1}|Only {0} {1}|Nur {0} {1}|Csak {0} {1}
+{0}. u mesecu|Day {0} of the month|{0}. des Monats|A hónap {0}. napja
+Kartica se pojavi samo kada ima šta da kaže. Ispod uključene piše zašto je sada nema.|A card appears only when it has something to say. If one is on but not showing, the reason is under it.|Eine Karte erscheint nur, wenn sie etwas zu sagen hat. Ist sie an, aber nicht zu sehen, steht der Grund darunter.|Egy kártya csak akkor jelenik meg, ha van mondanivalója. Ha be van kapcsolva, de nem látszik, alatta olvasod az okát.
+Da li podsetnici stižu|Are reminders arriving|Kommen Erinnerungen an|Megérkeznek-e az emlékeztetők
+Provera, proba i o čemu da te obavesti|Check, test and choose what to be told about|Prüfen, testen und auswählen, worüber|Ellenőrzés, próba és az értesítések témái
+{0} od {1} ove nedelje|{0} of {1} this week|{0} von {1} diese Woche|{0} / {1} ezen a héten
+Koliko puta nedeljno|How many times a week|Wie oft pro Woche|Hetente hányszor
+Sve vesti su sakrivene rečima ispod.|All news is hidden by the words below.|Alle Nachrichten sind durch die Wörter unten ausgeblendet.|Az alábbi szavak minden hírt elrejtenek.
+Ne prikazuj vesti o|Hide news about|Nachrichten ausblenden über|Hírek elrejtése erről
+Reč, na primer fudbal|A word, for example football|Ein Wort, zum Beispiel Fußball|Egy szó, például foci
+Reč koju ne želiš u vestima|A word you do not want in the news|Ein Wort, das du nicht in den Nachrichten willst|Egy szó, amelyet nem szeretnél a hírekben
+Sakrij|Hide|Ausblenden|Elrejtés
+Ponovo prikazuj: {0}|Show again: {0}|Wieder anzeigen: {0}|Újra mutasd: {0}
+Ne ponavlja se|Does not repeat|Einmalig|Nem ismétlődik
+Na više dana|Every few days|Alle paar Tage|Néhány naponta
+Sakriveno: {0}.|Hidden: {0}.|Ausgeblendet: {0}.|Elrejtve: {0}.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
   korak: [['step', 'steps'], ['Schritt', 'Schritte'], ['lépés', 'lépés']], obaveza: [['to-do', 'to-dos'], ['Aufgabe', 'Aufgaben'], ['teendő', 'teendő']], stavka: [['item', 'items'], ['Eintrag', 'Einträge'], ['tétel', 'tétel']], dan: [['day', 'days'], ['Tag', 'Tagen'], ['nap', 'nap']],
-  godinu: [['', ''], ['', ''], ['', '']], godina: [['year', 'years'], ['Jahr', 'Jahre'], ['év', 'év']], događaj: [['event', 'events'], ['Termin', 'Termine'], ['esemény', 'esemény']], razgovor: [['chat', 'chats'], ['Chat', 'Chats'], ['beszélgetés', 'beszélgetés']],
+  godinu: [['', ''], ['', ''], ['', '']], godina: [['year', 'years'], ['Jahr', 'Jahre'], ['év', 'év']], događaj: [['event', 'events'], ['Termin', 'Termine'], ['esemény', 'esemény']], mesec: [['month', 'months'], ['Monat', 'Monaten'], ['hónap', 'hónap']], nedelju: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], nedelja: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], vest: [['story', 'stories'], ['Nachricht', 'Nachrichten'], ['hír', 'hír']], razgovor: [['chat', 'chats'], ['Chat', 'Chats'], ['beszélgetés', 'beszélgetés']],
 };

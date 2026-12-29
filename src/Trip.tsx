@@ -6,8 +6,9 @@ import type { Task } from './brief';
 import { askPlace } from './data';
 import { openMap } from './PorukeSheet';
 import { Pressable } from './press';
-import { mapsUrl, MAX_TRIP, type Mode, MODES, tripMinutes } from './put';
+import { mapsUrl, MAX_TRIP, type Mode, MODE, MODES, tripMinutes } from './put';
 import { TextInput } from './TextInput';
+import { useStored } from './store';
 import { C, F, sheet } from './theme';
 import { Chip } from './ui';
 import { tr } from './i18n';
@@ -22,10 +23,10 @@ async function estimate(place: string, mode: Mode): Promise<number | null> {
   } catch { return null; }
 }
 export function Trip({ t, patch }: { t: Task; patch: (p: Partial<Task>) => void }) {
-  const [busy, setBusy] = useState(false), [note, setNote] = useState(''), place = t.place?.trim() ?? '';
+  const [busy, setBusy] = useState(false), [note, setNote] = useState(''), place = t.place?.trim() ?? '', [last, setLast] = useStored<Mode>(MODE, 'kola');
   const pick = async (mode: Mode) => {
     if (t.go && t.mode === mode) { patch({ go: undefined, mode: undefined }); return; }
-    setBusy(true); setNote(''); const min = await estimate(place, mode); setBusy(false);
+    setLast(mode); setBusy(true); setNote(''); const min = await estimate(place, mode); setBusy(false);
     patch({ mode, go: min ?? 30 }); setNote(min === null ? tr('Mesto nije pronađeno, pa podesi sam koliko ti treba.') : tr('Procena bez gužve. Popravi je ako znaš bolje.'));
   };
   const step = (by: number) => patch({ go: Math.min(MAX_TRIP, Math.max(5, (t.go ?? 30) + by)) });
@@ -39,7 +40,7 @@ export function Trip({ t, patch }: { t: Task; patch: (p: Partial<Task>) => void 
         {busy && <Text style={x.note}>{tr('Računam put.')}</Text>}
         {!!t.go && <View style={x.time}><Pressable style={x.step} onPress={() => step(-5)} accessibilityRole="button" accessibilityLabel={tr('Pet minuta kraće')}><Text style={x.stepText}>−5</Text></Pressable><Text style={x.min}>{t.go} min</Text><Pressable style={x.step} onPress={() => step(5)} accessibilityRole="button" accessibilityLabel={tr('Pet minuta duže')}><Text style={x.stepText}>+5</Text></Pressable></View>}
         {!!note && !!t.go && <Text style={x.note}>{note}</Text>}</>}
-      {!!place && <Pressable onPress={() => openMap(mapsUrl(place, t.mode ?? 'kola'))} style={x.link} accessibilityRole="button"><Text style={x.linkText}>{tr('Put i gužva u Google mapama')}</Text></Pressable>}
+      {!!place && <Pressable onPress={() => openMap(mapsUrl(place, t.mode ?? last))} style={x.link} accessibilityRole="button"><Text style={x.linkText}>{tr('Put i gužva u Google mapama')}</Text></Pressable>}
     </>);
 }
 const x = sheet(() => ({

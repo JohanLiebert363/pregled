@@ -26,7 +26,7 @@ const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'V
 const shift = (t: string, by: number) => { const [h, m] = t.split(':').map(Number), x = (h * 60 + m + by + 1440) % 1440; return `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; };
 
 export function SettingsSheet({ open, close, value, set, calendarOn, connectCalendar, email, show, health }: {
-  email: string; show: (w: 'nalog' | 'planovi' | 'licno' | 'privatnost' | 'zdravlje' | 'poruke' | 'sadrzaj') => void; /** Telefon ume da deli korake i san. */ health: boolean;
+  email: string; show: (w: 'nalog' | 'planovi' | 'licno' | 'privatnost' | 'zdravlje' | 'poruke' | 'sadrzaj' | 'podsetnici') => void; /** Telefon ume da deli korake i san. */ health: boolean;
   open: boolean; close: () => void; value: Settings; set: (f: (s: Settings) => Settings) => void; calendarOn: boolean; connectCalendar: () => void;
 }) {
   const [q, setQ] = useState(''), [found, setFound] = useState<(Place & { region: string })[] | null>(null);
@@ -82,6 +82,7 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
                 {sw(value.on[k], v => patch({ on: { ...value.on, [k]: v } }), name)}
               </View></View>))}
 
+          <Pressable style={s.between} accessibilityRole="button" onPress={() => show('podsetnici')}><View style={{ flexShrink: 1 }}><Text style={s.text}>{tr('Da li podsetnici stižu')}</Text><Text style={s.sub}>{tr('Provera, proba i o čemu da te obavesti')}</Text></View><Icon name="strelica" size={18} /></Pressable>
           <View style={[s.between, { marginTop: 12 }]}><View style={{ flexShrink: 1, paddingRight: 12 }}><Text style={s.text}>{tr('Pročitaj mi jutarnji pregled')}</Text><Text style={s.sub}>{tr('Naglas, kad prvi put otvoriš aplikaciju ujutru')}</Text></View>{sw(value.jutroGlas, v => patch({ jutroGlas: v }), tr('Pročitaj mi jutarnji pregled'))}</View>
 
           {barSupported && bar && <>

@@ -19,10 +19,11 @@ export function print(v: unknown): string {
 }
 // Red sa servera je pisao ovaj isti korisnik, ali možda starijom ili novijom verzijom. Prolazi samo ono što ekran ume da prikaže.
 const text = (v: unknown, max = 200) => typeof v === 'string' && v.length <= max, date = (v: unknown) => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v);
+const rule = (v: unknown) => { const r = v as { u?: unknown; n?: unknown } | null; return !!r && typeof r === 'object' && ['n', 'm', 'd'].includes(String(r.u)) && Number.isInteger(r.n) && (r.n as number) >= 1 && (r.n as number) <= 90; };
 const SHAPE: Record<string, (d: Record<string, unknown>) => boolean> = {
-  obaveza: d => text(d.title, 500) && date(d.date) && typeof d.done === 'boolean' && (d.time === undefined || (typeof d.time === 'string' && /^\d\d:\d\d$/.test(d.time))) && ['every', 'doneOn', 'remind'].every(k => d[k] === undefined || Array.isArray(d[k])) && ['place', 'note'].every(k => d[k] === undefined || text(d[k], 500)),
+  obaveza: d => text(d.title, 500) && date(d.date) && typeof d.done === 'boolean' && (d.time === undefined || (typeof d.time === 'string' && /^\d\d:\d\d$/.test(d.time))) && ['every', 'doneOn', 'remind', 'skip'].every(k => d[k] === undefined || Array.isArray(d[k])) && (d.rep === undefined || rule(d.rep)) && ['place', 'note'].every(k => d[k] === undefined || text(d[k], 500)),
   datum: d => text(d.title, 500) && typeof d.md === 'string' && /^\d\d-\d\d$/.test(d.md) && typeof d.yearly === 'boolean', kupovina: d => text(d.title, 500) && typeof d.done === 'boolean',
-  navika: d => text(d.title) && Array.isArray(d.days) && d.days.every(date), racun: d => text(d.title) && date(d.due) && text(d.cur, 3) && typeof d.day === 'number' && ['mesec', 'godina', 'jednom'].includes(String(d.every)) && (d.amount === undefined || typeof d.amount === 'number'),
+  navika: d => text(d.title) && Array.isArray(d.days) && d.days.every(date) && (d.goal === undefined || (typeof d.goal === 'number' && d.goal >= 1 && d.goal <= 7)), racun: d => text(d.title) && date(d.due) && text(d.cur, 3) && typeof d.day === 'number' && ['mesec', 'godina', 'jednom'].includes(String(d.every)) && (d.amount === undefined || typeof d.amount === 'number'),
   covek: d => text(d.name) && typeof d.every === 'number' && typeof d.last === 'number',
 };
 /** Unosi promene sa servera u spisak. Ono što je u međuvremenu menjano i ovde ostaje kako je ovde, pa ide na server. */

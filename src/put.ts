@@ -1,6 +1,8 @@
 // Kad da se krene: procena puta po vazdušnoj liniji. Bez gužve i reda vožnje, pa korisnik može da je popravi.
 export type Mode = 'peske' | 'kola' | 'prevoz';
 export type Point = { lat: number; lon: number };
+/** Poslednji izabran način, da se ne bira svaki put. */
+export const MODE = 'nacin';
 export const MODES: [Mode, string][] = [['kola', 'Kolima'], ['prevoz', 'Prevozom'], ['peske', 'Peške']];
 /** km/h i minuti koji idu na parkiranje ili čekanje. */
 const PACE: Record<Mode, [number, number]> = { kola: [35, 5], prevoz: [18, 8], peske: [4.8, 0] };

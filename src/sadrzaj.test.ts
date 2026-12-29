@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { CalEvent, Hour, Task, Weather } from './brief.ts';
 import { setLang } from './i18n.ts';
-import { findTrip, heardFrom, imageIdea, music, pack, parseVideos, quiet, readChannel, silence, span, usageText, warnings } from './sadrzaj.ts';
+import { type Why, wanted, why, plans, findTrip, heardFrom, imageIdea, music, pack, parseVideos, quiet, readChannel, silence, span, usageText, warnings } from './sadrzaj.ts';
 
 const now = new Date(2026, 11, 29, 9, 0), HOUR = 3600e3;
 const hour = (i: number, o: Partial<Hour> = {}): Hour => ({ t: now.getTime() + i * HOUR, temp: 5, feels: 3, rain: 0, code: 3, wind: 10, gust: 20, mm: 0, snow: 0, ...o });
@@ -46,4 +46,17 @@ test('YouTube: kanal i spisak snimaka', () => {
 test('vreme uz ekran, muzika i ideja', () => {
   setLang('sr'); assert.equal(span(95 * 60e3), '1 h 35 min'); assert.equal(usageText({ total: 100 * 60e3, before: 40 * 60e3, top: [] }), '1 h 0 min više nego juče u ovo doba.'); assert.match(usageText({ total: 1, before: 0, top: [] }), /Otprilike/);
   assert.equal(music('vece', 61, 10).at(-1)?.q, 'rainy day'); const a = imageIdea(now, 'Beograd', 'sneg'); assert.notEqual(a.title, imageIdea(new Date(2026, 11, 30), 'Beograd', 'sneg').title); assert.ok(a.prompt.length > 30);
+});
+const facts: Why = { slot: 'jutro', calendar: true, today: 1, week: 1, dates: 1, bills: 1, due: 1, habits: 1, weather: true, warned: true, trip: true, places: true, people: 1, silent: 1, channels: 1, health: true };
+test('uz uključenu karticu piše zašto je nema, a ćuti kad je na ekranu', () => {
+  setLang('sr');
+  for (const k of ['sledece', 'obaveze', 'nedelja', 'datum', 'racuni', 'navike', 'zdravlje', 'vreme', 'upozorenje', 'put', 'saobracaj', 'ljudi', 'video', 'muzika']) assert.equal(why(k, facts), '', k);
+  assert.match(why('obaveze', { ...facts, today: 0, calendar: false }), /Kalendar nije povezan/); assert.match(why('obaveze', { ...facts, today: 0 }), /nema ničega/);
+  assert.match(why('alarm', facts), /uveče/); assert.equal(why('alarm', { ...facts, slot: 'vece' }), ''); assert.match(why('nedelja', { ...facts, slot: 'dan' }), /ujutru/);
+  assert.match(why('racuni', { ...facts, due: 0 }), /7 dana/); assert.match(why('racuni', { ...facts, bills: 0, due: 0 }), /upisanih/); assert.match(why('upozorenje', { ...facts, weather: false }), /Prognoza/);
+  assert.deepEqual(plans([], [task('A', '2026-12-29'), task('B', '2027-01-02'), task('C', '2027-02-02')], now), { today: 1, week: 1 });
+});
+test('vesti se sklanjaju po reči, bez obzira na kvačice', () => {
+  const l = [{ title: 'Đoković u finalu' }, { title: 'Novi zakon o POREZU' }, { title: 'Снег на планинама' }], left = (w: string[]) => wanted(l, w).length;
+  assert.equal(wanted(l, []), l); assert.equal(left(['djokovic']), 2); assert.equal(left(['PLANINA']), 2); assert.equal(left(['снег']), 2); assert.equal(left(['  ']), 3); assert.equal(left(['(.*']), 3);
 });

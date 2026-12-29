@@ -20,7 +20,7 @@ const NavikeWidget = (props: HabitsWidget, env: any) => {
         <Row key={`${i}`} verticalAlignment="center" modifiers={[fillMaxWidth(), height(row)]}>
           <Text color={h.d.indexOf(today) >= 0 ? soft : on} maxLines={1} modifiers={[width(iw - dots - num)]} style={{ fontSize: 16, fontWeight: 'bold' }}>{h.t}</Text>
           {wide ? <Row verticalAlignment="center" modifiers={[width(dots)]}>{[6, 5, 4, 3, 2, 1, 0].map(q => <Row key={`${q}`}><Box modifiers={[size(9, 9), background(h.d.indexOf(today - q) >= 0 ? acc : off), cornerRadius(5)]}><Spacer /></Box><Spacer modifiers={[width(5)]} /></Row>)}</Row> : null}
-          <Text color={acc} maxLines={1} modifiers={[width(num)]} style={{ fontSize: 18, fontWeight: 'bold', textAlign: 'end' }}>{`${streak(h.d)}`}</Text>
+          <Text color={acc} maxLines={1} modifiers={[width(num)]} style={{ fontSize: 18, fontWeight: 'bold', textAlign: 'end' }}>{h.g ? `${h.d.filter(q => q > today - ((t.getDay() + 6) % 7) - 1).length}/${h.g}` : `${streak(h.d)}`}</Text>
         </Row>)) : <Text color={on} maxLines={3} style={{ fontSize: 15, fontWeight: 'bold' }}>{S.empty}</Text>}
     </Column>);
 };

@@ -19,6 +19,8 @@ const SPEECH: Partial<Record<Lang, Speech>> = {
       ['(?:at )?(\\d{1,2})(?:[:.](\\d\\d))? ?(a|p)\\.?m\\.?', (h, mm, p) => pm(h, mm, p.toLowerCase() === 'p')], ['at (\\d{1,2})(?:[:.](\\d\\d))? in the (morning|afternoon|evening)', (h, mm, p) => pm(h, mm, p.toLowerCase() !== 'morning')],
       ['(?:at )?half past (\\d{1,2})', h => at(h, '30')], ['at noon', () => at(12)], ['at (\\d{1,2})[:.](\\d\\d)', at], ["at (\\d{1,2})(?: ?o'?clock)?", h => at(h)],
       ['in half an hour', () => 'za pola sata'], ['in (?:an|one) hour', () => 'za 1 sat'], ['in (\\d+) ?min(?:ute)?s?', n => `za ${n} minuta`], ['in (\\d+) ?h(?:ours?)?', n => `za ${n} sati`],
+      ['every (?:other|second|2nd) day', () => 'svaki drugi dan'], ['every (\\d{1,2}) days', n => `svakih ${n} dana`], ['every (?:other|second|2nd|two) weeks?|biweekly', () => 'svake 2 nedelje'], ['every (\\d{1,2}) weeks', n => `svake ${n} nedelje`], [`every (?:other|second|2nd) (${d})`, s => other(s, 'en')],
+      ['(?:on )?the last day of (?:the|every|each) month', () => 'poslednjeg dana u mesecu'], ['(?:on )?(?:the )?(\\d{1,2})(?:st|nd|rd|th) (?:of )?(?:every|each) month', n => `svakog ${n}. u mesecu`], ['every month on the (\\d{1,2})(?:st|nd|rd|th)', n => `svakog ${n}. u mesecu`], ['every month|monthly', () => 'svakog meseca'],
       ['every ?day|daily', () => 'svaki dan'], ['(?:on |every )?weekdays?', () => 'radnim danima'], ['(?:at |on |every )(?:the )?weekends?', () => 'vikendom'],
       [`every (${d}(?:(?:,| and|, and) ${d})*)`, s => every(s, 'en')], [`(?:(?:on|this|next) )?(${d})`, s => on(s, 'en')],
       [`(?:on )?(${m}) (\\d{1,2})(?:st|nd|rd|th)?(?:,? (\\d{4}))?`, (x, n, y) => date(n, x, y, 'en')], [`(?:on )?(\\d{1,2})(?:st|nd|rd|th)?(?: of)? (${m})(?: (\\d{4}))?`, (n, x, y) => date(n, x, y, 'en')],
@@ -34,6 +36,8 @@ const SPEECH: Partial<Record<Lang, Speech>> = {
       ['übermorgen', () => 'prekosutra'], ['morgen(?: früh)?', () => 'sutra'], ['heute(?: abend)?', () => 'danas'],
       ['(?:um )?halb (\\d{1,2})', half], ['(?:um )?(\\d{1,2}) ?uhr (\\d\\d)', at], ['um (\\d{1,2})[:.](\\d\\d)(?: ?uhr)?', at], ['(\\d{1,2})[:.](\\d\\d) ?uhr', at], ['um (\\d{1,2})(?: ?uhr)?', h => at(h)], ['(\\d{1,2}) ?uhr', h => at(h)],
       ['in einer halben stunde', () => 'za pola sata'], ['in einer stunde', () => 'za 1 sat'], ['in (\\d+) ?min(?:uten?)?', n => `za ${n} minuta`], ['in (\\d+) ?stunden?', n => `za ${n} sati`],
+      ['jeden zweiten tag', () => 'svaki drugi dan'], ['alle (\\d{1,2}) tage', n => `svakih ${n} dana`], ['(?:alle zwei|jede zweite) wochen?', () => 'svake 2 nedelje'], ['alle (\\d{1,2}) wochen', n => `svake ${n} nedelje`], [`jeden zweiten (${d})`, s => other(s, 'de')],
+      ['am letzten tag (?:des|jedes|im) monats?', () => 'poslednjeg dana u mesecu'], ['(?:am|jeden) (\\d{1,2})\\. (?:jedes|jeden|des|im) monats?', n => `svakog ${n}. u mesecu`], ['jeden monat|monatlich', () => 'svakog meseca'],
       ['jeden tag|täglich', () => 'svaki dan'], ['werktags|an werktagen|jeden werktag', () => 'radnim danima'], ['am wochenende|jedes wochenende', () => 'vikendom'],
       [`jeden (${d}(?:(?:,| und) ${d})*)`, s => every(s, 'de')], [`(${d})s`, s => every(s, 'de')], [`(?:(?:am|diesen|nächsten) )?(${d})`, s => on(s, 'de')],
       [`(?:am )?(\\d{1,2})\\.? ?(${m})(?: (\\d{4}))?`, (n, x, y) => date(n, x, y, 'de')], ['countdown(?: bis(?: zum)?| zum)?', () => 'odbrojavaj do']],
@@ -48,6 +52,8 @@ const SPEECH: Partial<Record<Lang, Speech>> = {
       ['holnapután', () => 'prekosutra'], ['holnap(?: reggel| este)?', () => 'sutra'], ['ma(?: este)?', () => 'danas'],
       ['fél óra múlva', () => 'za pola sata'], ['egy óra múlva', () => 'za 1 sat'], ['(\\d+) ?perc múlva', n => `za ${n} minuta`], ['(\\d+) ?óra múlva', n => `za ${n} sati`],
       ['fél (\\d{1,2})(?:-?(?:kor|re|ra))?', half], ['(\\d{1,2}) ?óra (\\d\\d)(?: ?perc(?:kor|re)?)?', at], ['(\\d{1,2})[:.](\\d\\d)(?:-?(?:kor|re|ra))?', at], ['(\\d{1,2}) ?(?:órakor|órára|óra)', h => at(h)], ['(\\d{1,2})-?(?:kor|re|ra)', h => at(h)],
+      ['minden második nap(?:on)?', () => 'svaki drugi dan'], ['(\\d{1,2}) naponta', n => `svakih ${n} dana`], ['kéthetente|minden második hét(?:en)?', () => 'svake 2 nedelje'], ['(\\d{1,2}) hetente', n => `svake ${n} nedelje`], [`minden második (${d})(?:[oeö]?n)?`, s => other(s, 'hu')],
+      ['(?:minden|a) hónap utolsó napján', () => 'poslednjeg dana u mesecu'], ['minden hónap (\\d{1,2})(?:\\.|-?[áéaei]n)', n => `svakog ${n}. u mesecu`], ['minden hónapban|havonta', () => 'svakog meseca'],
       ['minden nap|naponta', () => 'svaki dan'], ['(?:minden )?(?:hétköznap(?:onként|okon)?|munkanap(?:okon)?)', () => 'radnim danima'], ['(?:minden )?hétvégén(?:ként)?', () => 'vikendom'],
       [`minden (${d}(?:[oeö]?n)?(?:(?:,| és) ${d}(?:[oeö]?n)?)*)`, s => every(s, 'hu')], [`(${d})(?:[oeö]?n)?`, s => on(s, 'hu')],
       [`(?:(\\d{4})\\.? )?(${m}) (\\d{1,2})(?:\\.|-?[aáeéi]n?)?`, (y, x, n) => date(n, x, y, 'hu')], ['visszaszámlálás', () => 'odbrojavaj do']],
@@ -58,6 +64,7 @@ const SPEECH: Partial<Record<Lang, Speech>> = {
 };
 const which = (list: string[], s: string) => list.findIndex(x => new RegExp(`^${x}`, 'i').test(s.trim()));
 const every = (s: string, l: Lang) => `svakog ${s.split(new RegExp(`\\s*(?:,|\\s${SPEECH[l]!.and}\\s)\\s*`, 'i')).filter(Boolean).map(x => EVERY[which(SPEECH[l]!.days, x)]).join(' i ')}`;
+const other = (s: string, l: Lang) => `svakog drugog ${EVERY[which(SPEECH[l]!.days, s)]}`;
 const on = (s: string, l: Lang) => `u ${ON[which(SPEECH[l]!.days, s)]}`;
 const date = (d: string, m: string, y: string | undefined, l: Lang) => `${d}. ${MONTH[SPEECH[l]!.months.findIndex(x => new RegExp(`^(?:${x})$`, 'i').test(m))]}${y ? ` ${y}` : ''}`;
 const swap = (s: string, [p, f]: Rule) => s.replace(new RegExp(`(^|[\\s,])(?:${p.replace(/ (?![?*])/g, '\\s+')})(?=[\\s,.!?]|$)`, 'gi'), (_, before: string, ...g: unknown[]) => before + f(...(g.slice(0, g.findIndex(x => typeof x === 'number')) as string[])));

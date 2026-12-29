@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dayNumber, doneOn, type Habit, lastSeven, mark, streak } from './navike.ts';
+import { dayNumber, doneOn, type Habit, lastSeven, mark, progress, streak } from './navike.ts';
 import { type Bill, billEvents, dueSoon, money, monthly, nextDue, parseBill, pay, readAmount } from './racuni.ts';
 import { distance, mapsUrl, tripMinutes } from './put.ts';
 import { spoken } from './jutro.ts';
-import { plan } from './notify.ts';
+import { gather, plan } from './notify.ts';
+import { setLang } from './i18n.ts';
 import type { Settings } from './store.ts';
 
 const now = new Date(2026, 11, 29, 9, 0);
@@ -48,4 +49,14 @@ test('podsetnici: ranije, u zakazano vreme, kad se kreće i pred rok računa', (
   assert.deepEqual(at(plan(s, null, [], [], now, [], [b])), [[600, 'Sutra je rok: Struja'], [600, 'Danas je rok: Struja']]);
   const w = { fetched: 0, days: [{ key: '2026-12-29', min: 0, max: 5, code: 3, rain: 0, sunrise: 0, sunset: 0, hours: [{ t: now.getTime() + 5 * 3600e3, temp: 5, feels: 3, rain: 0, code: 3, gust: 90 }] }] };
   assert.deepEqual(plan(s, w, [], [], now).map(p => [p.title, p.at - now.getTime()]), [['Olujni vetar', 3 * 3600e3]]); assert.equal(plan({ ...s, cards: { ...s.cards, upozorenje: false } }, w, [], [], now).length, 0);
+});
+test('navike: cilj na nedelju ne pada zbog jednog dana', () => {
+  setLang('sr'); const h: Habit = { id: '1', title: 'Trening', goal: 3, days: ['2026-12-14', '2026-12-16', '2026-12-18', '2026-12-21', '2026-12-23', '2026-12-26', '2026-12-28'] };
+  assert.equal(progress(h, now), '1 od 3 ove nedelje, 2 nedelje zaredom'); assert.equal(progress({ ...h, days: ['2026-12-28'] }, now), '1 od 3 ove nedelje'); assert.equal(progress({ ...h, goal: undefined }, now), '1 dan zaredom');
+});
+test('podsetnici u istom minutu stižu kao jedan', () => {
+  setLang('sr'); const at = now.getTime(), p = (title: string, o = {}) => ({ at, title, body: 'x', ...o });
+  assert.deepEqual(gather([p('A'), { ...p('B'), at: at + 60e3 }]).length, 2); const [two] = gather([p('A'), p('B', { url: 'pregled://racuni' })]); assert.deepEqual([two.title, two.body, two.url], ['A, B', 'A: x\nB: x', 'pregled://racuni']);
+  assert.equal(gather([p('A'), p('B'), p('C')])[0].title, 'A i još 2');
+  const s = { on: {}, times: {}, cards: {}, tell: { racuni: false, datumi: true } } as unknown as Settings; assert.equal(plan(s, null, [], [], now, [], [{ id: '1', title: 'Struja', cur: 'RSD', due: '2026-12-30', day: 30, every: 'mesec' }]).length, 0);
 });

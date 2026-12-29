@@ -22,6 +22,7 @@ test('dva telefona se spoje i ostanu isti', () => {
   a.sync(); b.sync(); a.sync(); assert.deepEqual(titles(a.list), ['Trening', 'Zubar']); assert.deepEqual(titles(b.list), titles(a.list));
   a.set(l => l.map(x => (x.id === '1' ? { ...x, done: true } : x))); a.sync(); b.sync(); assert.equal(b.list.find(x => x.id === '1')?.done, true);
   b.set(l => l.filter(x => x.id !== '2')); b.sync(); a.sync(); assert.deepEqual(titles(a.list), ['Zubar']);
+  a.set(l => l.map(x => ({ ...x, every: [3], rep: { u: 'n', n: 2 }, skip: ['2027-01-13'] }))); a.sync(); b.sync(); assert.deepEqual((b.list[0] as any).rep, { u: 'n', n: 2 }); assert.deepEqual((b.list[0] as any).skip, ['2027-01-13']);
   const same = a.list; a.sync(); a.sync(); assert.equal(a.list, same); // bez promene se ništa ne crta ponovo
 });
 test('izmena na oba telefona: ništa se ne gubi iz spiska, a poslednji koji usklađuje pobeđuje', () => {

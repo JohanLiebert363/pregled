@@ -11,10 +11,11 @@ import type { UI } from './glyphs';
 import { hhmm } from './brief';
 import { openMap } from './PorukeSheet';
 import { Pressable } from './press';
-import { mapsUrl } from './put';
+import { notifyAllowed } from './notify';
+import { mapsUrl, MODE, type Mode } from './put';
 import { type Battery, type Channel, findTrip, heardFrom, imageIdea, lowOnes, music, pack, parseVideos, type Person, quiet, readChannel, silence, span, spotify, type Spot, type Travel, type Usage, usageText, type Video, walkTo, warnings, youtube } from './sadrzaj';
 import { change, type Settings, useStored } from './store';
-import { batteries, deviceSupported, launch, memories, type Memory, notesPeople, notesSupported, screenUse } from './telefon';
+import { batteries, deviceSupported, launch, memories, type Memory, notesPeople, notesSupported, reminderState, screenUse } from './telefon';
 import { C, F, sheet, type Slot } from './theme';
 import { toast, toastUndo } from './toast';
 import { Card, Chip, Heading, Lime, s } from './ui';
@@ -62,18 +63,26 @@ function Row({ icon, title, text, children, onPress }: { icon: keyof typeof UI; 
 }
 const More = ({ label, onPress }: { label: string; onPress: () => void }) => <Pressable onPress={onPress} style={x.more} accessibilityRole="button"><Text style={s.link}>{label}</Text></Pressable>;
 
-type Props = { settings: Settings; weather: Weather | null; events: CalEvent[]; tasks: Task[]; slot: Slot; now: Date; day?: Day; demo: boolean; open: () => void };
+type Props = { settings: Settings; weather: Weather | null; events: CalEvent[]; tasks: Task[]; slot: Slot; now: Date; day?: Day; demo: boolean; open: () => void; check: () => void };
 /** Ono što ne sme da se propusti: iznad obaveza. */
-export function Vazno({ settings, weather, events, tasks, now, demo, open }: Props) {
+export function Vazno({ settings, weather, events, tasks, now, demo, open, check }: Props) {
   const on = settings.cards, bad = on.upozorenje ? warnings(weather, now) : [], trip = on.put ? findTrip(events, tasks, now) : null;
   const [spot, setSpot] = useStored<Spot | null>(PARKED, null), [offered, setOffered, known] = useStored<boolean>('ponuda-delova', false);
   const some = settings.poruke || on.ekran || on.baterije || on.secanja;
   return (<>
+    {settings.notify && !demo && <Cutanje check={check} />}
     {bad.map(b => <Row key={b.id} icon="opasnost" title={b.title} text={b.text} />)}
     {known && !offered && !some && deviceSupported && !demo && <Row icon="iskra" title={tr('Poveži i ostalo')} text={tr('Poruke, vreme uz ekran, baterije slušalica i sećanja. Biraš šta želiš.')}><Lime label={tr('Izaberi')} onPress={() => { setOffered(true); open(); }} /><More label={tr('Ne sada')} onPress={() => setOffered(true)} /></Row>}
     {on.parking && spot && now.getTime() - spot.at < 7 * 86400e3 && <Row icon="auto" title={tr('Auto je parkiran')} text={`${dayKey(new Date(spot.at)) === dayKey(now) ? tr`Danas u ${hhmm(spot.at)}` : `${new Date(spot.at).getDate()}.${new Date(spot.at).getMonth() + 1}. ${hhmm(spot.at)}`}${spot.near > 30 ? `, ± ${spot.near} m` : ''}`}><Lime label={tr('Vodi me do auta')} onPress={() => openMap(walkTo(spot))} /><More label={tr('Skloni')} onPress={() => { setSpot(null); toastUndo(tr('Parking je sklonjen.'), () => setSpot(spot)); }} /></Row>}
     {trip && <Put key={trip.id + trip.date} trip={trip} now={now} />}
   </>);
+}
+/** Podsetnici ne smeju da prestanu bez reči. */
+function Cutanje({ check }: { check: () => void }) {
+  const [bad, setBad] = useState<'' | 'nema' | 'kasne'>(''), [skip, setSkip, known] = useStored<boolean>('kasne-ne-pitaj', false);
+  useEffect(() => { const look = () => { notifyAllowed().then(ok => setBad(!ok ? 'nema' : reminderState()?.exact === false ? 'kasne' : ''), () => {}); }; look(); const sub = AppState.addEventListener('change', st => { if (st === 'active') look(); }); return () => sub.remove(); }, []);
+  if (!bad || !known || (bad === 'kasne' && skip) || Platform.OS === 'web') return null;
+  return <Row icon="opasnost" title={bad === 'nema' ? tr('Podsetnici ne stižu') : tr('Podsetnici mogu da kasne')} text={bad === 'nema' ? tr('Telefon je isključio obaveštenja za Pregled.') : tr('Telefon sme da ih pomeri za više minuta.')}><Lime label={tr('Popravi')} onPress={check} />{bad === 'kasne' && <More label={tr('Ne sada')} onPress={() => setSkip(true)} />}</Row>;
 }
 function Put({ trip, now }: { trip: Travel; now: Date }) {
   const [day, setDay] = useState<Day | null>(null), [name, setName] = useState(trip.to);
@@ -92,9 +101,9 @@ export function Dodaci({ settings, weather, slot, now, day, demo, open }: Props)
   const names = people.map(p => p.name).join('\n');
   useEffect(() => { if (!notesSupported || !names) return; const look = () => { const seen = notesPeople(names.split('\n')); setPeople(l => { const n = heardFrom(l, seen); return n.some((p, i) => p.last !== l[i].last) ? n : l; }); }; look(); const sub = AppState.addEventListener('change', st => { if (st === 'active') look(); }); return () => sub.remove(); }, [names]);
   const calls = on.ljudi ? quiet(people, now).slice(0, 2) : [], to = slot === 'vece' ? places.kuca : slot === 'jutro' ? places.posao : '', idea = imageIdea(now, settings.place.name, low(word(day?.code ?? 2))), tunes = music(slot, day?.code ?? 0, day?.max ?? 15), weekend = [0, 6].includes(now.getDay());
-  const show = (k: ExtraId) => on[k];
+  const show = (k: ExtraId) => on[k], [mode] = useStored<Mode>(MODE, 'kola');
   return (<>
-    {show('saobracaj') && !!to && !(slot === 'jutro' && weekend) && <Row icon="auto" title={slot === 'vece' ? tr('Put do kuće') : tr('Put do posla')} text={to}><Lime label={tr('Vidi gužvu')} onPress={() => openMap(mapsUrl(to, 'kola'))} /></Row>}
+    {show('saobracaj') && !!to && !(slot === 'jutro' && weekend) && <Row icon="auto" title={slot === 'vece' ? tr('Put do kuće') : tr('Put do posla')} text={to}><Lime label={mode === 'kola' ? tr('Vidi gužvu') : tr('Otvori put')} onPress={() => openMap(mapsUrl(to, mode))} /></Row>}
     {calls.map(p => <Row key={p.id} icon="telefon" title={p.name} text={`${silence(p, now)}.`}><Lime label={tr('Čuli smo se')} onPress={() => { setPeople(l => l.map(q => (q.id === p.id ? { ...q, last: Date.now() } : q))); toastUndo(tr('Zapamćeno.'), () => setPeople(l => l.map(q => (q.id === p.id ? p : q)))); }} /></Row>)}
     {use && use.total > 0 && <View><Heading title={tr('Vreme uz ekran')} /><Card><Text style={x.big}>{span(use.total)}</Text><Text style={s.text}>{usageText(use)}</Text>
       {use.top.map(a => <View key={a.name} style={x.app}><Text style={[s.itemText, { flex: 1 }]} numberOfLines={1}>{a.name}</Text><View style={x.track}><View style={[x.fill, { width: `${Math.max(4, Math.round((a.ms / use.top[0].ms) * 100))}%` }]} /></View><Text style={x.span}>{span(a.ms)}</Text></View>)}</Card></View>}

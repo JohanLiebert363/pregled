@@ -8,31 +8,39 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addDays, dayKey, dayName, pad, shortDay, type Task, weekdayName } from './brief';
 import { dayMonth } from './dates';
 import { Icon } from './icons';
-import { firstDay, WEEK } from './repeat';
+import { firstDay, MAX_N, type Rep, repeating, repeatLabel, WEEK } from './repeat';
+import { Mesec } from './Mesec';
 import { C, F, sheet } from './theme';
 import { Chip, Lime } from './ui';
-import { tr } from './i18n';
+import { low, tr } from './i18n';
 import { Trip } from './Trip';
 
 const REMIND: [number, string][] = [[15, '15 min ranije'], [60, 'Sat ranije'], [120, 'Dva sata ranije'], [1440, 'Dan ranije']];
 /** Izmena obaveze: naziv, dan, vreme i ponavljanje. */
-export function TaskSheet({ task, close, save, remove }: { task: Task | null; close: () => void; save: (t: Task) => void; remove: (t: Task) => void }) {
+export function TaskSheet({ task, date, close, save, remove, only, skip }: { task: Task | null; /** Dan na koji je dodirnuto, kad se obaveza ponavlja. */ date?: string; close: () => void; save: (t: Task) => void; remove: (t: Task) => void; only: (t: Task, date: string) => void; skip: (t: Task, date: string) => void }) {
   const inset = useSafeAreaInsets();
   const [t, setT] = useState<Task | null>(task);
-  useEffect(() => { if (task) setT(task); }, [task]);
+  const [one, setOne] = useState(false), [cal, setCal] = useState(false);
+  useEffect(() => { if (task) { setT(task); setOne(false); setCal(false); } }, [task]);
   if (!t) return null;
-  const now = new Date(), every = t.every ?? [], patch = (p: Partial<Task>) => setT({ ...t, ...p });
+  const now = new Date(), every = t.every ?? [], mode = one ? '' : t.rep?.u ?? (every.length ? 'n' : ''), n = t.rep?.n ?? 1, both = !!task && repeating(task) && !!date, patch = (p: Partial<Task>) => setT({ ...t, ...p });
   const days = Array.from({ length: 8 }, (_, i) => dayKey(addDays(now, i)));
-  if (!every.length && !days.includes(t.date)) days.unshift(t.date); // daleki ili prošli dan
+  if (!days.includes(t.date)) days.unshift(t.date); // daleki ili prošli dan
   const min = t.time ? +t.time.slice(0, 2) * 60 + +t.time.slice(3) : 0;
   const step = (by: number) => { const m = (min + by + 1440) % 1440; patch({ time: `${pad(Math.floor(m / 60))}:${pad(m % 60)}` }); };
   const btn = (label: string, text: string, by: number) => <Pressable style={x.step} onPress={() => step(by)} accessibilityRole="button" accessibilityLabel={label}><Text style={x.stepText}>{text}</Text></Pressable>;
   const day = (d: number) => { const on = every.includes(d); return (
-    <Pressable key={d} onPress={() => patch({ every: on ? every.filter(e => e !== d) : [...every, d] })} style={[x.dayBtn, on && { backgroundColor: C.lime }]} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={weekdayName(d)}>
+    <Pressable key={d} onPress={() => patch({ every: on && every.length > 1 ? every.filter(e => e !== d) : on ? every : [...every, d] })} style={[x.dayBtn, on && { backgroundColor: C.lime }]} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={weekdayName(d)}>
       <Text style={[x.dayText, on && { color: C.ink }]}>{weekdayName(d)[0]}</Text></Pressable>); };
+  const turn = (u: Rep['u'] | '') => patch(u === '' ? { every: undefined, rep: undefined } : u === 'n' ? { every: every.length ? every : [new Date(`${t.date}T12:00:00`).getDay()], rep: undefined } : { every: undefined, rep: { u, n: u === 'd' ? 2 : 1 } });
+  const count = (by: number) => { const u = mode as Rep['u'], next = Math.min(MAX_N[u], Math.max(u === 'd' ? 2 : 1, n + by)); patch({ rep: { ...t.rep, u, n: next } }); };
+  const pickOne = (v: boolean) => { if (v === one || !task || !date) return; setOne(v); setCal(false); setT({ ...t, date: v ? date : task.date }); };
   const done = () => {
-    const title = t.title.trim(); if (!title) return;
-    save(every.length ? { ...t, title, done: false, date: firstDay(every, t.time, now) } : { ...t, title, every: undefined, doneOn: undefined });
+    const title = t.title.trim(); if (!title || !task) return;
+    if (one && date) { only({ ...t, title }, date); close(); return; }
+    const rep = t.rep && !(t.rep.u === 'n' && t.rep.n === 1) ? t.rep : undefined, was = JSON.stringify([task.every, task.rep, task.date]), same = was === JSON.stringify([t.every, rep, t.date]);
+    // Isto pravilo zadržava svoj početak, da se „svaka druga nedelja” ne pomeri kad se menja samo naziv.
+    save(mode ? { ...t, title, rep, done: false, date: same || mode !== 'n' ? t.date : firstDay(every, t.time, now), ...(same ? {} : { skip: undefined }) } : { ...t, title, every: undefined, rep: undefined, skip: undefined, doneOn: undefined });
     close();
   };
   return (
@@ -41,12 +49,15 @@ export function TaskSheet({ task, close, save, remove }: { task: Task | null; cl
         <Pressable still style={x.back} onPress={close} accessibilityLabel={tr('Zatvori')} />
         <View style={[x.sheet, { paddingBottom: inset.bottom + 18 }]}><ScrollView keyboardShouldPersistTaps="handled" bounces={false}>
           <View style={x.top}><Text style={x.title} accessibilityRole="header">{tr('Izmeni obavezu')}</Text>
-            <Pressable onPress={() => { remove(t); close(); }} style={x.del} accessibilityRole="button"><Text style={x.delText}>{tr('Obriši')}</Text></Pressable></View>
+            <Pressable onPress={() => { if (one && date) skip(t, date); else remove(t); close(); }} style={x.del} accessibilityRole="button"><Text style={x.delText}>{tr('Obriši')}</Text></Pressable></View>
           <TextInput style={x.input} value={t.title} onChangeText={title => patch({ title })} placeholder={tr('Naziv')} placeholderTextColor={C.soft} accessibilityLabel={tr('Naziv obaveze')} maxLength={120} />
 
-          {!every.length && <><Text style={x.label}>{tr('Dan')}</Text>
+          {both && <View style={[x.wrap, { marginTop: 12 }]} accessibilityRole="tablist"><Chip raised label={tr('Sva ponavljanja')} on={!one} onPress={() => pickOne(false)} /><Chip raised label={tr`Samo ${low(shortDay(date!))} ${dayMonth(date!)}`} on={one} onPress={() => pickOne(true)} /></View>}
+
+          {mode !== 'n' && <><Text style={x.label}>{mode ? tr('Počinje') : tr('Dan')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} keyboardShouldPersistTaps="handled">
-              {days.map(k => <Chip key={k} raised label={k === dayKey(now) ? tr('Danas') : k === dayKey(addDays(now, 1)) ? tr('Sutra') : k > dayKey(addDays(now, 6)) || k < dayKey(now) ? `${shortDay(k)} ${dayMonth(k)}` : dayName(k)} on={t.date === k} onPress={() => patch({ date: k })} />)}</ScrollView></>}
+              {days.map(k => <Chip key={k} raised label={k === dayKey(now) ? tr('Danas') : k === dayKey(addDays(now, 1)) ? tr('Sutra') : k > dayKey(addDays(now, 6)) || k < dayKey(now) ? `${shortDay(k)} ${dayMonth(k)}` : dayName(k)} on={t.date === k} onPress={() => patch({ date: k })} />)}<Chip raised label={tr('Drugi dan')} on={cal} onPress={() => setCal(!cal)} /></ScrollView>
+            {cal && <Mesec value={t.date} now={now} pick={k => { patch({ date: k }); setCal(false); }} />}</>}
 
           <Text style={x.label}>{tr('Vreme#sat')}</Text>
           {t.time ? <View style={x.time}>{btn(tr('Sat ranije'), '−1h', -60)}{btn(tr('Pet minuta ranije'), '−5', -5)}<Text style={x.clock}>{t.time}</Text>{btn(tr('Pet minuta kasnije'), '+5', 5)}{btn(tr('Sat kasnije'), '+1h', 60)}
@@ -60,9 +71,12 @@ export function TaskSheet({ task, close, save, remove }: { task: Task | null; cl
 
           <Trip t={t} patch={patch} />
 
-          <Text style={x.label}>{tr('Ponavljanje')}</Text>
-          <View style={x.week}>{WEEK.map(day)}</View>
-          <Text style={x.note}>{every.length ? tr('Izmena važi za sva ponavljanja.') : tr('Izaberi dane ako se obaveza ponavlja svake nedelje.')}</Text>
+          {!one && <><Text style={x.label}>{tr('Ponavljanje')}</Text>
+            <View style={x.wrap} accessibilityRole="tablist">{([['', 'Ne ponavlja se'], ['n', 'Nedeljno'], ['m', 'Svakog meseca'], ['d', 'Na više dana']] as const).map(([u, l]) => <Chip key={u} raised label={tr(l)} on={mode === u} onPress={() => { if (mode !== u) turn(u); }} />)}</View>
+            {mode === 'n' && <View style={[x.week, { marginTop: 12 }]}>{WEEK.map(day)}</View>}
+            {mode === 'm' && <View style={[x.wrap, { marginTop: 10 }]}><Chip raised label={tr`${+t.date.slice(8)}. u mesecu`} on={!t.rep?.last} onPress={() => patch({ rep: { u: 'm', n } })} /><Chip raised label={tr('Poslednji dan')} on={!!t.rep?.last} onPress={() => patch({ rep: { u: 'm', n, last: true } })} /></View>}
+            {!!mode && <View style={[x.time, { marginTop: 12 }]}><Pressable style={x.step} onPress={() => count(-1)} accessibilityRole="button" accessibilityLabel={tr('Češće')}><Text style={x.stepText}>−</Text></Pressable><Text style={x.rule}>{repeatLabel(t)}</Text><Pressable style={x.step} onPress={() => count(1)} accessibilityRole="button" accessibilityLabel={tr('Ređe')}><Text style={x.stepText}>+</Text></Pressable></View>}</>}
+          <Text style={x.note}>{one ? tr('Ostala ponavljanja ostaju kako jesu.') : both ? tr('Izmena važi za sva ponavljanja.') : ''}</Text>
           <Lime wide label={tr('Sačuvaj')} onPress={done} />
         </ScrollView></View>
       </KeyboardAvoidingView></Modal>);
@@ -72,6 +86,7 @@ const x = sheet(() => ({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }, title: { color: C.text, fontFamily: F.head, fontSize: 24 },
   del: { height: 44, justifyContent: 'center' }, delText: { color: C.red, fontFamily: F.strong, fontSize: 16 },
   input: { backgroundColor: C.high, color: C.text, fontFamily: F.body, fontSize: 17, borderRadius: 24, paddingHorizontal: 18, height: 50 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, rule: { flex: 1, textAlign: 'center', color: C.text, fontFamily: F.strong, fontSize: 16 },
   label: { color: C.text, fontFamily: F.strong, fontSize: 15, marginTop: 20, marginBottom: 10 },
   time: { flexDirection: 'row', alignItems: 'center', gap: 6 }, clock: { flex: 1, textAlign: 'center', color: C.accent, fontFamily: F.head, fontSize: 28 },
   step: { height: 44, minWidth: 44, paddingHorizontal: 8, borderRadius: 22, backgroundColor: C.high, alignItems: 'center', justifyContent: 'center' }, stepText: { color: C.text, fontFamily: F.strong, fontSize: 15 }, clear: { width: 36, height: 44, alignItems: 'center', justifyContent: 'center' },

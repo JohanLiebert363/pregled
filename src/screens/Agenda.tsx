@@ -9,7 +9,8 @@ import type { Habit } from '../navike';
 import type { Bill } from '../racuni';
 import { Bills, Dates, Habits, Shop } from './Lists';
 import { AddBar, Card, Chip, Heading, Item, s, TaskActions } from '../ui';
-import { tr } from '../i18n';
+import { low, tr } from '../i18n';
+import { repeating, repeatLabel } from '../repeat';
 
 const VIEWS = [['obaveze', 'Obaveze'], ['kupovina', 'Kupovina'], ['navike', 'Navike'], ['racuni', 'Računi'], ['datumi', 'Datumi']] as const;
 export type ListView = (typeof VIEWS)[number][0];
@@ -18,7 +19,7 @@ export function Agenda({ now, events, tasks, add, connect, toggle, remove, edit,
   shop: Buy[]; setShop: (f: (l: Buy[]) => Buy[]) => void; dates: Special[]; addDate: (d: Omit<Special, 'id'>) => void; editDate: (d: Special) => void; habits: Habit[]; setHabits: (f: (l: Habit[]) => Habit[]) => void; bills: Bill[]; setBills: (f: (l: Bill[]) => Bill[]) => void; editBill: (b: Bill) => void; paid: (b: Bill) => void; view: ListView; setView: (v: ListView) => void }) {
   const today = dayKey(now), t = now.getTime();
   const days = Array.from({ length: 8 }, (_, i) => dayKey(addDays(now, i))).map((k, i) => ({ k, name: i === 0 ? tr('Danas') : i === 1 ? tr('Sutra') : dayName(k), rows: agenda(events, tasks, k, k === today) }));
-  const later = tasks.filter(q => q.date > days[7].k && !q.every?.length).sort((a, b) => a.date.localeCompare(b.date));
+  const later = tasks.filter((q, i) => q.date > days[7].k && tasks[i - 1]?.id.split('@')[0] !== q.id.split('@')[0]).sort((a, b) => a.date.localeCompare(b.date));
   return (
     <View style={{ paddingHorizontal: 18 }}>
       <Text style={x.big} accessibilityRole="header">{tr(VIEWS.find(([k]) => k === view)![1])}</Text>
@@ -34,7 +35,7 @@ export function Agenda({ now, events, tasks, add, connect, toggle, remove, edit,
         <View key={d.k}><Heading title={d.name} />
           <Card>{d.rows.map(r => <Item key={r.id} r={r} past={d.k === today && !!r.time && r.at < t} toggle={toggle} remove={remove} edit={edit} />)}
             {!d.rows.length && <Text style={s.note}>{tr('Slobodan dan.')}</Text>}</Card></View>))}
-      {later.length > 0 && <View><Heading title={tr('Kasnije')} /><Card>{later.map(q => <Item key={q.id} r={{ id: `t${q.id}`, title: q.title, at: 0, task: q, time: q.time, sub: dayMonth(q.date) }} toggle={toggle} remove={remove} edit={edit} />)}</Card></View>}</>}
+      {later.length > 0 && <View><Heading title={tr('Kasnije')} /><Card>{later.map(q => <Item key={q.id} r={{ id: `t${q.id}`, title: q.title, at: 0, task: q, time: q.time, sub: repeating(q) ? `${dayMonth(q.date)}, ${low(repeatLabel(q))}` : dayMonth(q.date) }} toggle={toggle} remove={remove} edit={edit} />)}</Card></View>}</>}
     </View>);
 }
 const x = sheet(() => ({ big: { color: C.text, fontFamily: F.head, fontSize: 32, marginBottom: 14 }, bleed: { marginHorizontal: -18, marginBottom: 14, flexGrow: 0 }, chips: { gap: 8, paddingHorizontal: 18 } }));
