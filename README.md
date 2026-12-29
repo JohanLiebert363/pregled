@@ -165,7 +165,9 @@ Nalog brišeš u aplikaciji. Sa njim se brišu beleške, klijenti i plan.
 | [Posao](#posao): firme, klijenti, upiti | | | da |
 | Poslovna pošta koju AI sam pročita | | | da |
 
-Brojeve i prava određuje server, u tabeli `planovi`, i menjaju se bez nove verzije aplikacije. Kupovina još nije povezana. Do tada vlasnik plan upisuje u bazi, vidi [Server](#server).
+Brojeve i prava određuje server, u tabeli `planovi`, i menjaju se bez nove verzije aplikacije. Kupovina još nije povezana.
+
+**Probni režim** je uključen: dok traje, svaki prijavljen korisnik u *Planovi* sam bira plan, besplatno, a promena važi odmah. Kad pređe na manji plan, klijenti i upiti ostaju sačuvani. Kako se gasi, piše pod [Server](#server).
 
 ## Posao
 
@@ -253,7 +255,7 @@ Provera koda, paketa, dozvola, baze i potpisa, 29. decembra 2026. To je pregled 
 - Pre otvaranja linka iz AI odgovora vidiš pravu adresu. Slike iz odgovora se ne učitavaju.
 - Nešifrovan HTTP aplikacija prihvata samo za adrese u privatnoj mreži. Sve ostale veze za podatke idu preko HTTPS-a.
 - Linkovi `pregled://` samo menjaju karticu. `pregled://prijava` prima jednokratan kod iz mejla, koji važi samo na telefonu sa kog je zatražen.
-- Pristup bazi određuju pravila na serveru: svako vidi i menja samo svoje beleške, firme, klijente i upite, a svoj plan može samo da pročita. Provereno je na pravom serveru sa dva naloga: tuđi podaci se ne vide, a plan i ograničenja ne mogu da se promene iz aplikacije.
+- Pristup bazi određuju pravila na serveru: svako vidi i menja samo svoje beleške, firme, klijente i upite, a svoj plan može samo da pročita, osim u [probnom režimu](#planovi), kad ga bira kroz jednu proverenu funkciju. Provereno je na pravom serveru sa dva naloga: tuđi podaci se ne vide, a plan i ograničenja ne mogu da se promene iz aplikacije.
 - AI ključ je na serveru, nikad u aplikaciji. Broj pitanja se troši pre poziva AI-ja, pa ni više zahteva u isto vreme ne prelazi ograničenje.
 - Lozinka za poštu ide samo tvom serveru za poštu, uvek šifrovano i uz proveru sertifikata. Pregled poštu otvara samo za čitanje.
 - Tekst mejla ne može da pokrene radnju. AI ga dobija kao podatak, a odgovor se samo prikazuje.
@@ -353,7 +355,13 @@ Projekat je na Supabase-u. U njegovom panelu treba jednom podesiti:
 4. *Google AI Studio*: uključi naplatu za Gemini ključ. [Uslovi](https://ai.google.dev/gemini-api/terms) za korisnike u EU, Švajcarskoj i Velikoj Britaniji dozvoljavaju samo plaćeni pristup.
 5. *Authentication > Providers*: Google i Apple, ako želiš tu prijavu. Kod njih upiši povratnu adresu `https://pmiavaszqutzktwzsaez.supabase.co/auth/v1/callback`. Apple traži plaćen razvojni nalog.
 
-Plan se uključuje redom u tabeli `pretplate` (`plan` je `pro` ili `business`, a prazno `do_kada` znači bez kraja). Ograničenja su u tabeli `planovi`. Izmene baze su u `supabase/migrations`.
+**Pre objavljivanja ugasi probni režim**, u *SQL Editor*-u:
+
+```sql
+update public.rezim set probni = false;
+```
+
+Probni planovi tada odmah prestaju da važe, a sa `true` se vraćaju. Plaćeni ostaju. Plan se dodeljuje redom u tabeli `pretplate` (`plan` je `pro` ili `business`, prazno `do_kada` znači bez kraja, a `probna` je `false` za plaćen plan, koji korisnik ne može sam da menja). Ograničenja su u tabeli `planovi`. Izmene baze su u `supabase/migrations`.
 
 ## Ako nešto ne radi
 

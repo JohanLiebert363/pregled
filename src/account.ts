@@ -82,6 +82,13 @@ export async function fetchLimits(): Promise<Record<Plan, Limits>> {
   return r.ok ? readLimits(await r.json()) : LIMITS;
 }
 
+/** Dok je na serveru uključen probni režim, korisnik sam bira plan. */
+export async function planTesting(): Promise<boolean> {
+  const r = await fetch(`${BASE}/rest/v1/rezim?select=probni`, { headers: { apikey: KEY } });
+  return r.ok && (await r.json())?.[0]?.probni === true;
+}
+export async function switchPlan(plan: Plan): Promise<void> { await rest('rpc/promeni_plan', 'POST', { p_plan: plan }); set({ left: null }); await refresh(); }
+
 export async function refresh(): Promise<void> {
   const { data: { session }, error } = await auth.getSession();
   if (!session && error) throw error; // bez interneta se ne odjavljuje
@@ -172,6 +179,8 @@ export async function rest<T>(path: string, method: 'GET' | 'POST' | 'PATCH' | '
   const v = await r.json().catch(() => null);
   if (r.ok) return v as T;
   if (r.status === 401) throw new AppError(tr('Prijavi se ponovo.'));
+  if (v?.message === 'prijava') throw new AppError(tr('Prijavi se ponovo.'));
+  if (v?.message === 'nije-probni' || v?.message === 'placen') throw new AppError(tr('Ovaj plan trenutno ne može da se promeni u aplikaciji.'));
   if (v?.code === '42501') throw new AppError(tr('Za ovo treba Business plan.'));
   if (v?.message === 'previse') throw new AppError(tr('Dostigao si najveći broj. Obriši nešto staro.'));
   console.warn('Baza', r.status, v?.code);

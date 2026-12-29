@@ -68,3 +68,17 @@ export function readMail(said: string, count: number): MailNote[] | null {
   }
   return out.size ? [...out.values()] : null;
 }
+
+/** Sačeka bolji odgovor `wait` milisekundi. Ako ga dotle nema, traži i rezervni, pa vraća prvi koji stigne. `best` je null kad nije uspeo. */
+export async function first<T>(best: Promise<T | null>, spare: () => Promise<T>, wait: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = Symbol(), got = await Promise.race([best, new Promise<typeof late>((r) => { timer = setTimeout(() => r(late), wait); })]);
+  clearTimeout(timer);
+  if (got === null) return spare();
+  if (got !== late) return got as T;
+  return new Promise<T>((done, fail) => {
+    let left = 2, why: unknown;
+    const lost = (e?: unknown) => { why ??= e; if (--left === 0) fail(why ?? new Error('nema odgovora')); };
+    best.then((v) => (v === null ? lost() : done(v)), lost); spare().then(done, lost);
+  });
+}

@@ -511,6 +511,10 @@ Jačina boje|Color strength|Farbstärke|A szín erőssége
 Nijansa|Hue|Farbton|Színárnyalat
 Kod boje|Color code|Farbcode|Színkód
 Prevuci prstom ili upiši kod.|Drag, or type a code.|Ziehen oder Code eingeben.|Húzd az ujjad, vagy írj be kódot.
+Ovaj plan trenutno ne može da se promeni u aplikaciji.|This plan can't be changed in the app right now.|Dieser Tarif lässt sich gerade nicht in der App ändern.|Ez a csomag most nem módosítható az alkalmazásban.
+Probni period: izaberi bilo koji plan, besplatno. Promena važi odmah.|Test period: choose any plan for free. The change takes effect at once.|Testphase: Wähle kostenlos einen beliebigen Tarif. Die Änderung gilt sofort.|Tesztidőszak: válassz ingyen bármelyik csomagot. A váltás azonnal érvényes.
+Probni period: kad se prijaviš, možeš da izabereš bilo koji plan, besplatno.|Test period: once you sign in, you can choose any plan for free.|Testphase: Nach der Anmeldung kannst du kostenlos jeden Tarif wählen.|Tesztidőszak: bejelentkezés után ingyen bármelyik csomagot választhatod.
+Pređi na {0}|Switch to {0}|Zu {0} wechseln|Váltás erre: {0}
 Šta još treba da stane u nedelju? Može i prazno.|What else has to fit into the week? You can leave this empty.|Was muss noch in die Woche passen? Kann leer bleiben.|Mi férjen még bele a hétbe? Üresen is hagyhatod.
 Na primer: poruka komšiji da u subotu imam goste|For example: a message to my neighbour that I have guests on Saturday|Zum Beispiel: eine Nachricht an den Nachbarn, dass ich am Samstag Gäste habe|Például: üzenet a szomszédnak, hogy szombaton vendégeim lesznek
 Nalepi tekst|Paste the text|Text einfügen|Illeszd be a szöveget

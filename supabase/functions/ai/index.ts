@@ -2,7 +2,7 @@
 // Pitanja, mejlovi i odgovori se ne čuvaju i ne upisuju u dnevnik. Koliko ko sme određuje tabela `planovi`, a ne telefon.
 import Anthropic from 'npm:@anthropic-ai/sdk';
 import { admin, reply, who } from './ko.ts';
-import { type Ask, readAsk, readMail } from './pitanje.ts';
+import { type Ask, first, readAsk, readMail } from './pitanje.ts';
 
 const ALL = Number(Deno.env.get('AI_DNEVNO_UKUPNO') ?? 2000), MAX_BODY = 200_000;
 const LITE = 'gemini-3.5-flash-lite', STRONG = Deno.env.get('GEMINI_MODEL_JACI') ?? 'gemini-3.6-flash';
@@ -18,7 +18,7 @@ async function claude(key: string, a: Ask, out: number): Promise<string | Fail> 
 }
 async function gemini(key: string, a: Ask, out: number, model: string): Promise<string | Fail> {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: AbortSignal.timeout(model === LITE ? 40_000 : a.kind === 'alat' ? 20_000 : 10_000),
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: AbortSignal.timeout(model === LITE ? 40_000 : 25_000),
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: a.system }] }, contents: a.turns.map((t) => ({ role: t.role === 'user' ? 'user' : 'model', parts: [{ text: t.text }] })),
       // Jači model razmišlja pre odgovora, a i to se broji u izlaz.
@@ -37,15 +37,14 @@ async function sure(g: string, a: Ask, out: number): Promise<string | Fail> {
     await new Promise((r) => setTimeout(r, 700 * (i + 1)));
   }
 }
-/** Pro i Business dobijaju jači model. Ako on ne odgovori na vreme, odgovara običan, da korisnik ne čeka. */
+/** Pro i Business dobijaju jači model. Kad kasni, pita se i običan, pa korisnik dobije odgovor koji stigne prvi. */
 async function answer(a: Ask, out: number, paid: boolean): Promise<string | Fail> {
   const c = Deno.env.get('ANTHROPIC_API_KEY'), g = Deno.env.get('GEMINI_API_KEY')!;
   if (c) return claude(c, a, out);
-  if (paid && a.strong) {
-    try { const said = await gemini(g, a, out, STRONG); if (typeof said === 'string' && said.trim()) return said; }
-    catch (e) { console.warn('ai', e instanceof Error ? `${e.name} ${e.message.slice(0, 80)}` : 'greška'); }
-  }
-  return sure(g, a, out);
+  if (!paid || !a.strong) return sure(g, a, out);
+  const best = gemini(g, a, out, STRONG).then((v) => (typeof v === 'string' && v.trim() ? v : null))
+    .catch((e) => { console.warn('ai', e instanceof Error ? `${e.name} ${e.message.slice(0, 80)}` : 'greška'); return null; });
+  return first(best, () => sure(g, a, out), 4000);
 }
 
 Deno.serve(async (req) => {
