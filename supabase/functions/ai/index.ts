@@ -5,8 +5,10 @@ import { admin, claims, reply, who } from './ko.ts';
 import { type Ask, first, geminiText, readAsk, readMail } from './pitanje.ts';
 
 const ALL = Number(Deno.env.get('AI_DNEVNO_UKUPNO') ?? 2000), MAX_BODY = 200_000;
+declare const EdgeRuntime: { waitUntil(p: PromiseLike<unknown>): void };
 const LITE = 'gemini-3.5-flash-lite', STRONG = Deno.env.get('GEMINI_MODEL_JACI') ?? 'gemini-3.6-flash';
-const WAIT = 2500;
+// Običan model počne za oko pola sekunde, a ponekad čeka u redu kod Google-a i deset. Jači na besplatnom nalogu ume da čeka i četrdeset.
+const WAIT = 1000, AGAIN = 1500, SKIP = 15 * 60_000;
 type Fail = { status: number; error: string };
 const BUSY: Fail = { status: 503, error: 'zauzet' }, NO: Fail = { status: 422, error: 'odbijeno' };
 
@@ -20,15 +22,15 @@ async function claude(key: string, a: Ask, out: number): Promise<string | Fail> 
 /** Odgovor koji je počeo da stiže: prvi deo teksta, pa ostatak. */
 type Open = { text: string; rest: AsyncIterator<string>; stop: () => void };
 /** Traje dok ne stigne prvi deo teksta. */
-async function gemini(key: string, a: Ask, out: number, model: string): Promise<Open | Fail> {
+async function gemini(key: string, a: Ask, out: number, model: string, off: AbortSignal): Promise<Open | Fail> {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45_000), stop = () => { clearTimeout(timer); ctl.abort(); }, from = Date.now();
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
-      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: ctl.signal,
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, signal: AbortSignal.any([ctl.signal, off]),
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: a.system }] }, contents: a.turns.map((t) => ({ role: t.role === 'user' ? 'user' : 'model', parts: [{ text: t.text }] })),
-        // Jači model razmišlja pre odgovora, a i to se broji u izlaz.
-        generationConfig: { maxOutputTokens: out + (model === LITE ? 0 : 3000), ...(model === LITE ? {} : { thinkingConfig: { thinkingLevel: 'low' } }), ...(a.json ? { responseMimeType: 'application/json' } : {}) },
+        // Jači model i na najnižem nivou ume malo da razmišlja, a i to se broji u izlaz.
+        generationConfig: { maxOutputTokens: out + (model === LITE ? 0 : 3000), ...(model === LITE ? {} : { thinkingConfig: { thinkingLevel: 'minimal' } }), ...(a.json ? { responseMimeType: 'application/json' } : {}) },
       }),
     });
     if (!r.ok || !r.body) throw new Error(`Gemini ${model} ${r.status}`);
@@ -38,26 +40,34 @@ async function gemini(key: string, a: Ask, out: number, model: string): Promise<
     return { text: head.value, rest, stop };
   } catch (e) { stop(); throw e; }
 }
-/** Google ume da vrati 503 kad je model preopterećen, a sledeći pokušaj obično prođe. */
-async function sure(g: string, a: Ask, out: number): Promise<Open | Fail> {
-  for (let i = 0; ; i++) {
-    try { return await gemini(g, a, out, LITE); }
-    catch (e) { if (i === 2 || !(e instanceof Error) || !/ 50\d$/.test(e.message)) throw e; }
-    await new Promise((r) => setTimeout(r, 400 * (i + 1)));
-  }
+type Try = (off: AbortSignal) => Promise<Open | Fail>;
+/** Pita `one`, a ako njegov tekst ne počne za `wait` ili ne uspe, pita i `two`. Vraća ko prvi počne, a drugog odmah prekida da ne troši ograničenje kod Google-a. */
+async function quicker(one: Try, two: Try, wait: number, off?: AbortSignal): Promise<{ got: Open | Fail; late: boolean }> {
+  const a = new AbortController(), b = new AbortController(), on = (c: AbortController) => (off ? AbortSignal.any([c.signal, off]) : c.signal);
+  let over = false; // prekinut namerno, pa to nije greška
+  const best = one(on(a)).then((v) => ('text' in v ? v : null), (e) => { if (!over && !off?.aborted) console.warn('ai', e instanceof Error ? `${e.name} ${e.message.slice(0, 80)}` : 'greška'); return null; });
+  const got = await first<Open | Fail>(best, () => two(on(b)), wait), late = got !== await Promise.race([best, null]);
+  over = true; (late ? a : b).abort();
+  return { got, late };
 }
-let slowUntil = 0;
-/** Pro i Business dobijaju jači model. Kad njegov tekst ne počne za WAIT, pita se i običan, pa korisnik dobije ko prvi počne. Posle toga se jači tri minuta ne čeka. */
-async function answer(a: Ask, out: number, paid: boolean): Promise<Open | Fail> {
+/** Običan model. Google ume da vrati 503 kad je preopterećen, a sledeći pokušaj obično prođe. */
+async function lite(g: string, a: Ask, out: number, off?: AbortSignal): Promise<Open | Fail> {
+  const sure: Try = async (stop) => {
+    for (let i = 0; ; i++) {
+      try { return await gemini(g, a, out, LITE, stop); }
+      catch (e) { if (i === 2 || !(e instanceof Error) || !/ 50\d$/.test(e.message)) throw e; }
+      await new Promise((r) => setTimeout(r, 400 * (i + 1)));
+    }
+  };
+  return (await quicker(sure, sure, AGAIN, off)).got;
+}
+/** Pro i Business dobijaju jači model. Kad njegov tekst ne počne za WAIT, pita se i običan. Posle toga se jači neko vreme preskače za sve, da niko ne čeka uzalud. */
+async function answer(a: Ask, out: number, strong: boolean): Promise<Open | Fail> {
   const c = Deno.env.get('ANTHROPIC_API_KEY'), g = Deno.env.get('GEMINI_API_KEY')!;
   if (c) { const v = await claude(c, a, out); return typeof v === 'string' ? { text: v, rest: { next: () => Promise.resolve({ done: true, value: undefined }) }, stop() {} } : v; }
-  if (!paid || !a.strong || Date.now() < slowUntil) return sure(g, a, out);
-  const quiet = (e: unknown) => { console.warn('ai', e instanceof Error ? `${e.name} ${e.message.slice(0, 80)}` : 'greška'); return null; };
-  const best = gemini(g, a, out, STRONG).then((v) => ('text' in v ? v : null)).catch(quiet);
-  let other: Promise<Open | Fail> | null = null;
-  const got = await first<Open | Fail>(best, () => (other = sure(g, a, out)), WAIT);
-  if (got !== await Promise.race([best, null])) slowUntil = Date.now() + 180_000;
-  for (const p of [best, other]) p?.then((v) => { if (v && v !== got && 'stop' in v) v.stop(); }, () => {}); // sporiji se prekida
+  if (!strong) return lite(g, a, out);
+  const { got, late } = await quicker((off) => gemini(g, a, out, STRONG, off), (off) => lite(g, a, out, off), WAIT);
+  if (late) EdgeRuntime.waitUntil(admin.from('ai_stanje').update({ spor_do: new Date(Date.now() + SKIP).toISOString() }).eq('jedini', true).then(({ error }) => { if (error) console.error('ai stanje', error.message); }));
   return got;
 }
 
@@ -90,7 +100,9 @@ Deno.serve(async (req) => {
     if (!ask) return reply(400, { error: 'pitanje' });
     // Potpis tokena je već proverio Supabase, pa se korisnik i njegovo ograničenje proveravaju istovremeno.
     const id = claims(req).sub;
-    const [me, { data, error }] = await Promise.all([who(req), admin.rpc('ai_zauzmi', { p_user: id, p_vrsta: ask.kind, p_all: ALL })]);
+    const [me, { data, error }, state] = await Promise.all([
+      who(req), admin.rpc('ai_zauzmi', { p_user: id, p_vrsta: ask.kind, p_all: ALL }), ask.strong ? admin.from('ai_stanje').select('spor_do').maybeSingle() : null,
+    ]);
     if (!error && data.ishod === 'ok') taken = { user: id, kind: ask.kind };
     if (me instanceof Response) { if (taken) await admin.rpc('ai_vrati', { p_user: id, p_vrsta: ask.kind }); return me; }
     if (error) throw new Error(`limit: ${error.message}`);
@@ -98,7 +110,7 @@ Deno.serve(async (req) => {
     const back = async (f: Fail) => { await admin.rpc('ai_vrati', { p_user: me.id, p_vrsta: ask.kind }); taken = null; return reply(f.status, { error: f.error }); };
     if (ask.business && data.plan !== 'business') return await back({ status: 403, error: 'plan' });
     if (ask.system.length + ask.turns.reduce((n, t) => n + t.text.length, 0) > (ask.kind === 'posta' ? 60_000 : data.znakova)) return await back({ status: 400, error: 'pitanje' });
-    const got = await answer(ask, ask.json ? 3000 : data.izlaz, data.plan !== 'free');
+    const got = await answer(ask, ask.json ? 3000 : data.izlaz, ask.strong && data.plan !== 'free' && !(Date.parse(state?.data?.spor_do ?? '') > Date.now()));
     if (!('text' in got)) return await back(got);
     if (ask.live) return live(got, data.ostalo);
     let said = got.text;
