@@ -21,7 +21,7 @@ jobs:
       - name: Lozinka za probni nalog
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          pip install --quiet --break-system-packages bcrypt pillow==4.2.0
+          pip install --quiet --break-system-packages bcrypt==4.2.0 pillow
           python3 - <<'KRAJ'
           import bcrypt, os, secrets
           p = 'a1' + secrets.token_hex(16); print(f'::add-mask::{p}')
