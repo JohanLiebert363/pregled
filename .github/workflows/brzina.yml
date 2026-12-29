@@ -1,0 +1,23 @@
+# Privremeno: meri koliko se čeka na prve reči AI odgovora. Probni nalog se na kraju briše.
+name: Brzina AI
+on: { push: { branches: ['claude/brzina'] } }
+permissions: { contents: write }
+jobs:
+  brzina:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          pip install --quiet --break-system-packages bcrypt==4.2.0
+          python3 - <<'KRAJ'
+          import bcrypt, os, secrets
+          p = 'a1' + secrets.token_hex(16); print(f'::add-mask::{p}')
+          open(os.environ['GITHUB_ENV'], 'a').write(f'PROBA_SIFRA={p}\n'); open('otisak.txt', 'w').write(bcrypt.hashpw(p.encode(), bcrypt.gensalt(10)).decode())
+          KRAJ
+          gh release create "nalog-$GITHUB_RUN_ID" --draft --title "Probni nalog $GITHUB_RUN_ID" --notes-file otisak.txt; rm otisak.txt
+      - run: python3 -u brzina.py
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release delete "nalog-$GITHUB_RUN_ID" --yes || true
