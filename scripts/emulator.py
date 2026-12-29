@@ -37,7 +37,7 @@ shell('cmd alarm set-timezone Europe/Belgrade')
 shell('settings put global hide_error_dialogs 1')  # početni ekran emulatora ume da zapne pa mu prozor prekrije aplikaciju
 open('proba/mreza.txt', 'w').write(shell('ping -c 2 api.open-meteo.com 2>&1; ping -c 2 n1info.rs 2>&1; dumpsys connectivity | grep -i validated | head -5'))
 shell('logcat -c'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12)
-tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^No thanks$', tries=3); time.sleep(25); shot('1b_prijava'); print('Prijava posle uvoda:', tap('^Nastavi bez naloga$')); time.sleep(2); shot('2_pregled')
+tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^No thanks$', tries=3); time.sleep(25); shot('1b_prijava'); print('Prijava posle uvoda:', tap('^Nastavi bez naloga$')); shot('1c_jezik'); tap('^Dalje$'); shot('1d_izgled'); print('Koraci posle uvoda:', tap('^Gotovo$')); time.sleep(2); shot('2_pregled')
 shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
 tap('Pokušaj ponovo$', tries=1); time.sleep(8); shot('3a_posle_ponovo')
 for i, t in enumerate(['Vreme', 'Asistent', 'Obaveze', 'Vesti']): tap(f'^{t}$', last=True); time.sleep(3); shot(f'{4 + i}_{t.lower()}')
@@ -113,16 +113,18 @@ def posao(): # plan Business: firma, klijent i upit na pravom serveru, pa prava 
     tap('^Klijenti$'); tap('^Novi klijent$'); polje('Ime klijenta', 'Petar'); nadji('^Sačuvaj$'); time.sleep(4); shot('p2_klijent'); tap('^Gotovo$', tries=1); ima('klijent', '^Petar$')
     tap('^Pošta$'); shot('p3_posta'); tap('^Poveži poštu$'); polje('Mejl', 'proba.pregled.nepostoji@gmail.com'); polje('Lozinka za aplikacije', 'abcdabcdabcdabcd'); nadji('^Poveži poštu$'); time.sleep(8)
     ima('server za poštu odbio pogrešnu lozinku', 'nije prihvatio mejl ili lozinku'); shot('p4_posta'); tap('^Gotovo$')
+def na_lozinku():
+    tap('^Prijavi se mejlom$'); polje('Mejl', MEJL); shot('n2_mejl'); tap('^Dalje$')
 def nalog():
     tap('^Asistent$', last=True); shot('n1_asistent'); nadji('^Napiši$'); time.sleep(1); ima('planovi', '^Business$'); shot('n2_planovi'); tap('^Gotovo$'); time.sleep(1); shell('input swipe 540 700 540 1900 300'); time.sleep(1)
     if not nadji('^Prijavi se$'): return
-    polje('Mejl', MEJL); polje('Lozinka', 'pogresna1'); tap('^Prijavi se$', last=True); ima('pogrešna lozinka', '^Mejl ili lozinka nisu'); shot('n3_prijava')
+    na_lozinku(); polje('Lozinka', 'pogresna1'); tap('^Prijavi se$', last=True); ima('pogrešna lozinka', '^Mejl ili lozinka nisu'); shot('n3_prijava')
     polje('Lozinka', SIFRA); tap('^Prijavi se$', last=True)
     if not ima('prijavljen', '^Plan (Free|Pro|Business)$'): return shot('n4_nalog')
     shot('n4_nalog'); tap('^Uključi prijavu u dva koraka$'); k = find('^([A-Z2-7]{4} ){3}'); shot('n5_dva_koraka')
     if k is None: return print('Nalog, ključ: NIJE NAĐEN')
     kljuc = k.get('text').replace(' ', ''); polje('Kod od 6 cifara', totp(kljuc)); nadji('^Uključi$'); ima('drugi korak uključen', '^Uključena je'); shot('n6_ukljuceno')
-    tap('^Odjavi se$'); time.sleep(3); polje('Mejl', MEJL); polje('Lozinka', SIFRA); tap('^Prijavi se$', last=True); ima('traži kod', '^Još jedan korak$'); shot('n7_kod')
+    tap('^Odjavi se$'); time.sleep(3); na_lozinku(); polje('Lozinka', SIFRA); tap('^Prijavi se$', last=True); ima('traži kod', '^Još jedan korak$'); shot('n7_kod')
     time.sleep(31 - time.time() % 30); polje('Kod od 6 cifara', totp(kljuc)); tap('^Potvrdi$'); ima('prijavljen sa kodom', '^Plan (Free|Pro|Business)$')
     # Probni režim: nalog kreće od Free i sam prelazi na Business.
     tap('^Planovi$', last=True); time.sleep(3); shot('n7_planovi'); nadji('^Pređi na Business$'); time.sleep(4); print('Nalog, prešao na Business:', find('^Pređi na (Free|Pro)$', tries=2) is not None and find('^Pređi na Business$', tries=1) is None, flush=True); shot('n7_business'); tap('^Gotovo$')
@@ -132,10 +134,10 @@ def nalog():
     for i, q in enumerate(['objasni%skako%sradi%sduga%su%spet%srecenica', 'predlozi%stri%sknjige%sza%sodmor']): polje('Komanda', q); tap('^Pošalji$'); time.sleep(8); shot(f'n8_ai{i + 2}')
     tap('^Tvoj AI$'); shot('n9_tvoj_ai'); tap('^Gotovo$')
     posao()
-    tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); tap('^Nalog$'); time.sleep(2); nadji('^Obriši nalog$'); nadji('^Obriši zauvek$'); time.sleep(4); ima('obrisan', '^Imam nalog$'); shot('n10_obrisan')
+    tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); tap('^Nalog$'); time.sleep(2); nadji('^Obriši nalog$'); nadji('^Obriši zauvek$'); time.sleep(4); ima('obrisan', '^Napravi novi nalog$'); shot('n10_obrisan')
 try: nalog()
 except Exception as e: print('Nalog, greška:', e)
-for _ in range(2): tap('^Gotovo$', tries=1)
+for _ in range(2): tap('^(Gotovo|Zatvori)$', tries=1)
 
 # Teme: senzor svetla (emulator ume da ga glumi), pa svetla tema koja ostaje i za widgete.
 def tema(ime):

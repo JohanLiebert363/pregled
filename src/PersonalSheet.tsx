@@ -1,6 +1,6 @@
 // Šta AI zna o korisniku i koji AI odgovara.
 import { useState } from 'react';
-import { Platform, Switch, Text, TextInput, View } from 'react-native';
+import { Platform, Text, TextInput, View } from 'react-native';
 import { MAX_ABOUT, MAX_MEMORY } from './etcode/core/personal';
 import { PROVIDER_IDS, PROVIDERS } from './etcode/core/providers/index';
 import { connectPhone, describe, forget, removeKey, updateSettings, useStore } from './etcode/state/store';
@@ -8,7 +8,7 @@ import { f, Page } from './Page';
 import { Pressable } from './press';
 import type { Settings } from './store';
 import { C } from './theme';
-import { AddBar, Chip, Lime, s } from './ui';
+import { AddBar, Chip, Lime, s, Toggle } from './ui';
 import { tr } from './i18n';
 
 /** Uključuje Gemini Nano jednim dodirom i pokazuje koliko je preuzeto. */
@@ -24,7 +24,7 @@ export function PhoneButton() {
 
 export function PersonalSheet({ open, close, value, set, account, signedIn }: { open: boolean; close: () => void; value: Settings; set: (f: (s: Settings) => Settings) => void; account: () => void; signedIn: boolean }) {
   const st = useStore(v => v.settings), keys = useStore(v => v.keys), phone = useStore(v => v.phone), have = PROVIDER_IDS.filter(id => keys[id]);
-  const sw = (v: boolean, on: (v: boolean) => void, label: string) => <View style={f.between}><Text style={f.text}>{label}</Text><Switch accessibilityLabel={label} value={v} onValueChange={on} trackColor={{ true: C.lime, false: C.line }} thumbColor={v ? C.text : C.soft} {...(Platform.OS === 'web' ? { activeThumbColor: C.text } : {})} /></View>;
+  const sw = (v: boolean, on: (v: boolean) => void, label: string) => <View style={f.between}><Text style={f.text}>{label}</Text><Toggle label={label} value={v} onChange={on} /></View>;
   return (
     <Page open={open} close={close} title={tr('Tvoj AI')}>
       <Text style={f.text}>{signedIn ? tr('Što više zna o tebi, to su predlozi korisniji. Beleške su uz tvoj nalog, drugi korisnici ih ne vide, i idu AI-ju koji odgovara.') : tr('Što više zna o tebi, to su predlozi korisniji. Sve se čuva na ovom telefonu i ide samo AI-ju koji odgovara.')}</Text>

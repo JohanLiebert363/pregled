@@ -1,6 +1,7 @@
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Modal, Platform, ScrollView, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, AppState, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { backTo } from './Page';
+import { Modal } from './Modal';
 import { Pressable } from './press';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { type Backup, summary } from './backup';
@@ -12,9 +13,10 @@ import { calendarSupported, myPlace, Place, searchPlace, SourceId, SOURCES } fro
 import { Icon } from './icons';
 import { LookSettings } from './LookSettings';
 import { askNotify } from './notify';
+import { alarmSupported } from './phone';
 import { type Settings, withLang } from './store';
 import { barSettings, barState, barSupported } from './telefon';
-import { Chip } from './ui';
+import { Chip, Toggle } from './ui';
 import { widgetSupported } from './widget';
 import { C, F, Slot, sheet } from './theme';
 import { LANGS, plural, tr } from './i18n';
@@ -38,14 +40,14 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
   const patch = (p: Partial<Settings>) => set(s => ({ ...s, ...p }));
   const run = async (f: () => Promise<void>, fail: string) => { setBusy(true); setMsg(''); try { await f(); } catch { setMsg(fail); } setBusy(false); };
   const pick = (p: Place) => { set(s => ({ ...s, ...makeMain({ name: p.name, lat: p.lat, lon: p.lon }, s.place, s.places), places: s.places.filter(q => `${q.lat},${q.lon}` !== `${p.lat},${p.lon}`) })); setFound(null); setQ(''); };
-  const sw = (v: boolean, f: (v: boolean) => void, label: string) => <Switch accessibilityLabel={label} value={v} onValueChange={f} trackColor={{ true: C.lime, false: C.line }} thumbColor={v ? C.text : C.soft} {...(Platform.OS === 'web' ? { activeThumbColor: C.text } : {})} />;
+  const sw = (v: boolean, f: (v: boolean) => void, label: string) => <Toggle label={label} value={v} onChange={f} />;
 
   return (
     <Modal visible={open} animationType="slide" onRequestClose={backTo(close)}>
       <SafeAreaView style={s.page}>
         <View style={s.top}><Text style={s.title}>{tr('Podešavanja')}</Text>
           <Pressable onPress={close} style={s.btn} accessibilityRole="button"><Text style={s.btnText}>{tr('Gotovo')}</Text></Pressable></View>
-        <ScrollView ref={list} contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={list} automaticallyAdjustKeyboardInsets contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
           {([['nalog', tr('Nalog'), email || tr('Prijavi se za Pregled AI')], ['licno', tr('Tvoj AI'), tr('Šta zna o tebi i šta sme')], ['planovi', tr('Planovi'), 'Free, Pro, Business'], ['privatnost', tr('Privatnost'), tr('Koji podaci idu gde')], ...(health ? [['zdravlje', tr('Zdravlje'), tr('Koraci, san i dnevni cilj')] as const] : [])] as const).map(([k, name, sub]) => (
             <Pressable key={k} style={s.between} accessibilityRole="button" onPress={() => show(k)}><View style={{ flexShrink: 1 }}><Text style={s.text}>{name}</Text><Text style={s.sub} numberOfLines={1}>{sub}</Text></View><Icon name="strelica" size={18} /></Pressable>))}
           <Text style={s.label}>{tr('Kako da te oslovljavam')}</Text>
@@ -94,9 +96,9 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
 
           <Text style={[s.h, { marginTop: 32 }]}>{tr('Šta pregled prikazuje')}</Text>
           <Text style={s.note}>{tr('Kartica se pojavi samo kada ima šta da kaže.')}</Text>
-          {CARDS.filter(([k]) => k !== 'zdravlje' || health).map(([k, n]) => [k, tr(n)] as const).map(([k, name]) => <View key={k} style={s.between}><Text style={s.text}>{name}</Text>{sw(value.cards[k], v => patch({ cards: { ...value.cards, [k]: v } }), name)}</View>)}
+          {CARDS.filter(([k]) => (k !== 'zdravlje' || health) && (k !== 'alarm' || alarmSupported)).map(([k, n]) => [k, tr(n)] as const).map(([k, name]) => <View key={k} style={s.between}><Text style={s.text}>{name}</Text>{sw(value.cards[k], v => patch({ cards: { ...value.cards, [k]: v } }), name)}</View>)}
 
-          {value.cards.alarm && <View style={s.between}><Text style={[s.text, { flexShrink: 1 }]}>{tr('Alarm pre prve obaveze')}</Text><View style={s.row}>
+          {alarmSupported && value.cards.alarm && <View style={s.between}><Text style={[s.text, { flexShrink: 1 }]}>{tr('Alarm pre prve obaveze')}</Text><View style={s.row}>
             <Pressable style={s.step} accessibilityLabel={tr('Kraće')} onPress={() => patch({ lead: Math.max(15, value.lead - 15) })}><Text style={s.btnText}>−</Text></Pressable>
             <Text style={[s.time, { width: 68 }]}>{value.lead} min</Text>
             <Pressable style={s.step} accessibilityLabel={tr('Duže')} onPress={() => patch({ lead: Math.min(240, value.lead + 15) })}><Text style={s.btnText}>+</Text></Pressable></View></View>}

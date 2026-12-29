@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, Text, TextInput, View } from 'react-native';
 import { backTo } from './Page';
+import { Modal } from './Modal';
 import { Pressable } from './press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pad } from './brief';

@@ -27,7 +27,7 @@ export default function PersonalScreen() {
         <Group>
           <View style={styles.row}>
             <Txt style={styles.fill}>Let Etcode know my day</Txt>
-            <Switch accessibilityLabel="Let Etcode know my day" value={settings.day} onValueChange={(day) => updateSettings({ day })} trackColor={{ true: colors.accent, false: colors.raised }} thumbColor={colors.text} {...(Platform.OS === 'web' ? { activeThumbColor: colors.text } : {})} />
+            <Switch accessibilityLabel="Let Etcode know my day" value={settings.day} onValueChange={(day) => updateSettings({ day })} trackColor={{ true: colors.accent, false: colors.raised }} {...(Platform.OS === 'ios' ? { ios_backgroundColor: colors.raised } : { thumbColor: colors.text })} {...(Platform.OS === 'web' ? { activeThumbColor: colors.text } : {})} />
           </View>
         </Group>
       </Section>

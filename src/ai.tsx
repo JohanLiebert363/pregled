@@ -4,6 +4,7 @@ import { ActivityIndicator, AppState, Text, View } from 'react-native';
 import { useAccount } from './account';
 import { personalPrompt } from './etcode/core/personal';
 import { askOnce, describe, getState, nameOf, useStore } from './etcode/state/store';
+import { alarmSupported } from './phone';
 import { inLanguage, tr } from './i18n';
 import { type Pick, readPicks, splitCommands } from './predlozi';
 import { useStored } from './store';
@@ -25,7 +26,7 @@ export const mayShareDay = () => { const { settings } = getState(); return setti
 export const useAiReady = () => useStore(v => v.loaded && v.keys[v.settings.provider] && (v.settings.provider === 'phone' || v.settings.day));
 
 /** Kako AI predlaže radnju: korisnik je pokreće dugmetom, sama se nikad ne izvrši. */
-export const commandRule = () => `Ako bi koristilo da se nešto upiše, navije alarm ili doda na spisak, dodaj na kraj najviše dva reda oblika "KOMANDA: ...", ${inLanguage()}, napisana kao ovi primeri: "${tr('Dodaj sutra u 18h trening')}", "${tr('Probudi me sutra u 7')}", "${tr('Dodaj mleko i hleb na spisak')}". Korisnik ih potvrđuje dugmetom, pa ne tvrdi da je već urađeno.`;
+export const commandRule = () => `Ako bi koristilo da se nešto upiše${alarmSupported ? ', navije alarm' : ''} ili doda na spisak, dodaj na kraj najviše dva reda oblika "KOMANDA: ...", ${inLanguage()}, napisana kao ovi primeri: "${tr('Dodaj sutra u 18h trening')}", ${alarmSupported ? `"${tr('Probudi me sutra u 7')}", ` : ''}"${tr('Dodaj mleko i hleb na spisak')}". Korisnik ih potvrđuje dugmetom, pa ne tvrdi da je već urađeno.`;
 
 /** Jedan sačuvan odgovor po `id`. Pravi se sam kad je `auto`, najviše jednom po `id` dok je ekran otvoren. */
 export function useAi(key: string, topic: string, auto: boolean, prompt: () => { system: string; text: string }) {

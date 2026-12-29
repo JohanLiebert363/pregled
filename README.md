@@ -91,7 +91,7 @@ Izdanja `proba-…` su slike sa automatske probe, nisu za instaliranje.
 
 ## Prvo pokretanje
 
-Posle prvog ekrana otvara se prijava, gde odmah biraš i jezik, temu i boju. Možeš i *Nastavi bez naloga*. Aplikacija traži prve tri dozvole. Svaku možeš da odbiješ i kasnije uključiš u podešavanjima.
+Posle prvog ekrana ide prijava korak po korak: način prijave, mejl, lozinka, pa jezik i izgled. Možeš i *Nastavi bez naloga*. Aplikacija traži prve tri dozvole. Svaku možeš da odbiješ i kasnije uključiš u podešavanjima.
 
 | Dozvola | Zašto |
 |---|---|

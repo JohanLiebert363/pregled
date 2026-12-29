@@ -1,6 +1,6 @@
 // Podešavanja izgleda aplikacije i widgeta, sa malim prikazom widgeta.
 import { useState } from 'react';
-import { Image, ScrollView, Switch, Text, View } from 'react-native';
+import { Image, ScrollView, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { isHex } from './color';
 import { ColorPicker } from './ColorPicker';
@@ -11,7 +11,7 @@ import { lightSupported } from './light';
 import { PHOTOS } from './photos';
 import type { Settings } from './store';
 import { C, F, sheet } from './theme';
-import { Chip } from './ui';
+import { Chip, Toggle } from './ui';
 import { tr } from './i18n';
 
 export function LookSettings({ value, set, widgets, short }: { value: Settings; set: (f: (s: Settings) => Settings) => void; widgets: boolean; /** Samo tema i boja, za stranicu za prijavu. */ short?: boolean }) {
@@ -25,7 +25,7 @@ export function LookSettings({ value, set, widgets, short }: { value: Settings; 
       <Pressable onPress={() => setOpen(open === where ? null : where)} style={[x.dot, x.own, isHex(on) && { borderColor: C.text }]} accessibilityRole="button" accessibilityState={{ expanded: open === where }} accessibilityLabel={tr('Sopstvena boja')}>
         <LinearGradient colors={['#FF5F6D', '#FFC371', '#7CE38B', '#5AB0FF', '#B388FF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={x.mix}>{isHex(on) && <View style={[x.mine, { backgroundColor: on }]} />}</LinearGradient></Pressable></View>
       {open === where && <ColorPicker value={isHex(on) ? on : accentOf(on === 'app' ? look.accent : on).fill} pick={c => pick(c as AccentId)} />}</>);
-  const sw = (label: string, v: boolean, f: (v: boolean) => void) => <View style={x.between}><Text style={[x.text, { flexShrink: 1 }]}>{label}</Text><Switch accessibilityLabel={label} value={v} onValueChange={f} trackColor={{ true: C.lime, false: C.line }} thumbColor={v ? C.text : C.soft} /></View>;
+  const sw = (label: string, v: boolean, f: (v: boolean) => void) => <View style={x.between}><Text style={[x.text, { flexShrink: 1 }]}>{label}</Text><Toggle label={label} value={v} onChange={f} /></View>;
   const link = (l: LinkId) => { const on = widget.links.includes(l); setWidget({ links: on ? widget.links.filter(q => q !== l) : [...widget.links.slice(-2), l] }); };
   return (
     <>

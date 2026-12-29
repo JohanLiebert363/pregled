@@ -1,6 +1,6 @@
 // Kartica u pregledu i strana Zdravlje: koraci, san i poslednjih sedam dana.
 import { type ReactNode, useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { shortDay } from './brief';
 import { tr } from './i18n';
 import { Icon } from './icons';
@@ -9,7 +9,7 @@ import { Pressable } from './press';
 import type { Settings } from './store';
 import { healthSettings, installHealth } from './telefon';
 import { C, F, sheet } from './theme';
-import { Card, Heading, Lime, s } from './ui';
+import { Card, Heading, Lime, s, Toggle } from './ui';
 import type { HealthApi } from './useHealth';
 import { count, duration, GOAL, goalText, type Health, PHASES, sleepText, stepsText, usualSleep, usualSteps } from './zdravlje';
 
@@ -75,7 +75,7 @@ export function HealthSheet({ open, close, api, value, set }: { open: boolean; c
         {h.can.sleep && <><Heading title={tr('San')} /><Week days={days} value={h.days.map(d => d.sleep?.min ?? null)} say={duration} note={sleep === null ? tr('Noć se računa u dan buđenja.') : tr`Prosek je ${duration(sleep!)}. Noć se računa u dan buđenja.`} />
           {night && PHASES.some(p => night.phases[p]) && <Card><Text style={s.title}>{tr('Prošla noć')}</Text>{PHASES.filter(p => night.phases[p]).map(p => <View key={p} style={x.phase}><Text style={s.itemText}>{tr(PHASE[p])}</Text><Text style={s.itemText}>{duration(night.phases[p]!)}</Text></View>)}</Card>}</>}
         {(!h.can.steps || !h.can.sleep) && <><Text style={f.note}>{h.can.steps ? tr('San nije dozvoljen.') : tr('Koraci nisu dozvoljeni.')}</Text><View style={f.row}><Pressable style={f.btn} accessibilityRole="button" onPress={() => { void api.connect(); }}><Text style={f.btnText}>{tr('Dozvoli i to')}</Text></Pressable></View></>}
-        <View style={[f.between, { marginTop: 22 }]}><Text style={f.text}>{tr('Kartica u pregledu')}</Text><Switch accessibilityLabel={tr('Kartica u pregledu')} value={value.cards.zdravlje} onValueChange={zdravlje => set(v => ({ ...v, cards: { ...v.cards, zdravlje } }))} trackColor={{ true: C.lime, false: C.line }} thumbColor={value.cards.zdravlje ? C.text : C.soft} /></View>
+        <View style={[f.between, { marginTop: 22 }]}><Text style={f.text}>{tr('Kartica u pregledu')}</Text><Toggle label={tr('Kartica u pregledu')} value={value.cards.zdravlje} onChange={zdravlje => set(v => ({ ...v, cards: { ...v.cards, zdravlje } }))} /></View>
       </>}
       {help}
       {api.on && <><Text style={f.note}>{tr('Kad prekineš vezu, Pregled odmah prestaje da čita korake i san.')}</Text><View style={f.row}><Pressable style={f.btn} accessibilityRole="button" onPress={() => { void api.disconnect(); }}><Text style={[f.btnText, { color: C.red }]}>{tr('Prekini vezu')}</Text></Pressable></View></>}

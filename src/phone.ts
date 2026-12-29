@@ -9,6 +9,8 @@ const intent = async (action: string, params = {}) => {
   const I = require('expo-intent-launcher') as typeof import('expo-intent-launcher');
   await I.startActivityAsync(action, params);
 };
+/** iPhone ne dozvoljava aplikacijama da naviju alarm ili otvore kalkulator. */
+export const alarmSupported = Platform.OS !== 'ios';
 /** Alarm ide u aplikaciju Sat, pa zvoni i kada je Pregled zatvoren ili telefon uspava aplikacije. */
 export function setAlarm(at: number, label: string) {
   const d = new Date(at);

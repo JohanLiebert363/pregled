@@ -17,7 +17,7 @@ const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'V
 type Props = TaskActions & {
   name: string; place: string; slot: Slot; pick: (s: Slot) => void; now: Date; isToday: boolean; day?: Day; rows: Row[]; cards: Feed[];
   news: News[] | null; newsFailed: boolean; weatherFailed: boolean; stale?: number; reload: () => void; openNews: (n: News) => void;
-  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'datumi') => void; act: (command: string) => Promise<string>; aiAuto: boolean; connect?: () => void; demo: boolean; motion: boolean; /** Kartice plana Business i zdravlja. */ work?: ReactNode;
+  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm?: () => void; mic: boolean; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'datumi') => void; act: (command: string) => Promise<string>; aiAuto: boolean; connect?: () => void; demo: boolean; motion: boolean; /** Kartice plana Business i zdravlja. */ work?: ReactNode;
 };
 
 export function Brief(p: Props) {
@@ -65,10 +65,10 @@ export function Brief(p: Props) {
       <View style={x.top}>
         <View style={x.avatar}>{name ? <Text style={x.initial}>{name[0].toUpperCase()}</Text> : <WxIcon name="sunce" color={C.ink} />}</View>
         <View style={{ flex: 1 }}><Text style={x.date}>{longDate(p.now)}</Text><Text style={x.hello} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} accessibilityRole="header">{tr(greeting[slot])}{name ? `, ${name}` : ''}</Text></View>
-        <Pressable onPress={p.alarm} style={x.round} accessibilityRole="button" accessibilityLabel={tr('Alarm')}><Icon name="alarm" /></Pressable>
+        {p.alarm && <Pressable onPress={p.alarm} style={x.round} accessibilityRole="button" accessibilityLabel={tr('Alarm')}><Icon name="alarm" /></Pressable>}
         <Pressable onPress={p.settings} style={x.round} accessibilityRole="button" accessibilityLabel={tr('Podešavanja')}><Icon name="podesi" /></Pressable>
       </View>
-      <AddBar onAdd={p.add} mic={() => p.go('asistent')} />
+      <AddBar onAdd={p.add} mic={p.mic ? () => p.go('asistent') : undefined} />
       <View style={x.chips} accessibilityRole="tablist">{SLOTS.map(([k, l]) => <Chip key={k} label={tr(l)} on={slot === k} onPress={() => p.pick(k)}
         icon={slot === k ? <WxIcon name={k === 'vece' ? 'mesec' : k === 'dan' ? 'oblak' : 'sunce'} size={18} color={C.ink} /> : undefined} />)}</View>
 

@@ -6,6 +6,8 @@ import { speechCode, tr } from './i18n';
 // Expo Go nema ovaj modul, a sam uvoz bi oborio aplikaciju.
 const lib = Platform.OS === 'web' || requireOptionalNativeModule('ExpoSpeechRecognition') ? require('expo-speech-recognition') as typeof import('expo-speech-recognition') : null;
 const Mic = lib?.ExpoSpeechRecognitionModule, useSpeechRecognitionEvent: typeof import('expo-speech-recognition').useSpeechRecognitionEvent = lib?.useSpeechRecognitionEvent ?? (() => {});
+/** Da li ovaj telefon i ova verzija aplikacije mogu da slušaju. */
+export const speechSupported = !!Mic;
 
 const WHY: Record<string, string> = {
   'not-allowed': 'Dozvoli mikrofon za Pregled u podešavanjima telefona.', 'no-speech': 'Ništa nisam čuo. Pokušaj ponovo.', 'speech-timeout': 'Ništa nisam čuo. Pokušaj ponovo.',

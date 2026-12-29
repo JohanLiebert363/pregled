@@ -404,22 +404,37 @@ Zapamtio sam: {0}|I will remember: {0}|Gemerkt: {0}|Megjegyeztem: {0}
 Kako da se spremim za: {0}?|How do I get ready for: {0}?|Wie bereite ich mich vor auf: {0}?|Hogyan készüljek fel erre: {0}?
 Proveri mejl adresu.|Check the email address.|Prüfe die E-Mail-Adresse.|Ellenőrizd az e-mail-címet.
 Upiši lozinku.|Enter your password.|Gib dein Passwort ein.|Írd be a jelszavad.
-Poslali smo ti mejl. Otvori link iz njega na ovom telefonu, pa se prijavi. Ako već imaš nalog, samo se prijavi.|We sent you an email. Open its link on this phone, then sign in. If you already have an account, just sign in.|Wir haben dir eine E-Mail geschickt. Öffne den Link auf diesem Telefon und melde dich dann an. Wenn du schon ein Konto hast, melde dich einfach an.|Küldtünk egy e-mailt. Nyisd meg a benne lévő linket ezen a telefonon, majd jelentkezz be. Ha már van fiókod, csak jelentkezz be.
 Kod od 6 cifara|6-digit code|6-stelliger Code|6 jegyű kód
 Upiši svih 6 cifara.|Enter all 6 digits.|Gib alle 6 Ziffern ein.|Írd be mind a 6 számjegyet.
 Odjavi se|Sign out|Abmelden|Kijelentkezés
-Novi nalog|New account|Neues Konto|Új fiók
 Prijava|Sign in|Anmelden|Bejelentkezés
+iPhone ne dozvoljava aplikacijama da naviju alarm. Navij ga u aplikaciji Sat.|iPhone does not let apps set an alarm. Set it in the Clock app.|Das iPhone lässt Apps keinen Wecker stellen. Stell ihn in der Uhr-App.|Az iPhone nem engedi, hogy az appok ébresztőt állítsanak be. Állítsd be az Óra appban.
+iPhone ne dozvoljava aplikacijama da otvore kalkulator.|iPhone does not let apps open the calculator.|Das iPhone lässt Apps den Rechner nicht öffnen.|Az iPhone nem engedi, hogy az appok megnyissák a számológépet.
+Nazad|Back|Zurück|Vissza
+Korak {0} od {1}|Step {0} of {1}|Schritt {0} von {1}|{0}. lépés, összesen {1}
+Koji je tvoj mejl?|What is your email?|Wie ist deine E-Mail?|Mi az e-mail-címed?
+Smisli lozinku|Choose a password|Wähle ein Passwort|Válassz jelszót
+Upiši lozinku|Enter your password|Gib dein Passwort ein|Írd be a jelszavad
+Potvrdi mejl|Confirm your email|Bestätige deine E-Mail|Erősítsd meg az e-mailt
+Izaberi jezik|Choose a language|Wähle eine Sprache|Válassz nyelvet
+Izaberi izgled|Choose a look|Wähle ein Aussehen|Válassz megjelenést
+Prijavi se mejlom|Sign in with email|Mit E-Mail anmelden|Bejelentkezés e-maillel
+Napravi novi nalog|Create a new account|Neues Konto erstellen|Új fiók létrehozása
+Na njega stiže link za potvrdu.|We send a confirmation link to it.|Dorthin schicken wir einen Bestätigungslink.|Ide küldjük a megerősítő linket.
+Mejl sa kojim je nalog napravljen.|The email you created the account with.|Die E-Mail, mit der du das Konto erstellt hast.|Az e-mail-cím, amellyel a fiókot létrehoztad.
+Dalje|Next|Weiter|Tovább
+Mejl je potvrđen|I confirmed my email|E-Mail ist bestätigt|Megerősítettem az e-mailt
+Možeš da ga promeniš i kasnije, u podešavanjima.|You can change it later in settings.|Du kannst sie später in den Einstellungen ändern.|Később is módosíthatod a beállításokban.
+Tema se menja odmah, pa vidiš kako izgleda.|The theme changes right away, so you can see how it looks.|Das Design ändert sich sofort, damit du siehst, wie es aussieht.|A téma azonnal változik, így látod, hogyan néz ki.
+Bar {0} znakova.|At least {0} characters.|Mindestens {0} Zeichen.|Legalább {0} karakter.
+Poslali smo link na {0}. Otvori ga na ovom telefonu, pa nastavi ovde. Ako već imaš nalog, samo se prijavi.|We sent a link to {0}. Open it on this phone, then continue here. If you already have an account, just sign in.|Wir haben einen Link an {0} geschickt. Öffne ihn auf diesem Handy und mach dann hier weiter. Wenn du schon ein Konto hast, melde dich einfach an.|Küldtünk egy linket ide: {0}. Nyisd meg ezen a telefonon, majd folytasd itt. Ha már van fiókod, csak jelentkezz be.
 Još jedan korak|One more step|Noch ein Schritt|Még egy lépés
 Nova lozinka|New password|Neues Passwort|Új jelszó
 Nalog|Account|Konto|Fiók
-Imam nalog|I have an account|Ich habe ein Konto|Van fiókom
-Nemam nalog|I am new|Ich bin neu|Új vagyok
 Mejl|Email|E-Mail|E-mail
 Lozinka|Password|Passwort|Jelszó
 Napravi nalog|Create account|Konto erstellen|Fiók létrehozása
 Prijavi se|Sign in|Anmelden|Bejelentkezés
-Prvo upiši mejl.|Enter your email first.|Gib zuerst deine E-Mail ein.|Először írd be az e-mail-címed.
 Ako nalog postoji, stići će ti mejl sa linkom za novu lozinku.|If the account exists, you will get an email with a link for a new password.|Wenn das Konto existiert, bekommst du eine E-Mail mit einem Link für ein neues Passwort.|Ha a fiók létezik, kapsz egy e-mailt az új jelszó linkjével.
 Zaboravljena lozinka|Forgot password|Passwort vergessen|Elfelejtett jelszó
 Potvrdi|Confirm|Bestätigen|Megerősítés

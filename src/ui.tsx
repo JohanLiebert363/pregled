@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode, useState } from 'react';
-import { Image, type ImageSourcePropType, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, type ImageSourcePropType, Platform, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Pressable } from './press';
 import type { Row } from './brief';
 import { Icon } from './icons';
@@ -24,6 +24,11 @@ export const Chip = ({ label, on, onPress, icon, raised }: { label: string; on: 
     {icon}<Text style={[s.chipText, on && { color: C.ink }]}>{label}</Text></Pressable>);
 export const Lime = ({ label, onPress, wide }: { label: string; onPress: () => void; wide?: boolean }) => (
   <Pressable onPress={onPress} style={[s.lime, wide && { height: 56, borderRadius: 28 }]} accessibilityRole="button"><Text style={[s.limeText, wide && { fontSize: 17 }]}>{label}</Text></Pressable>);
+
+/** Prekidač. iPhone crta svoje belo dugme, a ostali boju iz teme. */
+export const Toggle = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => (
+  <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: C.lime, false: C.line }}
+    {...(Platform.OS === 'ios' ? { ios_backgroundColor: C.line } : { thumbColor: value ? C.text : C.soft })} {...(Platform.OS === 'web' ? { activeThumbColor: C.text } : {})} />);
 
 export function AddBar({ onAdd, mic, label = tr('Nova obaveza'), hint = tr('Dodaj: sutra u 18h trening') }: { onAdd: (text: string) => boolean; mic?: () => void; label?: string; hint?: string }) {
   const [draft, setDraft] = useState('');

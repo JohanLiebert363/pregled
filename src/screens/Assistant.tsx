@@ -6,8 +6,8 @@ import { PhoneButton } from '../PersonalSheet';
 import { Pressable } from '../press';
 import { useStore } from '../etcode/state/store';
 import { Icon } from '../icons';
-import { useListen } from '../listen';
-import { hush, say } from '../phone';
+import { speechSupported, useListen } from '../listen';
+import { alarmSupported, hush, say } from '../phone';
 import { sayLive, splitCommands } from '../predlozi';
 import { TOOLS, type ToolId } from '../ToolSheet';
 import { C, F, sheet } from '../theme';
@@ -34,16 +34,16 @@ export function Assistant({ lines, push, clear, run, act, ideas, signedIn, accou
   };
   const mic = useListen(t => send(t, true), why => push(false, why));
   const typed = () => { const t = draft; setDraft(''); send(t, false); };
-  const tries = [...(has ? ideas : []), ...EXAMPLES.map(e => tr(e))].slice(0, 5);
+  const tries = [...(has ? ideas : []), ...EXAMPLES.slice(alarmSupported ? 0 : 1).map(e => tr(e))].slice(0, 5);
   return (
     <View style={{ paddingHorizontal: 18 }}>
       <View style={x.top}><Text style={x.big} accessibilityRole="header">{tr('Asistent')}</Text>
         <Pressable onPress={personal} style={x.you} accessibilityRole="button"><Icon name="nalog" size={18} /><Text style={x.youText}>{tr('Tvoj AI')}</Text></Pressable></View>
-      <View style={x.stage}>
+      {speechSupported ? <View style={x.stage}>
         <Pressable onPress={() => { hush(); mic.start(); }} style={[x.mic, mic.on && x.micOn]} accessibilityRole="button" accessibilityLabel={mic.on ? tr('Prestani da slušaš') : tr('Govori')}>
           <Icon name="asistent" size={48} color={mic.on ? C.accent : C.ink} /></Pressable>
         <Text style={x.state} accessibilityLiveRegion="polite">{mic.on ? mic.heard || tr('Slušam') : tr('Dodirni i reci šta ti treba')}</Text>
-      </View>
+      </View> : <View style={{ height: 18 }} />}
       <View style={x.bar}>
         <TextInput style={x.input} value={draft} onChangeText={setDraft} onSubmitEditing={typed} returnKeyType="send" submitBehavior="submit" placeholder={has ? tr('Pitaj bilo šta') : tr('Ili upiši komandu')} placeholderTextColor={C.soft} accessibilityLabel={tr('Komanda')} />
         <Pressable onPress={typed} style={x.send} accessibilityRole="button" accessibilityLabel={tr('Pošalji')}><Icon name="strelica" color={C.ink} /></Pressable></View>

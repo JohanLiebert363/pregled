@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as BackgroundTask from 'expo-background-task';
+import { isRunningInExpoGo } from 'expo';
 import * as TaskManager from 'expo-task-manager';
 import type { CalEvent, Task, Weather } from './brief';
 import { fetchEvents, fetchWeather } from './data';
@@ -48,6 +49,7 @@ TaskManager.defineTask(TASK, async () => {
 
 /** `often`: povezana je poslovna pošta, pa se proverava na 15 minuta. */
 export async function startBackground(often = false) {
+  if (isRunningInExpoGo()) return; // Expo Go nema posao u pozadini
   const every = often ? 15 : 60;
   try {
     // Već prijavljen posao ne preuzima nov razmak, pa se prvo odjavi.

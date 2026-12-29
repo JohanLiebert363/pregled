@@ -148,7 +148,10 @@ export async function signInWith(provider: Social): Promise<void> {
   const r = await fetch(`${BASE}/auth/v1/settings`, { headers: { apikey: KEY } });
   if (r.ok && !(await r.json()).external?.[provider]) throw new AppError(tr`Prijava preko ${SOCIAL[provider]} još nije uključena. Za sada koristi mejl.`);
   const { url } = ok(await client().signInWithOAuth({ provider, options: { redirectTo: BACK, skipBrowserRedirect: true, ...(provider === 'google' ? { queryParams: { prompt: 'select_account' } } : {}) } }));
-  if (url?.startsWith(`${BASE}/auth/v1/authorize`)) await WebBrowser.openBrowserAsync(url);
+  if (!url?.startsWith(`${BASE}/auth/v1/authorize`)) return;
+  if (Platform.OS !== 'ios') { await WebBrowser.openBrowserAsync(url); return; }
+  const r2 = await WebBrowser.openAuthSessionAsync(url, BACK); // iPhone sam zatvori prozor i vrati link, i u Expo Go
+  if (r2.type === 'success') await openLink(r2.url);
 }
 
 /** Link iz mejla ili iz prijave preko Google i Apple naloga. Android ume da ga isporuči dva puta, a kod važi jednom. */

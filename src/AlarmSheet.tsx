@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Modal, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Modal } from './Modal';
 import { Pressable } from './press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { clock } from './assistant';

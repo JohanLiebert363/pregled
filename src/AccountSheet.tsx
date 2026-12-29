@@ -1,27 +1,39 @@
 // Prijava, novi nalog, provera u dva koraka i brisanje naloga.
 import * as Clipboard from 'expo-clipboard';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Text, TextInput, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { checkCode, deleteAccount, type Enroll, explain, finishFactor, forgot, newPassword, removeFactor, signIn, signInWith, signOut, signUp, startFactor, useAccount } from './account';
+import { Icon } from './icons';
 import { LookSettings } from './LookSettings';
 import { Btn, f, Page } from './Page';
 import { PLAN_NAME } from './planovi';
 import { Pressable } from './press';
 import { type Settings, withLang } from './store';
-import { C } from './theme';
-import { Chip, Lime } from './ui';
+import { C, F, sheet } from './theme';
+import { Lime } from './ui';
 import { LANGS, tr } from './i18n';
 
 const MIN = 8;
+/** Koraci prijave. Posle prve prijave, ili bez naloga, slede jezik i izgled. `kod`, `nova` i `nalog` određuje stanje naloga. */
+type Step = 'pocetak' | 'mejl' | 'lozinka' | 'poslato' | 'jezik' | 'izgled' | 'kod' | 'nova' | 'nalog';
+const AT: Partial<Record<Step, number>> = { pocetak: 1, mejl: 2, lozinka: 3, poslato: 3, kod: 3, nova: 3, jezik: 4, izgled: 5 };
 type Props = { open: boolean; close: () => void; plans: () => void; privacy: () => void; /** Poruka sa linka iz mejla. */ note: string; /** Prvo otvaranje aplikacije. */ first: boolean; value: Settings; set: (f: (s: Settings) => Settings) => void };
+const BACK_TO: Partial<Record<Step, Step>> = { mejl: 'pocetak', lozinka: 'mejl', poslato: 'lozinka', jezik: 'pocetak', izgled: 'jezik' };
+const TITLE: Record<Step, (fresh: boolean) => string> = {
+  pocetak: () => tr('Prijava'), mejl: () => tr('Koji je tvoj mejl?'), lozinka: fresh => (fresh ? tr('Smisli lozinku') : tr('Upiši lozinku')), poslato: () => tr('Potvrdi mejl'),
+  jezik: () => tr('Izaberi jezik'), izgled: () => tr('Izaberi izgled'), kod: () => tr('Još jedan korak'), nova: () => tr('Nova lozinka'), nalog: () => tr('Nalog'),
+};
 export function AccountSheet({ open, close, plans, privacy, note, first, value, set }: Props) {
   const me = useAccount();
   const [fresh, setFresh] = useState(false), [email, setEmail] = useState(''), [pass, setPass] = useState(''), [code, setCode] = useState('');
   const [busy, setBusy] = useState(false), [bad, setBad] = useState(''), [good, setGood] = useState('');
   const [factor, setFactor] = useState<Enroll | null>(null), [sure, setSure] = useState<'nalog' | 'kod' | null>(null);
   useEffect(() => { if (!open) { setPass(''); setCode(''); setBad(''); setGood(''); setFactor(null); setSure(null); } }, [open]);
-  useEffect(() => { setCode(''); setPass(''); setSure(null); }, [me.stage]);
+  const [at, setAt] = useState<Step>('pocetak');
+  useLayoutEffect(() => { setCode(''); setPass(''); setSure(null); setAt(me.stage === 'prijavljen' && first ? 'jezik' : 'pocetak'); }, [me.stage]); // pre crtanja, da se strana naloga ne vidi na tren
+  const look = at === 'jezik' || at === 'izgled', step: Step = me.stage === 'kod' ? 'kod' : me.stage === 'lozinka' ? 'nova' : me.stage === 'prijavljen' && !look ? 'nalog' : at;
+  const to = (s: Step) => { setBad(''); setGood(''); setAt(s); }, leave = () => { setAt('pocetak'); close(); };
   const run = async (job: () => Promise<string | void>) => {
     if (busy) return;
     setBusy(true); setBad(''); setGood('');
@@ -29,51 +41,82 @@ export function AccountSheet({ open, close, plans, privacy, note, first, value, 
     setBusy(false);
   };
   const mail = /^\S+@\S+\.\S+$/.test(email.trim());
+  const toPass = () => { if (mail) to('lozinka'); else setBad(tr('Proveri mejl adresu.')); };
   const enter = () => {
-    if (!mail) return setBad(tr('Proveri mejl adresu.'));
     if (fresh && pass.length < MIN) return setBad(tr`Lozinka treba da ima bar ${MIN} znakova.`);
     if (!pass) return setBad(tr('Upiši lozinku.'));
-    void run(async () => { if (!fresh) return signIn(email, pass); if (!(await signUp(email, pass))) { setFresh(false); return tr('Poslali smo ti mejl. Otvori link iz njega na ovom telefonu, pa se prijavi. Ako već imaš nalog, samo se prijavi.'); } });
+    void run(async () => { if (!fresh) return signIn(email, pass); if (!(await signUp(email, pass))) to('poslato'); });
   };
+  const saveNew = () => { if (pass.length < MIN) return setBad(tr`Lozinka treba da ima bar ${MIN} znakova.`); void run(async () => { await newPassword(pass); return tr('Lozinka je promenjena.'); }); };
+  const link = (label: string, go: () => void) => <Pressable style={f.link} accessibilityRole="button" onPress={go}><Text style={f.btnText}>{label}</Text></Pressable>;
   const codeBox = (go: () => void, label: string) => <>
     <Text style={f.label}>{tr('Kod od 6 cifara')}</Text>
     <TextInput style={[f.input, { letterSpacing: 6 }]} value={code} onChangeText={v => setCode(v.replace(/\D/g, '').slice(0, 6))} onSubmitEditing={() => code.length === 6 && go()} keyboardType="number-pad" autoComplete="one-time-code" accessibilityLabel={tr('Kod od 6 cifara')} />
     <View style={f.row}><Lime wide label={label} onPress={() => { if (code.length === 6) go(); else setBad(tr('Upiši svih 6 cifara.')); }} /></View></>;
   const password = (label: string, done: () => void) => <><Text style={f.label}>{label}</Text>
-    <TextInput style={f.input} value={pass} onChangeText={setPass} secureTextEntry autoCapitalize="none" autoComplete={fresh || me.stage === 'lozinka' ? 'new-password' : 'current-password'} onSubmitEditing={done} accessibilityLabel={label} /></>;
+    <TextInput style={f.input} value={pass} onChangeText={setPass} secureTextEntry autoFocus returnKeyType="go" autoCapitalize="none" autoComplete={fresh || me.stage === 'lozinka' ? 'new-password' : 'current-password'} onSubmitEditing={done} accessibilityLabel={label} /></>;
   const out = <Pressable style={f.link} accessibilityRole="button" onPress={() => run(signOut)}><Text style={f.btnText}>{tr('Odjavi se')}</Text></Pressable>;
   const messages = <>{busy && <ActivityIndicator color={C.accent} style={{ marginTop: 16, alignSelf: 'flex-start' }} />}{!!(bad || note) && <Text style={f.bad} accessibilityLiveRegion="polite">{bad || note}</Text>}{!!good && <Text style={f.note} accessibilityLiveRegion="polite">{good}</Text>}</>;
 
   return (
-    <Page open={open} close={close} title={me.stage === 'odjavljen' ? (fresh ? tr('Novi nalog') : tr('Prijava')) : me.stage === 'kod' ? tr('Još jedan korak') : me.stage === 'lozinka' ? tr('Nova lozinka') : tr('Nalog')}>
-      {me.stage === 'odjavljen' && <>
+    <Page open={open} close={leave} title={TITLE[step](fresh)} steps={step === 'nalog' ? undefined : { at: look && !first ? AT[step]! - 3 : AT[step]!, of: first ? 5 : look ? 2 : 3, back: BACK_TO[step] && !(step === 'jezik' && me.stage === 'prijavljen') ? () => to(BACK_TO[step]!) : undefined, stay: first }}>
+      {step === 'pocetak' && <>
         <Text style={f.text}>{tr('Uz nalog dobijaš Pregled AI, bez ikakvog ključa, i beleške koje su samo tvoje. Obaveze, datumi i razgovori ostaju na ovom telefonu.')}</Text>
-        <View style={f.row} accessibilityRole="tablist"><Chip label={tr('Imam nalog')} on={!fresh} onPress={() => { setFresh(false); setBad(''); }} /><Chip label={tr('Nemam nalog')} on={fresh} onPress={() => { setFresh(true); setBad(''); }} /></View>
-        <View style={f.row}><Btn label={tr('Nastavi uz Google')} onPress={() => run(() => signInWith('google'))} /><Btn label={tr('Nastavi uz Apple')} onPress={() => run(() => signInWith('apple'))} /></View>
-        <Text style={f.label}>{tr('Mejl')}</Text>
-        <TextInput style={f.input} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" accessibilityLabel={tr('Mejl')} />
-        {password(tr('Lozinka'), enter)}
-        <View style={f.row}><Lime wide label={fresh ? tr('Napravi nalog') : tr('Prijavi se')} onPress={enter} /></View>
+        <View style={f.stack}>
+          <Lime wide label={tr('Prijavi se mejlom')} onPress={() => { setFresh(false); to('mejl'); }} />
+          <Btn wide label={tr('Napravi novi nalog')} onPress={() => { setFresh(true); to('mejl'); }} />
+          <Btn wide label={tr('Nastavi uz Google')} onPress={() => run(() => signInWith('google'))} />
+          <Btn wide label={tr('Nastavi uz Apple')} onPress={() => run(() => signInWith('apple'))} />
+        </View>
         {messages}
-        {fresh && <Text style={f.note}>{tr('Nalog je za starije od 18 godina. Ako ga napraviš, prihvataš politiku privatnosti.')}</Text>}
-        {!fresh && <Pressable style={f.link} accessibilityRole="button" onPress={() => { if (!mail) return setBad(tr('Prvo upiši mejl.')); void run(async () => { await forgot(email); return tr('Ako nalog postoji, stići će ti mejl sa linkom za novu lozinku.'); }); }}><Text style={f.btnText}>{tr('Zaboravljena lozinka')}</Text></Pressable>}
-        {first && <Pressable style={f.link} accessibilityRole="button" onPress={close}><Text style={f.btnText}>{tr('Nastavi bez naloga')}</Text></Pressable>}
-
-        <Text style={f.h}>{tr('Jezik i izgled')}</Text>
-        <Text style={f.label}>{tr('Jezik')}</Text><View style={[f.row, { marginTop: 0 }]} accessibilityRole="tablist">{LANGS.map(([k, name]) => <Chip key={k} label={name} on={value.lang === k} onPress={() => set(v => ({ ...v, ...withLang(v, k) }))} />)}</View>
-        <LookSettings value={value} set={set} widgets={false} short />
-        <Pressable style={[f.link, { marginTop: 20 }]} accessibilityRole="button" onPress={privacy}><Text style={f.btnText}>{tr('Politika privatnosti')}</Text></Pressable>
+        <View style={{ marginTop: 14 }}>{first ? link(tr('Nastavi bez naloga'), () => to('jezik')) : link(tr('Jezik i izgled'), () => to('jezik'))}
+          {link(tr('Politika privatnosti'), privacy)}</View>
       </>}
 
-      {me.stage === 'kod' && <>
+      {step === 'mejl' && <>
+        <Text style={f.text}>{fresh ? tr('Na njega stiže link za potvrdu.') : tr('Mejl sa kojim je nalog napravljen.')}</Text>
+        <TextInput style={[f.input, { marginTop: 24 }]} value={email} onChangeText={v => { setEmail(v); setBad(''); }} onSubmitEditing={toPass} autoFocus returnKeyType="next" submitBehavior="submit" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" accessibilityLabel={tr('Mejl')} />
+        {messages}<View style={f.stack}><Lime wide label={tr('Dalje')} onPress={toPass} /></View>
+      </>}
+
+      {step === 'lozinka' && <>
+        <Text style={f.text}>{email.trim()}</Text>
+        {password(tr('Lozinka'), enter)}
+        {fresh && <Text style={f.note}>{tr`Bar ${MIN} znakova.`}</Text>}
+        {messages}<View style={f.stack}><Lime wide label={fresh ? tr('Napravi nalog') : tr('Prijavi se')} onPress={enter} /></View>
+        {fresh ? <><Text style={f.note}>{tr('Nalog je za starije od 18 godina. Ako ga napraviš, prihvataš politiku privatnosti.')}</Text>{link(tr('Politika privatnosti'), privacy)}</>
+          : link(tr('Zaboravljena lozinka'), () => { void run(async () => { await forgot(email); return tr('Ako nalog postoji, stići će ti mejl sa linkom za novu lozinku.'); }); })}
+      </>}
+
+      {step === 'poslato' && <>
+        <Text style={f.text}>{tr`Poslali smo link na ${email.trim()}. Otvori ga na ovom telefonu, pa nastavi ovde. Ako već imaš nalog, samo se prijavi.`}</Text>
+        {messages}<View style={f.stack}><Lime wide label={tr('Mejl je potvrđen')} onPress={() => { setFresh(false); if (pass) void run(() => signIn(email, pass)); else to('lozinka'); }} /></View>
+        {first && link(tr('Nastavi bez naloga'), () => to('jezik'))}
+      </>}
+
+      {step === 'jezik' && <>
+        <Text style={f.text}>{tr('Možeš da ga promeniš i kasnije, u podešavanjima.')}</Text>
+        <View style={{ gap: 10, marginTop: 24 }} accessibilityRole="radiogroup">{LANGS.map(([k, name]) => { const on = value.lang === k; return (
+          <Pressable key={k} style={[x.lang, on && { backgroundColor: C.lime }]} onPress={() => set(v => ({ ...v, ...withLang(v, k) }))} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={name}>
+            <Text style={[f.text, on && { color: C.ink, fontFamily: F.strong }]}>{name}</Text>{on && <Icon name="kvaka" color={C.ink} />}</Pressable>); })}</View>
+        <View style={f.stack}><Lime wide label={tr('Dalje')} onPress={() => to('izgled')} /></View>
+      </>}
+
+      {step === 'izgled' && <>
+        <Text style={f.text}>{tr('Tema se menja odmah, pa vidiš kako izgleda.')}</Text>
+        <LookSettings value={value} set={set} widgets={false} short />
+        <View style={[f.stack, { marginTop: 32 }]}><Lime wide label={tr('Gotovo')} onPress={() => (first || me.stage === 'prijavljen' ? leave() : to('pocetak'))} /></View>
+      </>}
+
+      {step === 'kod' && <>
         <Text style={f.text}>{tr`Upiši kod za ${me.email} iz aplikacije za kodove.`}</Text>
         {codeBox(() => { void run(() => checkCode(code)); }, tr('Potvrdi'))}{messages}{out}</>}
 
-      {me.stage === 'lozinka' && <>
-        {password(tr('Nova lozinka'), () => {})}
-        <View style={f.row}><Lime wide label={tr('Sačuvaj lozinku')} onPress={() => { if (pass.length < MIN) return setBad(tr`Lozinka treba da ima bar ${MIN} znakova.`); void run(async () => { await newPassword(pass); return tr('Lozinka je promenjena.'); }); }} /></View>{messages}{out}</>}
+      {step === 'nova' && <>
+        {password(tr('Nova lozinka'), saveNew)}
+        {messages}<View style={f.stack}><Lime wide label={tr('Sačuvaj lozinku')} onPress={saveNew} /></View>{out}</>}
 
-      {me.stage === 'prijavljen' && <>
+      {step === 'nalog' && <>
         <Text style={f.text}>{me.email}</Text>
         <View style={f.between}><Text style={f.text}>{tr`Plan ${PLAN_NAME[me.plan]}`}</Text><Btn label={tr('Planovi')} onPress={plans} /></View>
 
@@ -104,3 +147,6 @@ export function AccountSheet({ open, close, plans, privacy, note, first, value, 
       </>}
     </Page>);
 }
+const x = sheet(() => ({
+  lang: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 56, borderRadius: 28, paddingHorizontal: 22, backgroundColor: C.raised },
+}));
