@@ -24,7 +24,7 @@ const SPEECH: Partial<Record<Lang, Speech>> = {
       [`(?:on )?(${m}) (\\d{1,2})(?:st|nd|rd|th)?(?:,? (\\d{4}))?`, (x, n, y) => date(n, x, y, 'en')], [`(?:on )?(\\d{1,2})(?:st|nd|rd|th)?(?: of)? (${m})(?: (\\d{4}))?`, (n, x, y) => date(n, x, y, 'en')],
       ['count ?down(?: to| until)?', () => 'odbrojavaj do']],
     note: /^(?:please )?(?:add|note(?: down)?|write down|remind me(?: to| about)?)\s+(.*)$/i, list: '(?:to|on) (?:the |my )?(?:shopping )?list', drop: '(?:to|on) (?:the |my )?to-?do(?:s| list)',
-    commands: [[/alarm|wake me/, 'alarm'], [/shopping|to buy|need to buy/, 'spisak'], [/birthday|important date|anniversar/, 'rodjendani'], [/weather|forecast|rain|snow|temperature|outside/, 'vreme'], [/do i have|schedule|calendar|plans|to-?do|meeting|my day/, 'obaveze'],
+    commands: [[/alarm|wake me/, 'alarm'], [/shopping|to buy|need to buy/, 'spisak'], [/(?:how many|number of|my) steps/, 'broj koraka'], [/(?:did|have) i (?:\w+ )?(?:sleep|slept)|\bi slept\b/, 'spavao'], [/birthday|important date|anniversar/, 'rodjendani'], [/weather|forecast|rain|snow|temperature|outside/, 'vreme'], [/do i have|schedule|calendar|plans|to-?do|meeting|my day/, 'obaveze'],
       [/news/, 'vesti'], [/calculator/, 'kalkulator'], [/stock|crypto/, 'berza'], [/what time|the time/, 'koliko je sati']],
   },
   de: {
@@ -38,7 +38,7 @@ const SPEECH: Partial<Record<Lang, Speech>> = {
       [`jeden (${d}(?:(?:,| und) ${d})*)`, s => every(s, 'de')], [`(${d})s`, s => every(s, 'de')], [`(?:(?:am|diesen|nächsten) )?(${d})`, s => on(s, 'de')],
       [`(?:am )?(\\d{1,2})\\.? ?(${m})(?: (\\d{4}))?`, (n, x, y) => date(n, x, y, 'de')], ['countdown(?: bis(?: zum)?| zum)?', () => 'odbrojavaj do']],
     note: /^(?:bitte )?(?:notiere?|schreibe?(?: auf)?|erinnere? mich(?: an| daran)?|füge?|setze?|neue aufgabe:?)\s+(.*?)(?:\s+hinzu)?$/i, list: '(?:auf|zu) (?:die |der |meine |meiner )?(?:einkaufs)?liste|zur (?:einkaufs)?liste',
-    commands: [[/weck|alarm/, 'alarm'], [/einkauf|muss ich kaufen/, 'spisak'], [/geburtstag|jahrestag/, 'rodjendani'], [/wetter|regen|regnet|schnei|temperatur|vorhersage/, 'vreme'], [/habe ich|termin|kalender|aufgabe|steht an|mein tag/, 'obaveze'],
+    commands: [[/weck|alarm/, 'alarm'], [/einkauf|muss ich kaufen/, 'spisak'], [/wie viele schritte|meine schritte/, 'broj koraka'], [/geschlafen/, 'spavao'], [/geburtstag|jahrestag/, 'rodjendani'], [/wetter|regen|regnet|schnei|temperatur|vorhersage/, 'vreme'], [/habe ich|termin|kalender|aufgabe|steht an|mein tag/, 'obaveze'],
       [/nachricht|news/, 'vesti'], [/rechner/, 'kalkulator'], [/börse|aktien/, 'berza'], [/wie spät|wie viel uhr|uhrzeit/, 'koliko je sati']],
   },
   hu: {
@@ -52,7 +52,7 @@ const SPEECH: Partial<Record<Lang, Speech>> = {
       [`minden (${d}(?:[oeö]?n)?(?:(?:,| és) ${d}(?:[oeö]?n)?)*)`, s => every(s, 'hu')], [`(${d})(?:[oeö]?n)?`, s => on(s, 'hu')],
       [`(?:(\\d{4})\\.? )?(${m}) (\\d{1,2})(?:\\.|-?[aáeéi]n?)?`, (y, x, n) => date(n, x, y, 'hu')], ['visszaszámlálás', () => 'odbrojavaj do']],
     note: /^(?:írd fel|jegyezd fel|add hozzá|adj hozzá|tedd(?: fel)?|vedd fel|emlékeztess)(?:,? hogy)?\s+(.*)$/i, list: 'a (?:bevásárló)?list(?:ára|ához)',
-    commands: [[/ébressz|ébreszt|kelts/, 'alarm'], [/bevásárl|kell venn/, 'spisak'], [/születésnap|évforduló/, 'rodjendani'], [/időjárás|milyen idő|idő lesz|esik|eső|havaz|hőmérséklet/, 'vreme'], [/program|teendő|naptár|mi vár|dolgom/, 'obaveze'],
+    commands: [[/ébressz|ébreszt|kelts/, 'alarm'], [/bevásárl|kell venn/, 'spisak'], [/hány lépés|lépésszám/, 'broj koraka'], [/aludtam/, 'spavao'], [/születésnap|évforduló/, 'rodjendani'], [/időjárás|milyen idő|idő lesz|esik|eső|havaz|hőmérséklet/, 'vreme'], [/program|teendő|naptár|mi vár|dolgom/, 'obaveze'],
       [/hír/, 'vesti'], [/számológép/, 'kalkulator'], [/tőzsde|részvény/, 'berza'], [/hány óra|mennyi az idő/, 'koliko je sati']],
   },
 };

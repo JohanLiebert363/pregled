@@ -11,7 +11,7 @@ export type Action =
   | { id: 'alarm'; at: number | null; late?: boolean }
   | { id: 'zapisi'; task: Omit<Task, 'id'> | null }
   | { id: 'kupi'; items: string[] } | { id: 'spisak' } | { id: 'datum'; date: Omit<Special, 'id'> | null } | { id: 'datumi' }
-  | { id: 'sat' } | { id: 'vreme'; tomorrow: boolean } | { id: 'obaveze'; tomorrow: boolean } | { id: 'vesti' }
+  | { id: 'sat' } | { id: 'vreme'; tomorrow: boolean } | { id: 'obaveze'; tomorrow: boolean } | { id: 'vesti' } | { id: 'zdravlje'; what: 'koraci' | 'san' }
   | { id: 'otvori'; name: string; url: string } | { id: 'kalkulator' };
 
 const CYR: Record<string, string> = Object.fromEntries([...'абвгдђежзијклљмнњопрстћуфхцчџш'].map((c, i) => [c, 'a b v g d đ e ž z i j k l lj m n nj o p r s t ć u f h c č dž š'.split(' ')[i]]));
@@ -28,13 +28,14 @@ const LINKS: Record<string, { name: string; url: string; words: string[]; about:
 /** Komande koje model sme da izabere. Alarm i zapis traže tačne reči, pa ih model ne pokreće. */
 export const MODEL_COMMANDS: Record<string, string> = {
   sat: 'koliko je sati', vreme: 'vremenska prognoza za danas', vreme_sutra: 'vremenska prognoza za sutra', obaveze: 'raspored i obaveze za danas', obaveze_sutra: 'raspored i obaveze za sutra',
-  spisak: 'spisak za kupovinu', datumi: 'rođendani i važni datumi', vesti: 'najnovije vesti', kalkulator: 'računanje', ...Object.fromEntries(Object.entries(LINKS).map(([k, v]) => [k, v.about])),
+  spisak: 'spisak za kupovinu', datumi: 'rođendani i važni datumi', vesti: 'najnovije vesti', koraci: 'broj koraka danas', san: 'koliko je korisnik spavao', kalkulator: 'računanje', ...Object.fromEntries(Object.entries(LINKS).map(([k, v]) => [k, v.about])),
 };
 export function byName(name: unknown): Action | null {
   if (typeof name !== 'string') return null;
   if (Object.hasOwn(LINKS, name)) return { id: 'otvori', name: LINKS[name].name, url: LINKS[name].url };
   switch (name) {
     case 'sat': case 'vesti': case 'kalkulator': case 'spisak': case 'datumi': return { id: name };
+    case 'koraci': case 'san': return { id: 'zdravlje', what: name };
     case 'vreme': case 'obaveze': return { id: name, tomorrow: false };
     case 'vreme_sutra': return { id: 'vreme', tomorrow: true };
     case 'obaveze_sutra': return { id: 'obaveze', tomorrow: true };
@@ -84,6 +85,9 @@ export function understand(input: string, now: Date, today: string): Action | nu
     if (t) t.title = t.title.replace(/^(?:da|na|za)\s+/i, '').replace(/^./, c => c.toUpperCase());
     return { id: 'zapisi', task: t };
   }
+  // Samo pitanja o sopstvenim podacima. „Kako da bolje spavam” ide AI-ju.
+  if (/\b(koliko|broj)\b.*\bkoraka\b|\bmoji koraci\b/.test(plain(text))) return { id: 'zdravlje', what: 'koraci' };
+  if (/\bspava(o|la)\b|\bkoliko\b.*\bsna\b|\bkakav\b.*\bsan\b/.test(plain(text))) return { id: 'zdravlje', what: 'san' };
   if (has('spisak', 'spisk', 'kupovin') || /\bsta (treba|imam) da kupim\b/.test(plain(text))) return { id: 'spisak' };
   if (has('rodjendan', 'rodendan', 'godisnjic')) return { id: 'datumi' };
   if (has('vreme', 'vrijeme', 'prognoz', 'napolju', 'kis', 'sneg', 'temperatur')) return { id: 'vreme', tomorrow };

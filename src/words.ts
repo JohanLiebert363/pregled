@@ -691,9 +691,72 @@ Otvori|Open|Öffnen|Megnyitás
 Podsetnik za {0}|Reminder for {0}|Erinnerung für {0}|Emlékeztető: {0}
 Čeka tvoj odgovor {0}|Waiting for your reply: {0}|Wartet auf deine Antwort: {0}|Válaszra vár: {0}
 Nema veze, podaci su od {0}.|No connection, the data is from {0}.|Keine Verbindung, die Daten sind von {0}.|Nincs kapcsolat, az adatok ekkoriak: {0}.
+Cilj za danas je ispunjen.|You have reached today's goal.|Das Tagesziel ist erreicht.|A mai cél teljesült.
+Prvo poveži korake i san na kartici Pregled.|Connect steps and sleep on the Pregled tab first.|Verbinde zuerst Schritte und Schlaf im Tab Pregled.|Előbb kapcsold össze a lépéseket és az alvást a Pregled lapon.
+Za danas još nema koraka.|There are no steps for today yet.|Für heute gibt es noch keine Schritte.|Mára még nincsenek lépések.
+Za prošlu noć nema podatka o snu.|There is no sleep data for last night.|Für letzte Nacht gibt es keine Schlafdaten.|A tegnap éjszakáról nincs alvásadat.
+{0} min|{0} min|{0} Min|{0} perc
+{0} h#trajanje|{0} h|{0} Std.|{0} óra
+{0} h {1} min|{0} h {1} min|{0} Std. {1} Min|{0} óra {1} perc
+Do cilja još {0}.|{0} to go.|Noch {0} bis zum Ziel.|Még {0} a célig.
+Od {0} do {1}|From {0} to {1}|Von {0} bis {1}|{0} és {1} között
+{0}, {1} duže nego inače.|{0}, {1} longer than usual.|{0}, {1} länger als sonst.|{0}, a szokásosnál {1} hosszabb.
+{0}, {1} kraće nego inače.|{0}, {1} shorter than usual.|{0}, {1} kürzer als sonst.|{0}, a szokásosnál {1} rövidebb.
+Danas je {0}.|Today: {0}.|Heute: {0}.|Ma: {0}.
+Prosek je {0} dnevno.|The average is {0} a day.|Der Durchschnitt ist {0} am Tag.|Az átlag napi {0}.
+San: {0}.|Sleep: {0}.|Schlaf: {0}.|Alvás: {0}.
+Zdravlje|Health|Gesundheit|Egészség
+Koraci i san|Steps and sleep|Schritte und Schlaf|Lépések és alvás
+Koraci, san i dnevni cilj|Steps, sleep and daily goal|Schritte, Schlaf und Tagesziel|Lépések, alvás és napi cél
+Još nema koraka|No steps yet|Noch keine Schritte|Még nincsenek lépések
+Koraci do cilja|Steps towards the goal|Schritte bis zum Ziel|Lépések a célig
+Nema podatka o snu|No sleep data|Keine Schlafdaten|Nincs alvásadat
+Pojavi se kad ga upiše sat ili Samsung Health.|It appears once a watch or Samsung Health records it.|Erscheint, sobald eine Uhr oder Samsung Health ihn einträgt.|Akkor jelenik meg, ha egy óra vagy a Samsung Health rögzíti.
+Dodaj korake i san|Add steps and sleep|Schritte und Schlaf hinzufügen|Lépések és alvás hozzáadása
+Iz Samsung Health-a, sata ili samog telefona. Podaci ostaju na telefonu.|From Samsung Health, a watch or the phone itself. The data stays on the phone.|Aus Samsung Health, einer Uhr oder dem Telefon selbst. Die Daten bleiben auf dem Telefon.|A Samsung Healthből, óráról vagy magáról a telefonról. Az adatok a telefonon maradnak.
+Ne sada|Not now|Nicht jetzt|Most nem
+Sedam dana|Seven days|Sieben Tage|Hét nap
+Koraci i san nisu pročitani. Povuci nadole da pokušaš ponovo.|Steps and sleep could not be read. Pull down to try again.|Schritte und Schlaf konnten nicht gelesen werden. Zum erneuten Versuch nach unten ziehen.|A lépések és az alvás nem olvasható. Húzd le az újrapróbáláshoz.
+Dozvola za korake i san nije uključena.|Permission for steps and sleep is not turned on.|Die Berechtigung für Schritte und Schlaf ist nicht aktiviert.|A lépések és az alvás engedélye nincs bekapcsolva.
+Nema podatka|No data|Keine Daten|Nincs adat
+Juče|Yesterday|Gestern|Tegnap
+Kako stižu podaci|Where the data comes from|Woher die Daten kommen|Honnan jönnek az adatok
+Koraci i san dolaze iz Health Connect-a, dela Androida preko kog aplikacije dele zdravstvene podatke. Pregled ih samo čita.|Steps and sleep come from Health Connect, the part of Android that apps use to share health data. Pregled only reads them.|Schritte und Schlaf kommen aus Health Connect, dem Teil von Android, über den Apps Gesundheitsdaten teilen. Pregled liest sie nur.|A lépések és az alvás a Health Connectből jönnek, az Android azon részéből, amelyen át az appok egészségadatokat osztanak meg. A Pregled csak olvassa őket.
+Za Samsung Health: otvori ga, pa Podešavanja, Health Connect, i dozvoli mu da upisuje korake i san. San postoji samo ako ga meri sat, prsten ili telefon.|For Samsung Health: open it, go to Settings, Health Connect, and allow it to write steps and sleep. Sleep is there only if a watch, a ring or the phone measures it.|Für Samsung Health: öffne es, dann Einstellungen, Health Connect, und erlaube das Schreiben von Schritten und Schlaf. Schlaf gibt es nur, wenn eine Uhr, ein Ring oder das Telefon ihn misst.|A Samsung Healthhez: nyisd meg, majd Beállítások, Health Connect, és engedélyezd a lépések és az alvás írását. Alvás csak akkor van, ha óra, gyűrű vagy a telefon méri.
+Otvori Health Connect|Open Health Connect|Health Connect öffnen|A Health Connect megnyitása
+Pregled može da pokaže tvoje korake i san, za danas i za poslednjih sedam dana.|Pregled can show your steps and sleep, for today and the last seven days.|Pregled kann deine Schritte und deinen Schlaf zeigen, für heute und die letzten sieben Tage.|A Pregled meg tudja mutatni a lépéseidet és az alvásodat, mára és az elmúlt hét napra.
+Čita samo korake i san, i samo dok je aplikacija otvorena. Podaci ostaju na telefonu: ne idu na server ni AI-ju na internetu.|It reads only steps and sleep, and only while the app is open. The data stays on the phone: it does not go to the server or to an AI on the internet.|Es liest nur Schritte und Schlaf, und nur solange die App offen ist. Die Daten bleiben auf dem Telefon: Sie gehen weder an den Server noch an eine KI im Internet.|Csak a lépéseket és az alvást olvassa, és csak amíg az app nyitva van. Az adatok a telefonon maradnak: nem mennek a szerverre, sem az internetes MI-hez.
+Na ovom telefonu prvo treba instalirati ili ažurirati Health Connect iz Play prodavnice.|On this phone you first need to install or update Health Connect from the Play Store.|Auf diesem Telefon musst du zuerst Health Connect aus dem Play Store installieren oder aktualisieren.|Ezen a telefonon előbb telepíteni vagy frissíteni kell a Health Connectet a Play Áruházból.
+Instaliraj Health Connect|Install Health Connect|Health Connect installieren|A Health Connect telepítése
+Poveži korake i san|Connect steps and sleep|Schritte und Schlaf verbinden|Lépések és alvás összekapcsolása
+Ovaj telefon nema Health Connect. Potreban je Android 9 ili noviji.|This phone does not have Health Connect. It needs Android 9 or newer.|Dieses Telefon hat kein Health Connect. Nötig ist Android 9 oder neuer.|Ezen a telefonon nincs Health Connect. Android 9 vagy újabb kell hozzá.
+Nije dozvoljeno. Ako se prozor više ne pojavljuje, otvori Health Connect, pa dozvole za aplikacije, i uključi Pregled.|Not allowed. If the window no longer appears, open Health Connect, then app permissions, and turn on Pregled.|Nicht erlaubt. Wenn das Fenster nicht mehr erscheint, öffne Health Connect, dann App-Berechtigungen, und aktiviere Pregled.|Nincs engedélyezve. Ha az ablak már nem jelenik meg, nyisd meg a Health Connectet, majd az appengedélyeket, és kapcsold be a Pregledet.
+Koraci i san nisu pročitani. Zatvori aplikaciju i pokušaj ponovo.|Steps and sleep could not be read. Close the app and try again.|Schritte und Schlaf konnten nicht gelesen werden. Schließe die App und versuche es erneut.|A lépések és az alvás nem olvasható. Zárd be az appot, és próbáld újra.
+Koraci|Steps|Schritte|Lépések
+Linija je dnevni cilj.|The line is the daily goal.|Die Linie ist das Tagesziel.|A vonal a napi cél.
+Dnevni cilj|Daily goal|Tagesziel|Napi cél
+Manji cilj|Lower goal|Kleineres Ziel|Kisebb cél
+Veći cilj|Higher goal|Höheres Ziel|Nagyobb cél
+San|Sleep|Schlaf|Alvás
+Noć se računa u dan buđenja.|A night counts towards the day you wake up.|Eine Nacht zählt zum Tag des Aufwachens.|Az éjszaka az ébredés napjához számít.
+Prošla noć|Last night|Letzte Nacht|Tegnap éjszaka
+Dubok san|Deep sleep|Tiefschlaf|Mély alvás
+REM faza|REM sleep|REM-Schlaf|REM-alvás
+Lagan san|Light sleep|Leichter Schlaf|Könnyű alvás
+Budno vreme|Awake|Wach|Ébren
+San nije dozvoljen.|Sleep is not allowed.|Schlaf ist nicht erlaubt.|Az alvás nincs engedélyezve.
+Koraci nisu dozvoljeni.|Steps are not allowed.|Schritte sind nicht erlaubt.|A lépések nincsenek engedélyezve.
+Dozvoli i to|Allow that too|Auch das erlauben|Ezt is engedélyezem
+Kartica u pregledu|Card in the brief|Karte in der Übersicht|Kártya az áttekintésben
+Kad prekineš vezu, Pregled odmah prestaje da čita korake i san.|When you disconnect, Pregled stops reading steps and sleep at once.|Wenn du trennst, liest Pregled Schritte und Schlaf sofort nicht mehr.|Ha megszakítod a kapcsolatot, a Pregled azonnal nem olvassa többé a lépéseket és az alvást.
+Ovo nije medicinski uređaj ni zdravstveni savet.|This is not a medical device or health advice.|Dies ist kein Medizinprodukt und kein Gesundheitsrat.|Ez nem orvosi eszköz és nem egészségügyi tanács.
+Cilj je {0}.|The goal is {0}.|Das Ziel ist {0}.|A cél {0}.
+{0} sna|{0} of sleep|{0} Schlaf|{0} alvás
+Prosek je {0} dnevno. Linija je dnevni cilj.|The average is {0} a day. The line is the daily goal.|Der Durchschnitt ist {0} am Tag. Die Linie ist das Tagesziel.|Az átlag napi {0}. A vonal a napi cél.
+Prosek je {0}. Noć se računa u dan buđenja.|The average is {0}. A night counts towards the day you wake up.|Der Durchschnitt ist {0}. Eine Nacht zählt zum Tag des Aufwachens.|Az átlag {0}. Az éjszaka az ébredés napjához számít.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
-  obaveza: [['to-do', 'to-dos'], ['Aufgabe', 'Aufgaben'], ['teendő', 'teendő']], stavka: [['item', 'items'], ['Eintrag', 'Einträge'], ['tétel', 'tétel']], dan: [['day', 'days'], ['Tag', 'Tagen'], ['nap', 'nap']],
+  korak: [['step', 'steps'], ['Schritt', 'Schritte'], ['lépés', 'lépés']], obaveza: [['to-do', 'to-dos'], ['Aufgabe', 'Aufgaben'], ['teendő', 'teendő']], stavka: [['item', 'items'], ['Eintrag', 'Einträge'], ['tétel', 'tétel']], dan: [['day', 'days'], ['Tag', 'Tagen'], ['nap', 'nap']],
   godinu: [['', ''], ['', ''], ['', '']], godina: [['year', 'years'], ['Jahr', 'Jahre'], ['év', 'év']], događaj: [['event', 'events'], ['Termin', 'Termine'], ['esemény', 'esemény']], razgovor: [['chat', 'chats'], ['Chat', 'Chats'], ['beszélgetés', 'beszélgetés']],
 };

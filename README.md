@@ -9,6 +9,7 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 ## Sadržaj
 
 - [Šta aplikacija ume](#šta-aplikacija-ume)
+- [Zdravlje](#zdravlje)
 - [Izgled](#izgled)
 - [Jezici](#jezici)
 - [Rezervna kopija](#rezervna-kopija)
@@ -50,6 +51,17 @@ U kartici *Obaveze* su još dva spiska:
 
 Obaveza može da ima i datum, na primer `zubar 12. marta u 10h`. U kartici *Vreme* dugme plus dodaje još gradova, sa njihovim mesnim vremenom.
 
+## Zdravlje
+
+Kartica *Zdravlje* u pregledu pokazuje današnje korake prema dnevnom cilju i koliko sna je bilo prošle noći. Dodir otvara stranu sa poslednjih sedam dana, prosekom, fazama sna i izborom cilja. Asistent odgovara na `koliko sam koraka napravio` i `koliko sam spavao`.
+
+Podaci dolaze iz [Health Connect-a](https://developer.android.com/health-and-fitness/health-connect), dela Androida (od verzije 14, a na starijim telefonima posebne aplikacije) gde ih upisuju Samsung Health, sat ili telefon:
+
+1. U Samsung Health-u otvori *Podešavanja*, *Health Connect* i dozvoli upis koraka i sna.
+2. U Pregledu na kartici *Dodaj korake i san* dodirni *Poveži* i dozvoli čitanje.
+
+Pregled samo čita, dok je otvoren. Podaci ostaju na telefonu: ne idu na server, u rezervnu kopiju ni AI-ju na internetu. Koristi ih samo AI u telefonu, ako je uključen. San postoji samo ako ga nešto meri. Ovo nije medicinski uređaj.
+
 ## Izgled
 
 U podešavanjima, pod *Izgled*:
@@ -87,6 +99,7 @@ Posle prvog ekrana otvara se prijava, gde odmah biraš i jezik, temu i boju. Mo�
 | Kalendar | Događaji u pregledu. Android ovde daje čitanje i pisanje zajedno, ali aplikacija samo čita. |
 | Obaveštenja | Pregled ujutru, po danu i uveče, i podsetnici za obaveze sa vremenom. |
 | Mikrofon | Traži se tek kad prvi put dodirneš mikrofon. |
+| Koraci i san | Kartica *Zdravlje*. Traži se tek kad dodirneš *Poveži*, svaka dozvola posebno. |
 
 U podešavanjima (dugme gore desno) menjaš ime, mesto, izvor vesti, vreme obaveštenja, kartice na pregledu, koliko pre prve obaveze se predlaže alarm i adresu računara za glasovne komande.
 
@@ -337,6 +350,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/beleske.ts`, `src/useNotes.ts` | beleške koje prate nalog |
 | `src/posao.ts`, `src/posaoData.ts`, `src/PosaoSheets.tsx`, `src/screens/Posao.tsx` | firme, klijenti i upiti |
 | `src/imap.ts`, `src/mejl.ts`, `src/posta.ts`, `VezaModule.kt` | čitanje poslovne pošte |
+| `src/zdravlje.ts`, `src/useHealth.ts`, `src/Health.tsx` | koraci i san iz Health Connect-a (`ZdravljeModule.kt`); `scripts/proba/` služi samo za probu na emulatoru |
 | `src/privatnost.ts` | politika privatnosti; posle izmene pokreni `npm run privatnost` |
 | `src/ai.tsx`, `src/predlozi.ts`, `src/PersonalSheet.tsx` | lični AI: predlozi, dugmad za radnje i šta zna o tebi |
 | `src/press.tsx` | dugme koje se utisne pod prstom |
@@ -371,6 +385,7 @@ Probni planovi tada odmah prestaju da važe, a sa `true` se vraćaju. Plaćeni o
 | APK neće da se instalira preko stare verzije | Potpis je promenjen. Deinstaliraj staru, uz gubitak njenih podataka. |
 | Trake nema u Now Bar-u | Vidi [Traka na zaključanom ekranu](#traka-na-zaključanom-ekranu). |
 | Widget kasni | U podešavanjima telefona isključi štednju baterije za Pregled. |
+| Nema koraka ili sna | U Samsung Health-u otvori *Podešavanja*, *Health Connect* i proveri da li je upis dozvoljen, pa ga sinhronizuj. Podaci stižu tek kad ih on upiše. |
 | Asistent ne razume govor | Proveri dozvolu za mikrofon i internet. Komandu uvek možeš da upišeš. |
 | Asistent ne odgovara glasom | Telefon nema srpski, hrvatski ni bosanski glas. Dodaj ga u podešavanjima za pretvaranje teksta u govor. |
 | Ollama se ne javlja | Telefon i računar moraju biti na istoj mreži, a Ollama otvorena za mrežu. |

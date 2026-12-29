@@ -20,11 +20,11 @@ import { C, F, Slot, sheet } from './theme';
 import { LANGS, plural, tr } from './i18n';
 
 const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'Veče']];
-const CARDS: [CardId, string][] = [['ai', 'Rezime uz AI'], ['sledece', 'Sledeća obaveza'], ['alarm', 'Predlog alarma uveče'], ['vreme', 'Promene vremena'], ['rezime', 'Večernji rezime dana'], ['obaveze', 'Obaveze za dan'], ['nedelja', 'Narednih dana'], ['datum', 'Važni datumi'], ['vesti', 'Vesti']];
+const CARDS: [CardId, string][] = [['ai', 'Rezime uz AI'], ['sledece', 'Sledeća obaveza'], ['alarm', 'Predlog alarma uveče'], ['vreme', 'Promene vremena'], ['rezime', 'Večernji rezime dana'], ['obaveze', 'Obaveze za dan'], ['nedelja', 'Narednih dana'], ['datum', 'Važni datumi'], ['zdravlje', 'Koraci i san'], ['vesti', 'Vesti']];
 const shift = (t: string, by: number) => { const [h, m] = t.split(':').map(Number), x = (h * 60 + m + by + 1440) % 1440; return `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; };
 
-export function SettingsSheet({ open, close, value, set, calendarOn, connectCalendar, email, show }: {
-  email: string; show: (w: 'nalog' | 'planovi' | 'licno' | 'privatnost') => void;
+export function SettingsSheet({ open, close, value, set, calendarOn, connectCalendar, email, show, health }: {
+  email: string; show: (w: 'nalog' | 'planovi' | 'licno' | 'privatnost' | 'zdravlje') => void; /** Telefon ume da deli korake i san. */ health: boolean;
   open: boolean; close: () => void; value: Settings; set: (f: (s: Settings) => Settings) => void; calendarOn: boolean; connectCalendar: () => void;
 }) {
   const [q, setQ] = useState(''), [found, setFound] = useState<(Place & { region: string })[] | null>(null);
@@ -46,7 +46,7 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
         <View style={s.top}><Text style={s.title}>{tr('Podešavanja')}</Text>
           <Pressable onPress={close} style={s.btn} accessibilityRole="button"><Text style={s.btnText}>{tr('Gotovo')}</Text></Pressable></View>
         <ScrollView ref={list} contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
-          {([['nalog', tr('Nalog'), email || tr('Prijavi se za Pregled AI')], ['licno', tr('Tvoj AI'), tr('Šta zna o tebi i šta sme')], ['planovi', tr('Planovi'), 'Free, Pro, Business'], ['privatnost', tr('Privatnost'), tr('Koji podaci idu gde')]] as const).map(([k, name, sub]) => (
+          {([['nalog', tr('Nalog'), email || tr('Prijavi se za Pregled AI')], ['licno', tr('Tvoj AI'), tr('Šta zna o tebi i šta sme')], ['planovi', tr('Planovi'), 'Free, Pro, Business'], ['privatnost', tr('Privatnost'), tr('Koji podaci idu gde')], ...(health ? [['zdravlje', tr('Zdravlje'), tr('Koraci, san i dnevni cilj')] as const] : [])] as const).map(([k, name, sub]) => (
             <Pressable key={k} style={s.between} accessibilityRole="button" onPress={() => show(k)}><View style={{ flexShrink: 1 }}><Text style={s.text}>{name}</Text><Text style={s.sub} numberOfLines={1}>{sub}</Text></View><Icon name="strelica" size={18} /></Pressable>))}
           <Text style={s.label}>{tr('Kako da te oslovljavam')}</Text>
           <TextInput style={s.input} value={value.name} onChangeText={name => patch({ name })} placeholder={tr('Ime')} placeholderTextColor={C.soft} maxLength={24} />
@@ -94,7 +94,7 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
 
           <Text style={[s.h, { marginTop: 32 }]}>{tr('Šta pregled prikazuje')}</Text>
           <Text style={s.note}>{tr('Kartica se pojavi samo kada ima šta da kaže.')}</Text>
-          {CARDS.map(([k, n]) => [k, tr(n)] as const).map(([k, name]) => <View key={k} style={s.between}><Text style={s.text}>{name}</Text>{sw(value.cards[k], v => patch({ cards: { ...value.cards, [k]: v } }), name)}</View>)}
+          {CARDS.filter(([k]) => k !== 'zdravlje' || health).map(([k, n]) => [k, tr(n)] as const).map(([k, name]) => <View key={k} style={s.between}><Text style={s.text}>{name}</Text>{sw(value.cards[k], v => patch({ cards: { ...value.cards, [k]: v } }), name)}</View>)}
 
           {value.cards.alarm && <View style={s.between}><Text style={[s.text, { flexShrink: 1 }]}>{tr('Alarm pre prve obaveze')}</Text><View style={s.row}>
             <Pressable style={s.step} accessibilityLabel={tr('Kraće')} onPress={() => patch({ lead: Math.max(15, value.lead - 15) })}><Text style={s.btnText}>−</Text></Pressable>

@@ -14,7 +14,7 @@ import { C, F, sheet } from '../theme';
 import { Card, Chip, EDGE, Lime, s } from '../ui';
 import { tr } from '../i18n';
 
-export type Line = { id: number; me: boolean; text: string };
+export type Line = { id: number; me: boolean; text: string; /** Odgovor sa podacima o zdravlju. Ne šalje se AI-ju na internetu. */ own?: boolean };
 const EXAMPLES = ['Probudi me sutra u 7', 'Kakvo je vreme sutra', 'Dodaj sutra u 18h trening', 'Šta imam danas'];
 
 type Props = {

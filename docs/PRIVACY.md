@@ -42,6 +42,14 @@ With Business: the businesses, clients, inquiries, amounts, reminders and notes 
 
 The database is hosted by Supabase in Frankfurt, Germany. Supabase also keeps short-lived technical logs, which include IP addresses. Rules in the database let each user reach only their own data. The developer has technical access to the database for maintenance.
 
+### Steps and sleep
+
+If you allow it, Pregled reads your steps and sleep from Health Connect, the part of Android where Samsung Health, a watch or the phone writes them. They are used only to show them to you in the app and to let the assistant answer your question about them.
+
+They are read while the app is open and stay on the phone. They do not go to our server or to an AI on the internet, are not sold and are not used for ads. Only the AI that runs on the phone itself uses them, if you turn it on.
+
+Pregled writes nothing to Health Connect. An assistant answer with this data stays in the conversation on the phone until you delete it, and is not included in the backup. You remove the permission in the app, under Health, or in Health Connect.
+
 ### AI
 
 When you ask Pregled AI, your question, the last few messages and the notes about you go to our server and on to the Google Gemini API. If you allow “Knows my day”, today’s and tomorrow’s weather, calendar and to-dos go too. The week planner sends seven days.
@@ -76,7 +84,7 @@ Some of these companies also process data outside the European Union, under thei
 
 ### Permissions on your phone
 
-Approximate location, calendar, microphone and notifications. Each one is optional and you can turn it off in the phone’s settings.
+Approximate location, calendar, microphone, notifications, steps and sleep. Each one is optional and you can turn it off in the phone’s settings.
 
 ### Why and for how long
 
@@ -134,6 +142,14 @@ Uz Business: firme, klijenti, upiti, iznosi, podsetnici i beleške koje upišeš
 
 Baza je kod kompanije Supabase, u Frankfurtu u Nemačkoj. Supabase čuva i kratkotrajne tehničke zapise, među njima IP adresu. Pravila u bazi puštaju svakog korisnika samo do njegovih podataka. Autor aplikacije ima tehnički pristup bazi radi održavanja.
 
+### Koraci i san
+
+Ako dozvoliš, Pregled čita korake i san iz Health Connect-a, dela Androida gde ih upisuju Samsung Health, sat ili telefon. Služe samo da ih vidiš u aplikaciji i da ti asistent odgovori na pitanje o njima.
+
+Čitaju se dok je aplikacija otvorena i ostaju na telefonu. Ne idu na naš server, ne idu AI-ju na internetu, ne prodaju se i ne koriste za reklame. Koristi ih samo AI koji radi u samom telefonu, ako ga uključiš.
+
+Pregled ništa ne upisuje u Health Connect. Odgovor asistenta sa ovim podacima ostaje u razgovoru na telefonu dok ga ne obrišeš, a ne ulazi u rezervnu kopiju. Dozvolu ukidaš u aplikaciji, pod Zdravlje, ili u Health Connect-u.
+
 ### AI
 
 Kad pitaš Pregled AI, na naš server i dalje do Google Gemini API-ja idu pitanje, poslednjih nekoliko poruka i beleške o tebi. Ako dozvoliš „Da zna moj dan”, idu i vreme, kalendar i obaveze za danas i sutra. Alat za plan nedelje šalje sedam dana.
@@ -168,7 +184,7 @@ Neke od ovih kompanija obrađuju podatke i van Evropske unije, prema svojim uslo
 
 ### Dozvole na telefonu
 
-Približna lokacija, kalendar, mikrofon i obaveštenja. Svaka je po izboru i možeš da je isključiš u podešavanjima telefona.
+Približna lokacija, kalendar, mikrofon, obaveštenja, koraci i san. Svaka je po izboru i možeš da je isključiš u podešavanjima telefona.
 
 ### Zašto i koliko dugo
 

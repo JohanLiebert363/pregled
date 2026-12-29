@@ -3,6 +3,7 @@ import { requireOptionalNativeModule } from 'expo';
 import type { BarEntry } from './bar';
 import type { PhoneAI, PhoneStatus } from './etcode/core/providers/phone';
 import { ImapError, type Line } from './imap';
+import type { Raw } from './zdravlje';
 
 type Sub = { remove: () => void };
 type NativeAI = {
@@ -39,6 +40,18 @@ export const barSettings = () => { try { bar?.settings(); } catch (e) { console.
 export function updateBar(entries: BarEntry[] | null) {
   try { if (entries) bar?.show(JSON.stringify(entries)); else bar?.hide(); } catch (e) { console.warn('Traka nije osvežena', e); }
 }
+
+type NativeHealth = { state(): HealthState; granted(): Promise<string[]>; ask(): Promise<string[]>; read(days: number): Promise<Raw>; settings(): void; install(): void; revoke(): Promise<void> };
+/** `instaliraj`: do Androida 13 je Health Connect posebna aplikacija. */
+export type HealthState = 'ima' | 'instaliraj' | 'nema';
+const zdravlje = requireOptionalNativeModule<NativeHealth>('Zdravlje');
+export const healthState = (): HealthState => { try { return zdravlje?.state() ?? 'nema'; } catch { return 'nema'; } };
+/** Vraća da li je išta dozvoljeno. Kad je dozvola dvaput odbijena, Android više ne pokazuje prozor. */
+export const askHealth = async () => ((await zdravlje?.ask()) ?? []).length > 0;
+export const pullHealth = async (days: number): Promise<Raw> => (await zdravlje?.read(days)) ?? { steps: null, sleep: null };
+export const healthSettings = () => { try { zdravlje?.settings(); } catch (e) { console.warn('Health Connect nije otvoren', e); } };
+export const installHealth = () => { try { zdravlje?.install(); } catch (e) { console.warn('Prodavnica nije otvorena', e); } };
+export const dropHealth = async () => { await zdravlje?.revoke(); };
 
 type NativeLine = { open(host: string): Promise<number>; read(id: number): Promise<string>; write(id: number, data: string): Promise<void>; close(id: number): void };
 const veza = requireOptionalNativeModule<NativeLine>('Veza');

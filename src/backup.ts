@@ -10,7 +10,7 @@ const metas = (v: unknown): Meta[] => (Array.isArray(v) ? v.filter(c => object(c
 
 export async function makeBackup(app: Store, etcode: Store, at: number): Promise<string> {
   const data: Record<string, unknown> = {}, full: Record<string, unknown> = {};
-  for (const k of KEYS) { const v = parse(await app.get(k)); if (v !== null) data[k] = v; }
+  for (const k of KEYS) { const v = parse(await app.get(k)); if (v !== null) data[k] = k === 'razgovor' && Array.isArray(v) ? v.filter(l => !l?.own) : v; } // odgovori o koracima i snu ostaju na telefonu
   const chats = metas(parse(await etcode.get('chats')));
   for (const c of chats) { const v = parse(await etcode.get(`chat:${c.id}`)); if (v) full[c.id] = v; }
   return JSON.stringify({ app: 'pregled', v: 1, at, data, etcode: { settings: parse(await etcode.get('settings')), chats: chats.filter(c => full[c.id]), full } } satisfies Backup);

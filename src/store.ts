@@ -4,18 +4,21 @@ import { DEFAULT_LOOK, DEFAULT_WIDGET, type Look, type WidgetSettings } from './
 import type { Shown } from './brief';
 import type { Slot } from './theme';
 import type { Lang } from './i18n';
+import { GOAL } from './zdravlje';
 import { type Place, type SourceId, SOURCES } from './data';
 
 export type Settings = {
   lang: Lang; name: string; place: Place; source: SourceId; notify: boolean; cards: Shown; started: boolean; places: Place[]; lead: number; ollama: string; bar: boolean; look: Look; widget: WidgetSettings;
   /** AI predlozi se prave sami, bez dodira. */
   aiAuto: boolean;
+  /** Korisnik je povezao korake i san. Android oduzetu dozvolu primeni tek kad se aplikacija ugasi, pa se čita samo dok je ovo uključeno. */
+  health: boolean; steps: number;
   times: Record<Slot, string>; on: Record<Slot, boolean>;
 };
 export const DEFAULTS: Settings = {
   lang: 'sr', name: '', place: { name: 'Beograd', lat: 44.804, lon: 20.465 }, source: 'n1', places: [], notify: false, started: false, lead: 90, ollama: '', bar: true, look: DEFAULT_LOOK, widget: DEFAULT_WIDGET,
-  aiAuto: true,
-  cards: { ai: true, alarm: true, sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, datum: true, vesti: true },
+  aiAuto: true, health: false, steps: GOAL.start,
+  cards: { ai: true, alarm: true, sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, datum: true, vesti: true, zdravlje: true },
   times: { jutro: '07:00', dan: '13:00', vece: '20:00' }, on: { jutro: true, dan: true, vece: true },
 };
 

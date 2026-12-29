@@ -41,6 +41,31 @@ tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^
 shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
 tap('Pokušaj ponovo$', tries=1); time.sleep(8); shot('3a_posle_ponovo')
 for i, t in enumerate(['Vreme', 'Asistent', 'Obaveze', 'Vesti']): tap(f'^{t}$', last=True); time.sleep(3); shot(f'{4 + i}_{t.lower()}')
+# Koraci i san: upis izmišljenih podataka, pa prava dozvola u Health Connect-u i čitanje. Ako prozor izgleda drugačije, dozvola se da preko adb-a, i to se vidi u ispisu.
+def zdravlje():
+    for p in ('WRITE_STEPS', 'WRITE_SLEEP'): shell(f'pm grant {PKG} android.permission.health.{p}')
+    print('Zdravlje, upis:', shell(f'am broadcast -n {PKG}/rs.mrrobot.telefon.ProbaZdravlje').strip()[-60:]); time.sleep(8); print(shell('logcat -d -s ProbaZdravlje')[-600:])
+    tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); print('Zdravlje, ponuda:', nadji('^Poveži$')); time.sleep(2); shot('z1_zdravlje'); tap('^Poveži korake i san$'); time.sleep(4); shot('z2_dozvola')
+    tap('^Allow all$', tries=3); time.sleep(1); shot('z2b_dozvola')
+    for _ in range(3):
+        if find('^Dnevni cilj$', tries=1) is not None or not tap('^(?:Allow|Continue|Next|Done)$', tries=1, last=True): break
+        time.sleep(2)
+    time.sleep(3); prozorom = find('koraka$', tries=3) is not None; print('Zdravlje, dozvola kroz prozor:', prozorom, flush=True)
+    if not prozorom:
+        shot('z2c_bez_dozvole')
+        for p in ('READ_STEPS', 'READ_SLEEP'): shell(f'pm grant {PKG} android.permission.health.{p}')
+        for _ in range(3):
+            if find('^Poveži korake i san$', tries=1) is None: shell('input keyevent BACK'); time.sleep(2)
+            else: break
+        tap('^Poveži korake i san$', tries=2); time.sleep(4)
+    shot('z3_koraci'); print('Zdravlje, koraci:', find(r'^6\.432 koraka$', tries=3) is not None, '| san:', find('^7 h 10 min sna$', tries=2) is not None, flush=True)
+    for _ in range(2): shell('input swipe 540 1700 540 700 400'); time.sleep(1)
+    shot('z4_san'); print('Zdravlje, faze sna:', find('^Dubok san$', tries=2) is not None); tap('^Gotovo$'); time.sleep(2); shot('z5_kartica')
+    shell(f'am start -a android.intent.action.VIEW -d pregled://asistent {PKG}'); time.sleep(3); tap('^Komanda$|^Ili upi'); shell('input text koliko%ssam%skoraka%snapravio'); tap('^Po.alji$'); time.sleep(3); shot('z6_asistent'); print('Zdravlje, asistent:', find('Danas je 6.432 koraka', tries=2) is not None, flush=True)
+    shell(f'am start -a android.intent.action.VIEW_PERMISSION_USAGE -c android.intent.category.HEALTH_PERMISSIONS {PKG}'); time.sleep(1)
+    shell(f'am start -a androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE {PKG}'); time.sleep(3); print('Zdravlje, politika iz Health Connect-a:', find('^Koraci i san$|^Ukratko$', tries=3) is not None); shot('z7_politika'); tap('^Gotovo$', tries=2)
+try: zdravlje()
+except Exception as e: print('Zdravlje, greška:', e)
 shell(f"am start -a android.intent.action.VIEW -d pregled://vreme {PKG}"); time.sleep(3); shot('7_link_sa_widgeta')
 for _ in range(3): shell('input swipe 540 1700 540 500 400'); time.sleep(1)
 print('vazduh', find('Kvalitet vazduha', tries=2) is not None); shot('7b_vazduh')

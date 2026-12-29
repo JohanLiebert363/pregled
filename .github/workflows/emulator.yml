@@ -28,7 +28,7 @@ jobs:
           open(os.environ['GITHUB_ENV'], 'a').write(f'PROBA_SIFRA={p}\n'); open('otisak.txt', 'w').write(bcrypt.hashpw(p.encode(), bcrypt.gensalt(10)).decode())
           KRAJ
           gh release create "nalog-$GITHUB_RUN_ID" --draft --title "Probni nalog $GITHUB_RUN_ID" --notes-file otisak.txt; rm otisak.txt
-      - run: npx expo prebuild -p android --no-install
+      - run: python3 scripts/proba/ubaci.py && npx expo prebuild -p android --no-install
       - working-directory: android
         env: { EXPO_PUBLIC_PROBA: '1' }
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
