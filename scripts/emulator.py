@@ -109,6 +109,7 @@ def polje(ime, tekst): nadji(f'^{ime}$'); shell('input keyevent KEYCODE_MOVE_END
 def pitaj(q): tap('^Komanda$|^Pitaj bilo|^Ili upi'); shell(f"input text '{q}'"); time.sleep(1); tap('^Pošalji$')
 def ima(ime, rx, tries=5): ok = find(rx, tries=tries) is not None; print('Nalog,', ime + ':', ok, flush=True); return ok
 def posao(): # plan Business: firma, klijent i upit na pravom serveru, pa prava veza sa serverom za poštu, sa pogrešnom lozinkom
+    spusti() # posle razgovora tastatura stoji preko donje trake
     if not tap('^Posao$', last=True): return print('Nalog, Posao: NIJE NAĐEN')
     time.sleep(4); shot('p1_posao'); nadji('^Dodaj firmu$'); polje('Naziv firme', 'Proba'); tap('^Sačuvaj$'); time.sleep(4); ima('firma', '^Proba$')
     tap('^Klijenti$'); tap('^Novi klijent$'); polje('Ime klijenta', 'Petar'); nadji('^Sačuvaj$'); time.sleep(4); shot('p2_klijent'); tap('^Gotovo$', tries=1); ima('klijent', '^Petar$')
@@ -228,7 +229,9 @@ for ime in ['Vreme sada', 'Vreme malo']:
 # Asistent: sjaj mora da se pomera i dok se ništa ne dira, a mikrofon da otvori slušanje.
 def asistent():
     from PIL import Image, ImageChops, ImageStat
-    pokret(1); shell('input keyevent HOME'); time.sleep(2); a = okvir('Asistent')
+    # Emulator kreće sa ugašenim animacijama, a početni ekran trajanje pročita samo kad napravi widget. Zato se posle uključivanja pokreće ponovo.
+    pokret(1); dom = shell('cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME').split()[-1].split('/')[0]
+    shell(f'am force-stop {dom}'); shell('input keyevent HOME'); time.sleep(8); a = okvir('Asistent')
     for _ in range(5):
         if a: break
         shell('input swipe 900 1100 150 1100 200'); time.sleep(2); a = okvir('Asistent')
