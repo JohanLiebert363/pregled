@@ -23,6 +23,14 @@ def tap(rx, **k):
     if n is None: return False
     x, y = mid(n); shell(f'input tap {x} {y}'); time.sleep(2); return True
 
+def nadji(rx, last=True):
+    # Donju ivicu pokriva traka sa karticama, pa se sadržaj prvo podigne.
+    for _ in range(7):
+        n = find(rx, tries=1, last=last)
+        if n is not None and mid(n)[1] < 1950: break
+        shell('input swipe 540 1500 540 950 400'); time.sleep(1)
+    return tap(rx, last=last, tries=2)
+
 print(sh('install', '-r', 'android/app/build/outputs/apk/release/app-release.apk').decode())
 for p in ['ACCESS_COARSE_LOCATION', 'READ_CALENDAR', 'WRITE_CALENDAR', 'POST_NOTIFICATIONS', 'RECORD_AUDIO']: shell(f'pm grant {PKG} android.permission.{p}')
 shell('cmd alarm set-timezone Europe/Belgrade')
@@ -50,14 +58,15 @@ def upisi(polje, tekst): tap(polje); shell(f"input text '{tekst}'"); shell('inpu
 def u_podesavanja():
     tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2)
     for _ in range(9):
-        if find('^Vrati iz kopije$', tries=1) is not None: return
+        n = find('^Vrati iz kopije$', tries=1)
+        if n is not None and mid(n)[1] < 1950: return
         shell('input swipe 540 1800 540 900 300'); time.sleep(1)
 sakrij(); tap('^Obaveze$', last=True); tap('^Datumi$'); upisi('^Novi datum$|^Dodaj: ro', 'odbrojavaj%sdo%s15.7.%smore'); shot('a1_datumi')
 tap('^Kupovina$'); upisi('^Nova stavka$|^Dodaj: mleko', 'mleko,hleb'); shot('a2_kupovina')
 u_podesavanja(); shot('a3_kopija'); tap('^Sačuvaj kopiju$'); time.sleep(5); shot('a4_prozor'); tap('^(?i:save)$', last=True); time.sleep(4); shot('a5_sacuvano')
 print('Kopija sačuvana:', find('^Kopija je sačuvana', tries=2) is not None); tap('^Gotovo$')
 tap('^Obaveze$', last=True); tap('^Kupovina$'); tap('^Obriši: Mleko$'); time.sleep(1); print('Mleko obrisano:', find('^Mleko$', tries=1) is None)
-u_podesavanja(); tap('^Vrati iz kopije$'); time.sleep(5); shot('a6_izbor'); tap('^pregled-.*json'); time.sleep(4); shot('a7_potvrda'); tap('^Vrati ovu kopiju$'); time.sleep(12); shot('a8_posle')
+u_podesavanja(); tap('^Vrati iz kopije$'); time.sleep(5); shot('a6_izbor'); tap('^pregled-.*json'); time.sleep(4); shot('a7_potvrda'); tap('^Vrati ovu kopiju$') or [shell('input keyevent BACK') for _ in range(2)]; time.sleep(12); shot('a8_posle')
 tap('^Obaveze$', last=True); tap('^Kupovina$'); time.sleep(1); shot('a9_vraceno'); print('Mleko vraćeno:', find('^Mleko$', tries=2) is not None)
 open('proba/kopija.txt', 'w').write(shell('cat /sdcard/Download/pregled-*.json /sdcard/Documents/pregled-*.json 2>&1'))
 
@@ -68,26 +77,24 @@ RUN = os.environ.get('GITHUB_RUN_ID', '0'); MEJL, SIFRA = f'proba-{RUN}@example.
 def totp(k):
     h = hmac.new(base64.b32decode(k), struct.pack('>Q', int(time.time()) // 30), 'sha1').digest(); o = h[-1] & 15
     return f"{(struct.unpack('>I', h[o:o + 4])[0] & 0x7fffffff) % 10**6:06d}"
-def polje(ime, tekst): tap(f'^{ime}$', last=True); shell('input keyevent KEYCODE_MOVE_END'); shell('input keyevent ' + ' '.join(['67'] * 30)); shell(f"input text '{tekst}'"); time.sleep(1); sakrij()
-def dole(): shell('input swipe 540 1700 540 700 300'); time.sleep(1)
+def polje(ime, tekst): nadji(f'^{ime}$'); shell('input keyevent KEYCODE_MOVE_END'); shell('input keyevent ' + ' '.join(['67'] * 30)); shell(f"input text '{tekst}'"); time.sleep(1); sakrij()
 def ima(ime, rx, tries=5): ok = find(rx, tries=tries) is not None; print('Nalog,', ime + ':', ok, flush=True); return ok
 def nalog():
-    tap('^Asistent$', last=True); shot('n1_asistent'); tap('^Etcode$'); shot('n2_plus'); tap('^Gotovo$'); time.sleep(1)
-    if not tap('^Prijavi se$'): return
+    tap('^Asistent$', last=True); shot('n1_asistent'); nadji('^Etcode$'); time.sleep(1); shot('n2_plus'); tap('^Gotovo$'); time.sleep(1); shell('input swipe 540 700 540 1900 300'); time.sleep(1)
+    if not nadji('^Prijavi se$'): return
     polje('Mejl', MEJL); polje('Lozinka', 'pogresna1'); tap('^Prijavi se$', last=True); ima('pogrešna lozinka', '^Mejl ili lozinka nisu'); shot('n3_prijava')
     polje('Lozinka', SIFRA); tap('^Prijavi se$', last=True)
     if not ima('prijavljen', '^Besplatan nalog$'): return shot('n4_nalog')
     shot('n4_nalog'); tap('^Uključi prijavu u dva koraka$'); k = find('^([A-Z2-7]{4} ){3}'); shot('n5_dva_koraka')
     if k is None: return print('Nalog, ključ: NIJE NAĐEN')
-    kljuc = k.get('text').replace(' ', ''); dole()
-    polje('Kod od 6 cifara', totp(kljuc)); tap('^Uključi$'); ima('drugi korak uključen', '^Uključena je'); shot('n6_ukljuceno')
+    kljuc = k.get('text').replace(' ', ''); polje('Kod od 6 cifara', totp(kljuc)); nadji('^Uključi$'); ima('drugi korak uključen', '^Uključena je'); shot('n6_ukljuceno')
     tap('^Odjavi se$'); time.sleep(3); polje('Mejl', MEJL); polje('Lozinka', SIFRA); tap('^Prijavi se$', last=True); ima('traži kod', '^Još jedan korak$'); shot('n7_kod')
     time.sleep(31 - time.time() % 30); polje('Kod od 6 cifara', totp(kljuc)); tap('^Potvrdi$'); ima('prijavljen sa kodom', '^Besplatan nalog$'); tap('^Gotovo$')
     # Prijava mora da preživi gašenje aplikacije.
     shell(f'am force-stop {PKG}'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12); tap('^Asistent$', last=True); time.sleep(3)
     ima('ostao prijavljen', '^Pitaj bilo šta$|^Pitaj bilo'); polje('Komanda', 'zasto%sje%snebo%splavo'); tap('^Pošalji$'); time.sleep(12); shot('n8_ai')
     tap('^Tvoj AI$'); shot('n9_tvoj_ai'); tap('^Gotovo$')
-    tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); tap('^Nalog$'); time.sleep(2); tap('^Obriši nalog$'); tap('^Obriši zauvek$'); time.sleep(4); ima('obrisan', '^Imam nalog$'); shot('n10_obrisan')
+    tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); tap('^Nalog$'); time.sleep(2); nadji('^Obriši nalog$'); nadji('^Obriši zauvek$'); time.sleep(4); ima('obrisan', '^Imam nalog$'); shot('n10_obrisan')
 try: nalog()
 except Exception as e: print('Nalog, greška:', e)
 for _ in range(2): tap('^Gotovo$', tries=1)

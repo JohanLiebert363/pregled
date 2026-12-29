@@ -45,13 +45,12 @@ export function Assistant({ lines, push, clear, run, act, ideas, signedIn, accou
         <TextInput style={x.input} value={draft} onChangeText={setDraft} onSubmitEditing={typed} returnKeyType="send" submitBehavior="submit" placeholder={has ? tr('Pitaj bilo šta') : tr('Ili upiši komandu')} placeholderTextColor={C.soft} accessibilityLabel={tr('Komanda')} />
         <Pressable onPress={typed} style={x.send} accessibilityRole="button" accessibilityLabel={tr('Pošalji')}><Icon name="strelica" color={C.ink} /></Pressable></View>
 
-      {!has && <Card><Text style={s.title}>{tr('Uključi lični AI')}</Text><Text style={s.text}>{tr('Komande rade i bez njega. Sa njim možeš da pitaš bilo šta, a predlozi se prave prema tvom danu. Ne treba ti nikakav ključ.')}</Text>
-        {!signedIn && <View style={x.row}><Lime label={tr('Prijavi se')} onPress={account} /></View>}{phone !== 'none' && <PhoneButton />}</Card>}
-      {has && !day && <Card><Text style={s.title}>{tr('Da te bolje upozna')}</Text><Text style={s.text}>{tr('Dozvoli da zna vreme, kalendar i obaveze, i reci mu nešto o sebi.')}</Text><View style={x.row}><Lime label={tr('Podesi')} onPress={personal} /></View></Card>}
-
       {busy && <ActivityIndicator color={C.accent} style={{ marginTop: 16 }} accessibilityLabel={tr('AI piše')} />}
       {[...lines].reverse().map(l => <View key={l.id} style={[x.line, l.me ? x.me : x.it]}>{l.me ? <Text style={[x.lineText, { color: C.ink }]}>{l.text}</Text> : <Said text={l.text} act={act} />}</View>)}
       {lines.length > 0 && <Pressable onPress={clear} style={{ height: 48, justifyContent: 'center', marginTop: 8 }} accessibilityRole="button"><Text style={s.link}>{tr('Obriši razgovor')}</Text></Pressable>}
+      {!has && <Card><Text style={s.title}>{tr('Uključi lični AI')}</Text><Text style={s.text}>{tr('Komande rade i bez njega. Sa njim možeš da pitaš bilo šta, a predlozi se prave prema tvom danu. Ne treba ti nikakav ključ.')}</Text>
+        {!signedIn && <View style={x.row}><Lime label={tr('Prijavi se')} onPress={account} /></View>}{phone !== 'none' && <PhoneButton />}</Card>}
+      {has && !day && <Card><Text style={s.title}>{tr('Da te bolje upozna')}</Text><Text style={s.text}>{tr('Dozvoli da zna vreme, kalendar i obaveze, i reci mu nešto o sebi.')}</Text><View style={x.row}><Lime label={tr('Podesi')} onPress={personal} /></View></Card>}
       {!lines.length && <View style={{ marginTop: 18, gap: 8 }}><Text style={s.sub}>{tr('Probaj na primer')}</Text>
         {tries.map(e => <Pressable key={e} onPress={() => send(e, false)} style={x.example} accessibilityRole="button"><Text style={s.itemText}>{e}</Text></Pressable>)}</View>}
       {has && <Text style={s.note}>{tr('AI može da pogreši. Važne stvari proveri.')}</Text>}
