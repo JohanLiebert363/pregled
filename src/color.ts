@@ -21,3 +21,10 @@ export function readable(c: string, on: string, min: number): string {
   for (let i = 0; i <= 50; i++) { const out = hex(base.map(v => v + ((to - v) * i) / 50)); if (contrast(out, on) >= min) return out; }
   return to ? '#FFFFFF' : '#000000';
 }
+/** Sjaj uz asistenta, sleva nadesno: plava pa ljubičasta, ili nijanse oko boje naglaska. */
+export const AURORA = ['#3F7DF5', '#4FB3F7', '#7F7BF4', '#B78AF9'];
+export function glowColors(accent: string | null): string[] {
+  if (!accent || !isHex(accent)) return AURORA;
+  const { h, s, v } = toHsv(accent);
+  return [-24, 0, 20, 40].map((d, i) => toHex({ h: (h + d + 360) % 360, s: Math.min(1, s * (i === 1 ? 0.8 : 1)), v: Math.max(0.75, v) }));
+}

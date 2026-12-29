@@ -1,6 +1,6 @@
 # Pregled
 
-Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz pet widgeta, alarm, glasovne komande i lični AI asistent. Uz plan Pro ide i Etcode za kod, a uz Business vođenje klijenata i poslovne pošte.
+Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz šest widgeta, alarm, glasovne komande i lični AI asistent. Uz plan Pro ide i Etcode za kod, a uz Business vođenje klijenata i poslovne pošte.
 
 ![Pregled, vreme, asistent i obaveze](docs/ekrani.jpg)
 
@@ -113,6 +113,8 @@ U podešavanjima (dugme gore desno) menjaš ime, mesto, izvor vesti, vreme obave
 | Vreme po satima | 4×2 | naredne sate kao krivu temperature, sa šansom za padavine |
 | Vreme po danima | 4×3 | danas i naredne dane, sa trakom od najniže do najviše temperature |
 
+Widget **Asistent** ima sjaj koji se talasa pri dnu, kao kod Gemini-ja, i rečenice koje se smenjuju. Dodir na rečenicu je upiše u polje, a mikrofon odmah sluša. Sjaj miruje kad su animacije isključene na telefonu.
+
 Zadrži prst na početnom ekranu, izaberi Widgeti, pa Pregled. Za drugu veličinu zadrži prst na widgetu i povuci ivicu: svaki može da se smanji na jedan red i raširi preko celog ekrana, a sadržaj se prilagođava. Prikaz se osvežava na oko 30 minuta, a nova prognoza se u pozadini preuzima otprilike na sat. Android to može da odloži kad štedi bateriju.
 
 ## Traka na zaključanom ekranu
@@ -131,7 +133,7 @@ Temperatura i sledeća obaveza stoje na dnu zaključanog ekrana, uz dugmad *Obav
 
 Alarm navija aplikacija **Sat** na telefonu, pa zvoni i kad je Pregled zatvoren. Može samo za naredna 24 sata i bez ponavljanja. Alarm brišeš u aplikaciji Sat.
 
-Mikrofon na kartici Pregled otvara asistenta. Komandu možeš i da upišeš:
+Mikrofon na kartici Pregled otvara asistenta i odmah sluša. Komandu možeš i da upišeš:
 
 - `Probudi me sutra u 7`, `Navij alarm za 20 minuta`
 - `Kakvo je vreme sutra`, `Šta imam danas`, `Koliko je sati`
@@ -351,6 +353,8 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/Vreme*.tsx`, `src/PregledWidget.tsx` | izgled widgeta |
 | `modules/telefon`, `src/telefon.ts`, `src/bar.ts` | Android kod za AI iz telefona i traku na zaključanom ekranu |
 | `src/widgetWeather.ts`, `src/widgetData.ts` | podaci za widgete |
+| `src/asistentWidget.ts`, `modules/telefon/…/AsistentWidget.kt`, `res/drawable/asistent_*.xml` | widget Asistent i njegov sjaj |
+| `src/Glow.tsx`, `src/NavBar.tsx`, `src/Turn.tsx` | sjaj u razgovoru, donja traka i prelazi |
 | `plugins/withWidgetRefresh.js` | dopune za Android widgete pri buildu |
 | `src/etcode/core`, `state`, `components`, `screens` | kod iz Etcode Mobile |
 | `src/account.ts`, `src/AccountSheet.tsx` | nalog, prijava u dva koraka, Google i Apple |

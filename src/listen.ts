@@ -1,6 +1,6 @@
 import { requireOptionalNativeModule } from 'expo';
 import { useRef, useState } from 'react';
-import { Platform } from 'react-native';
+import { Animated, Platform } from 'react-native';
 import { speechCode, tr } from './i18n';
 
 // Expo Go nema ovaj modul, a sam uvoz bi oborio aplikaciju.
@@ -16,8 +16,10 @@ const WHY: Record<string, string> = {
 /** Sluša jednu komandu na jeziku aplikacije, preko prepoznavanja govora koje telefon već ima. */
 export function useListen(done: (text: string) => void, fail: (why: string) => void) {
   const [on, setOn] = useState(false), [heard, setHeard] = useState(''), got = useRef(false);
+  const level = useRef(new Animated.Value(0)).current, loud = (toValue: number) => Animated.timing(level, { toValue, duration: 120, useNativeDriver: true }).start();
+  useSpeechRecognitionEvent('volumechange', e => loud(Math.min(1, Math.max(0, e.value / 9)))); // od -2 do 10, a ispod nule se ne čuje
   useSpeechRecognitionEvent('start', () => setOn(true));
-  useSpeechRecognitionEvent('end', () => { setOn(false); setHeard(''); });
+  useSpeechRecognitionEvent('end', () => { loud(0); setOn(false); setHeard(''); });
   useSpeechRecognitionEvent('result', e => {
     const text = e.results[0]?.transcript?.trim() ?? ''; setHeard(text);
     if (e.isFinal && text && !got.current) { got.current = true; done(text); }
@@ -30,8 +32,10 @@ export function useListen(done: (text: string) => void, fail: (why: string) => v
       if (!Mic.isRecognitionAvailable()) return fail(tr(WHY['service-not-allowed']));
       if (!(await Mic.requestPermissionsAsync()).granted) return fail(tr(WHY['not-allowed']));
       got.current = false; setHeard('');
-      Mic.start({ lang: speechCode(), interimResults: true, continuous: false, maxAlternatives: 1 });
+      Mic.start({ lang: speechCode(), interimResults: true, continuous: false, maxAlternatives: 1, volumeChangeEventOptions: { enabled: true, intervalMillis: 120 } });
     } catch { setOn(false); fail(tr('Prepoznavanje govora nije uspelo. Upiši komandu.')); }
   };
-  return { on, heard, start };
+  /** Prekida bez slanja onoga što je čuo. */
+  const cancel = () => { if (!on) return; got.current = true; setOn(false); try { Mic?.abort(); } catch { /* već je stao */ } };
+  return { on, heard, start, cancel, level };
 }

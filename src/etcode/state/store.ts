@@ -215,14 +215,15 @@ export async function start(): Promise<void> {
 const ONCE_TIMEOUT = 90_000;
 
 /** One question outside the chats, for the rest of Pregled. Nothing of it is saved. */
-export async function askOnce(system: string, text: string, before: Message[] = [], own = false, onText: (piece: string) => void = () => {}): Promise<string> {
+export async function askOnce(system: string, text: string, before: Message[] = [], own = false, onText: (piece: string) => void = () => {}, stop?: AbortSignal): Promise<string> {
   await load();
   const { settings } = state;
   const { provider } = settings;
   const model = modelOf(settings);
   if (!apiKeys[provider]) throw missingKey(provider);
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ONCE_TIMEOUT);
+  const timer = setTimeout(() => controller.abort(), ONCE_TIMEOUT), end = () => controller.abort();
+  if (stop?.aborted) end(); else stop?.addEventListener('abort', end, { once: true });
   try {
     const context = await contextFor(provider, model, true, controller.signal);
     const reply = await complete(provider, {
@@ -233,6 +234,7 @@ export async function askOnce(system: string, text: string, before: Message[] = 
   } catch (error) {
     throw controller.signal.aborted ? new AppError('The AI took too long to answer.') : error;
   } finally {
+    stop?.removeEventListener('abort', end);
     clearTimeout(timer);
   }
 }

@@ -34,7 +34,8 @@ export function LookSettings({ value, set, widgets, short }: { value: Settings; 
       {row(MODES.filter(([m]) => m !== 'svetlost' || lightSupported).map(([m, l]) => [m, tr(l)] as [typeof m, string]), look.mode, mode => setLook({ mode }))}
       {!short && <Text style={x.note}>{tr(MODES.find(([m]) => m === look.mode)?.[2] ?? '')}</Text>}
       <Text style={x.label}>{tr('Boja naglaska')}</Text>{dots('app', look.accent, accent => setLook({ accent }))}
-      {!short && <><View style={{ marginTop: 10 }}>{sw(tr('Pokretna pozadina za vreme'), look.motion, motion => setLook({ motion }))}</View>
+      {!short && <><Text style={x.label}>{tr('Sjaj uz asistenta')}</Text>{row<Settings['look']['glow']>([['plavi', tr('Plavo-ljubičast')], ['naglasak', tr('U boji naglaska')]], look.glow, glow => setLook({ glow }))}
+      <View style={{ marginTop: 10 }}>{sw(tr('Pokretne pozadine i prelazi'), look.motion, motion => setLook({ motion }))}</View>
       <Text style={x.note}>{tr('Slika prati temu: dnevna uz svetlu, noćna uz tamnu. Isto važi za widgete i traku na zaključanom ekranu.')}</Text></>}
 
       {widgets && <><Text style={[x.h, { marginTop: 32 }]}>{tr('Izgled widgeta')}</Text>
@@ -46,7 +47,7 @@ export function LookSettings({ value, set, widgets, short }: { value: Settings; 
         <Text style={x.label}>{tr('Boja naglaska widgeta')}</Text>{dots('widget', widget.accent, accent => setWidget({ accent }), () => { setOpen(null); setWidget({ accent: 'app' }); })}
         <Text style={x.label}>{tr('Uglovi')}</Text>{row<number>([[8, tr('Oštri')], [16, tr('Blagi')], [24, tr('Okrugli')]], widget.round, round => setWidget({ round }))}
         <Text style={x.label}>{tr('Dugmad na visokom widgetu Pregled, najviše tri')}</Text><View style={x.chips}>{(Object.keys(LINKS) as LinkId[]).map(l => <Chip key={l} label={tr(LINKS[l])} on={widget.links.includes(l)} onPress={() => link(l)} />)}</View>
-        <Text style={x.note}>{tr('Dodavanje: zadrži prst na početnom ekranu, otvori Widgets i izaberi Pregled. Ima ih pet, od malog 2×1 do Vreme po danima. Za drugu veličinu zadrži prst na widgetu i povuci ivicu: sadržaj se prilagođava. Izgled važi za sve.')}</Text></>}
+        <Text style={x.note}>{tr('Dodavanje: zadrži prst na početnom ekranu, otvori Widgets i izaberi Pregled. Ima ih šest, od malog 2×1 do Asistenta sa pokretnim sjajem. Za drugu veličinu zadrži prst na widgetu i povuci ivicu: sadržaj se prilagođava. Izgled važi za sve.')}</Text></>}
     </>);
 }
 

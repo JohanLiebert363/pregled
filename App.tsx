@@ -32,7 +32,10 @@ import { addItems, type Buy } from './src/shop';
 import { accentOf, isDark, widgetLook } from './src/look';
 import { useRoomDark } from './src/light';
 import { barEntries } from './src/bar';
-import { navSizes } from './src/nav';
+import { NavBar } from './src/NavBar';
+import { checkTalk, updateAssistantWidget } from './src/asistentWidget';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Turn } from './src/Turn';
 import { startBackground } from './src/background';
 import { calendarSupported, fetchEvents, fetchNews, fetchWeather, myPlace, News, type Place } from './src/data';
 import { DEMO, demoEvents, demoNews, demoTasks, demoWeather } from './src/demo';
@@ -49,7 +52,7 @@ import { person } from './src/osoba';
 import { askNotify, plan, reschedule } from './src/notify';
 import { alarmSupported, askModel, openCalculator, setAlarm, showAlarms } from './src/phone';
 import { Agenda, type ListView } from './src/screens/Agenda';
-import { Assistant, type Line } from './src/screens/Assistant';
+import { type Ask, Assistant, type Line } from './src/screens/Assistant';
 import { Brief } from './src/screens/Brief';
 import { Posao, PosaoCard } from './src/screens/Posao';
 import { NewsScreen } from './src/screens/News';
@@ -64,7 +67,7 @@ import { updateWidgets } from './src/widget';
 import { widgetEntries } from './src/widgetData';
 import { weatherWidget } from './src/widgetWeather';
 import { speechSupported } from './src/listen';
-import { Toasts, toast } from './src/toast';
+import { Toasts, toast, toastUndo } from './src/toast';
 import { spreadTheme } from './src/spread';
 import { applyTheme, C, F, sheet, Slot, useTheme } from './src/theme';
 import { inLanguage, low, setLang, tr } from './src/i18n';
@@ -113,6 +116,7 @@ function Home() {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null), { width } = useWindowDimensions();
   const me = useAccount(), plus = me.plan !== 'free' || !!process.env.EXPO_PUBLIC_PROBA, business = me.plan === 'business';
   const work = useWork(), inbox = useInbox(), [tool, setTool] = useState<ToolId | null>(null);
+  const [ask, setAsk] = useState<Ask>(null), talkTo = useCallback((a: { mic?: boolean; text?: string }) => { go('asistent'); setAsk(q => ({ n: (q?.n ?? 0) + 1, ...a })); }, []);
   const [win, setWin] = useState<'nalog' | 'planovi' | 'licno' | 'privatnost' | 'zdravlje' | null>(null), [linkNote, setLinkNote] = useState(''), [first, setFirst] = useState(false), back = useRef(false); // politika otvorena sa stranice za prijavu vraća na nju
   const go = useCallback((t: Tab) => { Keyboard.dismiss(); setTab(t); scroll.current?.scrollTo({ y: 0, animated: false }); }, []);
 
@@ -206,7 +210,7 @@ function Home() {
     return () => { clearInterval(t); sub.remove(); };
   }, [ready, load]);
   useEffect(() => { // widget sa vremenom otvara pregled://vreme
-    const route = (u?: string | null) => { if (u?.startsWith(BACK)) { setLinkNote(''); setWin('nalog'); openLink(u).catch(e => setLinkNote(explain(e))); } else if (u?.startsWith('pregled://privatnost')) setWin('privatnost'); else if (u?.startsWith('pregled://kupovina')) { setList('kupovina'); go('obaveze'); } else if (u?.startsWith('pregled:')) go(([...TABS.map(([k]) => k), 'etcode'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); };
+    const route = (u?: string | null) => { if (u?.startsWith(BACK)) { setLinkNote(''); setWin('nalog'); openLink(u).catch(e => setLinkNote(explain(e))); } else if (u?.startsWith('pregled://privatnost')) setWin('privatnost'); else if (u?.startsWith('pregled://kupovina')) { setList('kupovina'); go('obaveze'); } else if (u?.startsWith('pregled://asistent?')) { const q = (k: string) => { try { return decodeURIComponent(new RegExp(`[?&]${k}=([^&#]*)`).exec(u)?.[1] ?? '').slice(0, 200); } catch { return ''; } }; talkTo({ mic: checkTalk(q('govori')), text: q('upit') }); } else if (u?.startsWith('pregled:')) go(([...TABS.map(([k]) => k), 'etcode'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); };
     Linking.getInitialURL().then(route).catch(() => {});
     const sub = Linking.addEventListener('url', e => route(e.url));
     if (Platform.OS === 'web') return () => sub.remove();
@@ -232,6 +236,7 @@ function Home() {
       const entries = widgetEntries(settings, weather, allEvents, tasks, d);
       updateBar(settings.bar && settings.started ? barEntries(entries, accentOf(settings.look.accent).fill) : null);
       const look = widgetLook(settings);
+      updateAssistantWidget(settings, weather);
       updateWidgets({ entries, look }, weatherWidget(weather, settings.place.name, d, look));
       reschedule(settings.notify ? plan(settings, weather, allEvents, tasks, d, dates) : []);
     }, 800);
@@ -252,7 +257,8 @@ function Home() {
   const openList = (v: ListView) => { setList(v); go('obaveze'); };
   const toggle = (r: Row) => { const t = r.task; if (t) setTasks(ts => toggleTask(ts, t, today)); };
   const drop = (id: string) => setTasks(ts => ts.filter(t => t.id !== id));
-  const remove = (r: Row) => { if (r.task) drop(r.task.id); };
+  const removeTask = (id: string) => { const t = stored.find(q => q.id === id); drop(id); if (t) toastUndo(tr`Obrisano: ${t.title}`, () => setTasks(ts => [...ts, t])); };
+  const remove = (r: Row) => { if (r.task) removeTask(r.task.id); };
   const edit = (r: Row) => setEditing(stored.find(t => r.task && t.id === baseId(r.task.id)) ?? null);
   const move = (list: Task[]) => { const next = dayKey(addDays(new Date(), 1)), ids = new Set(list.map(t => t.id)); setTasks(ts => ts.map(t => (ids.has(t.id) ? { ...t, date: next } : t))); };
   const connect = async () => { try { setEvents(await fetchEvents(true)); } catch { setEvents(null); } };
@@ -308,7 +314,7 @@ function Home() {
       case 'otvori': await Linking.openURL(a.url); return tr`Otvaram ${a.name}.`;
     }
   };
-  const command = async (text: string, onText?: (piece: string) => void): Promise<string> => {
+  const command = async (text: string, onText?: (piece: string) => void, stop?: AbortSignal): Promise<string> => {
     own.current = false;
     const a = understand(text, new Date(), dayKey(new Date()));
     if (a) return act(a);
@@ -321,8 +327,8 @@ function Home() {
       const open = own.current ? lines : lines.filter((l, i) => !l.own && !lines[i + 1]?.own);
       const before = open.slice(-8).map((l): Message => (l.me ? { role: 'user', text: l.text, display: l.text } : { role: 'assistant', text: l.text, toolCalls: [], provider: ai.settings.provider, model: '' }));
       while (before.length && before[0].role !== 'user') before.shift();
-      try { return await askOnce([`Ti si lični asistent u aplikaciji Pregled. Odgovori kratko, najviše četiri rečenice, ${inLanguage()}, bez oblikovanja teksta. Prilagodi odgovor onome što znaš o korisniku.`, commandRule(), aboutUser(mayShareDay())].filter(Boolean).join('\n\n'), text, before, false, onText); }
-      catch (e) { if (!settings.ollama.trim()) return tr`AI nije odgovorio. ${describe(e)}`; }
+      try { return await askOnce([`Ti si lični asistent u aplikaciji Pregled. Odgovori kratko, najviše četiri rečenice, ${inLanguage()}, bez oblikovanja teksta. Prilagodi odgovor onome što znaš o korisniku.`, commandRule(), aboutUser(mayShareDay())].filter(Boolean).join('\n\n'), text, before, false, onText, stop); }
+      catch (e) { if (stop?.aborted) return ''; if (!settings.ollama.trim()) return tr`AI nije odgovorio. ${describe(e)}`; }
     }
     if (!settings.ollama.trim()) return tr('Tu komandu ne znam. Mogu alarm, vreme, obaveze, spisak za kupovinu, datume, vesti, kalkulator, YouTube, Gmail, GitHub i berzu. Za ostala pitanja uključi lični AI.');
     try { const m = await askModel(settings.ollama, text); return m.action ? await act(m.action) : m.answer || tr('Tu komandu ne znam.'); }
@@ -334,33 +340,36 @@ function Home() {
   const ideas = [...(nextUp ? [tr`Kako da se spremim za: ${nextUp.title}?`] : []), slot === 'vece' ? tr('Šta je važno za sutra?') : tr('Šta mi je danas najvažnije?'), tr('Predloži mi plan za slobodno vreme')];
   const later = events === null && calendarSupported ? connect : undefined;
 
-  const tabs = TABS.filter(([k]) => k !== 'posao' || business), nav = navSizes(width, tabs.length);
+  const tabs = TABS.filter(([k]) => k !== 'posao' || business), bar = tab === 'etcode' ? 'asistent' as const : tab, turn = useTurn(bar, settings.look.motion);
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.ground }} />;
   if (!settings.started) return <><StatusBar style="light" /><Welcome start={start} lang={settings.lang} pick={lang => setSettings(s => ({ ...s, ...withLang(s, lang) }))} /></>;
   return (
     <KeyboardAvoidingView behavior="padding" enabled={tab !== 'etcode'} style={{ flex: 1, backgroundColor: C.ground }}>
       <StatusBar style={C.dark || (tab === 'vreme' && !below && !!weather) ? 'light' : 'dark'} />
-      {tab === 'etcode' ? <Etcode navSpace={64 + navY - inset.bottom} /> : <ScrollView ref={scroll} onScroll={e => { const b = e.nativeEvent.contentOffset.y > 390; if (b !== below) setBelow(b); }} scrollEventThrottle={64} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingTop: tab === 'vreme' ? 0 : inset.top + 14, paddingBottom: navY + 100 }}
+      {tab === 'etcode' ? <Etcode navSpace={64 + navY - inset.bottom} />
+      : tab === 'asistent' ? <Turn key="asistent" from={turn} style={{ flex: 1 }}><Assistant lines={lines} push={(me, text) => setLines(l => [...l.slice(-99), { id: (l.at(-1)?.id ?? 0) + 1, me, text, ...(!me && own.current && { own: true }) }])} cut={id => setLines(l => l.filter(q => q.id < id))} clear={() => { const had = lines; setLines([]); toastUndo(tr('Razgovor je obrisan.'), () => setLines(l => (l.length ? l : had))); }} run={command} act={doIt} ideas={ideas}
+          name={settings.name} now={now} motion={settings.look.motion} glow={settings.look.glow === 'naglasak' ? accentOf(settings.look.accent).fill : null} ask={ask} asked={() => setAsk(null)} top={inset.top + 14} navSpace={navY + 78} typing={typing}
+          signedIn={me.stage === 'prijavljen'} plus={plus} left={messagesLeft(me)} tool={t => (me.plan === 'free' ? setWin('planovi') : setTool(t))} account={() => setWin('nalog')} personal={() => setWin('licno')} etcode={() => (plus ? go('etcode') : setWin('planovi'))} /></Turn>
+      : <ScrollView ref={scroll} onScroll={e => { const b = e.nativeEvent.contentOffset.y > 390; if (b !== below) setBelow(b); }} scrollEventThrottle={64} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingTop: tab === 'vreme' ? 0 : inset.top + 14, paddingBottom: navY + 100 }}
         refreshControl={<RefreshControl refreshing={Platform.OS === 'ios' ? pulled : busy} tintColor={C.accent} onRefresh={() => { setPulled(true); const all = [load(), health.refresh(), ...(tab === 'posao' ? [loadWork(), checkMail()] : []), ...(tab === 'vreme' && away ? [loadCity(away, true)] : [])]; void Promise.allSettled(all).then(() => setPulled(false)); }} colors={[C.ink]} progressBackgroundColor={C.lime} progressViewOffset={inset.top} />}>
+        <Turn key={tab} from={turn}>
         {tab === 'pregled' && <Brief name={settings.name} place={settings.place.name} slot={slot} pick={k => setPicked(k === auto ? null : k)} now={now} isToday={isToday} day={day} rows={rows} cards={cards}
-          news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={() => { void load(); }} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={alarmSupported ? () => setAlarmOpen(true) : undefined} mic={speechSupported} act={doIt} aiAuto={settings.aiAuto} work={<>{business && <PosaoCard work={work} box={inbox} now={now} open={() => go('posao')} />}{settings.cards.zdravlje && <HealthCard api={health} goal={settings.steps} open={() => setWin('zdravlje')} hide={() => setSettings(s => ({ ...s, cards: { ...s.cards, zdravlje: false } }))} />}</>} ring={at => { ring(at).then(toast); }} go={k => (k === 'datumi' ? openList('datumi') : go(k))} connect={later} demo={DEMO} motion={settings.look.motion} toggle={toggle} remove={remove} edit={edit} />}
+          news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={() => { void load(); }} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={alarmSupported ? () => setAlarmOpen(true) : undefined} mic={speechSupported ? () => talkTo({ mic: true }) : undefined} act={doIt} aiAuto={settings.aiAuto} work={<>{business && <PosaoCard work={work} box={inbox} now={now} open={() => go('posao')} />}{settings.cards.zdravlje && <HealthCard api={health} goal={settings.steps} open={() => setWin('zdravlje')} hide={() => setSettings(s => ({ ...s, cards: { ...s.cards, zdravlje: false } }))} />}</>} ring={at => { ring(at).then(toast); }} go={k => (k === 'datumi' ? openList('datumi') : go(k))} connect={later} demo={DEMO} motion={settings.look.motion} toggle={toggle} remove={remove} edit={edit} />}
         {tab === 'vreme' && <WeatherScreen aiAuto={settings.aiAuto} motion={settings.look.motion} key={away ? city : 'glavno'} w={away ? (shown!.w.days.length ? shown!.w : null) : weather} now={shown?.now ?? now} away={!!away} place={away?.name ?? settings.place.name} top={inset.top + 14} failed={away ? cityFailed : failed.weather} reload={() => (away ? loadCity(away, true) : load())}
           cities={[settings.place, ...settings.places].map(p => ({ id: placeKey(p), name: p.name, on: placeKey(p) === (away ? city : placeId), pick: () => { setCity(placeKey(p)); setCityFailed(false); if (placeKey(p) !== placeId) loadCity(p); } }))} add={() => setCities(true)}
           has={(d, r) => tasks.some(t => t.date === d.key && t.title === r.title)} remind={(d, r) => push({ ...r, date: d.key, done: false })} />}
-        {tab === 'asistent' && <Assistant lines={lines} push={(me, text) => setLines(l => [...l.slice(-99), { id: (l.at(-1)?.id ?? 0) + 1, me, text, ...(!me && own.current && { own: true }) }])} clear={() => setLines([])} run={command} act={doIt} ideas={ideas}
-          signedIn={me.stage === 'prijavljen'} plus={plus} left={messagesLeft(me)} tool={t => (me.plan === 'free' ? setWin('planovi') : setTool(t))} account={() => setWin('nalog')} personal={() => setWin('licno')} etcode={() => (plus ? go('etcode') : setWin('planovi'))} />}
         {tab === 'posao' && business && <Posao now={now} />}
         {tab === 'obaveze' && <Agenda act={doIt} aiAuto={settings.aiAuto} now={now} events={allEvents} tasks={tasks} add={add} shop={shop} setShop={setShop} dates={dates} addDate={addDate} editDate={setEditDate} view={list} setView={setList} connect={later} toggle={toggle} remove={remove} edit={edit} />}
         {tab === 'vesti' && <NewsScreen auto={settings.aiAuto} news={news} failed={failed.news} source={settings.source} setSource={source => setSettings(s => ({ ...s, source }))} open={openNews} />}
+        </Turn>
       </ScrollView>}
+      {tab !== 'etcode' && tab !== 'asistent' && <LinearGradient pointerEvents="none" colors={[`${C.ground}00`, `${C.ground}E6`, C.ground]} locations={[0, 0.6, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: navY + 92 }} />}
       {tab !== 'etcode' && (tab !== 'vreme' || below || !weather) && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: inset.top, backgroundColor: C.ground }} />}
-      {!(tab === 'etcode' && (typing || path !== '/')) && <View style={[x.nav, { bottom: navY }]} accessibilityRole="tablist">{tabs.map(([k, l]) => [k, tr(l)] as const).map(([k, label]) => (
-        <Pressable key={k} onPress={() => go(k)} style={[x.tab, { width: nav.cell }, tab === k && x.tabOn, tab === k && nav.label && { width: 'auto', maxWidth: nav.on, paddingHorizontal: nav.pad }]} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} accessibilityLabel={label}>
-          <Icon name={ICONS[k]} color={tab === k ? C.ink : C.text} />{tab === k && nav.label && <Text style={x.tabText} numberOfLines={1} maxFontSizeMultiplier={1} adjustsFontSizeToFit minimumFontScale={0.8}>{label}</Text>}</Pressable>))}</View>}
-      <Toasts bottom={navY + 78} />
+      {!(tab === 'etcode' && (typing || path !== '/')) && <NavBar tabs={tabs.map(([id, l]) => ({ id, label: tr(l), icon: ICONS[id] }))} at={bar} go={go} width={width} bottom={navY} />}
+      <Toasts bottom={navY + (tab === 'asistent' ? 206 : 78)} />
       <Lazy open={alarmOpen}>{() => <AlarmSheet open={alarmOpen} close={() => setAlarmOpen(false)} last={alarmAt} ring={ring} all={allAlarms} />}</Lazy>
-      <Lazy open={!!editing}>{() => <TaskSheet task={editing} close={() => setEditing(null)} save={t => setTasks(ts => ts.map(q => (q.id === t.id ? t : q)))} remove={t => drop(t.id)} />}</Lazy>
-      <Lazy open={!!editDate}>{() => <DateSheet value={editDate} close={() => setEditDate(null)} remove={d => setDates(l => l.filter(q => q.id !== d.id))}
+      <Lazy open={!!editing}>{() => <TaskSheet task={editing} close={() => setEditing(null)} save={t => setTasks(ts => ts.map(q => (q.id === t.id ? t : q)))} remove={t => removeTask(t.id)} />}</Lazy>
+      <Lazy open={!!editDate}>{() => <DateSheet value={editDate} close={() => setEditDate(null)} remove={d => { setDates(l => l.filter(q => q.id !== d.id)); toastUndo(tr`Obrisano: ${d.title}`, () => setDates(l => [...l, d])); }}
         save={d => (d.id ? setDates(l => l.map(q => (q.id === d.id ? d : q))) : addDate(d))} />}</Lazy>
       <Lazy open={cities}>{() => <PlaceSheet open={cities} close={() => setCities(false)} main={settings.place} saved={settings.places}
         add={p => { if (placeKey(p) !== placeId) setSettings(s => ({ ...s, places: [...s.places.filter(q => placeKey(q) !== placeKey(p)), p] })); setCity(placeKey(p)); if (placeKey(p) !== placeId) loadCity(p); }}
@@ -376,8 +385,9 @@ function Home() {
     </KeyboardAvoidingView>);
 }
 
-const x = sheet(() => ({
-  nav: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', gap: 2, padding: 6, borderRadius: 34, borderWidth: 1, borderColor: C.line, backgroundColor: C.nav },
-  tab: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 7 }, tabOn: { backgroundColor: C.lime },
-  tabText: { flexShrink: 1, color: C.ink, fontFamily: F.strong, fontSize: 15 },
-}));
+/** Koliko sadržaj ulazi sa strane: zdesna kad je nova kartica desno od stare. */
+function useTurn(tab: string, motion: boolean) {
+  const last = useRef(tab), from = useRef(0), at = (t: string) => TABS.findIndex(([k]) => k === t);
+  if (last.current !== tab) { from.current = motion ? Math.sign(at(tab) - at(last.current)) * 26 : 0; last.current = tab; }
+  return from.current;
+}

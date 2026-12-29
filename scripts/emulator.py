@@ -106,6 +106,7 @@ def spusti(): # Escape bi zatvorio i prozor za prijavu, a Nazad prvo spusti samo
     if 'mInputShown=true' in shell('dumpsys input_method'): shell('input keyevent BACK')
     time.sleep(2)
 def polje(ime, tekst): nadji(f'^{ime}$'); shell('input keyevent KEYCODE_MOVE_END'); shell('input keyevent ' + ' '.join(['67'] * 30)); shell(f"input text '{tekst}'"); time.sleep(1); spusti()
+def pitaj(q): tap('^Komanda$|^Pitaj bilo|^Ili upi'); shell(f"input text '{q}'"); time.sleep(1); tap('^Pošalji$')
 def ima(ime, rx, tries=5): ok = find(rx, tries=tries) is not None; print('Nalog,', ime + ':', ok, flush=True); return ok
 def posao(): # plan Business: firma, klijent i upit na pravom serveru, pa prava veza sa serverom za poštu, sa pogrešnom lozinkom
     if not tap('^Posao$', last=True): return print('Nalog, Posao: NIJE NAĐEN')
@@ -116,8 +117,8 @@ def posao(): # plan Business: firma, klijent i upit na pravom serveru, pa prava 
 def na_lozinku():
     tap('^Prijavi se mejlom$'); polje('Mejl', MEJL); shot('n2_mejl'); tap('^Dalje$')
 def nalog():
-    tap('^Asistent$', last=True); shot('n1_asistent'); nadji('^Napiši$'); time.sleep(1); ima('planovi', '^Business$'); shot('n2_planovi'); tap('^Gotovo$'); time.sleep(1); shell('input swipe 540 700 540 1900 300'); time.sleep(1)
-    if not nadji('^Prijavi se$'): return
+    tap('^Asistent$', last=True); shot('n1_asistent'); tap('^AI alati$', last=True); shot('n1b_alati'); tap('^Napiši$', last=True); time.sleep(1); ima('planovi', '^Business$'); shot('n2_planovi'); tap('^Gotovo$'); time.sleep(1); shell('input swipe 540 700 540 1900 300'); time.sleep(1)
+    if not tap('^Prijavi se$', last=True): return
     na_lozinku(); polje('Lozinka', 'pogresna1'); tap('^Prijavi se$', last=True); ima('pogrešna lozinka', '^Mejl ili lozinka nisu'); shot('n3_prijava')
     polje('Lozinka', SIFRA); tap('^Prijavi se$', last=True)
     if not ima('prijavljen', '^Plan (Free|Pro|Business)$'): return shot('n4_nalog')
@@ -130,8 +131,8 @@ def nalog():
     tap('^Planovi$', last=True); time.sleep(3); shot('n7_planovi'); nadji('^Pređi na Business$'); time.sleep(4); print('Nalog, prešao na Business:', find('^Pređi na (Free|Pro)$', tries=2) is not None and find('^Pređi na Business$', tries=1) is None, flush=True); shot('n7_business'); tap('^Gotovo$')
     # Prijava mora da preživi gašenje aplikacije.
     shell(f'am force-stop {PKG}'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12); tap('^Asistent$', last=True); time.sleep(3)
-    ima('ostao prijavljen', '^Pitaj bilo šta$|^Pitaj bilo'); polje('Komanda', 'zasto%sje%snebo%splavo'); tap('^Pošalji$'); time.sleep(1); shot('n8_ai_stize'); time.sleep(11); shot('n8_ai')
-    for i, q in enumerate(['objasni%skako%sradi%sduga%su%spet%srecenica', 'predlozi%stri%sknjige%sza%sodmor']): polje('Komanda', q); tap('^Pošalji$'); time.sleep(8); shot(f'n8_ai{i + 2}')
+    ima('ostao prijavljen', '^Pitaj bilo šta$|^Pitaj bilo'); pitaj('zasto%sje%snebo%splavo'); time.sleep(1); shot('n8_ai_stize'); time.sleep(11); shot('n8_ai')
+    for i, q in enumerate(['objasni%skako%sradi%sduga%su%spet%srecenica', 'predlozi%stri%sknjige%sza%sodmor']): pitaj(q); time.sleep(8); shot(f'n8_ai{i + 2}')
     tap('^Tvoj AI$'); shot('n9_tvoj_ai'); tap('^Gotovo$')
     posao()
     tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); tap('^Nalog$'); time.sleep(2); nadji('^Obriši nalog$'); nadji('^Obriši zauvek$'); time.sleep(4); ima('obrisan', '^Napravi novi nalog$'); shot('n10_obrisan')
@@ -185,7 +186,7 @@ def picker():
         shell(f'input swipe 540 {y} 540 {y} 1500'); time.sleep(2)
         if tap('^Widgets$', tries=2): time.sleep(3); return True
     return False
-for k, name in enumerate(['Vreme sada', 'Vreme malo', 'Pregled', 'Vreme po satima', 'Vreme po danima']):
+for k, name in enumerate(['Vreme sada', 'Vreme malo', 'Pregled', 'Vreme po satima', 'Vreme po danima', 'Asistent']):
     if not picker(): shot(f'x_meni_{k}'); continue
     if tap('^Search', tries=3): shell('input text Pregled'); time.sleep(3)
     tap('^Pregled$', tries=3); time.sleep(3)  # poslednji je polje za pretragu
@@ -221,9 +222,25 @@ for ime in ['Vreme sada', 'Vreme malo']:
     x, y = (a[0] + a[2]) // 2, (a[1] + a[3]) // 2; shell(f'input swipe {x} {y} {x} {y} 1300'); time.sleep(2)
     dy = -260 if ime == 'Vreme sada' else 260; shell(f'input swipe {x} {a[3]} {x} {a[3] + dy} 1200'); time.sleep(2); shot(f'd_{ime.split()[1]}_veci'); shell('input keyevent BACK'); time.sleep(3); b = okvir(ime); shot(f'd_{ime.split()[1]}')
     print('Veličina', ime, a, '->', b)
+# Asistent: sjaj mora da se pomera i dok se ništa ne dira, a mikrofon da otvori slušanje.
+def asistent():
+    from PIL import Image, ImageChops, ImageStat
+    pokret(1); shell('input keyevent HOME'); time.sleep(2); a = okvir('Asistent')
+    for _ in range(5):
+        if a: break
+        shell('input swipe 900 1100 150 1100 200'); time.sleep(2); a = okvir('Asistent')
+    if not a: return print('Asistent widget: NIJE NAĐEN')
+    time.sleep(2); shot('e1_asistent'); time.sleep(2); shot('e2_asistent')
+    dole = (a[0] + 20, a[3] - 60, a[2] - 20, a[3] - 10); p, q = [Image.open(f'proba/{n}_asistent.png').convert('RGB').crop(dole) for n in ('e1', 'e2')]
+    print('Asistent widget, sjaj se pomera:', max(ImageStat.Stat(ImageChops.difference(p, q)).mean) > 2, a); snimi('widget_sjaj', 6)
+    x, y = (a[0] + a[2]) // 2, (a[1] + a[3]) // 2; shell(f'input swipe {x} {y} {x} {y} 1300'); time.sleep(1); shell(f'input swipe {x} {a[3]} {x} {a[3] - 240} 1200'); time.sleep(2); shell('input keyevent BACK'); time.sleep(2); shot('e3_nizak')
+    tap('^Govori$'); time.sleep(2); shot('e4_slusa'); print('Asistent widget, mikrofon:', find('^Slušam$|^Prestani da slušaš$|govor|Listening|Stop listening|[Ss]peech|recognition|[Vv]oice', tries=3) is not None)
+    shell(f"am start -a android.intent.action.VIEW -d 'pregled://asistent?govori=pogresan' {PKG}"); time.sleep(3); print('Tuđa veza ne uključuje slušanje:', find('^Slušam$|^Listening$', tries=1) is None); shot('e5_tudja_veza')
+try: asistent()
+except Exception as e: print('Asistent widget, greška:', e)
 log = shell('logcat -d'); open('proba/log.txt', 'w').write('\n'.join(l for l in log.splitlines() if re.search(r'ReactNativeJS|AndroidRuntime|Glance|ExpoWidgets|expo\.modules|pregled', l)))
 open('proba/widgeti.txt', 'w').write(shell('dumpsys appwidget | grep -A12 mrrobot'))
-print(f'Dodato widgeta: {added}/5')
+print(f'Dodato widgeta: {added}/6')
 if 'FATAL EXCEPTION' in log and PKG in log.split('FATAL EXCEPTION')[1][:600]: sys.exit('Aplikacija je pukla')
 if not bar: sys.exit('Traka se nije pojavila')
 if not started: sys.exit('Početni ekran se nije prikazao')

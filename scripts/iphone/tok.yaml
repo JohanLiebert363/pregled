@@ -34,6 +34,8 @@ appId: host.exp.Exponent
 - inputText: "sta imam danas"
 - pressKey: Enter
 - takeScreenshot: slike/08_odgovor
+- tapOn: { text: "AI alati", optional: true, waitToSettleTimeoutMs: 500 }
+- takeScreenshot: slike/08b_alati
 - tapOn: { text: "Obaveze", optional: true, waitToSettleTimeoutMs: 500 }
 - takeScreenshot: slike/09_obaveze
 - tapOn: { text: "Vesti", optional: true, waitToSettleTimeoutMs: 500 }

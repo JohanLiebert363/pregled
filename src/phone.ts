@@ -24,11 +24,13 @@ export const openCalculator = () => intent('android.intent.action.MAIN', { categ
 const voices: Record<string, Promise<string | null>> = {};
 /** Srpski glas nema svaki telefon. Hrvatski i bosanski čitaju isti tekst razumljivo. */
 const pickVoice = () => (voices[lang()] ??= Speech.getAvailableVoicesAsync().then(vs => (lang().startsWith('sr') ? ['sr', 'hr', 'bs'] : [lang()]).map(l => vs.find(v => v.language.toLowerCase().startsWith(l))?.language).find(Boolean) ?? null).catch(() => null));
-export async function say(text: string) {
+/** Vraća false ako telefon nema glas za izabrani jezik. */
+export async function say(text: string, done?: () => void): Promise<boolean> {
   const language = await pickVoice();
-  if (!language) return;
+  if (!language) return false;
   await Speech.stop().catch(() => {});
-  Speech.speak(latin(text).replace(/(\d+)°/g, (_, n) => tr`${n} stepeni`), { language });
+  Speech.speak(latin(text).replace(/(\d+)°/g, (_, n) => tr`${n} stepeni`), { language, onDone: done, onStopped: done, onError: done });
+  return true;
 }
 export const hush = () => { Speech.stop().catch(() => {}); };
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Najuži widget: samo mikrofon. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ImageView android:id="@+id/asistent_podloga" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/asistent_podloga" android:scaleType="fitXY" android:importantForAccessibility="no" />
+  <ProgressBar android:id="@+id/asistent_sjaj" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="match_parent" android:indeterminate="true" android:indeterminateOnly="false" android:indeterminateDrawable="@drawable/asistent_sjaj" android:importantForAccessibility="no" />
+<FrameLayout android:id="@+id/asistent_govori" android:layout_gravity="center" android:layout_width="52dp" android:layout_height="52dp">
+        <ImageView android:id="@+id/asistent_krug" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/asistent_krug" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/asistent_mikrofon" android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center" android:src="@drawable/asistent_mikrofon" android:importantForAccessibility="no" />
+      </FrameLayout>
+</FrameLayout>

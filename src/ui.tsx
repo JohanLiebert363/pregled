@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { ReactNode, useState } from 'react';
-import { Image, type ImageSourcePropType, Platform, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { Animated, Image, type ImageSourcePropType, Platform, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { Pressable } from './press';
 import type { Row } from './brief';
 import { Icon } from './icons';
@@ -41,6 +41,13 @@ export function AddBar({ onAdd, mic, label = tr('Nova obaveza'), hint = tr('Doda
     </View>);
 }
 
+/** Kvačica koja iskoči kad se nešto završi. */
+export function Check({ on }: { on: boolean }) {
+  const v = useRef(new Animated.Value(on ? 1 : 0)).current;
+  useEffect(() => { Animated.spring(v, { toValue: on ? 1 : 0, speed: 22, bounciness: 14, useNativeDriver: true }).start(); }, [on, v]);
+  return <View style={s.check}><Animated.View style={[s.checkOn, { opacity: v.interpolate({ inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: 'clamp' }), transform: [{ scale: v }] }]}><Icon name="kvaka" size={18} color={C.ink} /></Animated.View></View>;
+}
+
 export type TaskActions = { toggle: (r: Row) => void; remove: (r: Row) => void; edit: (r: Row) => void };
 export function Item({ r, past, lead, toggle, remove, edit }: { r: Row; past?: boolean; lead?: string } & TaskActions) {
   const t = r.task, dim = t?.done || (!t && past);
@@ -53,7 +60,7 @@ export function Item({ r, past, lead, toggle, remove, edit }: { r: Row; past?: b
       </Pressable>
       {t?.done && !t.every?.length && <Pressable onPress={() => remove(r)} style={s.hit} accessibilityRole="button" accessibilityLabel={tr`Obriši: ${r.title}`}><Text style={s.sub}>{tr('Obriši')}</Text></Pressable>}
       {t && <Pressable onPress={() => toggle(r)} style={s.hit} accessibilityRole="checkbox" accessibilityState={{ checked: t.done }} accessibilityLabel={r.title}>
-        <View style={[s.check, t.done && { backgroundColor: C.lime, borderColor: C.accent }]}>{t.done && <Icon name="kvaka" size={18} color={C.ink} />}</View></Pressable>}
+        <Check on={t.done} /></Pressable>}
     </View>);
 }
 
@@ -73,7 +80,7 @@ export const s = sheet(() => ({
   item: { flexDirection: 'row', alignItems: 'center', minHeight: 54 },
   time: { width: 70, color: C.accent, fontFamily: F.head, fontSize: 16 }, itemText: { color: C.text, fontFamily: F.body, fontSize: 17, lineHeight: 23 },
   sub: { color: C.soft, fontFamily: F.body, fontSize: 14, marginTop: 1 }, hit: { minWidth: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
-  check: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: C.soft, alignItems: 'center', justifyContent: 'center' },
+  check: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: C.soft, alignItems: 'center', justifyContent: 'center' }, checkOn: { position: 'absolute', width: 28, height: 28, borderRadius: 14, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
   title: { color: C.text, fontFamily: F.head, fontSize: 17, lineHeight: 23 }, text: { color: C.soft, fontFamily: F.body, fontSize: 15, lineHeight: 21, marginTop: 2 },
   note: { color: C.soft, fontFamily: F.body, fontSize: 16, lineHeight: 23, paddingVertical: 8 }, warn: { color: C.accent, fontFamily: F.strong, fontSize: 15, paddingVertical: 12 },
 }));

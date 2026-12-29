@@ -197,7 +197,6 @@ Kao aplikacija|Same as app|Wie die App|Mint az alkalmazás
 Izgled|Appearance|Aussehen|Megjelenés
 Tema|Theme|Design|Téma
 Boja naglaska|Accent color|Akzentfarbe|Kiemelőszín
-Pokretna pozadina za vreme|Animated weather background|Animierter Wetterhintergrund|Mozgó időjárásháttér
 Slika prati temu: dnevna uz svetlu, noćna uz tamnu. Isto važi za widgete i traku na zaključanom ekranu.|The photo follows the theme: day with light, night with dark. The same goes for widgets and the lock screen bar.|Das Foto folgt dem Design: Tag bei hell, Nacht bei dunkel. Das gilt auch für Widgets und die Leiste auf dem Sperrbildschirm.|A kép követi a témát: világosnál nappali, sötétnél éjszakai. Ez a widgetekre és a zárolási képernyő sávjára is érvényes.
 Izgled widgeta|Widget appearance|Aussehen der Widgets|Widgetek megjelenése
 Pozadina|Background|Hintergrund|Háttér
@@ -218,7 +217,27 @@ Oštri|Sharp|Eckig|Éles
 Blagi|Soft|Weich|Lágy
 Okrugli|Round|Rund|Kerek
 Dugmad na visokom widgetu Pregled, najviše tri|Buttons on a tall Pregled widget, up to three|Tasten im hohen Pregled-Widget, höchstens drei|Gombok a magas Pregled widgeten, legfeljebb három
-Dodavanje: zadrži prst na početnom ekranu, otvori Widgets i izaberi Pregled. Ima ih pet, od malog 2×1 do Vreme po danima. Za drugu veličinu zadrži prst na widgetu i povuci ivicu: sadržaj se prilagođava. Izgled važi za sve.|To add one: hold the home screen, open Widgets and choose Pregled. There are five, from the small 2×1 to the daily forecast. To resize, hold a widget and drag its edge: the content adapts. These settings apply to all of them.|Hinzufügen: Halte den Startbildschirm gedrückt, öffne Widgets und wähle Pregled. Es gibt fünf, vom kleinen 2×1 bis zur Tagesprognose. Für eine andere Größe halte das Widget gedrückt und ziehe am Rand: Der Inhalt passt sich an. Das Aussehen gilt für alle.|Hozzáadás: tartsd nyomva a kezdőképernyőt, nyisd meg a Widgets menüt, és válaszd a Pregled alkalmazást. Öt van, a kis 2×1-estől a napi előrejelzésig. Átméretezéshez tartsd nyomva a widgetet, és húzd a szélét: a tartalom igazodik. A megjelenés mindre érvényes.
+Dodavanje: zadrži prst na početnom ekranu, otvori Widgets i izaberi Pregled. Ima ih šest, od malog 2×1 do Asistenta sa pokretnim sjajem. Za drugu veličinu zadrži prst na widgetu i povuci ivicu: sadržaj se prilagođava. Izgled važi za sve.|To add one: hold a finger on the home screen, open Widgets and choose Pregled. There are six, from a small 2×1 to the Assistant with its moving glow. To resize, hold the widget and drag its edge: the content adapts. The look applies to all of them.|Hinzufügen: Finger auf dem Startbildschirm halten, Widgets öffnen und Pregled wählen. Es gibt sechs, vom kleinen 2×1 bis zum Assistenten mit bewegtem Leuchten. Zum Ändern der Größe Widget halten und am Rand ziehen: Der Inhalt passt sich an. Das Aussehen gilt für alle.|Hozzáadás: tartsd az ujjad a kezdőképernyőn, nyisd meg a Widgetek menüt, és válaszd a Pregledet. Hat van, a kis 2×1-estől a mozgó fényű Asszisztensig. Átméretezéshez tartsd az ujjad a widgeten, és húzd a szélét: a tartalom igazodik. A kinézet mindegyikre érvényes.
+Razgovor je obrisan.|Chat cleared.|Chat gelöscht.|Beszélgetés törölve.
+Obrisano: {0}|Deleted: {0}|Gelöscht: {0}|Törölve: {0}
+Vrati|Undo|Rückgängig|Visszavonás
+Šta ti treba?|What do you need?|Was brauchst du?|Miben segíthetek?
+Sjaj uz asistenta|Assistant glow|Leuchten des Assistenten|Az asszisztens fénye
+Plavo-ljubičast|Blue and violet|Blau-Violett|Kék-lila
+U boji naglaska|Accent color|Akzentfarbe|Kiemelőszín
+Pokretne pozadine i prelazi|Moving backgrounds and transitions|Bewegte Hintergründe und Übergänge|Mozgó hátterek és átmenetek
+Kupljeno je obrisano.|Bought items deleted.|Gekauftes gelöscht.|A megvett tételek törölve.
+Zaustavljeno.|Stopped.|Angehalten.|Leállítva.
+Izmeni|Edit|Bearbeiten|Szerkesztés
+Prestani da čitaš|Stop reading|Vorlesen beenden|Felolvasás leállítása
+Pročitaj naglas|Read aloud|Vorlesen|Felolvasás
+Telefon nema glas za ovaj jezik.|This phone has no voice for this language.|Dieses Telefon hat keine Stimme für diese Sprache.|A telefonon nincs hang ehhez a nyelvhez.
+Odgovori ponovo|Answer again|Erneut antworten|Válaszolj újra
+Novi razgovor|New chat|Neuer Chat|Új beszélgetés
+Prikazuje dugmad za poruku|Shows the message buttons|Zeigt die Nachrichtentasten|Megmutatja az üzenet gombjait
+Na kraj razgovora|To the end of the chat|Zum Ende des Chats|A beszélgetés végére
+Otkaži|Cancel|Abbrechen|Mégse
+Zaustavi odgovor|Stop the answer|Antwort anhalten|Válasz leállítása
 Prikaz widgeta|Widget preview|Widget-Vorschau|Widget előnézete
 Po dobu dana|Time of day|Tageszeit|Napszak szerint
 Svetla od izlaska do zalaska sunca, pa tamna.|Light from sunrise to sunset, then dark.|Hell von Sonnenaufgang bis Sonnenuntergang, dann dunkel.|Napkeltétől napnyugtáig világos, utána sötét.
@@ -339,12 +358,9 @@ Nije uspelo. Pokušaj ponovo.|That did not work. Try again.|Das hat nicht geklap
 Prestani da slušaš|Stop listening|Nicht mehr zuhören|Hallgatás leállítása
 Govori|Speak|Sprechen|Beszélj
 Slušam|Listening|Ich höre zu|Hallgatlak
-Dodirni i reci šta ti treba|Tap and say what you need|Tippe und sag, was du brauchst|Koppints, és mondd, mire van szükséged
 Ili upiši komandu|Or type a command|Oder tippe einen Befehl|Vagy írj be egy parancsot
 Komanda|Command|Befehl|Parancs
 Pošalji|Send|Senden|Küldés
-Obriši razgovor|Clear chat|Chat löschen|Beszélgetés törlése
-Probaj na primer|Try for example|Probier zum Beispiel|Próbáld ki például
 Navij|Set|Stellen|Beállítás
 Prebaci na sutra|Move to tomorrow|Auf morgen verschieben|Áthelyezés holnapra
 Sve obaveze|All to-dos|Alle Aufgaben|Minden teendő
