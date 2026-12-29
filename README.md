@@ -312,6 +312,14 @@ npx expo start                Expo Go, bez widgeta i kalendara
 EXPO_PUBLIC_DEMO=1 npx expo start --web    probni prikaz u pregledaču
 ```
 
+### iPhone, kroz Expo Go
+
+1. Na računaru napravi besplatan nalog na [expo.dev](https://expo.dev/signup), pa u folderu projekta pokreni `npm install`, `npx expo login` i `npx expo start`.
+2. Na iPhone instaliraj Expo Go iz App Store-a i prijavi se istim nalogom (ikona gore desno).
+3. Računar i telefon stavi na isti Wi-Fi, pa kamerom skeniraj QR kod iz terminala. Ako se ne poveže, pokreni `npx expo start --tunnel`.
+
+Na iPhone-u nema widgeta, trake na zaključanom ekranu, koraka i sna, alarma preko aplikacije Sat, kalendara, glasovnih komandi ni poslovne pošte. App Store verzija otvara samo najnoviji Expo SDK, pa kad izađe novi, projekat prvo treba nadograditi. Za aplikaciju koja ostaje na telefonu treba plaćen Apple Developer nalog.
+
 ### APK
 
 Svaka promena na grani `main` i na granama `claude/` pokreće build na GitHub-u. Gotov APK je u Releases. Traje oko 20 minuta.

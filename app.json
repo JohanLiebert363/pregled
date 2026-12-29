@@ -30,6 +30,9 @@
         "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
+    "ios": {
+      "bundleIdentifier": "rs.mrrobot.pregled"
+    },
     "web": {
       "favicon": "./assets/favicon.png"
     },
@@ -195,6 +198,7 @@
     "scheme": "pregled",
     "platforms": [
       "android",
+      "ios",
       "web"
     ]
   }

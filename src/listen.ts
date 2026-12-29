@@ -1,6 +1,11 @@
-import { ExpoSpeechRecognitionModule as Mic, useSpeechRecognitionEvent } from 'expo-speech-recognition';
+import { requireOptionalNativeModule } from 'expo';
 import { useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import { speechCode, tr } from './i18n';
+
+// Expo Go nema ovaj modul, a sam uvoz bi oborio aplikaciju.
+const lib = Platform.OS === 'web' || requireOptionalNativeModule('ExpoSpeechRecognition') ? require('expo-speech-recognition') as typeof import('expo-speech-recognition') : null;
+const Mic = lib?.ExpoSpeechRecognitionModule, useSpeechRecognitionEvent: typeof import('expo-speech-recognition').useSpeechRecognitionEvent = lib?.useSpeechRecognitionEvent ?? (() => {});
 
 const WHY: Record<string, string> = {
   'not-allowed': 'Dozvoli mikrofon za Pregled u podešavanjima telefona.', 'no-speech': 'Ništa nisam čuo. Pokušaj ponovo.', 'speech-timeout': 'Ništa nisam čuo. Pokušaj ponovo.',
@@ -17,6 +22,7 @@ export function useListen(done: (text: string) => void, fail: (why: string) => v
   });
   useSpeechRecognitionEvent('error', e => { setOn(false); if (e.error !== 'aborted' && !got.current) fail(e.error in WHY ? tr(WHY[e.error]) : tr('Prepoznavanje govora nije uspelo. Upiši komandu.')); });
   const start = async () => {
+    if (!Mic) return fail(tr('Glas radi samo u instaliranoj aplikaciji. Upiši komandu.'));
     try {
       if (on) { Mic.stop(); return; }
       if (!Mic.isRecognitionAvailable()) return fail(tr(WHY['service-not-allowed']));

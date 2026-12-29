@@ -705,6 +705,7 @@ Od {0} do {1}|From {0} to {1}|Von {0} bis {1}|{0} és {1} között
 Danas je {0}.|Today: {0}.|Heute: {0}.|Ma: {0}.
 Prosek je {0} dnevno.|The average is {0} a day.|Der Durchschnitt ist {0} am Tag.|Az átlag napi {0}.
 San: {0}.|Sleep: {0}.|Schlaf: {0}.|Alvás: {0}.
+Glas radi samo u instaliranoj aplikaciji. Upiši komandu.|Voice works only in the installed app. Type the command.|Sprache funktioniert nur in der installierten App. Tippe den Befehl.|A hang csak a telepített appban működik. Írd be a parancsot.
 Zdravlje|Health|Gesundheit|Egészség
 Koraci i san|Steps and sleep|Schritte und Schlaf|Lépések és alvás
 Koraci, san i dnevni cilj|Steps, sleep and daily goal|Schritte, Schlaf und Tagesziel|Lépések, alvás és napi cél
