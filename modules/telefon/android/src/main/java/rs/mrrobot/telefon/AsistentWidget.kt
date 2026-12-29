@@ -16,9 +16,7 @@ import android.util.TypedValue
 import android.widget.RemoteViews
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
-import java.security.MessageDigest
 import java.util.Calendar
-import java.util.UUID
 import org.json.JSONObject
 
 /** Widget za asistenta. Reči i izgled šalje aplikacija, a ovde se crta, jer se tema menja i kad je ona zatvorena. */
@@ -30,9 +28,6 @@ class AsistentWidget : AppWidgetProvider() {
     private val TEXTS = intArrayOf(R.id.asistent_rec1, R.id.asistent_rec2, R.id.asistent_rec3, R.id.asistent_rec4)
     private fun prefs(c: Context) = c.getSharedPreferences("asistent_widget", Context.MODE_PRIVATE)
 
-    /** Ključ koji dokazuje da je slušanje traženo sa ovog widgeta, a ne iz tuđe veze. */
-    fun key(c: Context): String = prefs(c).getString("kljuc", null) ?: UUID.randomUUID().toString().also { prefs(c).edit().putString("kljuc", it).apply() }
-
     fun save(c: Context, data: String) {
       if (prefs(c).getString("izgled", null) == data) return
       prefs(c).edit().putString("izgled", data).apply()
@@ -40,8 +35,10 @@ class AsistentWidget : AppWidgetProvider() {
       manager.getAppWidgetIds(ComponentName(c, AsistentWidget::class.java)).forEach { manager.updateAppWidget(it, draw(c, manager.getAppWidgetOptions(it))) }
     }
 
-    private fun open(c: Context, query: String): PendingIntent = PendingIntent.getActivity(
-      c, 0, Intent(Intent.ACTION_VIEW, Uri.parse("pregled://asistent?$query")).setPackage(c.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    /** Mali prozor preko početnog ekrana (plugins/withPanel.js). Nije otvoren drugim aplikacijama, pa niko osim widgeta ne može da pokrene slušanje ili slanje. */
+    private fun open(c: Context, mode: String, text: String = ""): PendingIntent = PendingIntent.getActivity(
+      c, 0, Intent().setClassName(c.packageName, "${c.packageName}.PanelActivity").setData(Uri.fromParts("panel", mode, text.ifEmpty { null })) // podatak samo razlikuje dugmad
+        .putExtra("nacin", mode).putExtra("upit", text).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
       PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
     private fun dark(c: Context, d: JSONObject): Boolean = when (d.optString("mode")) {
@@ -88,17 +85,17 @@ class AsistentWidget : AppWidgetProvider() {
         v.setViewPadding(R.id.asistent_sjaj, gap, 0, gap, 0)
       }
 
-      v.setOnClickPendingIntent(android.R.id.background, open(c, "pisi=1"))
-      v.setOnClickPendingIntent(R.id.asistent_govori, open(c, "govori=${key(c)}"))
+      v.setOnClickPendingIntent(android.R.id.background, open(c, "pisi"))
+      v.setOnClickPendingIntent(R.id.asistent_govori, open(c, "govori"))
       if (small) return v
-      v.setOnClickPendingIntent(R.id.asistent_pitaj, open(c, "pisi=1"))
+      v.setOnClickPendingIntent(R.id.asistent_pitaj, open(c, "pisi"))
       val says = d.optJSONArray("says")
       TEXTS.forEachIndexed { i, id ->
         val text = says?.optString(i).orEmpty()
         if (text.isNotEmpty()) v.setTextViewText(id, text)
         v.setTextColor(id, on)
-        // Prva rečenica je pitanje, a ostale su primeri: dodir ih upiše u polje, a šalje ih tek korisnik.
-        v.setOnClickPendingIntent(id, open(c, if (i > 0 && text.isNotEmpty()) "upit=${Uri.encode(text)}" else "pisi=1"))
+        // Prva rečenica je pitanje, a ostale su primeri koje prozor pošalje ili upiše u polje.
+        v.setOnClickPendingIntent(id, if (i > 0 && text.isNotEmpty()) open(c, "upit", text) else open(c, "pisi"))
       }
       if (h >= 104) {
         v.setInt(R.id.asistent_polje, "setColorFilter", if (dark) Color.BLACK else Color.WHITE)
@@ -115,6 +112,5 @@ class AsistentWidgetModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("AsistentWidget")
     Function("update") { data: String -> appContext.reactContext?.let { AsistentWidget.save(it, data) } }
-    Function("check") { key: String -> appContext.reactContext?.let { MessageDigest.isEqual(AsistentWidget.key(it).toByteArray(), key.toByteArray()) } ?: false }
   }
 }

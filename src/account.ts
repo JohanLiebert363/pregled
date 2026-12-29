@@ -15,6 +15,7 @@ import { fetcher, setSignedIn } from './etcode/state/store';
 import { joinParts, splitParts } from './parts';
 import { LIMITS, type Limits, type Plan, planOf, readLimits } from './planovi';
 import { lang, tr } from './i18n';
+import { cleanBody } from './unos';
 
 const BASE = 'https://pmiavaszqutzktwzsaez.supabase.co', KEY = 'sb_publishable_VL50HWO93bbOdKnB0Fy00Q_bedcFCGk'; // javni ključ: podatke čuvaju pravila u bazi
 export const BACK = 'pregled://prijava';
@@ -183,7 +184,7 @@ async function token(): Promise<string> {
 }
 /** Tabele korisnika. Pravila u bazi puštaju samo njegove redove. */
 export async function rest<T>(path: string, method: 'GET' | 'POST' | 'PATCH' | 'DELETE' = 'GET', body?: unknown): Promise<T> {
-  const r = await fetch(`${BASE}/rest/v1/${path}`, { method, body: body === undefined ? undefined : JSON.stringify(body), headers: {
+  const r = await fetch(`${BASE}/rest/v1/${path}`, { method, body: body === undefined ? undefined : cleanBody(body), headers: {
     apikey: KEY, authorization: `Bearer ${await token()}`, 'content-type': 'application/json', prefer: `return=representation${path.includes('on_conflict=') ? ',resolution=merge-duplicates' : ''}` } });
   const v = await r.json().catch(() => null);
   if (r.ok) return v as T;

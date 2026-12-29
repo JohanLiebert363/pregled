@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { DEFAULT_LOOK, DEFAULT_WIDGET, type Look, type WidgetSettings } from './look';
 import type { Shown } from './brief';
 import type { Slot } from './theme';
@@ -35,23 +35,40 @@ function read<T>(s: string | null, initial: T): T {
   if (!v || typeof v !== 'object' || Array.isArray(v) || !initial || typeof initial !== 'object') return v;
   // Ono što je dodato u novoj verziji nije u starim podešavanjima, ni unutar njihovih delova.
   const part = (x: unknown): x is object => !!x && typeof x === 'object' && !Array.isArray(x), out = { ...initial, ...v };
-  for (const [k, d] of Object.entries(initial)) if (part(d) && part(v[k])) (out as Record<string, unknown>)[k] = { ...d, ...v[k] };
+  for (const [k, d] of Object.entries(initial)) if (part(d) && part(v[k])) (out as Record<string, unknown>)[k] = { ...d, ...v[k] }; else if (Array.isArray(d) && !Array.isArray(v[k])) (out as Record<string, unknown>)[k] = d;
   return out;
 }
 
-const early = new Map<string, string | null>();
+const early = new Map<string, { v: string | null; at: number }>();
 /** Čita odjednom sve što treba prvom ekranu, pa on krene popunjen umesto da se puni deo po deo. */
-export const preload = (keys: string[]): Promise<void> => AsyncStorage.multiGet(keys).then(rows => { for (const [k, v] of rows) early.set(k, v); }).catch(() => {});
+export const preload = (keys: string[]): Promise<void> => AsyncStorage.multiGet(keys).then(rows => { for (const [k, v] of rows) early.set(k, { v, at: Date.now() }); }).catch(() => {});
+
+/** Jedna vrednost u memoriji za sve koji je koriste: aplikaciju i prozor sa widgeta, koji umeju da rade u isto vreme. */
+type Cell = { now: { v: unknown; ready: boolean }; seen: Set<() => void>; asked: boolean };
+const cells = new Map<string, Cell>();
+function cellOf(key: string, initial: unknown): Cell {
+  const have = cells.get(key); if (have) return have;
+  const first = early.get(key); early.delete(key); // sledeći put se čita sa telefona, jer se u međuvremenu menja
+  let now: Cell['now'] = { v: initial, ready: false };
+  if (first && Date.now() - first.at < 30e3) try { now = { v: read(first.v, initial), ready: true }; } catch { now = { v: initial, ready: true }; }
+  const c: Cell = { now, seen: new Set(), asked: now.ready };
+  cells.set(key, c); return c;
+}
+const tell = (c: Cell, now: Cell['now']) => { c.now = now; c.seen.forEach(f => f()); };
 
 /** useState koji se čuva na telefonu. `ready` je tačno kada je sačuvana vrednost učitana. */
 export function useStored<T>(key: string, initial: T) {
-  const [start] = useState(() => { if (early.has(key)) try { return { v: read(early.get(key)!, initial) }; } catch { return { v: initial }; } return null; });
-  const [value, set] = useState<T>(start ? start.v : initial), [ready, setReady] = useState(!!start);
-  const saved = useRef(value); // već na telefonu, pa se ne upisuje ponovo
-  useEffect(() => {
-    if (start) { early.delete(key); return; } // sledeći put se čita sa telefona, jer se u međuvremenu menja
-    loadStored(key, initial).then(v => { saved.current = v; set(v); }).catch(() => {}).finally(() => setReady(true));
-  }, [key]);
-  useEffect(() => { if (!ready || saved.current === value) return; saved.current = value; AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {}); }, [value, ready]);
-  return [value, set, ready] as const;
+  const cell = useMemo(() => cellOf(key, initial), [key]);
+  const watch = useCallback((f: () => void) => {
+    cell.seen.add(f); if (!cells.has(key)) cells.set(key, cell);
+    if (!cell.asked) { cell.asked = true; loadStored(key, initial).then(v => tell(cell, { v, ready: true })).catch(() => tell(cell, { ...cell.now, ready: true })); }
+    return () => { cell.seen.delete(f); if (!cell.seen.size && cells.get(key) === cell) cells.delete(key); }; // niko je ne gleda, a pozadina sme da je promeni na telefonu
+  }, [cell, key]);
+  const now = useSyncExternalStore(watch, () => cell.now, () => cell.now);
+  const set = useCallback((next: T | ((old: T) => T)) => {
+    const c = cells.get(key) ?? cell, old = c.now.v as T, v = typeof next === 'function' ? (next as (old: T) => T)(old) : next;
+    if (v === old) return;
+    tell(c, { ...c.now, v }); if (c.now.ready) AsyncStorage.setItem(key, JSON.stringify(v)).catch(() => {});
+  }, [cell, key]);
+  return [now.v as T, set, now.ready] as const;
 }

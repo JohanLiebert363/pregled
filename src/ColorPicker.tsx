@@ -1,7 +1,8 @@
 // Birač boje: polje za zasićenost i svetlinu, skala nijansi i upis koda. Boja se primenjuje kad se prst podigne.
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { type AccessibilityActionEvent, PanResponder, StyleSheet, Text, TextInput, View } from 'react-native';
+import { type AccessibilityActionEvent, PanResponder, StyleSheet, Text, View } from 'react-native';
+import { TextInput } from './TextInput';
 import { type Hsv, isHex, toHex, toHsv } from './color';
 import { tr } from './i18n';
 import { C, F, sheet } from './theme';

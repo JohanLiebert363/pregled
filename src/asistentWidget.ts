@@ -5,9 +5,7 @@ import { tr } from './i18n';
 import { widgetLook, accentOf } from './look';
 import type { Settings } from './store';
 
-const native = requireOptionalNativeModule<{ update(data: string): void; check(key: string): boolean }>('AsistentWidget');
-/** Dugme sa mikrofonom nosi ključ koji zna samo ovaj telefon, da tuđa veza ne bi mogla da uključi slušanje. */
-export const checkTalk = (key: string): boolean => { try { return !!key && !!native?.check(key); } catch { return false; } };
+const native = requireOptionalNativeModule<{ update(data: string): void }>('AsistentWidget');
 export function updateAssistantWidget(s: Settings, w: Weather | null) {
   if (!native) return;
   const l = widgetLook(s), sun = (w?.days ?? []).map(d => [d.sunrise, d.sunset]);

@@ -1,6 +1,6 @@
 # Pregled
 
-Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz šest widgeta, alarm, glasovne komande i lični AI asistent. Uz plan Pro ide i Etcode za kod, a uz Business vođenje klijenata i poslovne pošte.
+Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz sedam widgeta, alarm, glasovne komande i lični AI asistent. Uz plan Pro ide i Etcode za kod, a uz Business vođenje klijenata i poslovne pošte.
 
 ![Pregled, vreme, asistent i obaveze](docs/ekrani.jpg)
 
@@ -39,6 +39,8 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 | **Obaveze** | Tvoje obaveze i događaji iz kalendara telefona, po danima. |
 | **Vesti** | N1, Danas ili Hacker News. |
 | **Posao** | Uz plan Business: firme, klijenti, upiti i poslovna pošta. |
+
+Kartice menjaš dodirom na donju traku ili tako što prevučeš prst preko nje i pustiš na željenoj kartici.
 
 Obavezu upisuješ običnom rečenicom, na primer `sutra u 18h trening`. Dodir na obavezu otvara izmenu naziva, dana, vremena i ponavljanja, ili brisanje. Završene obaveze iz prethodnih dana brišu se same.
 
@@ -108,12 +110,13 @@ U podešavanjima (dugme gore desno) menjaš ime, mesto, izvor vesti, vreme obave
 | Widget | Veličina | Šta pokazuje |
 |---|---|---|
 | Pregled | 4×2 | temperaturu preko fotografije, rečenicu o danu i obaveze, uveče za sutra. Kad ga razvučeš u visinu, dobija do tri dugmeta, koja biraš u podešavanjima. |
+| Rezime dana | 4×2 | dan u nekoliko rečenica, bez slika: pozdrav, vreme, obaveze i koliko ih je završeno. Uveče govori o sutrašnjem danu. |
 | Vreme sada | 2×2 | trenutnu temperaturu preko fotografije i kad počinju padavine |
 | Vreme malo | 2×1 | temperaturu, sličicu i padavine u jednom redu |
 | Vreme po satima | 4×2 | naredne sate kao krivu temperature, sa šansom za padavine |
 | Vreme po danima | 4×3 | danas i naredne dane, sa trakom od najniže do najviše temperature |
 
-Widget **Asistent** ima sjaj koji se talasa pri dnu, kao kod Gemini-ja, i rečenice koje se smenjuju. Dodir na rečenicu je upiše u polje, a mikrofon odmah sluša. Isti sjaj je pri dnu svake kartice u aplikaciji. Miruje kad su animacije isključene na telefonu.
+Widget **Asistent** ima sjaj koji se talasa pri dnu, kao kod Gemini-ja, i rečenice koje se smenjuju. Dodir na njega otvara mali prozor preko početnog ekrana, sa poljem i dugmetom za slanje, pa pitaš i dobiješ odgovor bez otvaranja aplikacije. Mikrofon odmah sluša. Razgovor je isti kao u aplikaciji. Isti sjaj je pri dnu svake kartice u aplikaciji. Miruje kad su animacije isključene na telefonu.
 
 Zadrži prst na početnom ekranu, izaberi Widgeti, pa Pregled. Za drugu veličinu zadrži prst na widgetu i povuci ivicu: svaki može da se smanji na jedan red i raširi preko celog ekrana, a sadržaj se prilagođava. Prikaz se osvežava na oko 30 minuta, a nova prognoza se u pozadini preuzima otprilike na sat. Android to može da odloži kad štedi bateriju.
 
@@ -271,6 +274,9 @@ Provera koda, paketa, dozvola, baze i potpisa, 29. decembra 2026. To je pregled 
 - Nešifrovan HTTP aplikacija prihvata samo za adrese u privatnoj mreži. Sve ostale veze za podatke idu preko HTTPS-a.
 - Linkovi `pregled://` samo menjaju karticu. `pregled://prijava` prima jednokratan kod iz mejla, koji važi samo na telefonu sa kog je zatražen.
 - Pristup bazi određuju pravila na serveru: svako vidi i menja samo svoje beleške, firme, klijente i upite, a svoj plan može samo da pročita, osim u [probnom režimu](#planovi), kad ga bira kroz jednu proverenu funkciju. Provereno je na pravom serveru sa dva naloga: tuđi podaci se ne vide, a plan i ograničenja ne mogu da se promene iz aplikacije.
+- SQL injection nije moguć preko polja za tekst: ono što upišeš baza uvek dobija kao podatak, nikad kao deo naredbe. Provereno je na pravom serveru tekstom `Robert'); drop table public.klijenti;--`, koji se samo sačuva kao ime.
+- Polja ne primaju nevidljive i upravljačke znakove, znakove koji okreću smer teksta ni gomile crtica na jednom slovu, i imaju granicu dužine. Isto čisti i server, za beleške, firme, klijente i upite. Slova svih jezika i emodžiji ostaju, a lozinke se ne menjaju.
+- Linkovi iz drugih aplikacija ne mogu da uključe mikrofon ni da pošalju pitanje. Prozor asistenta otvara samo widget.
 - AI ključ je na serveru, nikad u aplikaciji. Broj pitanja se troši pre poziva AI-ja, pa ni više zahteva u isto vreme ne prelazi ograničenje.
 - Lozinka za poštu ide samo tvom serveru za poštu, uvek šifrovano i uz proveru sertifikata. Pregled poštu otvara samo za čitanje.
 - Tekst mejla ne može da pokrene radnju. AI ga dobija kao podatak, a odgovor se samo prikazuje.
@@ -350,10 +356,13 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/store.ts` | podešavanja i čuvanje na telefonu |
 | `src/notify.ts`, `src/background.native.ts` | obaveštenja i osvežavanje u pozadini |
 | `src/assistant.ts`, `src/phone.ts`, `src/listen.ts` | komande, alarm, glas i mikrofon |
-| `src/Vreme*.tsx`, `src/PregledWidget.tsx` | izgled widgeta |
+| `src/Vreme*.tsx`, `src/PregledWidget.tsx`, `src/RezimeDana.tsx` | izgled widgeta |
 | `modules/telefon`, `src/telefon.ts`, `src/bar.ts` | Android kod za AI iz telefona i traku na zaključanom ekranu |
 | `src/widgetWeather.ts`, `src/widgetData.ts` | podaci za widgete |
 | `src/asistentWidget.ts`, `modules/telefon/…/AsistentWidget.kt`, `res/drawable/asistent_*.xml` | widget Asistent i njegov sjaj |
+| `src/Panel.tsx`, `plugins/withPanel.js` | prozor asistenta koji se otvara sa widgeta |
+| `src/commands.ts`, `src/outside.ts` | komande i osvežavanje widgeta, zajedničko za aplikaciju i taj prozor |
+| `src/unos.ts`, `src/TextInput.tsx` | čišćenje teksta koji se upisuje |
 | `src/Glow.tsx`, `src/NavBar.tsx`, `src/Turn.tsx` | sjaj pri dnu svih kartica, donja traka i prelazi |
 | `plugins/withWidgetRefresh.js` | dopune za Android widgete pri buildu |
 | `src/etcode/core`, `state`, `components`, `screens` | kod iz Etcode Mobile |

@@ -47,7 +47,7 @@ export function LookSettings({ value, set, widgets, short }: { value: Settings; 
         <Text style={x.label}>{tr('Boja naglaska widgeta')}</Text>{dots('widget', widget.accent, accent => setWidget({ accent }), () => { setOpen(null); setWidget({ accent: 'app' }); })}
         <Text style={x.label}>{tr('Uglovi')}</Text>{row<number>([[8, tr('Oštri')], [16, tr('Blagi')], [24, tr('Okrugli')]], widget.round, round => setWidget({ round }))}
         <Text style={x.label}>{tr('Dugmad na visokom widgetu Pregled, najviše tri')}</Text><View style={x.chips}>{(Object.keys(LINKS) as LinkId[]).map(l => <Chip key={l} label={tr(LINKS[l])} on={widget.links.includes(l)} onPress={() => link(l)} />)}</View>
-        <Text style={x.note}>{tr('Dodavanje: zadrži prst na početnom ekranu, otvori Widgets i izaberi Pregled. Ima ih šest, od malog 2×1 do Asistenta sa pokretnim sjajem. Za drugu veličinu zadrži prst na widgetu i povuci ivicu: sadržaj se prilagođava. Izgled važi za sve.')}</Text></>}
+        <Text style={x.note}>{tr('Dodavanje: zadrži prst na početnom ekranu, otvori Widgets i izaberi Pregled. Ima ih sedam, i Rezime dana bez slika i Asistent, koji pitaš bez otvaranja aplikacije. Za drugu veličinu zadrži prst na widgetu i povuci ivicu: sadržaj se prilagođava. Izgled važi za sve.')}</Text></>}
     </>);
 }
 

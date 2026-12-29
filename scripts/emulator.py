@@ -41,6 +41,15 @@ tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^
 shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
 tap('Pokušaj ponovo$', tries=1); time.sleep(8); shot('3a_posle_ponovo')
 for i, t in enumerate(['Vreme', 'Asistent', 'Obaveze', 'Vesti']): tap(f'^{t}$', last=True); time.sleep(3); shot(f'{4 + i}_{t.lower()}')
+# Prst preko donje trake: spusti se na prvu karticu, prevuče do poslednje i tek onda pusti.
+def prevuci():
+    a, b = find('^Pregled$', last=True), find('^Vesti$', last=True)
+    if a is None or b is None: return print('Traka prstom: NIJE NAĐENA')
+    (x, y), (x2, _) = mid(a), mid(b); shell(f'input swipe {x2} {y} {x} {y} 700'); time.sleep(2); shot('8t_prvo'); p = find('^Pregled$', last=True); shell(f'input swipe {x} {y} {x2} {y} 700'); time.sleep(3); shot('8t_drugo'); v = find('^Vesti$', last=True)
+    def bira(n, ime): return any(q.get('selected') == 'true' for q in nodes() if ime in ((q.get('content-desc') or ''), (q.get('text') or '')))
+    print('Traka prstom, do Vesti:', bira(v, 'Vesti'), flush=True); shell(f'input swipe {x2} {y} {x} {y} 700'); time.sleep(2); print('Traka prstom, nazad na Pregled:', bira(p, 'Pregled'), flush=True)
+try: prevuci()
+except Exception as e: print('Traka prstom, greška:', e)
 # Koraci i san: upis izmišljenih podataka, pa prava dozvola u Health Connect-u i čitanje. Ako prozor izgleda drugačije, dozvola se da preko adb-a, i to se vidi u ispisu.
 def zdravlje():
     for p in ('WRITE_STEPS', 'WRITE_SLEEP'): shell(f'pm grant {PKG} android.permission.health.{p}')
@@ -190,13 +199,13 @@ def picker():
         shell(f'input swipe 540 {y} 540 {y} 1500'); time.sleep(2)
         if tap('^Widgets$', tries=2): time.sleep(3); return True
     return False
-for k, name in enumerate(['Vreme sada', 'Vreme malo', 'Pregled', 'Vreme po satima', 'Vreme po danima', 'Asistent']):
+for k, name in enumerate(['Vreme sada', 'Vreme malo', 'Pregled', 'Vreme po satima', 'Vreme po danima', 'Rezime dana', 'Asistent']):
     if not picker(): shot(f'x_meni_{k}'); continue
     if tap('^Search', tries=3): shell('input text Pregled'); time.sleep(3)
     tap('^Pregled$', tries=3); time.sleep(3)  # poslednji je polje za pretragu
     if k == 0: shot('8_birac')
     # naziv widgeta stoji ispod sličice; "Pregled" je i ime aplikacije i ime widgeta, pa uzimamo poslednji
-    for i in range(6):
+    for i in range(12):
         hit = [n for n in nodes() if 'EditText' not in (n.get('class') or '') and (n.get('text') or '') == name or (n.get('content-desc') or '').startswith(name)]
         if len(hit) > (1 if name == 'Pregled' else 0): break
         row = [n for n in nodes() if 'EditText' not in (n.get('class') or '') and re.search('^Pregled', n.get('text') or '')]
@@ -211,7 +220,7 @@ for k, name in enumerate(['Vreme sada', 'Vreme malo', 'Pregled', 'Vreme po satim
     added += ok; time.sleep(6)
 shell('input keyevent HOME'); time.sleep(8); shot('9_pocetni_1')
 shell('input swipe 900 1100 150 1100 200'); time.sleep(3); shot('9_pocetni_2')
-for i in (3, 4): shell('input swipe 150 1790 950 1790 200'); time.sleep(3); shot(f'9_pocetni_{i}')
+for i in (3, 4, 5): shell('input swipe 150 1790 950 1790 200'); time.sleep(3); shot(f'9_pocetni_{i}')
 # Promena veličine: zadrži prst na widgetu, pa povuci donju ivicu: veliki se smanji, mali poraste (desno su susedi, pa tamo nema mesta).
 def okvir(ime):
     n = [q for q in nodes() if (q.get('content-desc') or '') == ime]
@@ -240,13 +249,19 @@ def asistent():
     dole = (a[0] + 20, a[3] - 60, a[2] - 20, a[3] - 10); p, q = [Image.open(f'proba/{n}_asistent.png').convert('RGB').crop(dole) for n in ('e1', 'e2')]
     print('Asistent widget, sjaj se pomera:', max(ImageStat.Stat(ImageChops.difference(p, q)).mean) > 2, a); snimi('widget_sjaj', 6)
     x, y = (a[0] + a[2]) // 2, (a[1] + a[3]) // 2; shell(f'input swipe {x} {y} {x} {y} 1300'); time.sleep(1); shell(f'input swipe {x} {a[3]} {x} {a[3] - 240} 1200'); time.sleep(2); shell('input keyevent BACK'); time.sleep(2); shot('e3_nizak')
-    tap('^Govori$'); time.sleep(2); shot('e4_slusa'); print('Asistent widget, mikrofon:', find('^Slušam$|^Prestani da slušaš$|govor|Listening|Stop listening|[Ss]peech|recognition|[Vv]oice', tries=3) is not None)
+    # Pitanje iz widgeta: na vrhu mora da bude prozorčić, a ne aplikacija. Jezik je u ovom trenutku engleski.
+    shell(f'am force-stop {PKG}'); time.sleep(3); vrh = lambda: (re.findall(r'topResumedActivity=.*?/(\S+)', shell('dumpsys activity activities')) or ['?'])[0]
+    a = okvir('Asistent') or a; shell(f'input tap {(a[0] + a[2]) // 2} {a[3] - 60}'); time.sleep(9); shot('e4a_prozor'); print('Prozor sa widgeta:', vrh())
+    tap('^Ask anything$|^Command$|^Or type', tries=3); shell('input text what%sdo%si%shave%stoday'); time.sleep(1); shot('e4b_upis'); tap('^Send$'); time.sleep(3); shot('e4c_odgovor')
+    print('Prozor sa widgeta, odgovor bez aplikacije:', 'PanelActivity' in vrh(), len([n for n in nodes() if re.search('what do i have today', n.get('text') or '')]) > 0, [n.get('text') for n in nodes() if n.get('text')][-8:])
+    shell('input keyevent BACK'); time.sleep(1); shell('input keyevent BACK') if 'PanelActivity' in vrh() else None; time.sleep(2); print('Prozor zatvoren, na vrhu je:', vrh()); shot('e4d_zatvoren')
+    tap('^Govori$|^Speak$|^Talk$'); time.sleep(5); shot('e4_slusa'); print('Asistent widget, mikrofon:', find('^Slušam$|^Prestani da slušaš$|govor|Listening|Stop listening|[Ss]peech|recognition|[Vv]oice', tries=3) is not None)
     shell(f"am start -a android.intent.action.VIEW -d 'pregled://asistent?govori=pogresan' {PKG}"); time.sleep(3); print('Tuđa veza ne uključuje slušanje:', find('^Slušam$|^Listening$', tries=1) is None); shot('e5_tudja_veza')
 try: asistent()
 except Exception as e: print('Asistent widget, greška:', e)
 log = shell('logcat -d'); open('proba/log.txt', 'w').write('\n'.join(l for l in log.splitlines() if re.search(r'ReactNativeJS|AndroidRuntime|Glance|ExpoWidgets|expo\.modules|pregled', l)))
 open('proba/widgeti.txt', 'w').write(shell('dumpsys appwidget | grep -A12 mrrobot'))
-print(f'Dodato widgeta: {added}/6')
+print(f'Dodato widgeta: {added}/7')
 if 'FATAL EXCEPTION' in log and PKG in log.split('FATAL EXCEPTION')[1][:600]: sys.exit('Aplikacija je pukla')
 if not bar: sys.exit('Traka se nije pojavila')
 if not started: sys.exit('Početni ekran se nije prikazao')

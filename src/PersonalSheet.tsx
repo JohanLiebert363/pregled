@@ -1,6 +1,7 @@
 // Šta AI zna o korisniku i koji AI odgovara.
 import { useState } from 'react';
-import { Platform, Text, TextInput, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
+import { TextInput } from './TextInput';
 import { MAX_ABOUT, MAX_MEMORY } from './etcode/core/personal';
 import { PROVIDER_IDS, PROVIDERS } from './etcode/core/providers/index';
 import { connectPhone, describe, forget, removeKey, updateSettings, useStore } from './etcode/state/store';

@@ -1,6 +1,7 @@
 // Posao: ko danas čeka, upiti, klijenti i poslovna pošta. Tok je isti kao u LeadFlow-u.
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
+import { TextInput } from '../TextInput';
 import { dayKey, hhmm } from '../brief';
 import { dayMonth } from '../dates';
 import { Icon } from '../icons';

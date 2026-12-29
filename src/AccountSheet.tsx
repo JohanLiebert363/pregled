@@ -1,7 +1,8 @@
 // Prijava, novi nalog, provera u dva koraka i brisanje naloga.
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Linking, Text, View } from 'react-native';
+import { TextInput } from './TextInput';
 import { SvgXml } from 'react-native-svg';
 import { checkCode, deleteAccount, type Enroll, explain, finishFactor, forgot, newPassword, removeFactor, signIn, signInWith, signOut, signUp, startFactor, useAccount } from './account';
 import { Icon } from './icons';

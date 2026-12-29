@@ -45,7 +45,7 @@ const LIST = { firme: 'firms', klijenti: 'clients', upiti: 'leads' } as const;
 /** Novi red ako nema `id`. Vraća red kako ga je server sačuvao. */
 export async function saveRow<K extends keyof Table>(table: K, row: Partial<Table[K]>): Promise<Table[K]> {
   const { id, ...rest_ } = row as { id?: string }, uid = now.uid;
-  const [got] = id ? await rest<Table[K][]>(`${table}?id=eq.${id}`, 'PATCH', rest_) : await rest<Table[K][]>(table, 'POST', rest_);
+  const [got] = id ? await rest<Table[K][]>(`${table}?id=eq.${encodeURIComponent(id)}`, 'PATCH', rest_) : await rest<Table[K][]>(table, 'POST', rest_);
   if (!got) throw new Error('Red ne postoji');
   const list = now[LIST[table]] as Table[K][];
   if (now.uid === uid) { set({ [LIST[table]]: id ? list.map(r => (r.id === id ? { ...r, ...got } : r)) : table === 'upiti' ? [got, ...list] : [...list, got] }); keep(); }
@@ -53,14 +53,14 @@ export async function saveRow<K extends keyof Table>(table: K, row: Partial<Tabl
 }
 /** Sa firmom idu i njeni klijenti, a sa klijentom i njegovi upiti. */
 export async function dropRow(table: keyof Table, id: string): Promise<void> {
-  await rest(`${table}?id=eq.${id}`, 'DELETE');
+  await rest(`${table}?id=eq.${encodeURIComponent(id)}`, 'DELETE');
   set({
     firms: now.firms.filter(f => !(table === 'firme' && f.id === id)), clients: now.clients.filter(c => !(table === 'klijenti' ? c.id === id : table === 'firme' && c.firma_id === id)),
     leads: now.leads.filter(l => !(table === 'upiti' ? l.id === id : table === 'klijenti' ? l.klijent_id === id : l.firma_id === id)),
   }); keep();
 }
 export const setStage = (l: Lead, faza: Stage, razlog?: string) => saveRow('upiti', { id: l.id, faza, ...(razlog ? { razlog } : {}) });
-export const history = (lead: string) => rest<Event[]>(`istorija?upit_id=eq.${lead}&select=id,vrsta,tekst,napravljeno&order=napravljeno.desc&limit=100`);
+export const history = (lead: string) => rest<Event[]>(`istorija?upit_id=eq.${encodeURIComponent(lead)}&select=id,vrsta,tekst,napravljeno&order=napravljeno.desc&limit=100`);
 export const addNote = (lead: string, tekst: string, vrsta: 'beleska' | 'kontakt' = 'beleska') => rest<Event[]>('istorija', 'POST', { upit_id: lead, vrsta, tekst });
 
 onLeave(async uid => { if (now.uid === uid) set(EMPTY); await AsyncStorage.removeItem(key(uid)); });

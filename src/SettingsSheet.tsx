@@ -1,5 +1,6 @@
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, AppState, Platform, ScrollView, Text, View } from 'react-native';
+import { TextInput } from './TextInput';
 import { backTo } from './Page';
 import { Modal } from './Modal';
 import { Pressable } from './press';

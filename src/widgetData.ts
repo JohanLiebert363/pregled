@@ -1,11 +1,11 @@
 // Šta piše na widgetu u narednih 48 sati. Widget sam bira stavku po satu, pa se menja i bez otvaranja aplikacije.
-import { agenda, agendaLine, atTime, type CalEvent, dayKey, greeting, hourAt, iconKey, isNight, photoKey, slotFor, targetDate, type Task, type Weather, weatherLine, word } from './brief.ts';
+import { agenda, agendaLine, atTime, type CalEvent, dayKey, greeting, hourAt, iconKey, isNight, longDate, photoKey, slotFor, targetDate, type Task, type Weather, weatherLine, word } from './brief.ts';
 import { lookPhoto, sunDown, widgetLook, type WidgetLook } from './look.ts';
-import { tr } from './i18n.ts';
+import { low, tr } from './i18n.ts';
 import type { Settings } from './store';
 import type { Slot } from './theme';
 
-export type WidgetEntry = { min: number; slot: Slot; /** 1 kad je noć. */ n?: number; /** Sličica vremena. */ i?: string; hello: string; lead: string; p?: string; t?: number; w?: string; rows: { id: string; time: string; title: string }[] };
+export type WidgetEntry = { min: number; slot: Slot; /** 1 kad je noć. */ n?: number; /** Sličica vremena. */ i?: string; hello: string; /** Dan o kom je reč, i koliko je danas završeno. */ date?: string; sum?: string; lead: string; p?: string; t?: number; w?: string; rows: { id: string; time: string; title: string }[] };
 export type WidgetProps = { entries: WidgetEntry[]; look?: WidgetLook };
 
 export function widgetEntries(s: Settings, w: Weather | null, events: CalEvent[], tasks: Task[], now: Date): WidgetEntry[] {
@@ -20,11 +20,13 @@ export function widgetEntries(s: Settings, w: Weather | null, events: CalEvent[]
     const day = w?.days.find(x => x.key === key), all = agenda(events, tasks, key, today);
     const name = s.name.trim(), nowDay = w?.days.find(x => x.key === dayKey(d)), h = nowDay?.hours.length ? hourAt(nowDay, t) : undefined;
     const hi = `${tr(greeting[slot])}${name ? `, ${name}` : ''}`;
+    const mine = tasks.filter(x => x.date === dayKey(d)), done = mine.filter(x => x.done).length;
     const e = {
+      date: today ? longDate(d) : `${tr('Sutra')}, ${low(longDate(target))}`, ...(mine.length ? { sum: tr`Danas završeno ${done} od ${mine.length}` } : {}),
       slot, n: sunDown(t, nowDay) ? 1 : 0, hello: today ? hi : tr`${hi}, evo šta te čeka sutra`,
       lead: [day ? weatherLine(day, today ? t : 0, !today) : '', agendaLine(all, slot, t)].filter(Boolean).join(' '),
       ...(h && nowDay ? { p: `w_${lookPhoto(look, photoKey(h.code, nowDay, t))}`, i: `i_${iconKey(h.code, isNight(nowDay, t))}`, t: Math.round(h.temp), w: word(h.code) } : {}),
-      rows: all.filter(r => !r.task?.done && (!r.time || r.at > t)).slice(0, 4).map(r => ({ id: r.id, time: r.time ?? '', title: r.title })),
+      rows: all.filter(r => !r.task?.done && (!r.time || r.at > t)).slice(0, 8).map(r => ({ id: r.id, time: r.time ?? '', title: r.title })),
     };
     const sig = JSON.stringify(e);
     if (sig !== prev) out.push({ min: Math.floor(t / 60e3), ...e });

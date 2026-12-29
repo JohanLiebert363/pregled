@@ -2,7 +2,7 @@
   "expo": {
     "name": "Pregled",
     "slug": "pregled",
-    "version": "2.5.0",
+    "version": "2.6.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -22,7 +22,7 @@
         "POST_NOTIFICATIONS",
         "com.android.alarm.permission.SET_ALARM"
       ],
-      "versionCode": 27,
+      "versionCode": 28,
       "blockedPermissions": [
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -96,6 +96,23 @@
                 "minWidth": 250,
                 "minHeight": 110,
                 "initialLayout": "./src/PregledWidget.tsx"
+              }
+            },
+            {
+              "name": "RezimeDana",
+              "displayName": "Rezime dana",
+              "description": "Tvoj dan u nekoliko rečenica, bez slika",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "minWidth": 250,
+                "minHeight": 110,
+                "initialLayout": "./src/RezimeDana.tsx"
               }
             },
             {
@@ -173,6 +190,7 @@
       "expo-secure-store",
       "expo-sqlite",
       "./plugins/withWidgetRefresh",
+      "./plugins/withPanel",
       [
         "expo-speech-recognition",
         {

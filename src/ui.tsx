@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated, Image, type ImageSourcePropType, Platform, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Animated, Image, type ImageSourcePropType, Platform, StyleSheet, Switch, Text, View } from 'react-native';
+import { TextInput } from './TextInput';
 import { Pressable } from './press';
 import type { Row } from './brief';
 import { Icon } from './icons';

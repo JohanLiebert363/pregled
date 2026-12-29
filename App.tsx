@@ -5,15 +5,14 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
 import { ComponentRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AppState, BackHandler, Keyboard, KeyboardAvoidingView, Linking, LogBox, Platform, RefreshControl, ScrollView, useColorScheme, useWindowDimensions, Text, View } from 'react-native';
-import { Pressable } from './src/press';
+import { AppState, BackHandler, Keyboard, KeyboardAvoidingView, Linking, LogBox, Platform, RefreshControl, ScrollView, useColorScheme, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccountSheet } from './src/AccountSheet';
 import { BACK, explain, messagesLeft, openLink, startAccount, useAccount } from './src/account';
-import { aboutUser, commandRule, knowsHealth, mayShareDay, setHealthFacts } from './src/ai';
+import { setHealthFacts } from './src/ai';
 import { HealthCard, HealthSheet } from './src/Health';
 import { useHealth } from './src/useHealth';
-import { healthAnswer, healthFacts } from './src/zdravlje';
+import { healthFacts } from './src/zdravlje';
 import { PersonalSheet } from './src/PersonalSheet';
 import { PlansSheet } from './src/PlansSheet';
 import { PrivacySheet } from './src/PrivacySheet';
@@ -22,19 +21,19 @@ import { useNotes } from './src/useNotes';
 import { loadWork, openWork, useWork } from './src/posaoData';
 import { checkMail, openInbox, useInbox } from './src/posta';
 import { AlarmSheet } from './src/AlarmSheet';
-import { type Action, clock, understand } from './src/assistant';
-import { addDays, agenda, agendaLine, CalEvent, dayKey, dayName, feed, parseTask, Row, slotFor, targetDate, Task, Weather, weatherLine, word } from './src/brief';
+import { clock } from './src/assistant';
+import { addDays, agenda, CalEvent, dayKey, dayName, feed, parseTask, Row, slotFor, targetDate, Task, Weather, word } from './src/brief';
 import { cityTime, makeMain, placeKey } from './src/city';
-import { type Special, dateEvents, dayMonth, inDays, isSpecial, parseSpecial, tidyDates, upcoming } from './src/dates';
+import { type Special, dateEvents, isSpecial, parseSpecial, tidyDates } from './src/dates';
 import { DateSheet } from './src/DateSheet';
 import { PlaceSheet } from './src/PlaceSheet';
-import { addItems, type Buy } from './src/shop';
-import { accentOf, isDark, widgetLook } from './src/look';
+import { type Buy } from './src/shop';
+import { accentOf, isDark } from './src/look';
 import { useRoomDark } from './src/light';
-import { barEntries } from './src/bar';
 import { TabGlow } from './src/Glow';
 import { NavBar } from './src/NavBar';
-import { checkTalk, updateAssistantWidget } from './src/asistentWidget';
+import { commands } from './src/commands';
+import { home, refreshOutside } from './src/outside';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Turn } from './src/Turn';
 import { startBackground } from './src/background';
@@ -43,15 +42,12 @@ import { DEMO, demoEvents, demoNews, demoTasks, demoWeather } from './src/demo';
 import { Etcode } from './src/etcode/Etcode';
 import { router, usePath } from './src/etcode/router';
 import { useKeyboard } from './src/etcode/screens/chat';
-import { MAX_MEMORY, toRemember } from './src/etcode/core/personal';
-import type { Message } from './src/etcode/core/types';
-import { askOnce, describe, getState, load as loadAI, setPerson, updateSettings } from './src/etcode/state/store';
+import { load as loadAI, setPerson } from './src/etcode/state/store';
 import { FONTS } from './src/fonts';
-import { Icon } from './src/icons';
 import { Lazy } from './src/Lazy';
 import { person } from './src/osoba';
-import { askNotify, plan, reschedule } from './src/notify';
-import { alarmSupported, askModel, openCalculator, setAlarm, showAlarms } from './src/phone';
+import { askNotify } from './src/notify';
+import { alarmSupported, setAlarm, showAlarms } from './src/phone';
 import { Agenda, type ListView } from './src/screens/Agenda';
 import { type Ask, Assistant, type Line } from './src/screens/Assistant';
 import { Brief } from './src/screens/Brief';
@@ -59,19 +55,16 @@ import { Posao, PosaoCard } from './src/screens/Posao';
 import { NewsScreen } from './src/screens/News';
 import { WeatherScreen } from './src/screens/Weather';
 import { Welcome } from './src/screens/Welcome';
-import { baseId, everyLabel, expand, tidy, toggleTask } from './src/repeat';
+import { baseId, expand, tidy, toggleTask } from './src/repeat';
 import { SettingsSheet } from './src/SettingsSheet';
+import { cleanText } from './src/unos';
 import { DEFAULTS, loadStored, preload, Settings, useStored, withLang } from './src/store';
-import { updateBar } from './src/telefon';
 import { TaskSheet } from './src/TaskSheet';
-import { updateWidgets } from './src/widget';
-import { widgetEntries } from './src/widgetData';
-import { weatherWidget } from './src/widgetWeather';
 import { speechSupported } from './src/listen';
 import { Toasts, toast, toastUndo } from './src/toast';
 import { spreadTheme } from './src/spread';
-import { applyTheme, C, F, sheet, Slot, useTheme } from './src/theme';
-import { inLanguage, low, setLang, tr } from './src/i18n';
+import { applyTheme, C, Slot, useTheme } from './src/theme';
+import { setLang, tr } from './src/i18n';
 
 if (isRunningInExpoGo()) LogBox.ignoreAllLogs(); // poruke za programera inače pokriju donju traku, pa dugmad ne reaguju
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -85,6 +78,7 @@ const saved = preload(['settings', 'tasks', 'weather', 'news', 'alarm', 'razgovo
 
 export default function App() {
   const [ok, err] = useFonts(FONTS), [read, setRead] = useState(false);
+  useEffect(() => { home.on = true; return () => { home.on = false; }; }, []);
   useEffect(() => { void saved.then(() => setRead(true)); }, []);
   if (!read || (!ok && !err)) return null;
   return <SafeAreaProvider style={{ backgroundColor: C.ground }}><Home /></SafeAreaProvider>;
@@ -211,7 +205,7 @@ function Home() {
     return () => { clearInterval(t); sub.remove(); };
   }, [ready, load]);
   useEffect(() => { // widget sa vremenom otvara pregled://vreme
-    const route = (u?: string | null) => { if (u?.startsWith(BACK)) { setLinkNote(''); setWin('nalog'); openLink(u).catch(e => setLinkNote(explain(e))); } else if (u?.startsWith('pregled://privatnost')) setWin('privatnost'); else if (u?.startsWith('pregled://kupovina')) { setList('kupovina'); go('obaveze'); } else if (u?.startsWith('pregled://asistent?')) { const q = (k: string) => { try { return decodeURIComponent(new RegExp(`[?&]${k}=([^&#]*)`).exec(u)?.[1] ?? '').slice(0, 200); } catch { return ''; } }; talkTo({ mic: checkTalk(q('govori')), text: q('upit') }); } else if (u?.startsWith('pregled:')) go(([...TABS.map(([k]) => k), 'etcode'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); };
+    const route = (u?: string | null) => { if (u?.startsWith(BACK)) { setLinkNote(''); setWin('nalog'); openLink(u).catch(e => setLinkNote(explain(e))); } else if (u?.startsWith('pregled://privatnost')) setWin('privatnost'); else if (u?.startsWith('pregled://kupovina')) { setList('kupovina'); go('obaveze'); } else if (u?.startsWith('pregled://asistent?')) { const q = (k: string) => { try { return decodeURIComponent(new RegExp(`[?&]${k}=([^&#]*)`).exec(u)?.[1] ?? '').slice(0, 200); } catch { return ''; } }; talkTo({ text: cleanText(q('upit')) }); } else if (u?.startsWith('pregled:')) go(([...TABS.map(([k]) => k), 'etcode'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); };
     Linking.getInitialURL().then(route).catch(() => {});
     const sub = Linking.addEventListener('url', e => route(e.url));
     if (Platform.OS === 'web') return () => sub.remove();
@@ -233,13 +227,7 @@ function Home() {
   useEffect(() => {
     if (!ready || DEMO) return;
     const id = setTimeout(() => {
-      const d = new Date();
-      const entries = widgetEntries(settings, weather, allEvents, tasks, d);
-      updateBar(settings.bar && settings.started ? barEntries(entries, accentOf(settings.look.accent).fill) : null);
-      const look = widgetLook(settings);
-      updateAssistantWidget(settings, weather);
-      updateWidgets({ entries, look }, weatherWidget(weather, settings.place.name, d, look));
-      reschedule(settings.notify ? plan(settings, weather, allEvents, tasks, d, dates) : []);
+      refreshOutside(settings, weather, allEvents, tasks, dates);
     }, 800);
     return () => clearTimeout(id);
   }, [ready, settings, wx, allEvents, tasks, dates]);
@@ -280,63 +268,7 @@ function Home() {
     catch { return tr('Aplikacija Sat nije primila alarm. Navij ga u njoj ručno.'); }
   };
   const allAlarms = async () => { try { await showAlarms(); return ''; } catch { return tr('Aplikacija Sat nije pronađena.'); } };
-  const act = async (a: Action): Promise<string> => {
-    const n = new Date(), target = 'tomorrow' in a && a.tomorrow ? addDays(n, 1) : n, k = dayKey(target), here = k === dayKey(n);
-    switch (a.id) {
-      case 'alarm':
-        if (!alarmSupported) return tr('iPhone ne dozvoljava aplikacijama da naviju alarm. Navij ga u aplikaciji Sat.');
-        if (a.late) return tr('Alarm mogu da navijem samo za narednih 24 sata.');
-        if (a.at === null) { setAlarmOpen(true); return tr('Izaberi vreme za alarm.'); }
-        return ring(a.at);
-      case 'zapisi': {
-        if (!a.task) return tr('Reci i šta da zapišem, na primer: dodaj sutra u 18h trening.');
-        push(a.task); const d = a.task.date;
-        if (a.task.every) return tr`Zapisano: ${a.task.title}, ${low(everyLabel(a.task.every))}${a.task.time ? tr` u ${a.task.time}` : ''}.`;
-        return tr`Zapisano: ${a.task.title}, ${d === dayKey(n) ? tr('danas') : d === dayKey(addDays(n, 1)) ? tr('sutra') : d === dayKey(addDays(n, 2)) ? tr('prekosutra') : d > dayKey(addDays(n, 7)) ? dayMonth(d) : low(dayName(d))}${a.task.time ? tr` u ${a.task.time}` : ''}.`;
-      }
-      case 'kupi':
-        if (!a.items.length) return tr('Reci šta da dodam, na primer: dodaj mleko i hleb na spisak.');
-        setShop(l => addItems(l, a.items, Date.now())); return tr`Na spisku je: ${a.items.join(', ')}.`;
-      case 'spisak': { const left = shop.filter(b => !b.done); return left.length ? tr`Treba da kupiš: ${left.map(b => b.title).join(', ')}.` : tr('Spisak za kupovinu je prazan.'); }
-      case 'datum': {
-        if (!a.date) return tr('Reci i datum, na primer: dodaj rođendan Ane 12. marta.');
-        addDate(a.date); const [d] = upcoming([{ ...a.date, id: '' }], n); return d ? tr`Zapisano: ${a.date.title}, ${dayMonth(d.key)}, ${inDays(d.days)}.` : tr('Taj datum je prošao.');
-      }
-      case 'datumi': { const next = upcoming(dates, n).slice(0, 3); return next.length ? `${next.map(d => `${d.s.title} ${inDays(d.days)}`).join(', ')}.` : tr('Još nema upisanih datuma.'); }
-      case 'sat': return tr`Sada je ${clock(n.getTime())}.`;
-      case 'vreme': { const d = weather?.days.find(x => x.key === k); return d ? weatherLine(d, here ? n.getTime() : 0, !here) : tr('Prognoza još nije učitana.'); }
-      case 'obaveze': {
-        const open = agenda(allEvents, tasks, k, here).filter(r => !r.task?.done && (!r.time || !here || r.at > n.getTime()));
-        return open.length ? `${here ? tr('Danas') : tr('Sutra')}: ${open.slice(0, 5).map(r => (r.time ? tr`${r.title} u ${r.time}` : r.title)).join(', ')}.` : agendaLine([], here ? 'dan' : 'vece', n.getTime());
-      }
-      case 'zdravlje': own.current = true; return healthAnswer(health.data, settings.steps, a.what);
-      case 'vesti': go('vesti'); return tr('Otvaram vesti.');
-      case 'kalkulator': if (!alarmSupported) return tr('iPhone ne dozvoljava aplikacijama da otvore kalkulator.'); await openCalculator(); return tr('Otvaram kalkulator.');
-      case 'otvori': await Linking.openURL(a.url); return tr`Otvaram ${a.name}.`;
-    }
-  };
-  const command = async (text: string, onText?: (piece: string) => void, stop?: AbortSignal): Promise<string> => {
-    own.current = false;
-    const a = understand(text, new Date(), dayKey(new Date()));
-    if (a) return act(a);
-    await loadAI();
-    const keep = toRemember(text);
-    if (keep) { const m = getState().settings.memory; updateSettings({ memory: [...m.filter(x => x !== keep), keep].slice(-MAX_MEMORY) }); return tr`Zapamtio sam: ${keep}`; }
-    const ai = getState();
-    if (ai.keys[ai.settings.provider]) { // O danu zna samo ako je to dozvoljeno.
-      own.current = knowsHealth(); // Odgovori sa podacima o zdravlju, i pitanja ispred njih, ne idu AI-ju na internetu.
-      const open = own.current ? lines : lines.filter((l, i) => !l.own && !lines[i + 1]?.own);
-      const before = open.slice(-8).map((l): Message => (l.me ? { role: 'user', text: l.text, display: l.text } : { role: 'assistant', text: l.text, toolCalls: [], provider: ai.settings.provider, model: '' }));
-      while (before.length && before[0].role !== 'user') before.shift();
-      try { return await askOnce([`Ti si lični asistent u aplikaciji Pregled. Odgovori kratko, najviše četiri rečenice, ${inLanguage()}, bez oblikovanja teksta. Prilagodi odgovor onome što znaš o korisniku.`, commandRule(), aboutUser(mayShareDay())].filter(Boolean).join('\n\n'), text, before, false, onText, stop); }
-      catch (e) { if (stop?.aborted) return ''; if (!settings.ollama.trim()) return tr`AI nije odgovorio. ${describe(e)}`; }
-    }
-    if (!settings.ollama.trim()) return tr('Tu komandu ne znam. Mogu alarm, vreme, obaveze, spisak za kupovinu, datume, vesti, kalkulator, YouTube, Gmail, GitHub i berzu. Za ostala pitanja uključi lični AI.');
-    try { const m = await askModel(settings.ollama, text); return m.action ? await act(m.action) : m.answer || tr('Tu komandu ne znam.'); }
-    catch (e) { if (e instanceof Error && e.message === 'adresa') return tr('Adresa računara u podešavanjima nije ispravna. Treba adresa iz tvoje mreže, na primer 192.168.1.5.'); return tr('Model na računaru se ne javlja. Proveri da li je Ollama uključena i da li ste na istoj mreži.'); }
-  };
-  /** Radnja koju je AI predložio, tek kad je korisnik potvrdi dugmetom. */
-  const doIt = async (text: string) => { const a = understand(text, new Date(), dayKey(new Date())); try { return a ? await act(a) : tr('Tu komandu ne znam.'); } catch { return tr('Nije uspelo. Pokušaj ponovo.'); } };
+  const { command, doIt } = commands({ settings, lines, weather, allEvents, tasks, shop, dates, health: health.data, own, push, addDate, setShop, ring, pickAlarm: () => { setAlarmOpen(true); return tr('Izaberi vreme za alarm.'); }, news: () => go('vesti') });
   const nextUp = agenda(allEvents, tasks, today, true).find(r => !r.task?.done && r.time && r.at > now.getTime());
   const ideas = [...(nextUp ? [tr`Kako da se spremim za: ${nextUp.title}?`] : []), slot === 'vece' ? tr('Šta je važno za sutra?') : tr('Šta mi je danas najvažnije?'), tr('Predloži mi plan za slobodno vreme')];
   const later = events === null && calendarSupported ? connect : undefined;

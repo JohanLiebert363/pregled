@@ -1,5 +1,6 @@
 import { type ComponentRef, type ReactNode, useEffect, useRef } from 'react';
-import { Keyboard, KeyboardAvoidingView, ScrollView, Text, TextInput, type TextInputProps, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, ScrollView, Text, type TextInputProps, View } from 'react-native';
+import { TextInput } from './TextInput';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Modal } from './Modal';
 import { Pressable } from './press';
