@@ -22,7 +22,7 @@ def ask(kind, q):
     except urllib.error.HTTPError as e: print(kind, 'GREŠKA', e.code, e.read()[:200]); return None
     print(kind, 'prve reči', round(head or 0, 2), 'kraj', round(time.time() - t, 2), 'znakova', len(text)); return head, time.time() - t
 try:
-    for kind, n in (('poruka', 12), ('predlog', 6)):
+    for kind, n in (('poruka', 12), ('predlog', 3)):
         r = []
         for q in Q[:n]: r.append(ask(kind, q)); time.sleep(6)
         r = [x for x in r if x and x[0]]
