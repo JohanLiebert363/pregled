@@ -9,7 +9,11 @@ permissions:
   contents: write
 jobs:
   proba:
-    runs-on: macos-latest
+    # GitHub ume da nema slobodan Mac, pa se traže dve vrste. Dovoljno je da jedna prođe.
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-latest, macos-15] }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -22,5 +26,5 @@ jobs:
       - run: bash scripts/iphone/pokreni.sh
       - name: Sačuvaj slike
         if: always()
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: tar czf slike.tgz slike && gh release create "proba-iphone-$GITHUB_RUN_NUMBER" slike.tgz --prerelease --title "Proba na iPhone-u $GITHUB_RUN_NUMBER" --notes "Slike ekrana iz Expo Go." --target "$GITHUB_SHA"
+        env: { GH_TOKEN: "${{ github.token }}", MAC: "${{ matrix.mac }}" }
+        run: tar czf slike.tgz slike && gh release create "proba-iphone-$GITHUB_RUN_NUMBER-$MAC" slike.tgz --prerelease --title "Proba na iPhone-u $GITHUB_RUN_NUMBER" --notes "Slike ekrana iz Expo Go." --target "$GITHUB_SHA"
