@@ -109,7 +109,7 @@ def glas():
     # Engleski glas emulator sigurno ima, pa se na njemu proverava samo čitanje.
     tap('^Gotovo$'); tap('^Podešavanja$'); nadji('^English$'); time.sleep(2); shell('input swipe 540 500 540 2000 200'); shell('input swipe 540 500 540 2000 200'); time.sleep(1); tap('^Voice$'); time.sleep(5); shot('g1c_engleski'); print('Glas, engleski:', [n.get('text') for n in nodes() if n.get('text')][2:16], flush=True)
     tap('^Best on this phone$'); time.sleep(1); print('Glas, čita engleski:', re.findall(r'.*USAGE_MEDIA.*started.*|.*state:started.*', shell('dumpsys audio'))[:2], flush=True); tap('^Done$'); tap('^Settings$', tries=2); nadji('^Srpski$'); time.sleep(2); tap('^Gotovo$'); tap('^Podešavanja$'); tap('^Glas$'); time.sleep(3)
-    tap('^Brže$', tries=2); time.sleep(2); shot('g2_brze'); print('Glas, čita:', 'com.google.android.tts' in shell('dumpsys audio | grep -A3 "AudioPlaybackConfiguration"') or 'state:started' in shell('dumpsys audio'), flush=True); tap('^Obično$', tries=1); tap('^Gotovo$')
+    nadji('^Brže$'); time.sleep(2); shot('g2_brze'); print('Glas, čita:', 'com.google.android.tts' in shell('dumpsys audio | grep -A3 "AudioPlaybackConfiguration"') or 'state:started' in shell('dumpsys audio'), flush=True); tap('^Obično$', tries=1); tap('^Gotovo$')
 
 print(sh('install', '-r', 'android/app/build/outputs/apk/release/app-release.apk').decode())
 for p in ['ACCESS_COARSE_LOCATION', 'READ_CALENDAR', 'WRITE_CALENDAR', 'POST_NOTIFICATIONS', 'RECORD_AUDIO']: shell(f'pm grant {PKG} android.permission.{p}')
