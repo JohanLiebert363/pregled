@@ -13,6 +13,7 @@ import { secrets } from './etcode/state/secrets';
 import { sseData } from './etcode/core/sse';
 import { fetcher, setSignedIn } from './etcode/state/store';
 import { joinParts, splitParts } from './parts';
+import { checkDue, readSubs, type Sub } from './cene';
 import { LIMITS, type Limits, type Plan, planOf, readLimits } from './planovi';
 import { lang, tr } from './i18n';
 import { cleanBody } from './unos';
@@ -45,8 +46,8 @@ function safe(k: string) { return k.replace(/[^\w.-]/g, '_'); }
 
 /** odjavljen, kod: čeka drugi korak, lozinka: došao sa linka za novu lozinku, prijavljen. */
 export type Stage = 'odjavljen' | 'kod' | 'lozinka' | 'prijavljen';
-export type Account = { ready: boolean; stage: Stage; email: string; /** Prazan dok prijava nije završena. */ uid: string; /** Uključena provera u dva koraka. */ factor: string | null; plan: Plan; /** Preostalo poruka danas, kako je server poslednji put rekao. */ left: { n: number; day: string } | null };
-const OUT: Omit<Account, 'ready'> = { stage: 'odjavljen', email: '', uid: '', factor: null, plan: 'free', left: null };
+export type Account = { ready: boolean; stage: Stage; email: string; /** Prazan dok prijava nije završena. */ uid: string; /** Uključena provera u dva koraka. */ factor: string | null; plan: Plan; /** Plan je kupljen u Google Play-u. */ paid: boolean; /** Preostalo poruka danas, kako je server poslednji put rekao. */ left: { n: number; day: string } | null };
+const OUT: Omit<Account, 'ready'> = { stage: 'odjavljen', email: '', uid: '', factor: null, plan: 'free', paid: false, left: null };
 let now: Account = { ready: false, ...OUT }, reset = false;
 const listeners = new Set<() => void>();
 const set = (p: Partial<Account>) => { now = { ...now, ...p }; listeners.forEach(f => f()); };
@@ -76,13 +77,24 @@ const ok = <R extends { data: unknown; error: AuthError | null }>(r: R): Extract
 
 /** Bez interneta važi poslednje što je server rekao. */
 async function savedPlan(uid: string): Promise<Plan> { try { return planOf(JSON.parse((await AsyncStorage.getItem(`plan.${uid}`)) ?? 'null'), Date.now()); } catch { return 'free'; } }
-async function readPlan(s: Session): Promise<void> {
+let asked = 0; // kad je server poslednji put pitan za kupovinu
+async function readPlan(s: Session, again = true): Promise<void> {
   const key = `plan.${s.user.id}`;
-  const r = await fetch(`${BASE}/rest/v1/pretplate?select=plan,do_kada`, { headers: { apikey: KEY, authorization: `Bearer ${s.access_token}` } });
+  const r = await fetch(`${BASE}/rest/v1/pretplate?select=plan,do_kada,play`, { headers: { apikey: KEY, authorization: `Bearer ${s.access_token}` } });
   if (!r.ok) return;
-  const v = await r.json(); await AsyncStorage.setItem(key, JSON.stringify(v));
-  if (now.uid === s.user.id) set({ plan: planOf(v, Date.now()) });
+  const v = await r.json(), row = v?.[0];
+  if (again && row?.play && checkDue(row.do_kada, asked, Date.now())) { asked = Date.now(); if (await checkPurchase().then(() => true, () => false)) return readPlan(s, false); }
+  await AsyncStorage.setItem(key, JSON.stringify(v));
+  if (now.uid === s.user.id) set({ plan: planOf(v, Date.now()), paid: row?.play === true });
 }
+export type Checked = 'ok' | 'ne-vazi' | 'tudje' | 'vec-ima' | 'ceka' | 'nema';
+/** Server pita Google da li kupovina važi, pa upiše plan. Bez oznake proveri onu koju već zna. */
+export async function checkPurchase(token?: string): Promise<{ state: Checked; done: boolean }> {
+  const { status, body } = await call('placanje', { method: 'POST', body: JSON.stringify(token ? { token } : {}) });
+  if (status !== 200 || !body.stanje) throw new AppError(body.error === 'kod' ? tr('Prvo upiši kod za prijavu u dva koraka.') : status === 401 ? tr('Prijavi se ponovo.') : tr('Provera kupovine trenutno ne radi. Plan će se pojaviti sam čim proradi.'));
+  return { state: body.stanje, done: body.potvrdjeno === true };
+}
+export const fetchSub = async (): Promise<Sub | null> => readSubs(await rest('kupovine?select=plan,stanje,istice,obnavlja'));
 /** Dnevni brojevi po planu, sa servera. */
 export async function fetchLimits(): Promise<Record<Plan, Limits>> {
   const r = await fetch(`${BASE}/rest/v1/planovi?select=kod,poruke,predlozi,alati,posta,slike`, { headers: { apikey: KEY } });
@@ -104,7 +116,7 @@ export async function refresh(): Promise<void> {
   const level = (await client().mfa.getAuthenticatorAssuranceLevel()).data;
   const stage: Stage = factor && level?.currentLevel !== 'aal2' ? 'kod' : reset ? 'lozinka' : 'prijavljen', inside = stage === 'prijavljen', same = now.uid === session.user.id;
   // Poslednji poznat plan se čita pre prikaza, da Posao i Etcode ne nestanu na trenutak pri otvaranju.
-  const known: Partial<Account> = inside && same ? {} : { plan: inside ? await savedPlan(session.user.id) : 'free', left: null };
+  const known: Partial<Account> = inside && same ? {} : { plan: inside ? await savedPlan(session.user.id) : 'free', paid: false, left: null };
   set({ ready: true, stage, email: session.user.email ?? '', factor, uid: inside ? session.user.id : '', ...known });
   await setSignedIn(inside);
   if (inside) await readPlan(session).catch(() => {});
@@ -197,7 +209,7 @@ export async function rest<T>(path: string, method: 'GET' | 'POST' | 'PATCH' | '
   throw new AppError(tr('Nije sačuvano. Proveri polja i pokušaj ponovo.'));
 }
 
-type Reply = { text?: string; error?: string; ostalo?: number; mejlovi?: MailNote[]; stavke?: Found[] };
+type Reply = { text?: string; error?: string; ostalo?: number; mejlovi?: MailNote[]; stavke?: Found[]; stanje?: Checked; potvrdjeno?: boolean };
 /** Šta je AI našao na fotografiji. */
 export type Found = { vrsta: 'obaveza' | 'kupovina' | 'racun'; naslov: string; datum: string; vreme: string; iznos: number | null; valuta: string };
 export type MailNote = { i: number; sazetak: string; vazno: boolean; vrsta: 'posao' | 'licno' | 'ostalo'; uradi: string };

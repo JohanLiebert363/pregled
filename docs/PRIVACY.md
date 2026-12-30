@@ -6,7 +6,7 @@ Contact / kontakt: https://github.com/JohanLiebert363/pregled/issues
 
 ## English
 
-Last changed: 29 December 2026
+Last changed: 30 December 2026
 
 ### In short
 
@@ -43,6 +43,14 @@ If you turn on “Sync my lists”: to-dos with their places and the note about 
 With Business: the businesses, clients, inquiries, amounts, reminders and notes you enter.
 
 The database is hosted by Supabase in Frankfurt, Germany. Supabase also keeps short-lived technical logs, which include IP addresses. Rules in the database let each user reach only their own data. The developer has technical access to the database for maintenance.
+
+### Payment
+
+You buy the Pro or Business plan in Google Play. Google charges you, keeps your card details and sends the receipt. We never see your card, the name on it or your billing address.
+
+With the purchase, Google receives a random identifier of your Pregled account, so that the purchase cannot end up on someone else’s. Our server keeps the purchase identifier, the plan, the state of the subscription and the day it is valid until, and asks Google from time to time whether it is still valid. They are deleted with your account.
+
+You cancel the subscription in Google Play. Deleting your account does not cancel it.
 
 ### Steps and sleep
 
@@ -132,7 +140,7 @@ If something important changes, the new policy will be here, with a new date.
 
 ## Srpski
 
-Poslednja izmena: 29. decembar 2026.
+Poslednja izmena: 30. decembar 2026.
 
 ### Ukratko
 
@@ -169,6 +177,14 @@ Ako uključiš „Uskladi spiskove”: obaveze sa mestima i beleškom od koga su
 Uz Business: firme, klijenti, upiti, iznosi, podsetnici i beleške koje upišeš.
 
 Baza je kod kompanije Supabase, u Frankfurtu u Nemačkoj. Supabase čuva i kratkotrajne tehničke zapise, među njima IP adresu. Pravila u bazi puštaju svakog korisnika samo do njegovih podataka. Autor aplikacije ima tehnički pristup bazi radi održavanja.
+
+### Plaćanje
+
+Plan Pro ili Business kupuješ u Google Play-u. Google naplaćuje, čuva podatke o kartici i šalje račun, a mi karticu, ime na njoj i adresu za račun nikad ne vidimo.
+
+Uz kupovinu Google dobija nasumičnu oznaku tvog Pregled naloga, da kupovina ne bi završila na tuđem. Naš server čuva oznaku kupovine, plan, stanje pretplate i dan do kog važi, i povremeno pita Google da li još važi. Brišu se sa nalogom.
+
+Pretplatu otkazuješ u Google Play-u. Brisanje naloga je ne otkazuje.
 
 ### Koraci i san
 

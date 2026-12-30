@@ -7,6 +7,7 @@ import { SvgXml } from 'react-native-svg';
 import { checkCode, deleteAccount, type Enroll, explain, finishFactor, forgot, newPassword, removeFactor, signIn, signInWith, signOut, signUp, startFactor, useAccount } from './account';
 import { Icon } from './icons';
 import { LookSettings } from './LookSettings';
+import { manage } from './kupovina';
 import { Btn, f, Page } from './Page';
 import { PLAN_NAME } from './planovi';
 import { Pressable } from './press';
@@ -153,7 +154,9 @@ export function AccountSheet({ open, close, plans, privacy, note, first, value, 
         {!factor && messages}
 
         <Text style={f.h}>{tr('Odjava i brisanje')}</Text>{out}
-        {sure === 'nalog' ? <><Text style={f.note}>{tr('Nalog, beleške o tebi, klijenti, plan i usklađeni spiskovi se brišu sa servera zauvek. Obaveze i datumi na telefonu ostaju.')}</Text><View style={f.row}>
+        {sure === 'nalog' ? <><Text style={f.note}>{tr('Nalog, beleške o tebi, klijenti, plan i usklađeni spiskovi se brišu sa servera zauvek. Obaveze i datumi na telefonu ostaju.')}</Text>
+          {me.paid && me.plan !== 'free' && <><Text style={f.bad}>{tr('Google i dalje naplaćuje pretplatu kad obrišeš nalog. Prvo je otkaži u Google Play-u.')}</Text><View style={f.row}><Btn label={tr('Upravljaj pretplatom')} onPress={() => manage(me.plan === 'business' ? 'business' : 'pro')} /></View></>}
+          <View style={f.row}>
           <Pressable style={f.btn} accessibilityRole="button" onPress={() => run(async () => { await deleteAccount(); return tr('Nalog je obrisan.'); })}><Text style={[f.btnText, { color: C.red }]}>{tr('Obriši zauvek')}</Text></Pressable>
           <Pressable style={f.btn} accessibilityRole="button" onPress={() => setSure(null)}><Text style={f.btnText}>{tr('Odustani')}</Text></Pressable></View></>
           : <Pressable style={f.link} accessibilityRole="button" onPress={() => setSure('nalog')}><Text style={[f.btnText, { color: C.red }]}>{tr('Obriši nalog')}</Text></Pressable>}

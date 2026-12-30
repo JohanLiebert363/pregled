@@ -3,6 +3,7 @@ import { requireOptionalNativeModule } from 'expo';
 import type { BarEntry } from './bar';
 import type { PhoneAI, PhoneStatus } from './etcode/core/providers/phone';
 import { ImapError, type Line } from './imap';
+import type { Offer, Owned } from './cene';
 import type { Battery, Usage } from './sadrzaj';
 import type { Raw } from './zdravlje';
 
@@ -93,3 +94,9 @@ export const screenUse = async () => (await uredjaj?.usage()) ?? null;
 export const batteries = async () => (await uredjaj?.batteries()) ?? [];
 export const memories = async () => (await uredjaj?.memories()) ?? [];
 export const launch = (app: 'kuca' | 'gemini') => { try { return uredjaj?.launch(app) ?? false; } catch { return false; } };
+
+/** Ishod kako ga Google javi: 0 je kupljeno, 1 odustao, 7 već ima. */
+export type Bill = { code: number; purchases: Owned[] };
+type NativeStore = { offers(ids: string[]): Promise<Offer[]>; owned(): Promise<Owned[]>; buy(product: string, offer: string, account: string, oldProduct: string | null, oldToken: string | null): Promise<Bill>; addListener(name: 'onPurchase', f: (e: Bill) => void): Sub };
+/** Google Play. Postoji samo na Androidu, a cene ima tek kad je aplikacija u prodavnici. */
+export const store = requireOptionalNativeModule<NativeStore>('Placanje');

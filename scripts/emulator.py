@@ -185,6 +185,28 @@ def nalog():
     tap('^Tvoj AI$'); shot('n9_tvoj_ai'); tap('^Gotovo$')
     posao()
     tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); tap('^Nalog$'); time.sleep(2); nadji('^Obriši nalog$'); nadji('^Obriši zauvek$'); time.sleep(4); ima('obrisan', '^Napravi novi nalog$'); shot('n10_obrisan')
+def placanje(): # pravi server: bez prave kupovine nema plana, a oznake kupovina i upis su zatvoreni i za prijavljenog korisnika
+    import json, urllib.error, urllib.request
+    koren = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); izvor = open(os.path.join(koren, 'src/account.ts'), encoding='utf-8').read()
+    baza, kljuc = re.search(r"BASE = '([^']+)', KEY = '([^']+)'", izvor).groups()
+    def pitaj(put, telo=None, prolaz=None):
+        z = urllib.request.Request(baza + put, headers={'apikey': kljuc, 'content-type': 'application/json', **({'authorization': f'Bearer {prolaz}'} if prolaz else {})}, data=None if telo is None else json.dumps(telo).encode())
+        try: o = urllib.request.urlopen(z, timeout=30)
+        except urllib.error.HTTPError as e: o = e
+        t = o.read().decode()
+        try: return o.status, json.loads(t)
+        except ValueError: return o.status, t[:80]
+    kod, v = pitaj('/auth/v1/token?grant_type=password', {'email': MEJL, 'password': SIFRA})
+    if kod != 200: return print('Plaćanje: nema probnog naloga', kod)
+    p = v['access_token']; lazna = 'a' * 40
+    for ime, dobro, (kod, o) in [
+        ('bez prijave', (401,), pitaj('/functions/v1/placanje', {})), ('izmišljena kupovina', (200, 503), pitaj('/functions/v1/placanje', {'token': lazna}, p)), ('loša oznaka', (400,), pitaj('/functions/v1/placanje', {'token': '../../x'}, p)),
+        ('svoje stanje', (200,), pitaj('/rest/v1/kupovine?select=plan,stanje,istice,obnavlja', None, p)), ('oznaka se ne vidi', (401, 403), pitaj('/rest/v1/kupovine?select=token', None, p)),
+        ('upis plana', (401, 403, 404), pitaj('/rest/v1/rpc/kupovina_upisi', {'p_user': v['user']['id'], 'p_token': lazna, 'p_stari': None, 'p_vlasnik': None, 'p_plan': 'business', 'p_stanje': 'aktivna', 'p_istice': '2030-01-01', 'p_obnavlja': True, 'p_proba': False}, p)),
+        ('upis pretplate', (401, 403), pitaj('/rest/v1/pretplate', {'user_id': v['user']['id'], 'plan': 'business'}, p)), ('plan', (200,), pitaj('/rest/v1/pretplate?select=plan,do_kada,play', None, p))]:
+        print('Plaćanje,', ime + ':', kod in dobro and not (isinstance(o, dict) and o.get('stanje') == 'ok'), kod, str(o)[:90])
+try: placanje()
+except Exception as e: print('Plaćanje nije provereno', type(e).__name__, e)
 try: nalog()
 except Exception as e: print('Nalog, greška:', e)
 for _ in range(2): tap('^(Gotovo|Zatvori)$', tries=1)

@@ -1131,6 +1131,32 @@ Ponovo prikazuj: {0}|Show again: {0}|Wieder anzeigen: {0}|Újra mutasd: {0}
 Ne ponavlja se|Does not repeat|Einmalig|Nem ismétlődik
 Na više dana|Every few days|Alle paar Tage|Néhány naponta
 Sakriveno: {0}.|Hidden: {0}.|Ausgeblendet: {0}.|Elrejtve: {0}.
+Obnavlja se: {0}|Renews on {0}|Verlängert sich am {0}|Megújul: {0}
+Važi do: {0}|Valid until {0}|Gültig bis {0}|Érvényes: {0}
+Otkazano. Važi do: {0}|Cancelled. Valid until {0}|Gekündigt. Gültig bis {0}|Lemondva. Érvényes: {0}
+Plaćanje nije prošlo. Proveri karticu u Google Play-u da ne izgubiš plan.|The payment failed. Check your card in Google Play so you don't lose the plan.|Die Zahlung ist fehlgeschlagen. Prüfe deine Karte in Google Play, damit du den Tarif nicht verlierst.|A fizetés nem sikerült. Ellenőrizd a kártyádat a Google Playben, hogy ne veszítsd el a csomagot.
+Plaćanje nije prošlo, pa plan ne važi. Proveri karticu u Google Play-u.|The payment failed, so the plan is off. Check your card in Google Play.|Die Zahlung ist fehlgeschlagen, daher ist der Tarif aus. Prüfe deine Karte in Google Play.|A fizetés nem sikerült, ezért a csomag nem él. Ellenőrizd a kártyádat a Google Playben.
+Pretplata je pauzirana. Nastavi je u Google Play-u.|Your subscription is paused. Resume it in Google Play.|Dein Abo ist pausiert. Setze es in Google Play fort.|Az előfizetésed szünetel. Folytasd a Google Playben.
+Provera kupovine trenutno ne radi. Plan će se pojaviti sam čim proradi.|The purchase can't be checked right now. Your plan will appear by itself once it can.|Der Kauf kann gerade nicht geprüft werden. Dein Tarif erscheint von selbst, sobald es wieder geht.|A vásárlás most nem ellenőrizhető. A csomagod magától megjelenik, amint újra működik.
+Na ovom Google nalogu nema pretplate za Pregled.|This Google account has no Pregled subscription.|Dieses Google-Konto hat kein Pregled-Abo.|Ezen a Google-fiókon nincs Pregled-előfizetés.
+Ova pretplata više ne važi.|This subscription is no longer valid.|Dieses Abo ist nicht mehr gültig.|Ez az előfizetés már nem érvényes.
+Ova pretplata pripada drugom Pregled nalogu. Prijavi se njim, ili je tamo otkaži.|This subscription belongs to another Pregled account. Sign in with that one, or cancel it there.|Dieses Abo gehört zu einem anderen Pregled-Konto. Melde dich damit an oder kündige es dort.|Ez az előfizetés egy másik Pregled-fiókhoz tartozik. Jelentkezz be azzal, vagy mondd le ott.
+Već imaš pretplatu na ovom nalogu. Novu Google vraća sam za tri dana.|You already have a subscription on this account. Google refunds the new one by itself within three days.|Du hast auf diesem Konto schon ein Abo. Google erstattet das neue innerhalb von drei Tagen von selbst.|Ezen a fiókon már van előfizetésed. Az újat a Google három napon belül magától visszatéríti.
+Google čeka uplatu. Plan počinje čim stigne.|Google is waiting for the payment. Your plan starts as soon as it arrives.|Google wartet auf die Zahlung. Dein Tarif beginnt, sobald sie da ist.|A Google a fizetésre vár. A csomagod azonnal indul, amint megérkezik.
+Plan je aktivan.|Your plan is active.|Dein Tarif ist aktiv.|A csomagod aktív.
+Hvala! Plan je aktivan.|Thank you! Your plan is active.|Danke! Dein Tarif ist aktiv.|Köszönjük! A csomagod aktív.
+Nema veze sa Google Play-om. Proveri internet.|Can't reach Google Play. Check your internet.|Google Play ist nicht erreichbar. Prüfe deine Internetverbindung.|A Google Play nem érhető el. Ellenőrizd az internetet.
+Google Play nije završio kupovinu. Pokušaj ponovo.|Google Play did not finish the purchase. Try again.|Google Play hat den Kauf nicht abgeschlossen. Versuch es noch einmal.|A Google Play nem fejezte be a vásárlást. Próbáld újra.
+Google Play nije otvoren.|Google Play did not open.|Google Play wurde nicht geöffnet.|A Google Play nem nyílt meg.
+Probaj besplatno|Try it for free|Kostenlos testen|Próbáld ki ingyen
+Upravljaj pretplatom|Manage subscription|Abo verwalten|Előfizetés kezelése
+Novi plan važi odmah, a Google preračuna ono što si već platio.|The new plan starts right away, and Google counts what you already paid towards it.|Der neue Tarif gilt sofort, und Google rechnet an, was du schon bezahlt hast.|Az új csomag azonnal él, és a Google beszámítja, amit már kifizettél.
+{0} godišnje|{0} a year|{0} pro Jahr|{0} évente
+{0} mesečno|{0} a month|{0} pro Monat|{0} havonta
+Pretplata se sama obnavlja dok je ne otkažeš. Otkazuješ je kad hoćeš u Google Play-u, a plan važi do kraja plaćenog perioda. Plaćanje i kartica su kod Google-a, Pregled ih ne vidi.|The subscription renews by itself until you cancel it. You can cancel any time in Google Play, and the plan stays until the end of the period you paid for. Google handles the payment and your card, Pregled never sees them.|Das Abo verlängert sich, bis du es kündigst. Du kannst jederzeit in Google Play kündigen, und der Tarif gilt bis zum Ende des bezahlten Zeitraums. Zahlung und Karte liegen bei Google, Pregled sieht sie nie.|Az előfizetés magától megújul, amíg le nem mondod. Bármikor lemondhatod a Google Playben, és a csomag a kifizetett időszak végéig él. A fizetést és a kártyádat a Google kezeli, a Pregled sosem látja.
+Na iPhone-u se plan još ne može kupiti. Plan kupljen na Android telefonu važi i ovde, uz isti nalog.|Plans can't be bought on iPhone yet. A plan bought on an Android phone works here too, with the same account.|Auf dem iPhone kann man noch keinen Tarif kaufen. Ein auf einem Android-Handy gekaufter Tarif gilt auch hier, mit demselben Konto.|iPhone-on még nem lehet csomagot venni. Az androidos telefonon vett csomag itt is él, ugyanazzal a fiókkal.
+Vrati kupovinu|Restore purchase|Kauf wiederherstellen|Vásárlás visszaállítása
+Google i dalje naplaćuje pretplatu kad obrišeš nalog. Prvo je otkaži u Google Play-u.|Google keeps charging for the subscription after you delete your account. Cancel it in Google Play first.|Google berechnet das Abo weiter, auch wenn du dein Konto löschst. Kündige es zuerst in Google Play.|A Google a fiókod törlése után is felszámítja az előfizetést. Előbb mondd le a Google Playben.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

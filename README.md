@@ -245,7 +245,11 @@ Nalog brišeš u aplikaciji. Sa njim se brišu beleške, klijenti i plan.
 | [Posao](#posao): firme, klijenti, upiti | | | da |
 | Poslovna pošta koju AI sam pročita | | | da |
 
-Brojeve i prava određuje server, u tabeli `planovi`, i menjaju se bez nove verzije aplikacije. Kupovina još nije povezana.
+Brojeve i prava određuje server, u tabeli `planovi`, i menjaju se bez nove verzije aplikacije.
+
+**Kupovina** ide preko Google Play-a, kao mesečna ili godišnja pretplata. Cenu ispisuje Google, u valuti kupca. U *Planovi* se plan kupi, promeni, vrati na novom telefonu i otvori u Google Play-u da se otkaže. Dok pretplate ne postoje u Play Console, tamo piše da kupovina još nije otvorena. Na iPhone-u se još ne kupuje, a plan kupljen na Androidu važi i tamo.
+
+Telefon ne odlučuje ko je platio. On serveru pošalje oznaku kupovine, server je proveri kod Google-a i tek onda upiše plan. Jedna kupovina važi za jedan nalog. Upisani plan važi najviše tri dana, pa se ponovo proverava, zato otkazivanje, neuspelo plaćanje i povraćaj novca stignu sami. Šta treba podesiti, piše pod [Plaćanje](#plaćanje).
 
 **Probni režim** je uključen: dok traje, svaki prijavljen korisnik u *Planovi* sam bira plan, besplatno, a promena važi odmah. Kad pređe na manji plan, klijenti i upiti ostaju sačuvani. Kako se gasi, piše pod [Server](#server).
 
@@ -470,6 +474,19 @@ update public.rezim set probni = false;
 ```
 
 Probni planovi tada odmah prestaju da važe, a sa `true` se vraćaju. Plaćeni ostaju. Plan se dodeljuje redom u tabeli `pretplate` (`plan` je `pro` ili `business`, prazno `do_kada` znači bez kraja, a `probna` je `false` za plaćen plan, koji korisnik ne može sam da menja). Ograničenja su u tabeli `planovi`. Izmene baze su u `supabase/migrations`.
+
+### Plaćanje
+
+Jednom, u [Play Console](https://play.google.com/console), kad je aplikacija otpremljena bar na interno testiranje:
+
+1. *Payments profile*: ime, adresa i bankovni račun u istoj zemlji. Zemlja se kasnije ne menja.
+2. *Monetize > Products > Subscriptions*: dve pretplate, sa oznakama tačno `pregled_pro` i `pregled_business`. U svakoj napravi *base plan* koji se sam obnavlja, na mesec dana, a po želji i drugi na godinu, upiši cenu i aktiviraj ga.
+3. [Google Cloud](https://console.cloud.google.com): uključi *Google Play Android Developer API*, napravi *service account* i za njega JSON ključ.
+4. Play Console, *Users and permissions*: pozovi mejl tog naloga i daj mu *View financial data, orders, and cancellation survey responses* i *Manage orders and subscriptions*.
+5. Supabase, *Edge Functions > Secrets*: ceo JSON kao `PLAY_NALOG`. Fajl posle toga obriši i ne stavljaj ga u repozitorijum.
+6. Play Console, *Settings > License testing*: dodaj svoj Google nalog, pa kupuješ bez naplate. Takva pretplata se obnavlja na nekoliko minuta i sama prestane.
+
+Kupovinu proverava funkcija `placanje`, a stanje je u tabeli `kupovine`. Oznake pretplata su u `src/cene.ts` i `supabase/functions/placanje/play.ts`.
 
 ## Ako nešto ne radi
 

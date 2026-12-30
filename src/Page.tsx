@@ -35,8 +35,8 @@ export function Page({ open, close, title, steps, children }: { open: boolean; c
 export function Field({ label, tall, ...rest }: TextInputProps & { label: string; tall?: boolean }) {
   return <><Text style={f.label}>{label}</Text><TextInput style={[f.input, tall && f.tall]} multiline={tall} placeholderTextColor={C.soft} accessibilityLabel={label} {...rest} /></>;
 }
-/** Obično dugme. `red` je za brisanje. */
-export const Btn = ({ label, onPress, red, wide }: { label: string; onPress: () => void; red?: boolean; wide?: boolean }) => <Pressable style={[f.btn, wide && f.wide]} accessibilityRole="button" onPress={onPress}><Text style={[f.btnText, red && { color: C.red }]}>{label}</Text></Pressable>;
+/** Obično dugme. `red` je za brisanje, a `inset` za dugme na kartici, koje bi inače imalo istu boju kao ona. */
+export const Btn = ({ label, onPress, red, wide, inset }: { label: string; onPress: () => void; red?: boolean; wide?: boolean; inset?: boolean }) => <Pressable style={[f.btn, wide && f.wide, inset && { backgroundColor: C.ground }]} accessibilityRole="button" onPress={onPress}><Text style={[f.btnText, red && { color: C.red }]}>{label}</Text></Pressable>;
 
 export const f = sheet(() => ({
   page: { flex: 1, backgroundColor: C.ground },
