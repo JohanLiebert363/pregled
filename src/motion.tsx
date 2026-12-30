@@ -40,15 +40,15 @@ export function Rows({ children }: { children: ReactNode }) {
 }
 function Line({ gone, fresh, end, children }: { gone: boolean; fresh: boolean; end: () => void; children: ReactNode }) {
   // Visina se pamti bez novog crtanja, jer se meri svaki red, a pokrene se retko koji.
-  const [v] = useState(() => new Animated.Value(fresh ? 0 : 1)), h = useRef(0), [size, setSize] = useState(0), [busy, setBusy] = useState(fresh), at = useRef<0 | 1>(fresh ? 0 : 1), done = useRef(end); done.current = end;
+  const [v] = useState(() => new Animated.Value(fresh ? 0 : 1)), h = useRef(0), [size, setSize] = useState(0), [seen, setSeen] = useState(false), [busy, setBusy] = useState(fresh), at = useRef<0 | 1>(fresh ? 0 : 1), done = useRef(end); done.current = end;
   useEffect(() => {
     const to = gone ? 0 : 1; if (at.current === to || (to && !h.current)) return; // novi red prvo čeka da mu se izmeri visina
     at.current = to; setSize(h.current); setBusy(true); const go = Animated.timing(v, { toValue: to, duration: to ? 260 : 200, easing: Easing.out(Easing.cubic), useNativeDriver: false });
     go.start(({ finished }) => { if (!finished) return; if (to) setBusy(false); else done.current(); }); return () => go.stop();
-  }, [gone, size > 0]);
+  }, [gone, seen]); // `size` ne sme ovde, jer bi promena visine prekinula pokret
   return (
     <Animated.View style={busy && { overflow: 'hidden', opacity: v, height: v.interpolate({ inputRange: [0, 1], outputRange: [0, size] }) }} pointerEvents={gone ? 'none' : 'auto'} accessibilityElementsHidden={gone} importantForAccessibility={gone ? 'no-hide-descendants' : 'auto'}>
-      <View onLayout={e => { h.current = e.nativeEvent.layout.height; if (busy && !gone && Math.abs(h.current - size) > 0.5) setSize(h.current); }}>{children}</View></Animated.View>);
+      <View onLayout={e => { h.current = e.nativeEvent.layout.height; if (busy && !gone && Math.abs(h.current - size) > 0.5) { setSize(h.current); setSeen(true); } }}>{children}</View></Animated.View>);
 }
 
 /** Traka ili stubić koji naraste. `part` je od 0 do 1. */
