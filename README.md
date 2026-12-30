@@ -380,6 +380,8 @@ Svoj ključ dodaješ jednom, na Windows računaru:
 4. Pokreni [APK](https://github.com/JohanLiebert363/pregled/actions/workflows/apk.yml) ponovo. U opisu izdanja piše kojim ključem je potpisano.
 5. Jednom deinstaliraj staru aplikaciju pa instaliraj novu. **To briše obaveze i razgovore**, zato pre toga napravi [rezervnu kopiju](#rezervna-kopija) i posle je vrati.
 
+Kad je ključ dodat, uz svaki APK u [izdanjima](https://github.com/JohanLiebert363/pregled/releases) stoji i `Pregled.aab`. To je fajl koji se otprema u Play Console.
+
 ## Razvoj
 
 Expo SDK 58, React Native 0.88 i TypeScript. Treba ti Node.js 22.

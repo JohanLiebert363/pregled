@@ -39,8 +39,23 @@ jobs:
             echo "POTPIS=Potpisano javnim probnim ključem, vidi deo Potpis u README." >> "$GITHUB_ENV"
           fi
           "$SIGNER" verify --print-certs Pregled.apk | grep SHA-256
+      # Google Play prima AAB, a ne APK. Pravi se tek kad postoji privatni ključ, jer probni ne prihvata.
+      - name: Napravi fajl za Google Play
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$KEYSTORE_B64" ] || exit 0
+          (cd android && ./gradlew bundleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a)
+          cp android/app/build/outputs/bundle/release/app-release.aab Pregled.aab
+          zip -qd Pregled.aab 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.DSA' 'META-INF/*.EC' 'META-INF/MANIFEST.MF' || true
+          printf %s "$KEYSTORE_B64" | base64 -di > "$RUNNER_TEMP/kljuc.pfx"
+          IME="$(keytool -list -rfc -keystore "$RUNNER_TEMP/kljuc.pfx" -storetype PKCS12 -storepass:env KEYSTORE_PASSWORD | sed -n 's/^Alias name: //p' | head -1)"
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/kljuc.pfx" -storetype PKCS12 -storepass:env KEYSTORE_PASSWORD Pregled.aab "$IME" > /dev/null
+          rm -f "$RUNNER_TEMP/kljuc.pfx"
+          jarsigner -verify Pregled.aab | grep -x 'jar verified.'
       # Oznaka ide na glavnu granu: GitHub ne dozvoljava workflow-u da označi commit koji menja workflow fajlove.
       - name: Objavi za preuzimanje
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          gh release create "apk-${{ github.run_number }}" Pregled.apk --target "${{ github.event.repository.default_branch }}" --title "Pregled ${{ github.run_number }}" --notes "Otvori Pregled.apk na telefonu i instaliraj. $POTPIS Kod: $GITHUB_SHA"
+          gh release create "apk-${{ github.run_number }}" Pregled.apk $(ls Pregled.aab 2>/dev/null || true) --target "${{ github.event.repository.default_branch }}" --title "Pregled ${{ github.run_number }}" --notes "Otvori Pregled.apk na telefonu i instaliraj. $POTPIS Kod: $GITHUB_SHA"
