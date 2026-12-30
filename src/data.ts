@@ -4,6 +4,8 @@ import { PermissionsAndroid, Platform } from 'react-native';
 import type { CalEvent, Day, Weather } from './brief';
 import { addDays } from './brief';
 import { lang, tr } from './i18n';
+import { BASE, KEY } from './server';
+import { air as airUrl, forecast, search } from '../supabase/functions/vreme/upit.ts';
 
 export type Place = { name: string; lat: number; lon: number };
 export type News = { title: string; link: string; at: number; image?: string };
@@ -17,25 +19,29 @@ export const SOURCES = {
 } as const;
 export type SourceId = keyof typeof SOURCES;
 
-export async function get(url: string) {
+export async function get(url: string, headers?: Record<string, string>) {
   const ctl = new AbortController(); const id = setTimeout(() => ctl.abort(), 12000);
   try {
-    const r = await fetch(url, { signal: ctl.signal });
+    const r = await fetch(url, { signal: ctl.signal, headers });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.text();
   } finally { clearTimeout(id); }
 }
 
+let direct = 0; // do kada se server ne pita
+/** Naš server ima jednu prognozu za sve u istom kraju. Kad ne može, vraća null i telefon pita Open-Meteo sam. */
+async function ours(query: string): Promise<any> {
+  if (Date.now() < direct) return null;
+  try { return JSON.parse(await get(`${BASE}/functions/v1/vreme?${query}`, { apikey: KEY })); }
+  catch { direct = Date.now() + 6 * 3600e3; return null; }
+}
 /** `early` dobije prognozu čim stigne, pre kvaliteta vazduha. */
 export async function fetchWeather(p: Place, early?: (w: Weather) => void): Promise<Weather> {
-  const at = `latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}`;
+  const at = { lat: p.lat.toFixed(3), lon: p.lon.toFixed(3) }, got = await ours(`lat=${at.lat}&lon=${at.lon}`);
+  if (got?.prognoza?.hourly) return withAir(toWeather(got.prognoza), got.vazduh);
   // Vazduh je dodatak: ako ga servis ne vrati, prognoza i dalje radi.
-  const air = get(`https://air-quality-api.open-meteo.com/v1/air-quality?${at}&hourly=european_aqi,birch_pollen,grass_pollen,ragweed_pollen&timezone=auto&forecast_days=5`).then(JSON.parse).catch(() => null);
-  const j = JSON.parse(await get(
-    `https://api.open-meteo.com/v1/forecast?${at}` +
-    '&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m,relative_humidity_2m,wind_gusts_10m,precipitation,snowfall' +
-    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7&past_days=1'));
-  const w = toWeather(j); early?.(w);
+  const air = get(airUrl('air-quality-api.open-meteo.com', at)).then(JSON.parse).catch(() => null);
+  const w = toWeather(JSON.parse(await get(forecast('api.open-meteo.com', at)))); early?.(w);
   return withAir(w, await air);
 }
 const POLLEN = [['birch_pollen', 'breza'], ['grass_pollen', 'trava'], ['ragweed_pollen', 'ambrozija']] as const;
@@ -63,7 +69,7 @@ export function toWeather(j: any): Weather {
 }
 
 export async function searchPlace(q: string): Promise<(Place & { region: string })[]> {
-  const j = JSON.parse(await get(`https://geocoding-api.open-meteo.com/v1/search?count=5&language=${lang().slice(0, 2)}&name=${encodeURIComponent(q)}`));
+  const l = lang().slice(0, 2), j = (await ours(`q=${encodeURIComponent(q.slice(0, 60))}&jezik=${l}`)) ?? JSON.parse(await get(search('geocoding-api.open-meteo.com', q, l)));
   return (j.results ?? []).map((r: any) => ({ name: r.name, lat: r.latitude, lon: r.longitude, region: [r.admin1, r.country].filter(Boolean).join(', ') }));
 }
 

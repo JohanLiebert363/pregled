@@ -94,36 +94,3 @@ export function readMail(said: string, count: number): MailNote[] | null {
   }
   return out.size ? [...out.values()] : null;
 }
-
-/** Sačeka bolji odgovor `wait` milisekundi. Ako ga dotle nema, traži i rezervni, pa vraća prvi koji stigne. `best` je null kad nije uspeo. */
-export async function first<T>(best: Promise<T | null>, spare: () => Promise<T>, wait: number): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = Symbol(), got = await Promise.race([best, new Promise<typeof late>((r) => { timer = setTimeout(() => r(late), wait); })]);
-  clearTimeout(timer);
-  if (got === null) return spare();
-  if (got !== late) return got as T;
-  return new Promise<T>((done, fail) => {
-    let left = 2, why: unknown;
-    const lost = (e?: unknown) => { why ??= e; if (--left === 0) fail(why ?? new Error('nema odgovora')); };
-    best.then((v) => (v === null ? lost() : done(v)), lost); spare().then(done, lost);
-  });
-}
-
-/** Tekst iz Gemini toka, deo po deo, bez razmišljanja modela. */
-export async function* geminiText(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
-  const reader = body.getReader(), dec = new TextDecoder();
-  let buffer = '';
-  for (;;) {
-    const { done, value } = await reader.read();
-    buffer += done ? `${dec.decode()}\n` : dec.decode(value, { stream: true });
-    for (let n = buffer.indexOf('\n'); n >= 0; n = buffer.indexOf('\n')) {
-      const line = buffer.slice(0, n).trim(); buffer = buffer.slice(n + 1);
-      if (!line.startsWith('data:')) continue;
-      const v = JSON.parse(line.slice(5));
-      if (v.error) throw new Error(`Gemini ${v.error.code ?? 500}`);
-      const text = (v.candidates?.[0]?.content?.parts ?? []).map((p: { thought?: boolean; text?: string }) => (p.thought ? '' : p.text ?? '')).join('');
-      if (text) yield text;
-    }
-    if (done) return;
-  }
-}

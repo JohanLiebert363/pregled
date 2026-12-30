@@ -72,7 +72,7 @@ If you later ask the AI about your day, it receives those to-dos too, like all o
 
 ### Photos
 
-When you pick or take a photo to turn it into to-dos or bills, it is made smaller and goes through our server to the Google Gemini API. Our server does not store it. Only the photo you pick or share is read this way.
+When you pick or take a photo to turn it into to-dos or bills, it is made smaller and goes through our server to the company whose AI answers (see “AI”). Our server does not store it. Only the photo you pick or share is read this way.
 
 ### Device, people and places
 
@@ -84,9 +84,11 @@ The name of a destination from your calendar or to-dos goes to Open-Meteo, to re
 
 ### AI
 
-When you ask Pregled AI, your question, the last few messages and the notes about you go to our server and on to the Google Gemini API. If you allow “Knows my day”, today’s and tomorrow’s weather, calendar and to-dos go too. The week planner sends seven days.
+When you ask Pregled AI, your question, the last few messages and the notes about you go to our server and on to the company whose AI answers. If you allow “Knows my day”, today’s and tomorrow’s weather, calendar and to-dos go too. The week planner sends seven days.
 
-Our server does not store questions or answers. How Google handles them is described in the Gemini API terms: https://ai.google.dev/gemini-api/terms.
+One of three companies answers: Anthropic (Claude, USA), Google (Gemini, USA) or Mistral AI (France). When one is down or slow, the next one gets the same question. We do not send them your email or account. Our server does not store questions or answers, only how many there were.
+
+How those companies handle them: https://www.anthropic.com/legal/privacy, https://ai.google.dev/gemini-api/terms and https://legal.mistral.ai/terms.
 
 If you enter your own key for Claude, OpenAI or Gemini, questions go straight to that company. The AI on your phone and Ollama on your computer send nothing to us.
 
@@ -96,7 +98,7 @@ AI can be wrong. Do not make important decisions only on the basis of its answer
 
 It works only if you connect it yourself, with the Business plan. Your phone signs in to your mail server over an encrypted connection and only reads new emails. It deletes nothing, sends nothing and marks nothing as read.
 
-The sender, subject and start of the text of new emails go through our server to the Google Gemini API to be summarized. Our server does not store them. Attachments are not sent.
+The sender, subject and start of the text of new emails go through our server to that same company to be summarized. Our server does not store them. Attachments are not sent.
 
 You disconnect it in the Work tab. The password and the summaries are then deleted from the phone.
 
@@ -106,7 +108,7 @@ If you enter clients or connect your email, you decide why their data is used an
 
 ### Other services
 
-Open-Meteo receives an approximate location or a city, to return the forecast. The news sites you read see a request from your phone, as when you open their website.
+Our server or Open-Meteo receives an approximate location or a city, to return the forecast. The server rounds it to about 10 km and does not remember who asked. The news sites you read see a request from your phone, as when you open their website.
 
 When you add a place to a to-do and ask for a travel estimate, the location service on your phone, usually Google’s, receives that place. The map button opens Google Maps with that place.
 
@@ -132,7 +134,7 @@ You can see, correct and delete your data in the app. You delete the account in 
 
 ### Age
 
-The account and the AI are for people over 18, because the Gemini API terms require it.
+The account and the AI are for people over 18, because the terms of the companies whose AI we use require it.
 
 ### Changes
 
@@ -206,7 +208,7 @@ Ako posle pitaš AI o svom danu, on dobija i te obaveze, kao i sve druge. Kad is
 
 ### Slike
 
-Kad izabereš ili napraviš sliku da od nje nastanu obaveze ili računi, ona se smanji i preko našeg servera ide do Google Gemini API-ja. Naš server je ne čuva. Kao obaveze čita samo sliku koju izabereš ili mu podeliš.
+Kad izabereš ili napraviš sliku da od nje nastanu obaveze ili računi, ona se smanji i preko našeg servera ide do kompanije čiji AI odgovara (vidi „AI”). Naš server je ne čuva. Kao obaveze čita samo sliku koju izabereš ili mu podeliš.
 
 ### Uređaj, ljudi i mesta
 
@@ -218,9 +220,11 @@ Ime odredišta iz kalendara ili obaveze ide servisu Open-Meteo, da vrati prognoz
 
 ### AI
 
-Kad pitaš Pregled AI, na naš server i dalje do Google Gemini API-ja idu pitanje, poslednjih nekoliko poruka i beleške o tebi. Ako dozvoliš „Da zna moj dan”, idu i vreme, kalendar i obaveze za danas i sutra. Alat za plan nedelje šalje sedam dana.
+Kad pitaš Pregled AI, na naš server i dalje do kompanije čiji AI odgovara idu pitanje, poslednjih nekoliko poruka i beleške o tebi. Ako dozvoliš „Da zna moj dan”, idu i vreme, kalendar i obaveze za danas i sutra. Alat za plan nedelje šalje sedam dana.
 
-Naš server ne čuva pitanja ni odgovore. Kako ih Google obrađuje piše u uslovima za Gemini API: https://ai.google.dev/gemini-api/terms.
+Odgovara jedna od tri kompanije: Anthropic (Claude, SAD), Google (Gemini, SAD) ili Mistral AI (Francuska). Kad jedna ne radi ili kasni, isto pitanje dobija sledeća. Ne šaljemo im tvoj mejl ni nalog. Naš server ne čuva pitanja ni odgovore, samo koliko ih je bilo.
+
+Kako ih te kompanije obrađuju: https://www.anthropic.com/legal/privacy, https://ai.google.dev/gemini-api/terms i https://legal.mistral.ai/terms.
 
 Ako upišeš svoj ključ za Claude, OpenAI ili Gemini, pitanja idu pravo toj kompaniji. AI na telefonu i Ollama na tvom računaru ne šalju ništa nama.
 
@@ -230,7 +234,7 @@ AI može da pogreši. Ne donosi važne odluke samo na osnovu njegovog odgovora.
 
 Radi samo ako je sam povežeš, uz plan Business. Telefon se šifrovano prijavi tvom serveru za poštu i samo čita nove mejlove. Ništa ne briše, ne šalje i ne označava kao pročitano.
 
-Pošiljalac, naslov i početak teksta novih mejlova idu preko našeg servera do Google Gemini API-ja da se sažmu. Naš server ih ne čuva. Prilozi se ne šalju.
+Pošiljalac, naslov i početak teksta novih mejlova idu preko našeg servera do iste te kompanije da se sažmu. Naš server ih ne čuva. Prilozi se ne šalju.
 
 Vezu prekidaš u kartici Posao. Tada se sa telefona brišu lozinka i sažeci.
 
@@ -240,7 +244,7 @@ Ako upisuješ klijente ili povežeš poštu, ti odlučuješ zašto se njihovi po
 
 ### Druge usluge
 
-Open-Meteo dobija približnu lokaciju ili grad, da vrati prognozu. Portali čije vesti čitaš vide zahtev sa tvog telefona, kao kad otvoriš njihov sajt.
+Naš server ili Open-Meteo dobija približnu lokaciju ili grad, da vrati prognozu. Server je zaokruži na oko 10 km i ne pamti ko je pitao. Portali čije vesti čitaš vide zahtev sa tvog telefona, kao kad otvoriš njihov sajt.
 
 Kad uz obavezu upišeš mesto i tražiš procenu puta, servis za lokaciju na tvom telefonu, najčešće Google-ov, dobija to mesto. Dugme za mapu otvara Google mape sa tim mestom.
 
@@ -266,7 +270,7 @@ Možeš da vidiš, ispraviš i obrišeš svoje podatke u aplikaciji. Nalog briš
 
 ### Uzrast
 
-Nalog i AI su za starije od 18 godina, jer to traže uslovi za Gemini API.
+Nalog i AI su za starije od 18 godina, jer to traže uslovi kompanija čiji AI koristimo.
 
 ### Izmene
 

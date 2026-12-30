@@ -10,26 +10,42 @@ test('politika na GitHub-u je ista kao u aplikaciji, a oba jezika imaju iste del
 });
 test('podaci ne odlaze u rezervnu kopiju telefona, a tajni ključevi nisu u kodu', () => {
   assert.equal(JSON.parse(file('app.json')).expo.android.allowBackup, false);
-  for (const p of ['src/account.ts', 'supabase/functions/ai/index.ts', 'supabase/functions/nalog/index.ts']) assert.doesNotMatch(file(p), /sb_secret_|service_role['"]?\s*[:=]\s*['"]ey|AIza[\w-]{30}|sk-ant-/, p);
+  for (const p of ['src/account.ts', 'src/server.ts', 'supabase/functions/ai/index.ts', 'supabase/functions/ai/kompanije.ts', 'supabase/functions/vreme/index.ts', 'supabase/functions/nalog/index.ts']) assert.doesNotMatch(file(p), /sb_secret_|service_role['"]?\s*[:=]\s*['"]ey|AIza[\w-]{30}|sk-ant-/, p);
 });
-test('rezervni AI se pita samo kad bolji kasni ili ne uspe', async () => {
-  const { first } = await import('../supabase/functions/ai/pitanje.ts'), after = <T,>(ms: number, v: T) => new Promise<T>(r => { setTimeout(() => r(v), ms); });
-  let spare = 0; const other = (ms: number, v = 'rezerva') => () => { spare++; return after(ms, v); };
-  assert.equal(await first<string>(after(5, 'bolji'), other(1), 50), 'bolji'); assert.equal(spare, 0);
-  assert.equal(await first<string>(after(200, 'bolji'), other(5), 20), 'rezerva');
-  assert.equal(await first<string>(after(40, 'bolji'), other(200), 20), 'bolji');
-  assert.equal(await first<string>(after(1, null), other(1), 50), 'rezerva');
-  assert.equal(await first<string>(after(40, null), other(60), 20), 'rezerva');
-  assert.equal(await first<string>(after(60, 'bolji'), () => Promise.reject(new Error('503')), 20), 'bolji');
-  await assert.rejects(first<string>(after(40, null), () => Promise.reject(new Error('503')), 20), /503/);
+test('kad jedna kompanija za AI ne radi ili kasni, odgovori sledeća', async () => {
+  const { chain, plan, Down, micro, pause } = await import('../supabase/functions/ai/lanac.ts');
+  const step = (name: 'claude' | 'gemini' | 'mistral', wait = 20) => ({ name, wait });
+  const run = async (say: Record<string, number | string>) => {
+    const asked: string[] = [], slow: string[] = [], failed: string[] = []; let stopped = 0;
+    const { got, by } = await chain([step('claude'), step('gemini'), step('mistral')], ({ name }, off) => new Promise<string>((ok, no) => {
+      asked.push(name); off.addEventListener('abort', () => { stopped++; });
+      const v = say[name] ?? 1; if (typeof v === 'string') return no(new Down(name, +v)); setTimeout(() => ok(name), v);
+    }), { slow: n => slow.push(n), failed: n => failed.push(n) }, 5);
+    assert.equal(got, by); return { by, asked: asked.join(), slow: slow.join(), failed: failed.join(), stopped };
+  };
+  assert.deepEqual(await run({}), { by: 'claude', asked: 'claude', slow: '', failed: '', stopped: 0 });
+  assert.deepEqual(await run({ claude: '429' }), { by: 'gemini', asked: 'claude,gemini', slow: '', failed: 'claude', stopped: 1 });
+  assert.deepEqual(await run({ claude: '503', gemini: '429' }), { by: 'mistral', asked: 'claude,gemini,mistral', slow: '', failed: 'claude,gemini', stopped: 2 });
+  assert.deepEqual(await run({ claude: 500 }), { by: 'gemini', asked: 'claude,gemini', slow: 'claude', failed: '', stopped: 1 });
+  assert.equal((await run({ claude: 40, gemini: 500 })).by, 'claude');
+  assert.equal((await run({ claude: 60, gemini: '503', mistral: '503' })).by, 'claude');
+  await assert.rejects(run({ claude: '503', gemini: '500', mistral: '529' }), /mistral 529/);
+  const now = Date.now(), names = (...a: Parameters<typeof plan>) => plan(...a).map(s => s.name).join();
+  assert.equal(names(['claude', 'gemini-jaci', 'gemini', 'mistral'], false, {}, now), 'claude,gemini,mistral'); // jači model samo uz plan koji se plaća
+  assert.equal(names(['claude', 'gemini', 'mistral'], true, { claude: new Date(now + 1e4).toISOString(), gemini: new Date(now - 1e4).toISOString() }, now), 'gemini,mistral,claude');
+  assert.equal(names(['gemini'], false, {}, now), 'gemini,gemini,gemini'); assert.equal(names([], false, {}, now), '');
+  assert.equal(micro('claude', { in: 2000, out: 500 }), 450); assert.equal(pause(400), 0); assert.ok(pause(401) > pause(429) && pause(429) > pause(500));
 });
 test('odgovor AI-ja stiže deo po deo', async () => {
-  const { geminiText } = await import('../supabase/functions/ai/pitanje.ts'), { sayLive } = await import('./predlozi.ts');
-  const part = (text: string, thought = false) => `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text, thought }] } }] })}\r\n\r\n`;
-  const raw = new TextEncoder().encode(part('razmišljam', true) + part('Čaša ') + part('je puna.') + 'data: {"usageMetadata":{}}');
-  const body = (bytes: Uint8Array) => new ReadableStream<Uint8Array>({ start(c) { for (let i = 0; i < bytes.length; i += 7) c.enqueue(bytes.slice(i, i + 7)); c.close(); } });
-  const got: string[] = []; for await (const t of geminiText(body(raw))) got.push(t);
-  assert.deepEqual(got, ['Čaša ', 'je puna.']);
-  await assert.rejects(async () => { for await (const _ of geminiText(body(new TextEncoder().encode('data: {"error":{"code":503}}\n')))); }, / 503$/);
+  const { sse } = await import('../supabase/functions/ai/tok.ts'), { sayLive } = await import('./predlozi.ts');
+  const raw = new TextEncoder().encode('event: x\r\ndata: {"t":"Čaša "}\r\n\r\n: komentar\ndata: {"t":"je puna."}\n\ndata: [DONE]\n\ndata: {"kraj":1}');
+  const got: unknown[] = []; for await (const v of sse(new ReadableStream<Uint8Array>({ start(c) { for (let i = 0; i < raw.length; i += 7) c.enqueue(raw.slice(i, i + 7)); c.close(); } }))) got.push(v);
+  assert.deepEqual(got, [{ t: 'Čaša ' }, { t: 'je puna.' }, { kraj: 1 }]);
   assert.equal(sayLive('Sutra je oblačno.\nKOM'), 'Sutra je oblačno.'); assert.equal(sayLive('Prvo.\nKOMANDA: Probudi me\nDrugo.'), 'Prvo.\nDrugo.'); assert.equal(sayLive('Kad stigneš'), 'Kad stigneš');
+});
+test('prognoza sa servera važi za ceo kraj, a loše mesto se odbija', async () => {
+  const { forecast, search, spot } = await import('../supabase/functions/vreme/upit.ts');
+  assert.equal(spot('44.8125', '20.4612')?.key, '44.8,20.5'); assert.equal(spot('-0.04', '0')?.key, '0.0,0.0');
+  for (const [a, b] of [['91', '1'], ['1', '181'], ['', '1'], [null, '1'], ['1;', '1'], ['NaN', '1'], ['1e1', '1']]) assert.equal(spot(a, b), null, `${a}`);
+  assert.match(forecast('a.b', { lat: '1.0', lon: '2.0' }), /^https:\/\/a\.b\/v1\/forecast\?latitude=1\.0&longitude=2\.0&hourly=/); assert.match(search('a.b', 'x&y=1', "e'"), /language=en&name=x%26y%3D1$/);
 });

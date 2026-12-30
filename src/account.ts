@@ -16,9 +16,9 @@ import { joinParts, splitParts } from './parts';
 import { checkDue, readSubs, type Sub } from './cene';
 import { LIMITS, type Limits, type Plan, planOf, readLimits } from './planovi';
 import { lang, tr } from './i18n';
+import { BASE, KEY } from './server';
 import { cleanBody } from './unos';
 
-const BASE = 'https://pmiavaszqutzktwzsaez.supabase.co', KEY = 'sb_publishable_VL50HWO93bbOdKnB0Fy00Q_bedcFCGk'; // javni ključ: podatke čuvaju pravila u bazi
 export const BACK = 'pregled://prijava';
 
 // Hermes nema crypto, a bez njega bi prijava koristila slab slučajan broj.

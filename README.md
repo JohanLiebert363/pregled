@@ -318,13 +318,13 @@ Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Android ne 
 
 | Kome | Šta |
 |---|---|
-| Open-Meteo | koordinate mesta i sačuvanih gradova, zaokružene na oko 100 m, i pretraga grada, za prognozu i kvalitet vazduha |
+| naš server ili Open-Meteo | koordinate mesta i sačuvanih gradova, zaokružene na oko 100 m, i pretraga grada, za prognozu i kvalitet vazduha |
 | N1, Danas ili Hacker News | samo zahtev za vesti i slike |
 | prepoznavanje govora na telefonu (obično Google) | glas, samo dok je mikrofon uključen |
-| Supabase | mejl i lozinka pri prijavi, beleške, klijenti i upiti, i pitanja za Pregled AI. Pitanja server prosleđuje Google Gemini API-ju i ne čuva |
+| Supabase | mejl i lozinka pri prijavi, beleške, klijenti i upiti, i pitanja za Pregled AI. Pitanja server prosleđuje kompaniji čiji AI odgovara (Claude, Gemini ili Mistral) i ne čuva |
 | tvoj server za poštu | mejl i lozinka za aplikacije, šifrovano, samo ako povežeš poštu |
-| Google Gemini preko našeg servera | pošiljalac, naslov i početak teksta novih poslovnih mejlova, bez priloga. Server ih ne čuva |
-| Google Gemini preko našeg servera | slika koju izabereš da od nje nastanu obaveze. Server je ne čuva |
+| ista kompanija preko našeg servera | pošiljalac, naslov i početak teksta novih poslovnih mejlova, bez priloga. Server ih ne čuva |
+| ista kompanija preko našeg servera | slika koju izabereš da od nje nastanu obaveze. Server je ne čuva |
 | servis za lokaciju na telefonu (obično Google) | mesto uz obavezu, samo kad tražiš procenu puta |
 | AI koji izabereš | poruke, ime, tekst o tebi i zapamćene stavke, fajlovi koje AI pročita, a dan (vreme, kalendar, obaveze) samo ako to dozvoliš (*Da zna moj dan*, u Etcode-u *Your day*). Isto važi za *Rezime uz AI* i pitanja asistentu |
 | AI iz telefona | ništa ne izlazi iz telefona |
@@ -454,7 +454,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/ai.tsx`, `src/predlozi.ts`, `src/PersonalSheet.tsx` | lični AI: predlozi, dugmad za radnje i šta zna o tebi |
 | `src/press.tsx` | dugme koje se utisne pod prstom |
 | `metro.config.js`, `src/Lazy.tsx` | delovi aplikacije i prozori učitavaju se tek kad zatrebaju, zbog bržeg otvaranja |
-| `supabase/` | baza i serverske funkcije `ai` i `nalog` |
+| `supabase/` | baza i serverske funkcije `ai`, `nalog`, `placanje` i `vreme` |
 | `src/osoba.ts` | šta Etcode sme da zna o danu |
 | `src/etcode/Etcode.tsx`, `router.ts` | veza Etcode-a sa ostatkom aplikacije |
 | `src/glyphs.ts` | sličice; posle izmene pokreni `scripts/slike.mjs`, a za birač widgeta `scripts/widgeti.mjs` |
@@ -463,7 +463,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 
 Projekat je na Supabase-u. U njegovom panelu treba jednom podesiti:
 
-1. *Edge Functions > Secrets*: `ANTHROPIC_API_KEY` ili `GEMINI_API_KEY`. Bez toga Pregled AI ne odgovara. `GEMINI_MODEL_JACI` menja model za Pro i Business. `AI_DNEVNO_UKUPNO` menja zajedničko dnevno ograničenje (2000).
+1. *Edge Functions > Secrets*: bar jedan od `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` i `MISTRAL_API_KEY`. Bez toga Pregled AI ne odgovara. Vidi [Hiljade korisnika](#hiljade-korisnika).
 2. *Authentication > URL Configuration*: `pregled://prijava` kao *Site URL* i *Redirect URL*.
 3. *Authentication > SMTP*: svoj servis za mejl. Bez njega Supabase šalje mejlove samo članovima tima.
 4. *Google AI Studio*: uključi naplatu za Gemini ključ. [Uslovi](https://ai.google.dev/gemini-api/terms) za korisnike u EU, Švajcarskoj i Velikoj Britaniji dozvoljavaju samo plaćeni pristup.
@@ -476,6 +476,32 @@ update public.rezim set probni = false;
 ```
 
 Probni planovi tada odmah prestaju da važe, a sa `true` se vraćaju. Plaćeni ostaju. Plan se dodeljuje redom u tabeli `pretplate` (`plan` je `pro` ili `business`, prazno `do_kada` znači bez kraja, a `probna` je `false` za plaćen plan, koji korisnik ne može sam da menja). Ograničenja su u tabeli `planovi`. Izmene baze su u `supabase/migrations`.
+
+### Hiljade korisnika
+
+**AI ne zavisi od jedne kompanije.** Funkcija `ai` pita redom Claude, Gemini i Mistral, one za koje postoji ključ. Kad jedna vrati grešku ili ne počne da odgovara za sekundu do dve i po, pita se i sledeća, a korisnik dobija prvi odgovor koji stigne. Kompanija koja ne radi preskače se neko vreme za sve. Redosled menja `AI_REDOSLED`, na primer `gemini-jaci,claude,gemini`.
+
+| Tajna | Kompanija i model | Cena za milion tokena (ulaz / izlaz), decembar 2026. |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Claude Haiku 5.5 | $0,10 / $0,50 |
+| `GEMINI_API_KEY` | Gemini 3.5 Flash-Lite, a za Pro i Business i 3.6 Flash (`GEMINI_MODEL_JACI`) | $0,30 / $2,50 i $1,50 / $7,50 |
+| `MISTRAL_API_KEY` | Mistral Small, EU | $0,15 / $0,60 |
+
+**Račun ima granicu.** Mesečni budžet je 30 dolara i menja se u *SQL Editor*-u:
+
+```sql
+update public.ai_stanje set mesecno_dolara = 200;
+```
+
+Ostatak budžeta deli se na preostale dane u mesecu. Kad se potroši 60% za taj dan (`za_besplatne`), AI dobijaju samo Pro i Business. Komande kao što su vreme, obaveze i spisak rade i tada, jer ih aplikacija razume sama. Potrošnja je procena po cenama iz `supabase/functions/ai/lanac.ts`, a račun je kod kompanije. Zato i kod nje postavi mesečnu granicu. Potrošnja po danu:
+
+```sql
+select dan, pitanja, round(mikro / 1e6, 2) as dolara from public.ai_potrosnja order by dan desc;
+```
+
+**Prognoza.** Sa tajnom `OPEN_METEO_KEY` (plaćeni plan) funkcija `vreme` čuva jednu prognozu na sat za sve u krugu od oko 10 km, najviše 33.000 poziva dnevno (`VREME_DNEVNO`). Bez nje svaki telefon sam pita Open-Meteo.
+
+**Server.** Besplatan Supabase dozvoljava 50.000 aktivnih korisnika i 500.000 poziva funkcija mesečno, a posle nedelju dana mirovanja se pauzira. Pre objavljivanja pređi na Pro ($25 mesečno). Uz svoj servis za mejl Supabase šalje 30 mejlova na sat dok ne povećaš broj u *Authentication > Rate Limits*.
 
 ### Plaćanje
 
@@ -505,7 +531,7 @@ Kupovinu proverava funkcija `placanje`, a stanje je u tabeli `kupovine`. Oznake 
 | Ollama se ne javlja | Telefon i računar moraju biti na istoj mreži, a Ollama otvorena za mrežu. |
 | Projekta nema u Etcode-u | GitHub token ne obuhvata taj projekat. |
 
-Prognozu daje Open-Meteo. Besplatan pristup je za nekomercijalnu upotrebu, pa za prodaju aplikacije treba njihov plaćeni plan.
+Prognozu daje Open-Meteo. Besplatan pristup je za nekomercijalnu upotrebu, pa za aplikaciju sa pretplatom treba njihov plaćeni plan i tajna `OPEN_METEO_KEY`.
 
 ## Fotografije
 
