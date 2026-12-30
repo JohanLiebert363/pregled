@@ -9,10 +9,20 @@ const day = (code: (h: number) => number, temp = 5): Day => ({ key: K, min: 0, m
 test('unos obaveze', () => {
   const p = (s: string) => parseTask(s, now, K);
   assert.deepEqual(p('sutra u 18h trening'), { title: 'Trening', date: '2026-12-29', time: '18:00', done: false });
-  assert.deepEqual(p('Zubar 9:30'), { title: 'Zubar', date: K, time: '09:30', done: false });
+  assert.deepEqual(p('Zubar 9:30'), { title: 'Zubar', date: '2026-12-29', time: '09:30', done: false });
   assert.deepEqual(p('prekosutra u 7:05, voz'), { title: 'Voz', date: '2026-12-30', time: '07:05', done: false });
   assert.equal(p('kupi 2 hleba')!.time, undefined); assert.equal(p('kupi 2 hleba')!.title, 'Kupi 2 hleba');
   assert.equal(p('  '), null); assert.equal(p('sutra'), null);
+});
+test('vreme kako ga ljudi pišu', () => {
+  const p = (s: string, at = now) => { const t = parseTask(s, at, K); return t && `${t.title} | ${t.date.slice(5)} ${t.time ?? ''}`.trim(); };
+  const same: [string, string][] = [
+    ['zubar u petak u 10', 'Zubar | 01-01 10:00'], ['trening u 18', 'Trening | 12-28 18:00'], ['trening u 18.30', 'Trening | 12-28 18:30'], ['trening u 18 i 30', 'Trening | 12-28 18:30'], ['trening u 18 sati', 'Trening | 12-28 18:00'],
+    ['sastanak sutra u 5 popodne', 'Sastanak | 12-29 17:00'], ['večera u 8 uveče', 'Večera | 12-28 20:00'], ['pozovi mamu večeras u 9', 'Pozovi mamu | 12-28 21:00'], ['sutra u pola osam škola', 'Škola | 12-29 07:30'], ['ručak sutra u podne', 'Ručak | 12-29 12:00'],
+    ['javi se za 20 minuta', 'Javi se | 12-28 17:44'], ['javi se za sat vremena', 'Javi se | 12-28 18:24'], ['frizer za 2 dana', 'Frizer | 12-30'], ['trening od 18 do 19', 'Trening do 19h | 12-28 18:00'], ['sledeći petak zubar', 'Zubar | 01-01'], ['petak zubar', 'Zubar | 01-01'], ['zubar 10h petak', 'Zubar | 01-01 10:00'], ['sastanak u 9 sa Anom', 'Sastanak sa Anom | 12-28 21:00'],
+    ['idi u 4 prodavnice', 'Idi u 4 prodavnice | 12-28'], ['karte u 2 reda', 'Karte u 2 reda | 12-28'], ['u 3 smene', 'U 3 smene | 12-28'], ['vežbaj 30 minuta', 'Vežbaj 30 minuta | 12-28'], ['odmor za nedelju dana', 'Odmor | 01-04'], ['gledaj utakmicu', 'Gledaj utakmicu | 12-28']];
+  for (const [s, want] of same) assert.equal(p(s), want, s);
+  const late = new Date(2026, 11, 28, 20, 57); assert.equal(p('trening u 7', late), 'Trening | 12-29 07:00'); assert.equal(p('trening danas u 7:05', late), 'Trening | 12-28 07:05'); // rečeno je danas
 });
 test('rečenice o vremenu', () => {
   const r = day(h => (h >= 14 && h < 19 ? 61 : 2));

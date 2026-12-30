@@ -45,7 +45,7 @@ export function FirmSheet({ value, close, saved }: { value: Partial<Firm> | null
   const save = () => { if (!v.naziv?.trim()) return job.setBad(tr('Upiši naziv firme.')); if (!goodMail(v.mejl ?? '')) return job.setBad(tr('Proveri mejl adresu.'));
     void job.run(async () => { saved(await saveRow('firme', { id: v.id, naziv: v.naziv!.trim(), mejl: clean(v.mejl ?? ''), telefon: clean(v.telefon ?? ''), valuta: v.valuta ?? 'RSD', ...(v.automatika !== undefined && { adresa: clean(v.adresa ?? ''), pib: clean(v.pib ?? ''), ziro: clean(v.ziro ?? '') }) })); close(); }); };
   return (
-    <Page open={!!value} close={close} back={<Smoke />} title={v.id ? tr('Firma') : tr('Nova firma')}>
+    <Page form open={!!value} close={close} back={<Smoke />} title={v.id ? tr('Firma') : tr('Nova firma')}>
       <Field label={tr('Naziv firme')} value={v.naziv ?? ''} onChangeText={naziv => put({ naziv })} maxLength={120} />
       <Field label={tr('Telefon')} value={v.telefon ?? ''} onChangeText={telefon => put({ telefon })} maxLength={40} keyboardType="phone-pad" />
       <Field label={tr('Mejl')} value={v.mejl ?? ''} onChangeText={mejl => put({ mejl })} maxLength={254} keyboardType="email-address" autoCapitalize="none" />
@@ -64,7 +64,7 @@ export function ClientSheet({ value, close, lead }: { value: ClientDraft | null;
   const save = () => { if (!v.ime?.trim()) return job.setBad(tr('Upiši ime klijenta.')); if (!goodMail(v.mejl ?? '')) return job.setBad(tr('Proveri mejl adresu.'));
     void job.run(async () => { await saveRow('klijenti', { id: v.id, firma_id: v.firma_id, ime: v.ime!.trim(), mejl: clean((v.mejl ?? '').toLowerCase()), telefon: clean(v.telefon ?? ''), adresa: clean(v.adresa ?? ''), beleska: clean(v.beleska ?? '') }); close(); }); };
   return (
-    <Page open={!!value} close={close} back={<Smoke />} title={v.id ? tr('Klijent') : tr('Novi klijent')}>
+    <Page form open={!!value} close={close} back={<Smoke />} title={v.id ? tr('Klijent') : tr('Novi klijent')}>
       {!!v.id && <Reach c={{ telefon: v.telefon ?? null, mejl: v.mejl ?? null }} bad={job.setBad} />}
       <Field label={tr('Ime klijenta')} value={v.ime ?? ''} onChangeText={ime => put({ ime })} maxLength={120} />
       <Field label={tr('Telefon')} value={v.telefon ?? ''} onChangeText={telefon => put({ telefon })} maxLength={40} keyboardType="phone-pad" />
@@ -82,7 +82,7 @@ export type LeadDraft = { firma_id: string; client?: Partial<Client>; posao?: st
 type Next = { job: (l: Lead) => void; quote: (l: Lead) => void };
 export function LeadSheet({ value, close, next }: { value: Lead | LeadDraft | null; close: () => void; next?: Next }) {
   const old = value && 'id' in value ? value : null;
-  return <Page open={!!value} close={close} back={<Smoke />} title={old ? tr('Upit') : tr('Novi upit')}>{old ? <LeadView key={old.id} id={old.id} close={close} next={next} /> : value && <NewLead draft={value as LeadDraft} close={close} />}</Page>;
+  return <Page form={!old} open={!!value} close={close} back={<Smoke />} title={old ? tr('Upit') : tr('Novi upit')}>{old ? <LeadView key={old.id} id={old.id} close={close} next={next} /> : value && <NewLead draft={value as LeadDraft} close={close} />}</Page>;
 }
 function NewLead({ draft, close }: { draft: LeadDraft; close: () => void }) {
   const firm = getWork().firms.find(q => q.id === draft.firma_id), job = useJob(0);

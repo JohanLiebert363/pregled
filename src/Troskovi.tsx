@@ -25,7 +25,7 @@ export function Spends({ list, set, now, limit, plus, plans, edit, setup }: { li
   const [ago, setAgo] = useState(0), cur = limit.amount > 0 ? limit.cur : undefined, m = monthOf(list, now, ago, cur), left = plus && !ago ? leftOf(m, limit, now) : null, diff = Math.round(m.total - m.before);
   return (
     <View>
-      <AddBar label={tr('Novi trošak')} hint={tr('Dodaj: kafa 250')} onAdd={t => { const p = parseSpend(t, now, list.at(-1)?.cur); if (!p) return false; setAgo(0); set(l => addSpend(l, { ...p, id: `${Date.now()}` })); return true; }} />
+      <AddBar label={tr('Novi trošak')} hint={tr('Dodaj: kafa 250')} tip={tr('Dodaj i iznos, na primer: kafa 250.')} onAdd={t => { const p = parseSpend(t, now, list.at(-1)?.cur); if (!p) return false; setAgo(0); set(l => addSpend(l, { ...p, id: `${Date.now()}` })); return true; }} />
       {list.length > 0 && <View style={x.months} accessibilityRole="tablist">{[0, 1].map(n => <Chip key={n} label={n ? tr('Prošli mesec') : tr('Ovaj mesec')} on={ago === n} onPress={() => (n && !plus ? plans() : setAgo(n))} />)}</View>}
       <Card><Text style={s.sub}>{tr`Potrošeno, ${monthName(m.key)}`}</Text><Count style={x.sum} n={m.total} say={n => money(n === m.total ? n : Math.round(n), m.cur)} />
         {m.others.length > 0 && <Text style={s.sub}>{tr`i još ${m.others.join(' + ')}`}</Text>}
@@ -49,7 +49,7 @@ export function SpendSheet({ value, close, now, save, remove }: { value: Spend |
   const patch = (p: Partial<Spend>) => setQ({ ...q, ...p }), today = dayKey(now), move = (n: number) => { const k = dayKey(addDays(new Date(atTime(q.date, '12:00')), n)); if (k <= today) patch({ date: k }); };
   const done = () => { const title = q.title.trim(), amount = readAmount(sum); if (!title) return setBad(tr('Upiši naziv.')); if (!amount) return setBad(tr('Iznos nije ispravan.')); save({ ...q, title, amount }); close(); };
   return (
-    <Page open={!!value} close={close} title={tr('Izmeni trošak')}>
+    <Page form open={!!value} close={close} title={tr('Izmeni trošak')}>
       <Field label={tr('Naziv')} value={q.title} onChangeText={title => patch({ title })} maxLength={60} />
       <Field label={tr('Iznos')} value={sum} onChangeText={setSum} keyboardType="decimal-pad" maxLength={14} />
       <Money cur={q.cur} pick={cur => patch({ cur })} />

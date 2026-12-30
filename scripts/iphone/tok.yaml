@@ -15,7 +15,7 @@ appId: host.exp.Exponent
 - waitForAnimationToEnd: { timeout: 3000 }
 - tapOn: { text: "Allow", optional: true }
 - takeScreenshot: slike/01_prijava
-- tapOn: { text: "Prijavi se mejlom", optional: true, waitToSettleTimeoutMs: 500 }
+- tapOn: { text: "Već imam nalog", optional: true, waitToSettleTimeoutMs: 500 }
 - inputText: "ana@example.com"
 - tapOn: { text: "Continue", optional: true, waitToSettleTimeoutMs: 500 }
 - takeScreenshot: slike/02_mejl
@@ -23,7 +23,6 @@ appId: host.exp.Exponent
 - takeScreenshot: slike/03_lozinka
 - tapOn: { text: "Nazad", optional: true, waitToSettleTimeoutMs: 500 }
 - tapOn: { text: "Nastavi bez naloga", optional: true, waitToSettleTimeoutMs: 500 }
-- tapOn: { text: "Dalje", optional: true, waitToSettleTimeoutMs: 500 }
 - tapOn: { text: "Tamna", optional: true, waitToSettleTimeoutMs: 500 }
 - takeScreenshot: slike/04_izgled
 - tapOn: { text: "Gotovo", optional: true, waitToSettleTimeoutMs: 500 }

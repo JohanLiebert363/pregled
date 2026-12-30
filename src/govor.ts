@@ -15,7 +15,8 @@ const SPEECH: Partial<Record<Lang, Speech>> = {
     days: ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], and: 'and',
     months: ['jan(?:uary)?', 'feb(?:ruary)?', 'mar(?:ch)?', 'apr(?:il)?', 'may', 'june?', 'july?', 'aug(?:ust)?', 'sep(?:t(?:ember)?)?', 'oct(?:ober)?', 'nov(?:ember)?', 'dec(?:ember)?'],
     rules: (d, m) => [
-      ['(?:the )?day after tomorrow', () => 'prekosutra'], ['tomorrow', () => 'sutra'], ['today|tonight', () => 'danas'],
+      ['(?:the )?day after tomorrow', () => 'prekosutra'], ['tomorrow', () => 'sutra'],
+      ['(?:at )?(\\d{1,2})(?:[:.](\\d\\d))? tonight', (h, mm) => `danas ${pm(h, mm, +h < 12)}`], ['tonight at (\\d{1,2})(?:[:.](\\d\\d))?(?: ?p\\.?m\\.?)?', (h, mm) => `danas ${pm(h, mm, +h < 12)}`], ['today|tonight', () => 'danas'],
       ['(?:at )?(\\d{1,2})(?:[:.](\\d\\d))? ?(a|p)\\.?m\\.?', (h, mm, p) => pm(h, mm, p.toLowerCase() === 'p')], ['at (\\d{1,2})(?:[:.](\\d\\d))? in the (morning|afternoon|evening)', (h, mm, p) => pm(h, mm, p.toLowerCase() !== 'morning')],
       ['(?:at )?half past (\\d{1,2})', h => at(h, '30')], ['at noon', () => at(12)], ['at (\\d{1,2})[:.](\\d\\d)', at], ["at (\\d{1,2})(?: ?o'?clock)?", h => at(h)],
       ['in half an hour', () => 'za pola sata'], ['in (?:an|one) hour', () => 'za 1 sat'], ['in (\\d+) ?min(?:ute)?s?', n => `za ${n} minuta`], ['in (\\d+) ?h(?:ours?)?', n => `za ${n} sati`],
@@ -33,7 +34,7 @@ const SPEECH: Partial<Record<Lang, Speech>> = {
     days: ['sonntag', 'montag', 'dienstag', 'mittwoch', 'donnerstag', 'freitag', 'samstag'], and: 'und',
     months: ['jan(?:uar)?', 'feb(?:ruar)?', 'märz', 'apr(?:il)?', 'mai', 'juni?', 'juli?', 'aug(?:ust)?', 'sep(?:t(?:ember)?)?', 'okt(?:ober)?', 'nov(?:ember)?', 'dez(?:ember)?'],
     rules: (d, m) => [
-      ['übermorgen', () => 'prekosutra'], ['morgen(?: früh)?', () => 'sutra'], ['heute(?: abend)?', () => 'danas'],
+      ['übermorgen', () => 'prekosutra'], ['morgen(?: früh)?', () => 'sutra'], ['heute abend (?:um )?(\\d{1,2})(?:[:.](\\d\\d))?(?: ?uhr)?', (h, mm) => `danas ${pm(h, mm, +h < 12)}`], ['heute(?: abend)?', () => 'danas'],
       ['(?:um )?halb (\\d{1,2})', half], ['(?:um )?(\\d{1,2}) ?uhr (\\d\\d)', at], ['um (\\d{1,2})[:.](\\d\\d)(?: ?uhr)?', at], ['(\\d{1,2})[:.](\\d\\d) ?uhr', at], ['um (\\d{1,2})(?: ?uhr)?', h => at(h)], ['(\\d{1,2}) ?uhr', h => at(h)],
       ['in einer halben stunde', () => 'za pola sata'], ['in einer stunde', () => 'za 1 sat'], ['in (\\d+) ?min(?:uten?)?', n => `za ${n} minuta`], ['in (\\d+) ?stunden?', n => `za ${n} sati`],
       ['jeden zweiten tag', () => 'svaki drugi dan'], ['alle (\\d{1,2}) tage', n => `svakih ${n} dana`], ['(?:alle zwei|jede zweite) wochen?', () => 'svake 2 nedelje'], ['alle (\\d{1,2}) wochen', n => `svake ${n} nedelje`], [`jeden zweiten (${d})`, s => other(s, 'de')],
@@ -80,5 +81,6 @@ export function toSerbian(text: string, command = false, from: Lang = lang()): s
   const plain = text.toLowerCase(), hit = sp.commands.find(([re]) => re.test(plain))?.[1];
   // "Ana's birthday March 12" je nov datum, a "birthdays" pitanje.
   if (!hit || (hit === 'rodjendani' && /\d/.test(text)) || /^odbroj/i.test(out)) return out;
-  return hit === 'alarm' ? `alarm ${out}` : `${hit}${/(?:^|\s)sutra(?=\W|$)/.test(out) ? ' sutra' : ''}`;
+  const day = /(?:^|\s)(prekosutra|sutra|u (?:ponedeljak|utorak|sredu|četvrtak|petak|subotu|nedelju))(?=\W|$)/.exec(out)?.[1];
+  return hit === 'alarm' ? `alarm ${out}` : `${hit}${day ? ` ${day}` : ''}`;
 }

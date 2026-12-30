@@ -10,6 +10,7 @@ import { pointsOf } from './poeni';
 import { repeating } from './repeat';
 import { C, F, sheet } from './theme';
 import { plural, tr } from './i18n';
+import { toast } from './toast';
 
 /** Tamni preliv preko fotografije, da beli tekst ostane čitljiv i na snegu. */
 export const Scrim = ({ top = 0.25, bottom = 0.86 }: { top?: number; bottom?: number }) =>
@@ -41,9 +42,9 @@ export const Toggle = ({ label, value, onChange }: { label: string; value: boole
   <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: C.lime, false: C.line }}
     {...(Platform.OS === 'ios' ? { ios_backgroundColor: C.line } : { thumbColor: value ? C.text : C.soft })} {...(Platform.OS === 'web' ? { activeThumbColor: C.text } : {})} />);
 
-export function AddBar({ onAdd, mic, photo, label = tr('Nova obaveza'), hint = tr('Dodaj: sutra u 18h trening') }: { onAdd: (text: string) => boolean; mic?: () => void; /** Lista ili račun sa slike. */ photo?: () => void; label?: string; hint?: string }) {
+export function AddBar({ onAdd, mic, photo, label = tr('Nova obaveza'), hint = tr('Dodaj: sutra u 18h trening'), tip }: { /** Kad se upisano ne razume. */ tip?: string; onAdd: (text: string) => boolean; mic?: () => void; /** Lista ili račun sa slike. */ photo?: () => void; label?: string; hint?: string }) {
   const [draft, setDraft] = useState('');
-  const add = () => { if (onAdd(draft)) setDraft(''); };
+  const add = () => { if (onAdd(draft)) setDraft(''); else toast(draft.trim() && tip ? tip : tr`Napiši šta da dodam. ${hint}`); };
   return (
     <View style={s.add}>
       <TextInput style={s.input} value={draft} onChangeText={setDraft} onSubmitEditing={add} returnKeyType="done" submitBehavior="submit" placeholder={hint} placeholderTextColor={C.soft} accessibilityLabel={label} />

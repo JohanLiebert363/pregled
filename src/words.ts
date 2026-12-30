@@ -330,7 +330,7 @@ Dodaj vreme|Add time|Uhrzeit hinzufügen|Időpont hozzáadása
 Ponavljanje|Repeat|Wiederholung|Ismétlés
 Izmena važi za sva ponavljanja.|The change applies to every repeat.|Die Änderung gilt für alle Wiederholungen.|A módosítás minden ismétlésre érvényes.
 Nova obaveza|New to-do|Neue Aufgabe|Új teendő
-Dodaj: sutra u 18h trening|Add: training tomorrow 18:00|Neu: morgen um 18 Uhr Training|Új: holnap 18:00 edzés
+Dodaj: sutra u 18h trening|Add: gym tomorrow 6 pm|Neu: Sport morgen 18 Uhr|Új: holnap 18:00 edzés
 Glasovna komanda|Voice command|Sprachbefehl|Hangparancs
 Dodaj|Add|Hinzufügen|Hozzáadás
 Ceo dan|All day|Ganzer Tag|Egész nap
@@ -416,7 +416,6 @@ Vreme, obaveze i vesti, ujutru, popodne i uveče. Telefon će te pitati za lokac
 Pripremam pregled|Preparing your brief|Überblick wird vorbereitet|Áttekintés előkészítése
 Kreni|Start|Los|Kezdés
 Oblačno|Cloudy|Bewölkt|Felhős
-Tu komandu ne znam. Mogu alarm, vreme, obaveze, spisak za kupovinu, datume, vesti, kalkulator, YouTube, Gmail, GitHub i berzu. Za ostala pitanja uključi lični AI.|I do not know that command. I can do alarms, weather, to-dos, the shopping list, dates, news, the calculator, YouTube, Gmail, GitHub and stocks. For other questions, turn on your personal AI.|Diesen Befehl kenne ich nicht. Ich kann Wecker, Wetter, Aufgaben, Einkaufsliste, Termine, Nachrichten, Rechner, YouTube, Gmail, GitHub und Börse. Für andere Fragen schalte deine persönliche KI ein.|Ezt a parancsot nem ismerem. Ezeket tudom: ébresztő, időjárás, teendők, bevásárlólista, dátumok, hírek, számológép, YouTube, Gmail, GitHub és tőzsde. Más kérdésekhez kapcsold be a személyes AI-t.
 Šta je važno za sutra?|What matters tomorrow?|Was ist morgen wichtig?|Mi a fontos holnap?
 Šta mi je danas najvažnije?|What matters most today?|Was ist heute am wichtigsten?|Mi a legfontosabb ma?
 Predloži mi plan za slobodno vreme|Suggest a plan for my free time|Schlag mir einen Plan für meine freie Zeit vor|Javasolj programot a szabadidőmre
@@ -1619,6 +1618,24 @@ Za slanje|To send|Zu senden|Küldendő
 Sve je poslato.|Everything is sent.|Alles ist gesendet.|Minden elküldve.
 Početna|Home|Start|Kezdőlap
 Novac|Money|Geld|Pénz
+Mogu, na primer: „kakvo je vreme sutra”, „zubar u petak u 10”, „kupi hleb i jaja”, „šta imam danas” ili „probudi me u 7”.|Try for example: “weather tomorrow”, “dentist Friday at 10”, “buy bread and eggs”, “what do I have today” or “wake me up at 7”.|Zum Beispiel: „Wetter morgen“, „Zahnarzt am Freitag um 10“, „kaufe Brot und Eier“, „was habe ich heute“ oder „weck mich um 7“.|Például: „időjárás holnap”, „fogorvos pénteken 10-kor”, „vegyél kenyeret és tojást”, „mi vár ma” vagy „ébressz 7-kor”.
+To još ne umem. {0} Za sva druga pitanja se prijavi, pa odgovara AI.|I can't do that yet. {0} For any other question, sign in and the AI will answer.|Das kann ich noch nicht. {0} Für alle anderen Fragen melde dich an, dann antwortet die KI.|Ezt még nem tudom. {0} Minden más kérdéshez jelentkezz be, és az AI válaszol.
+Nema na čemu!|You're welcome!|Gern geschehen!|Szívesen!
+Danas je {0}.|Today is {0}.|Heute ist {0}.|Ma {0} van.
+Brisanje ne radim ja, da se ništa ne obriše greškom. Dodirni stavku na spisku, pa Obriši.|I don't delete things, so nothing disappears by mistake. Tap the item in the list, then Delete.|Ich lösche nichts, damit nichts aus Versehen verschwindet. Tippe auf den Eintrag in der Liste und dann auf Löschen.|Nem törlök semmit, nehogy véletlenül eltűnjön valami. Koppints a tételre a listában, majd a Törlésre.
+Prognozu imam samo za narednih nekoliko dana.|I only have the forecast for the next few days.|Ich habe die Vorhersage nur für die nächsten Tage.|Csak a következő napokra van előrejelzésem.
+Kiša se ne očekuje.|No rain expected.|Kein Regen erwartet.|Eső nem várható.
+Ovde znam samo prognozu za mesto {0}: {1} Druga mesta dodaj u kartici Vreme.|Here I only know the forecast for {0}: {1} Add other places in the Weather tab.|Hier kenne ich nur die Vorhersage für {0}: {1} Weitere Orte fügst du im Tab Wetter hinzu.|Itt csak {0} előrejelzését ismerem: {1} Más helyeket az Időjárás lapon adhatsz hozzá.
+{0}: ništa nije upisano.|{0}: nothing planned.|{0}: nichts eingetragen.|{0}: nincs semmi beírva.
+Napiši šta da dodam. {0}|Type what to add. {0}|Schreib, was ich hinzufügen soll. {0}|Írd be, mit adjak hozzá. {0}
+Dodaj i iznos, na primer: kafa 250.|Add the amount too, for example: coffee 250.|Gib auch den Betrag an, zum Beispiel: Kaffee 250.|Írd be az összeget is, például: kávé 250.
+Dodaj i iznos, na primer: struja 4500.|Add the amount too, for example: electricity 4500.|Gib auch den Betrag an, zum Beispiel: Strom 4500.|Írd be az összeget is, például: áram 4500.
+Spisak je pun. Obriši nešto staro.|The list is full. Delete something old.|Die Liste ist voll. Lösche etwas Altes.|A lista megtelt. Törölj valami régit.
+Možeš da imaš najviše 30 navika.|You can have up to 30 habits.|Du kannst höchstens 30 Gewohnheiten haben.|Legfeljebb 30 szokásod lehet.
+Već imam nalog|I already have an account|Ich habe schon ein Konto|Már van fiókom
+Prikaži lozinku|Show password|Passwort anzeigen|Jelszó mutatása
+Sakrij lozinku|Hide password|Passwort verbergen|Jelszó elrejtése
+Raspored poslova, ponude i fakture u PDF-u, i Upravnik koji predlaže sledeći korak|Job schedule, quotes and invoices as PDF, and a Manager that suggests the next step|Einsatzplan, Angebote und Rechnungen als PDF und ein Manager, der den nächsten Schritt vorschlägt|Munkabeosztás, ajánlatok és számlák PDF-ben, és egy Menedzser, aki javasolja a következő lépést
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

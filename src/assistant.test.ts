@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { alarmTime, byName, clock, ollamaBase, understand } from './assistant.ts';
+import { alarmTime, byName, clock, count, ollamaBase, understand } from './assistant.ts';
 import { agenda, atTime, feed } from './brief.ts';
 const now = new Date(2026, 11, 28, 19, 14), K = '2026-12-28', T = '2026-12-29';
 const u = (s: string) => understand(s, now, K);
@@ -20,6 +20,15 @@ test('komande', () => {
   assert.deepEqual((u('podseti me sutra u 9 sati da platim račun') as any).task, { title: 'Platim račun', date: T, time: '09:00', done: false });
   assert.equal((u('dodaj') as any).task, null); assert.equal(u('ispričaj mi vic'), null); assert.deepEqual(u('šta imam danas u rasporedu'), { id: 'obaveze', tomorrow: false });
   assert.deepEqual(u('Šta imam danas'), { id: 'obaveze', tomorrow: false });
+});
+test('pitanja novog korisnika', () => {
+  for (const s of ['zdravo', 'Šta možeš?', 'pomoć', 'help']) assert.deepEqual(u(s), { id: 'pomoc' }, s);
+  assert.deepEqual(u('hvala ti'), { id: 'hvala' }); assert.deepEqual(u('koji je danas dan'), { id: 'dan' }); assert.deepEqual(u('obriši trening'), { id: 'brisanje' });
+  assert.deepEqual(u('kupi hleb i jaja'), { id: 'kupi', items: ['Hleb', 'Jaja'] }); assert.deepEqual(u('treba da kupim hleb'), { id: 'kupi', items: ['Hleb'] }); assert.deepEqual(u('šta treba da kupim'), { id: 'spisak' });
+  assert.deepEqual(u('šta imam u petak'), { id: 'obaveze', tomorrow: false, day: '2027-01-01' }); assert.deepEqual(u('vreme prekosutra'), { id: 'vreme', tomorrow: false, day: '2026-12-30' });
+  assert.deepEqual(u('hoće li kiša sutra'), { id: 'vreme', tomorrow: true, rain: true }); assert.deepEqual(u('kakvo je vreme u Nišu'), { id: 'vreme', tomorrow: false, where: 'Nišu' }); assert.deepEqual(u('kakvo je vreme u toku dana'), { id: 'vreme', tomorrow: false });
+  assert.equal((u('zubar u petak u 10') as any).task.time, '10:00'); assert.equal(u('kad je utakmica sutra u 20h'), null); assert.equal((u('podseti me za 20 minuta da izvadim pitu') as any).task.title, 'Izvadim pitu');
+  assert.deepEqual(['koliko je 5+5', '20% od 500', '(2+3)*4', 'koliko je 100 podeljeno sa 8', '0,1+0,2'].map(count), [10, 100, 20, 12.5, 0.3]); assert.deepEqual(['5.1.', '5/0+1', '12-15', 'a+b', '2+'].map(count), [null, null, null, null, null]);
 });
 test('model bira samo sa liste', () => {
   assert.equal(byName('nista'), null); assert.equal(byName('constructor'), null); assert.equal(byName(5), null); assert.deepEqual(byName('vreme_sutra'), { id: 'vreme', tomorrow: true });

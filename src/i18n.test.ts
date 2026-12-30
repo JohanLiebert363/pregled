@@ -33,7 +33,7 @@ test('zapisi na drugim jezicima', () => {
   for (const [l, s] of [['en', 'yoga every Monday and Wednesday at 19:00'], ['de', 'jeden Montag und Mittwoch um 19 Uhr Yoga'], ['hu', 'minden hétfőn és szerdán 19 órakor yoga']] as [Lang, string][]) assert.deepEqual(p(l, s), ['Yoga', K, '19:00', [1, 3]], s);
   for (const [l, s] of [['en', 'vitamins every day'], ['de', 'jeden Tag Vitamins'], ['hu', 'minden nap vitamins']] as [Lang, string][]) assert.deepEqual(p(l, s)?.[3]?.length, 7, s);
   assert.deepEqual(p('en', 'taxes on March 12th'), ['Taxes', '2027-03-12', undefined, undefined]); assert.deepEqual(p('de', '12. März Steuer'), ['Steuer', '2027-03-12', undefined, undefined]); assert.deepEqual(p('hu', 'március 12-én adó'), ['Adó', '2027-03-12', undefined, undefined]);
-  assert.deepEqual(p('de', 'um halb 8 laufen'), ['Laufen', K, '07:30', undefined]); assert.equal(p('en', 'read the weather news')?.[0], 'Read the weather news');
+  assert.deepEqual(p('de', 'um halb 8 laufen'), ['Laufen', '2026-12-29', '07:30', undefined]); assert.equal(p('en', 'read the weather news')?.[0], 'Read the weather news');
 });
 test('datumi i spisak', () => {
   setLang('en'); assert.deepEqual(parseSpecial("Ana's birthday March 12, 1998", now), { title: "Ana's birthday", md: '03-12', yearly: true, year: 1998 }); assert.deepEqual(parseSpecial('countdown to July 15 seaside', now), { title: 'Seaside', md: '07-15', yearly: false, year: 2027 }); assert.deepEqual(splitItems('milk, bread and eggs'), ['Milk', 'Bread', 'Eggs']);

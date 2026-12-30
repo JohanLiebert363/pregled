@@ -19,7 +19,7 @@ export function BillSheet({ value, close, save, remove }: { value: Bill | null; 
     save({ ...b, title, amount, day: d, due: d === value?.day && b.due ? b.due : b.every === 'mesec' ? nextDue(d, new Date()) : `${b.due.slice(0, 8)}${`${Math.min(d, new Date(+b.due.slice(0, 4), +b.due.slice(5, 7), 0).getDate())}`.padStart(2, '0')}` }); close();
   };
   return (
-    <Page open={!!value} close={close} title={value?.id ? tr('Izmeni račun') : tr('Novi račun')}>
+    <Page form open={!!value} close={close} title={value?.id ? tr('Izmeni račun') : tr('Novi račun')}>
       <Field label={tr('Naziv')} value={b.title} onChangeText={title => patch({ title })} maxLength={60} placeholder={tr('Na primer: Struja')} />
       <Field label={tr('Iznos')} value={sum} onChangeText={setSum} keyboardType="decimal-pad" maxLength={14} placeholder={tr('Ne mora')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }} contentContainerStyle={{ gap: 8 }} keyboardShouldPersistTaps="handled">{CURRENCIES.map(c => <Chip key={c} label={c} on={b.cur === c} onPress={() => patch({ cur: c })} />)}</ScrollView>

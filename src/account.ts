@@ -155,6 +155,11 @@ export async function signOut(): Promise<void> {
 
 export type Social = 'google' | 'apple';
 const SOCIAL: Record<Social, string> = { google: 'Google', apple: 'Apple' };
+/** Koje prijave je vlasnik uključio na serveru. Dugme koje ne radi se ne prikazuje. */
+export async function socials(): Promise<Record<Social, boolean>> {
+  const r = await fetch(`${BASE}/auth/v1/settings`, { headers: { apikey: KEY } }), on = r.ok ? (await r.json()).external : null;
+  return { google: on ? !!on.google : true, apple: !!on?.apple };
+}
 /** Otvara prijavu u pregledaču. Vraća se linkom pregled://prijava, koji završava `openLink`. */
 export async function signInWith(provider: Social): Promise<void> {
   // Bez ove provere bi se, dok vlasnik ne uključi Google ili Apple, otvorila stranica sa greškom.

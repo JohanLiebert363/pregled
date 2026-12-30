@@ -117,7 +117,7 @@ shell('cmd alarm set-timezone Europe/Belgrade')
 shell('settings put global hide_error_dialogs 1')  # početni ekran emulatora ume da zapne pa mu prozor prekrije aplikaciju
 open('proba/mreza.txt', 'w').write(shell('ping -c 2 pmiavaszqutzktwzsaez.supabase.co 2>&1; ping -c 2 n1info.rs 2>&1; dumpsys connectivity | grep -i validated | head -5'))
 shell('logcat -c'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12)
-tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^No thanks$', tries=3); time.sleep(25); shot('1b_prijava'); print('Prijava posle uvoda:', tap('^Nastavi bez naloga$')); shot('1c_jezik'); tap('^Dalje$'); shot('1d_izgled'); print('Koraci posle uvoda:', tap('^Gotovo$')); time.sleep(2); shot('2_pregled')
+tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^No thanks$', tries=3); time.sleep(25); shot('1b_prijava'); print('Prijava posle uvoda:', tap('^Nastavi bez naloga$')); shot('1d_izgled'); print('Koraci posle uvoda:', tap('^Gotovo$')); time.sleep(2); shot('2_pregled')
 def sakrij():
     if 'mInputShown=true' in shell('dumpsys input_method'): shell('input keyevent 111')
     time.sleep(2)
@@ -151,6 +151,8 @@ if os.environ.get('SAMO') == 'troskovi': # kratka proba troškova, fokusa i dnev
     troskovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
 if os.environ.get('SAMO') == 'rezime': # kratka proba widgeta Rezime dana i glasa
     glas(); print('Dodat:', dodaj(5, 'Rezime dana')); rezime(); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
+if os.environ.get('SAMO') == 'nalog': # podsetnici, dogovori iz poruka i ceo nalog, bez widgeta i tema: isti kod kao u celoj probi, samo pre ostalog
+    ovo = open(os.path.abspath(__file__), encoding='utf-8').read(); exec(ovo[ovo.rindex('\n# Dogovori iz poruka: pravi'):ovo.rindex('\nfor _ in range(2): tap(')], globals()); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
 if os.environ.get('SAMO') == 'pokreti': # kratka proba, samo snimci pokreta
     pokreti(); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
 shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
