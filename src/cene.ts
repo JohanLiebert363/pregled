@@ -4,8 +4,10 @@ import { tr } from './i18n.ts';
 
 export type Paid = Exclude<Plan, 'free'>;
 export const PRODUCT: Record<Paid, string> = { pro: 'pregled_pro', business: 'pregled_business' };
-export type Offer = { product: string; /** Akcija ili probni period, a ne redovna cena. */ promo: boolean; offer: string; phases: { price: string; micros: number; period: string }[] };
-export type Price = { plan: Paid; product: string; offer: string; /** Cena kako je Google ispiše, u valuti kupca. */ text: string; year: boolean; /** Besplatni dani pre prve naplate. Google ih nudi samo onome ko ima pravo na njih. */ trial?: { offer: string; days: number } };
+export type Offer = { product: string; /** Akcija ili probni period, a ne redovna cena. */ promo: boolean; offer: string; /** Oznake ponude iz Play Console. */ tags?: string[]; phases: { price: string; micros: number; period: string; /** Koliko puta se naplati. */ times?: number }[] };
+/** Oznaka ponude sa popustom za pozvane prijatelje. Ista je i u supabase/functions/placanje/play.ts. */
+export const INVITE = 'poziv';
+export type Price = { plan: Paid; product: string; offer: string; /** Cena kako je Google ispiše, u valuti kupca. */ text: string; year: boolean; /** Besplatni dani pre prve naplate. Google ih nudi samo onome ko ima pravo na njih. */ trial?: { offer: string; days: number }; /** Popust za pozvane prijatelje: cena, koliko naplata traje i koliko je procenata manja. Google ga vraća svima, a prikazuje se samo onome ko ga je osvojio. */ invite?: { offer: string; text: string; times: number; off: number } };
 const UNIT: Record<string, number> = { D: 1, W: 7, M: 30 };
 /** "P1W" je sedam dana. 0 za ono što nije ceo broj dana, nedelja ili meseci. */
 const daysOf = (period: string): number => { const m = /^P(\d{1,2})([DWM])$/.exec(period); return m ? +m[1] * UNIT[m[2]] : 0; };
@@ -15,8 +17,9 @@ export function pricesOf(offers: Offer[]): Price[] {
   for (const plan of ['pro', 'business'] as const) for (const period of ['P1M', 'P1Y']) {
     const o = offers.find(v => v.product === PRODUCT[plan] && !v.promo && v.phases.length === 1 && v.phases[0].period === period && v.phases[0].micros > 0);
     if (!o) continue;
-    const t = offers.find(v => v.product === o.product && v.promo && v.phases.length === 2 && v.phases[0].micros === 0 && daysOf(v.phases[0].period) > 0 && v.phases[1].period === period && v.phases[1].micros === o.phases[0].micros);
-    out.push({ plan, product: o.product, offer: o.offer, text: o.phases[0].price, year: period === 'P1Y', ...(t && { trial: { offer: t.offer, days: daysOf(t.phases[0].period) } }) });
+    const full = o.phases[0].micros, t = offers.find(v => v.product === o.product && v.promo && !v.tags?.includes(INVITE) && v.phases.length === 2 && v.phases[0].micros === 0 && daysOf(v.phases[0].period) > 0 && v.phases[1].period === period && v.phases[1].micros === o.phases[0].micros);
+    const i = offers.find(v => v.product === o.product && v.promo && v.tags?.includes(INVITE) && v.phases.length === 2 && v.phases[0].micros > 0 && v.phases[0].micros < full && v.phases.every(q => q.period === period) && v.phases[1].micros === full && (v.phases[0].times ?? 0) > 0 && (period === 'P1M' || v.phases[0].times === 1));
+    out.push({ plan, product: o.product, offer: o.offer, text: o.phases[0].price, year: period === 'P1Y', ...(t && { trial: { offer: t.offer, days: daysOf(t.phases[0].period) } }), ...(i && { invite: { offer: i.offer, text: i.phases[0].price, times: i.phases[0].times!, off: Math.round((1 - i.phases[0].micros / full) * 100) } }) });
   }
   return out;
 }

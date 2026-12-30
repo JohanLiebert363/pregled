@@ -46,9 +46,9 @@ test('kupovina: prijava kod Google-a potpisanim ključem, jednom za više pitanj
 
 const bought = (p: Partial<Bought> = {}): Bought => ({ proizvod: 'pregled_pro', plan: 'pro', stanje: 'aktivna', istice: LATER, obnavlja: true, proba: false, vlasnik: 'ana', stari: null, potvrdjeno: false, ...p });
 const have = (p: Partial<Stored> = {}): Stored => ({ token: 'A', plan: 'pro', stanje: 'aktivna', istice: LATER, obnavlja: true, proba: false, ...p });
-const run = async (google: Record<string, Bought | 'ceka'>, stored: Stored | null, token: string | null, answer = 'ok') => {
+const run = async (google: Record<string, Bought | 'ceka'>, stored: Stored | null, token: string | null, answer = 'ok', earned = false) => {
   const log: string[] = [], play: Play = { get: async t => google[t] ?? null, confirm: async (t, p) => { log.push(`potvrdi ${t} ${p}`); return true; } };
-  const r = await settle(play, { stored: async () => stored, save: async (t, b) => { log.push(`upiši ${t} ${b.plan} ${b.stanje}`); return b.stanje === 'istekla' ? 'ne-vazi' : answer; } }, token, NOW);
+  const r = await settle(play, { stored: async () => stored, save: async (t, b) => { log.push(`upiši ${t} ${b.plan} ${b.stanje}`); return b.stanje === 'istekla' ? 'ne-vazi' : answer; }, invite: async (t, spend) => { log.push(`${spend ? 'potroši' : 'sme'} ${t}`); return earned; } }, token, NOW);
   return [r.stanje, r.potvrdjeno, ...log];
 };
 test('kupovina: upis, potvrda i odbijanje', async () => {
@@ -64,4 +64,13 @@ test('kupovina: ponovna provera i zamena', async () => {
   assert.deepEqual(await run({}, have(), null), ['ne-vazi', false, 'upiši A pro istekla']); // Google je više nema
   assert.deepEqual(await run({ B: bought({ stari: 'A', plan: 'business', proizvod: 'pregled_business' }) }, have(), 'B'), ['ok', true, 'upiši B business aktivna', 'potvrdi B pregled_business']);
   assert.deepEqual(await run({ B: bought() }, have(), 'B'), ['ok', true, 'upiši A pro istekla', 'upiši B pro aktivna', 'potvrdi B pregled_pro']); // prvo se proveri stara
+});
+test('kupovina: popust za pozvane prijatelje samo onome ko ga je osvojio', async () => {
+  const tags = (offerTags: unknown) => (readSub(sub({}, { offerDetails: { basePlanId: 'mesec', offerId: 'x', offerTags } }), NOW) as Bought).poziv;
+  assert.equal(tags(['a', 'poziv']), true); assert.equal(tags(['a']), undefined); assert.equal(tags(undefined), undefined);
+  const b = bought({ poziv: true });
+  assert.deepEqual(await run({ B: b }, null, 'B'), ['bez-popusta', false, 'sme B']); // ne upisuje se i ne potvrđuje, pa Google vraća novac
+  assert.deepEqual(await run({ B: b }, null, 'B', 'ok', true), ['ok', true, 'sme B', 'upiši B pro aktivna', 'potroši B', 'potvrdi B pregled_pro']);
+  assert.deepEqual(await run({ B: b }, null, 'B', 'tudje', true), ['tudje', false, 'sme B', 'upiši B pro aktivna']); // tuđa kupovina ne troši popust
+  assert.deepEqual(await run({ B: bought({ poziv: true, potvrdjeno: true }) }, null, 'B'), ['ok', true, 'upiši B pro aktivna', 'potroši B']); // plaćena ranije, prenosi se na nov nalog
 });

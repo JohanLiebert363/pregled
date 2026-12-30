@@ -87,7 +87,7 @@ async function readPlan(s: Session, again = true): Promise<void> {
   await AsyncStorage.setItem(key, JSON.stringify(v));
   if (now.uid === s.user.id) set({ plan: planOf(v, Date.now()), paid: row?.play === true });
 }
-export type Checked = 'ok' | 'ne-vazi' | 'tudje' | 'vec-ima' | 'ceka' | 'nema';
+export type Checked = 'ok' | 'ne-vazi' | 'tudje' | 'vec-ima' | 'bez-popusta' | 'ceka' | 'nema';
 /** Server pita Google da li kupovina važi, pa upiše plan. Bez oznake proveri onu koju već zna. */
 export async function checkPurchase(token?: string): Promise<{ state: Checked; done: boolean }> {
   const { status, body } = await call('placanje', { method: 'POST', body: JSON.stringify(token ? { token } : {}) });

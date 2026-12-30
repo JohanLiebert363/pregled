@@ -20,6 +20,7 @@ import { showMail } from './src/rezimeWidget';
 import { PersonalSheet } from './src/PersonalSheet';
 import { PlansSheet } from './src/PlansSheet';
 import { watchPurchases } from './src/kupovina';
+import { watchInvite } from './src/pozivnica';
 import { PrivacySheet } from './src/PrivacySheet';
 import { ToolSheet, type ToolId } from './src/ToolSheet';
 import { CiljSheet } from './src/CiljSheet';
@@ -235,6 +236,7 @@ function Home() {
   useEffect(() => { if (calm && me.ready) startBackground(often); }, [calm, me.ready, often]);
   useEffect(() => { if (calm) { void loadAI(); startAccount(); } }, [calm]);
   useEffect(() => (calm && me.uid ? watchPurchases() : undefined), [calm, me.uid]);
+  useEffect(() => (calm && me.uid ? watchInvite() : undefined), [calm, me.uid]);
   useEffect(() => { if (tab === 'etcode' && !plus) { go('asistent'); setWin('planovi'); } if (tab === 'posao' && me.ready && !business) go('pregled'); }, [tab, plus, business, me.ready, go]);
   const talk = useRef(lines); talk.current = lines;
   // Beleške o korisniku i razgovor sa asistentom pripadaju onome ko je prijavljen. Tuđi razgovor se skloni, pa vrati kad se taj neko opet prijavi.

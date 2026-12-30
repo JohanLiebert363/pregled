@@ -50,6 +50,8 @@ You buy the Pro or Business plan in Google Play. Google charges you, keeps your 
 
 With the purchase, Google receives a random identifier of your Pregled account, so that the purchase cannot end up on someone else’s. Our server keeps the purchase identifier, the plan, the state of the subscription and the day it is valid until, and asks Google from time to time whether it is still valid. They are deleted with your account.
 
+Friend invites: when you open Plans while invites are on, the server keeps your code, a fingerprint of your phone (a hashed ANDROID_ID, valid only for Pregled) and your progress. Anyone who installs through an invite and signs in sends the code from the link and the same kind of fingerprint, and the server keeps who invited them and when. It is used only so that one phone is not counted twice. The person inviting sees only the number of friends. It is deleted with the account.
+
 You cancel the subscription in Google Play. Deleting your account does not cancel it.
 
 ### Steps and sleep
@@ -201,6 +203,8 @@ Baza je kod kompanije Supabase, u Frankfurtu u Nemačkoj. Supabase čuva i kratk
 Plan Pro ili Business kupuješ u Google Play-u. Google naplaćuje, čuva podatke o kartici i šalje račun, a mi karticu, ime na njoj i adresu za račun nikad ne vidimo.
 
 Uz kupovinu Google dobija nasumičnu oznaku tvog Pregled naloga, da kupovina ne bi završila na tuđem. Naš server čuva oznaku kupovine, plan, stanje pretplate i dan do kog važi, i povremeno pita Google da li još važi. Brišu se sa nalogom.
+
+Pozivnice za prijatelje: kad otvoriš Planove dok pozivnice rade, server čuva tvoj kod, otisak telefona (šifrovan ANDROID_ID, važi samo za Pregled) i dokle si stigao. Ko instalira preko pozivnice i prijavi se, šalje kod iz linka i isti takav otisak, a server čuva ko ga je pozvao i kada. Služi samo da se isti telefon ne računa dva puta. Onaj ko poziva vidi samo broj prijatelja. Briše se sa nalogom.
 
 Pretplatu otkazuješ u Google Play-u. Brisanje naloga je ne otkazuje.
 

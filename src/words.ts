@@ -1373,6 +1373,23 @@ Odličan|Great|Super|Kiváló
 Troškovi, fokus od 25 minuta i dnevnik|Spending, a 25-minute focus timer and a diary|Ausgaben, 25 Minuten Fokus und ein Tagebuch|Kiadások, 25 perces fókusz és napló
 Troškovi: mesečni limit, na šta ti ide novac i plaćanja karticom koja se sama upišu|Spending: a monthly limit, where your money goes, and card payments that add themselves|Ausgaben: Monatslimit, wofür dein Geld draufgeht und Kartenzahlungen, die sich selbst eintragen|Kiadások: havi limit, mire megy el a pénzed, és kártyás fizetések, amelyek maguktól bekerülnek
 Fokus do 90 minuta, sa pauzama i satima po nedelji|Focus for up to 90 minutes, with breaks and weekly hours|Fokus bis zu 90 Minuten, mit Pausen und Wochenstunden|Fókusz akár 90 percig, szünetekkel és heti óraszámmal
+Osvojio si {0}% popusta|You earned {0}% off|Du hast {0}% Rabatt bekommen|{0}% kedvezményt szereztél
+Pozovi {0} prijatelja, dobij {1}% popusta|Invite {0} friends, get {1}% off|Lade {0} Freunde ein und erhalte {1}% Rabatt|Hívj meg {0} barátot, és kapsz {1}% kedvezményt
+Popust te čeka. Važi za novu pretplatu, kad ova istekne.|Your discount is waiting. It works for a new subscription, once this one ends.|Dein Rabatt wartet. Er gilt für ein neues Abo, sobald dieses endet.|A kedvezményed megvár. Új előfizetésre érvényes, amikor ez lejár.
+Cena sa popustom je ispod, uz plan. Važi jednom, za novu pretplatu.|The discounted price is below, next to the plan. It works once, for a new subscription.|Der Preis mit Rabatt steht unten beim Plan. Er gilt einmal, für ein neues Abo.|A kedvezményes ár lent van, a csomagnál. Egyszer, új előfizetésre érvényes.
+Prijatelj se računa kad instalira Pregled preko tvog linka, napravi nalog i otvori ga i sutradan.|A friend counts once they install Pregled through your link, create an account and open it again the next day.|Ein Freund zählt, wenn er Pregled über deinen Link installiert, ein Konto erstellt und die App am nächsten Tag wieder öffnet.|Egy barát akkor számít, ha a linkeden keresztül telepíti a Pregledet, fiókot hoz létre, és másnap is megnyitja.
+{0} od {1} prijatelja|{0} of {1} friends|{0} von {1} Freunden|{0} barát a(z) {1}-ból
+Instalirali su, a čeka se da se vrate sutradan: {0}|Installed, waiting for them to come back the next day: {0}|Installiert, Rückkehr am nächsten Tag steht noch aus: {0}|Telepítették, másnapi visszatérésre vár: {0}
+Uzmi uz {0}% popusta|Get it at {0}% off|Mit {0}% Rabatt holen|Kérem {0}% kedvezménnyel
+Pošalji link|Send link|Link senden|Link küldése
+Deljenje nije otvoreno.|Sharing did not open.|Teilen wurde nicht geöffnet.|A megosztás nem nyílt meg.
+Računaju se novi korisnici na Android telefonima, svaki na svom. Popust važi jednom, za novu pretplatu.|New users on Android phones count, each on their own phone. The discount works once, for a new subscription.|Es zählen neue Nutzer mit Android-Handys, jeder auf dem eigenen. Der Rabatt gilt einmal, für ein neues Abo.|Az új, androidos felhasználók számítanak, mindenki a saját telefonján. A kedvezmény egyszer, új előfizetésre érvényes.
+Prva godina {0}, pa {1} godišnje|First year {0}, then {1} a year|Erstes Jahr {0}, danach {1} pro Jahr|Az első év {0}, utána évi {1}
+Prvi mesec {0}, pa {1} mesečno|First month {0}, then {1} a month|Erster Monat {0}, danach {1} pro Monat|Az első hónap {0}, utána havi {1}
+{0} po {1}, pa {2} mesečno|{0} at {1} each, then {2} a month|In den ersten {0} je {1}, danach {2} pro Monat|{0} havi {1}, utána havi {2}
+Koristim Pregled za plan dana. Preuzmi ga ovde: {0}|I plan my day with Pregled. Get it here: {0}|Ich plane meinen Tag mit Pregled. Hier herunterladen: {0}|A Pregleddel tervezem a napomat. Itt töltheted le: {0}
+Popust važi za novu pretplatu, kad nemaš drugu.|The discount works for a new subscription, when you have no other.|Der Rabatt gilt für ein neues Abo, wenn du kein anderes hast.|A kedvezmény új előfizetésre érvényes, ha nincs másik.
+Ovaj popust nije otključan za tvoj nalog. Google vraća novac sam za tri dana.|This discount is not unlocked for your account. Google refunds you automatically within three days.|Dieser Rabatt ist für dein Konto nicht freigeschaltet. Google erstattet das Geld automatisch innerhalb von drei Tagen.|Ez a kedvezmény nincs feloldva a fiókodban. A Google három napon belül magától visszatéríti a pénzt.
 Dnevnik: mesec u bojama i šta ti prija|Diary: your month in colors and what does you good|Tagebuch: dein Monat in Farben und was dir guttut|Napló: a hónapod színekben, és ami jót tesz neked
 Niz i poeni|Streak and points|Serie und Punkte|Sorozat és pontok
 Dani zaredom i poeni za završene obaveze|Days in a row and points for finished to-dos|Tage in Folge und Punkte für erledigte Aufgaben|Egymást követő napok és pontok a kész teendőkért

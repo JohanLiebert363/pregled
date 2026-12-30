@@ -561,10 +561,13 @@ Jednom, u [Play Console](https://play.google.com/console), kad je aplikacija otp
 1. *Payments profile*: ime, adresa i bankovni račun u istoj zemlji. Zemlja se kasnije ne menja.
 2. *Monetize > Products > Subscriptions*: dve pretplate, sa oznakama tačno `pregled_pro` i `pregled_business`. U svakoj napravi *base plan* koji se sam obnavlja, na mesec dana, a po želji i drugi na godinu, upiši cenu i aktiviraj ga. Dogovorene cene su 7 dolara mesečno za Pro i 20 za Business. Google ih preračuna za svaku zemlju, a aplikacija prikazuje ono što on pošalje.
    Po želji, besplatna proba: u istom *base plan*-u dodaj *offer* sa uslovom *New customer acquisition* i jednom fazom *Free trial*, na primer sedam dana, pa ga aktiviraj. Aplikacija ga sama prepozna i dugme tada piše „7 dana besplatno”, sa cenom posle toga. Kome proba pripada, odlučuje Google.
+   Po želji, popust za pozvane prijatelje: u mesečnom *base plan*-u dodaj *offer* sa uslovom *Developer determined*, oznakom (*tag*) tačno `poziv` i jednom fazom sa popustom, na primer 50% na tri mesečne naplate, pa ga aktiviraj. Isto važi i za Business i za godišnji plan (tamo jedna naplata). Tek tada se u *Planovima* pojavi kartica *Pozovi 3 prijatelja*. Procenat i trajanje menjaš ovde, a aplikacija ih sama prikaže.
 3. [Google Cloud](https://console.cloud.google.com): uključi *Google Play Android Developer API*, napravi *service account* i za njega JSON ključ.
 4. Play Console, *Users and permissions*: pozovi mejl tog naloga i daj mu *View financial data, orders, and cancellation survey responses* i *Manage orders and subscriptions*.
 5. Supabase, *Edge Functions > Secrets*: ceo JSON kao `PLAY_NALOG`. Fajl posle toga obriši i ne stavljaj ga u repozitorijum.
 6. Play Console, *Settings > License testing*: dodaj svoj Google nalog, pa kupuješ bez naplate. Takva pretplata se obnavlja na nekoliko minuta i sama prestane.
+
+**Pozivnice.** Link vodi na Google Play i nosi kod, koji aplikacija pročita posle instaliranja (Play Install Referrer). Prijatelj se računa kad ima nov nalog sa potvrđenim mejlom, na Android telefonu koji nije već brojan i nije telefon onoga ko poziva, i kad se javi bar 20 sati posle prve prijave. Za troje se popust otključa, jednom po nalogu. Server odbija popust koji nije otključan, pa tu kupovinu Google sam vrati. Ko prepravi aplikaciju može da slaže otisak telefona, ali mu i tada trebaju tri nova naloga sa potvrđenim mejlom i dan čekanja. Pre puštanja: migracija `20261231100000_pozivi.sql`, pa funkcija `placanje`. U Play Console, *Data safety*, prijavi *Device or other IDs* (sprečavanje prevare).
 
 Kupovinu proverava funkcija `placanje`, a stanje je u tabeli `kupovine`. Oznake pretplata su u `src/cene.ts` i `supabase/functions/placanje/play.ts`.
 

@@ -4,7 +4,9 @@ const PLANS: Record<string, 'pro' | 'business'> = { pregled_pro: 'pro', pregled_
 const STATES: Record<string, string> = { ACTIVE: 'aktivna', IN_GRACE_PERIOD: 'odlozena', CANCELED: 'otkazana', ON_HOLD: 'stala', PAUSED: 'pauza', EXPIRED: 'istekla' };
 const GOOD = ['aktivna', 'odlozena', 'otkazana'];
 
-export type Bought = { proizvod: string; plan: 'pro' | 'business'; stanje: string; istice: string; obnavlja: boolean; proba: boolean; /** Nalog za koji je kupljeno. */ vlasnik: string | null; /** Kupovina koju ova zamenjuje. */ stari: string | null; potvrdjeno: boolean };
+export type Bought = { proizvod: string; plan: 'pro' | 'business'; stanje: string; istice: string; obnavlja: boolean; proba: boolean; /** Nalog za koji je kupljeno. */ vlasnik: string | null; /** Kupovina koju ova zamenjuje. */ stari: string | null; potvrdjeno: boolean; /** Kupljeno uz popust za pozvane prijatelje. */ poziv?: boolean };
+/** Oznaka te ponude u Play Console. */
+const INVITE = 'poziv';
 type Any = Record<string, any>;
 /** 'ceka': novac još nije stigao. null: nije naša pretplata. */
 export function readSub(v: Any, now: number): Bought | 'ceka' | null {
@@ -19,6 +21,7 @@ export function readSub(v: Any, now: number): Bought | 'ceka' | null {
   return {
     proizvod: it.productId, plan: PLANS[it.productId], stanje: STATES[state], istice: new Date(Date.parse(it.expiryTime)).toISOString(), obnavlja: it.autoRenewingPlan?.autoRenewEnabled === true, proba: v.testPurchase != null,
     vlasnik: own ? String(own) : null, stari: v.linkedPurchaseToken ? String(v.linkedPurchaseToken) : null, potvrdjeno: v.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED',
+    ...(Array.isArray(it.offerDetails?.offerTags) && it.offerDetails.offerTags.includes(INVITE) && { poziv: true }),
   };
 }
 export const isToken = (t: unknown): t is string => typeof t === 'string' && /^[A-Za-z0-9._~-]{20,1000}$/.test(t);
@@ -56,14 +59,15 @@ export function openPlay(key: Key, fetcher: typeof fetch = fetch, now = Date.now
 }
 
 export type Stored = { token: string; plan: string; stanje: string; istice: string; obnavlja: boolean; proba: boolean };
-export type Base = { stored(): Promise<Stored | null>; save(token: string, b: Bought): Promise<string> };
-export type Result = { stanje: 'ok' | 'ne-vazi' | 'tudje' | 'vec-ima' | 'ceka' | 'nema'; potvrdjeno: boolean };
+export type Base = { stored(): Promise<Stored | null>; save(token: string, b: Bought): Promise<string>; /** Sme li ova kupovina da ima popust za pozvane prijatelje. `spend` ga potroši na nju. */ invite(token: string, spend: boolean): Promise<boolean> };
+export type Result = { stanje: 'ok' | 'ne-vazi' | 'tudje' | 'vec-ima' | 'bez-popusta' | 'ceka' | 'nema'; potvrdjeno: boolean };
 /** Proveri kupovinu sa telefona, ili bez nje onu koja je već upisana, pa upiše plan. */
 export async function settle(play: Play, base: Base, token: string | null, now = Date.now()): Promise<Result> {
   const have = await base.stored(), t = token ?? have?.token;
   if (!t) return { stanje: 'nema', potvrdjeno: false };
   const put = async (one: string, b: Bought): Promise<Result> => {
     const stanje = await base.save(one, b) as Result['stanje'];
+    if (stanje === 'ok' && b.poziv) await base.invite(one, true); // pre potvrde, da se posle prekida ponovi
     return { stanje, potvrdjeno: stanje === 'ok' && (b.potvrdjeno || await play.confirm(one, b.proizvod)) };
   };
   const again = async (h: Stored): Promise<Result> => {
@@ -76,6 +80,8 @@ export async function settle(play: Play, base: Base, token: string | null, now =
   const b = await play.get(t);
   if (b === 'ceka') return { stanje: 'ceka', potvrdjeno: false };
   if (!b) return { stanje: 'ne-vazi', potvrdjeno: false };
+  // Ponudu Google daje svakome ko je zatraži, pa se proverava ovde. Nepotvrđenu kupovinu Google sam vrati kupcu.
+  if (b.poziv && !b.potvrdjeno && !(await base.invite(t, false))) return { stanje: 'bez-popusta', potvrdjeno: false };
   // Pre nego što nova zameni staru, pita se da li stara još važi.
   if (have && b.stari !== have.token && GOOD.includes(b.stanje) && Date.parse(have.istice) > now) await again(have);
   return put(t, b);
