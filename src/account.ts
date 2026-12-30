@@ -46,8 +46,8 @@ function safe(k: string) { return k.replace(/[^\w.-]/g, '_'); }
 
 /** odjavljen, kod: čeka drugi korak, lozinka: došao sa linka za novu lozinku, prijavljen. */
 export type Stage = 'odjavljen' | 'kod' | 'lozinka' | 'prijavljen';
-export type Account = { ready: boolean; stage: Stage; email: string; /** Prazan dok prijava nije završena. */ uid: string; /** Uključena provera u dva koraka. */ factor: string | null; plan: Plan; /** Plan je kupljen u Google Play-u. */ paid: boolean; /** Preostalo poruka danas, kako je server poslednji put rekao. */ left: { n: number; day: string } | null };
-const OUT: Omit<Account, 'ready'> = { stage: 'odjavljen', email: '', uid: '', factor: null, plan: 'free', paid: false, left: null };
+export type Account = { ready: boolean; stage: Stage; email: string; /** Prijavljen Google nalogom, pa mu je i pošta na Gmail-u. */ google: boolean; /** Prazan dok prijava nije završena. */ uid: string; /** Uključena provera u dva koraka. */ factor: string | null; plan: Plan; /** Plan je kupljen u Google Play-u. */ paid: boolean; /** Preostalo poruka danas, kako je server poslednji put rekao. */ left: { n: number; day: string } | null };
+const OUT: Omit<Account, 'ready'> = { stage: 'odjavljen', email: '', google: false, uid: '', factor: null, plan: 'free', paid: false, left: null };
 let now: Account = { ready: false, ...OUT }, reset = false;
 const listeners = new Set<() => void>();
 const set = (p: Partial<Account>) => { now = { ...now, ...p }; listeners.forEach(f => f()); };
@@ -73,6 +73,8 @@ export function explain(e: unknown): string {
   console.warn('Nalog', a?.code ?? a?.name ?? e);
   return tr('Nije uspelo. Pokušaj ponovo.');
 }
+/** Naša poruka ide kakva jeste, a sistemska se prevede u razumljivu. */
+export const reason = (e: unknown) => (e instanceof Error && e.constructor === Error && e.message ? e.message : explain(e));
 const ok = <R extends { data: unknown; error: AuthError | null }>(r: R): Extract<R, { error: null }>['data'] => { if (r.error) throw r.error; return r.data as Extract<R, { error: null }>['data']; };
 
 /** Bez interneta važi poslednje što je server rekao. */
@@ -117,7 +119,7 @@ export async function refresh(): Promise<void> {
   const stage: Stage = factor && level?.currentLevel !== 'aal2' ? 'kod' : reset ? 'lozinka' : 'prijavljen', inside = stage === 'prijavljen', same = now.uid === session.user.id;
   // Poslednji poznat plan se čita pre prikaza, da Posao i Etcode ne nestanu na trenutak pri otvaranju.
   const known: Partial<Account> = inside && same ? {} : { plan: inside ? await savedPlan(session.user.id) : 'free', paid: false, left: null };
-  set({ ready: true, stage, email: session.user.email ?? '', factor, uid: inside ? session.user.id : '', ...known });
+  set({ ready: true, stage, email: session.user.email ?? '', google: session.user.app_metadata?.provider === 'google', factor, uid: inside ? session.user.id : '', ...known });
   await setSignedIn(inside);
   if (inside) await readPlan(session).catch(() => {});
 }
@@ -212,7 +214,7 @@ export async function rest<T>(path: string, method: 'GET' | 'POST' | 'PATCH' | '
   if (v?.code === '42501') throw new AppError(tr('Za ovo treba Business plan.'));
   if (v?.message === 'previse') throw new AppError(tr('Dostigao si najveći broj. Obriši nešto staro.'));
   console.warn('Baza', r.status, v?.code);
-  throw new AppError(tr('Nije sačuvano. Proveri polja i pokušaj ponovo.'));
+  throw Object.assign(new AppError(tr('Nije sačuvano. Proveri polja i pokušaj ponovo.')), { baza: v?.code as string | undefined });
 }
 
 type Reply = { text?: string; error?: string; ostalo?: number; mejlovi?: MailNote[]; stavke?: Found[]; koraci?: Step[]; stanje?: Checked; potvrdjeno?: boolean };

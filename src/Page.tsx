@@ -15,17 +15,17 @@ export const backTo = (close: () => void) => () => { if (Keyboard.isVisible?.())
 type Way = { label: string; go: () => void };
 export type Steps = { at: number; of: number; back?: () => void; /** Gore desno: preskoči ili zatvori. */ out?: Way; /** Glavno dugme, uvek vidljivo pri dnu, iznad tastature. */ next?: Way; busy?: boolean };
 /** Prozor preko celog ekrana, sa naslovom i dugmetom Gotovo. Uz `steps` pokazuje dokle se stiglo, a Nazad i glavno dugme stalno stoje pri dnu. */
-export function Page({ open, close, title, steps, back, form, children }: { /** Obrazac sa dugmetom Sačuvaj. Gore onda piše Odustani, jer izlazak ne čuva upisano. Dokument može da se snimi i pre izlaska, pa piše Zatvori. */ form?: boolean | 'dokument'; open: boolean; close: () => void; title: string; steps?: Steps; /** Pozadina iza celog prozora. */ back?: ReactNode; children: ReactNode }) {
+export function Page({ open, close, title, steps, form, children }: { /** Obrazac sa dugmetom Sačuvaj. Gore onda piše Odustani, jer izlazak ne čuva upisano. Dokument može da se snimi i pre izlaska, pa piše Zatvori. */ form?: boolean | 'dokument'; open: boolean; close: () => void; title: string; steps?: Steps; children: ReactNode }) {
   const body = useRef<ComponentRef<typeof ScrollView>>(null), at = steps?.at;
   useEffect(() => { body.current?.scrollTo({ y: 0, animated: false }); }, [at, title]);
   return (
     <Modal visible={open} animationType="slide" onRequestClose={backTo(steps?.back ?? close)}>
-      <SafeAreaView style={f.page}>{back}<KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <SafeAreaView style={f.page}><KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         {steps ? <><View style={f.top}><Text style={f.note0}>{tr`Korak ${steps.at} od ${steps.of}`}</Text>
           {steps.out && <Pressable onPress={steps.out.go} style={f.btn} hitSlop={10} accessibilityRole="button"><Text style={f.btnText}>{steps.out.label}</Text></Pressable>}</View>
           <View style={f.steps} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{Array.from({ length: steps.of }, (_, i) => <View key={i} style={[f.step, i < steps.at && { backgroundColor: C.accent }]} />)}</View></>
         : <View style={f.top}><Text style={f.title} accessibilityRole="header">{title}</Text>
-          <Pressable onPress={close} style={f.btn} hitSlop={10} accessibilityRole="button"><Text style={[f.btnText, !!back && { color: C.text }]}>{form === 'dokument' ? tr('Zatvori') : form ? tr('Odustani') : tr('Gotovo')}</Text></Pressable></View>}
+          <Pressable onPress={close} style={f.btn} hitSlop={10} accessibilityRole="button"><Text style={f.btnText}>{form === 'dokument' ? tr('Zatvori') : form ? tr('Odustani') : tr('Gotovo')}</Text></Pressable></View>}
         <ScrollView ref={body} style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingTop: 8, paddingBottom: steps ? 20 : 60 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">{steps && <Rise again={at}><Text style={f.big} accessibilityRole="header">{title}</Text></Rise>}{Children.toArray(children).map((c, i) => <Rise key={(c as { key?: string }).key ?? i} again={at}>{c}</Rise>)}</ScrollView>
         {steps && (steps.back || steps.next) && <View style={f.foot}>
           {steps.back && <Pressable onPress={steps.back} style={[f.btn, f.wide]} accessibilityRole="button"><Text style={f.btnText}>{tr('Nazad')}</Text></Pressable>}

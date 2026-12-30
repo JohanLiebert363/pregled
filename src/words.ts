@@ -610,7 +610,6 @@ Naziv firme|Business name|Firmenname|Cég neve
 Telefon|Phone|Telefon|Telefon
 Valuta|Currency|Währung|Pénznem
 Obriši firmu|Delete business|Firma löschen|Cég törlése
-Sa firmom se brišu svi njeni klijenti i upiti.|All its clients and inquiries are deleted with it.|Mit der Firma werden alle ihre Kunden und Anfragen gelöscht.|A céggel együtt minden ügyfele és érdeklődése törlődik.
 Upiši ime klijenta.|Enter the client's name.|Gib den Namen des Kunden ein.|Írd be az ügyfél nevét.
 Klijent|Client|Kunde|Ügyfél
 Klijenti|Clients|Kunden|Ügyfelek
@@ -621,7 +620,6 @@ Beleška|Note|Notiz|Jegyzet
 Novi upit|New inquiry|Neue Anfrage|Új érdeklődés
 Upiti|Inquiries|Anfragen|Érdeklődések
 Obriši klijenta|Delete client|Kunden löschen|Ügyfél törlése
-Sa klijentom se brišu i svi njegovi upiti.|All of the client's inquiries are deleted too.|Mit dem Kunden werden auch alle seine Anfragen gelöscht.|Az ügyféllel együtt minden érdeklődése törlődik.
 Upit|Inquiry|Anfrage|Érdeklődés
 Upiši šta klijent traži.|Enter what the client wants.|Gib ein, was der Kunde möchte.|Írd be, mit kér az ügyfél.
 Iznos upiši samo brojem.|Enter the amount as a number only.|Gib den Betrag nur als Zahl ein.|Az összeget csak számmal írd be.
@@ -1425,9 +1423,28 @@ Sledeća prekretnica: {0}|Next milestone: {0}|Nächster Meilenstein nach {0}|Kö
 Nova prekretnica!|New milestone!|Neuer Meilenstein!|Új mérföldkő!
 Vidimo se sutra. Jedna obaveza dnevno je dovoljna.|See you tomorrow. One to-do a day is enough.|Bis morgen. Eine Aufgabe am Tag genügt.|Holnap találkozunk. Napi egy teendő elég.
 Prvi dan niza. Vrati se sutra da ga produžiš.|Day one of your streak. Come back tomorrow to keep it going.|Tag eins deiner Serie. Komm morgen wieder und mach weiter.|A sorozat első napja. Gyere vissza holnap, és folytasd.
-Prvo dodaj klijenta.|Add a client first.|Füge zuerst einen Kunden hinzu.|Előbb adj hozzá egy ügyfelet.
 Upiši šta se radi.|Enter what the job is.|Gib an, was gemacht wird.|Írd be, mi a munka.
 Izaberi klijenta.|Pick a client.|Wähle einen Kunden.|Válassz ügyfelet.
+Izaberi postojećeg|Choose existing|Vorhandenen wählen|Meglévő választása
+Popust i PDV su brojevi od 0 do 100.|Discount and VAT are numbers from 0 to 100.|Rabatt und MwSt. sind Zahlen von 0 bis 100.|A kedvezmény és az áfa 0 és 100 közötti szám.
+Klijent nema ni telefon ni mejl. Podeli poruku kroz aplikaciju koju koristiš.|The client has no phone or email. Share the message through an app you use.|Der Kunde hat weder Telefon noch E-Mail. Teile die Nachricht über eine App, die du nutzt.|Az ügyfélnek nincs se telefonja, se e-mailje. Oszd meg az üzenetet egy általad használt alkalmazással.
+{0} {1}.|{0} {1}|{0} {1}|{1}. {0}
+Tvoje firme|Your businesses|Deine Firmen|A cégeid
+Tvoja firma|Your business|Deine Firma|A céged
+Dodaj telefon, mejl i račun za uplatu|Add a phone, email and payment account|Telefon, E-Mail und Zahlungskonto hinzufügen|Adj hozzá telefont, e-mailt és fizetési számlát
+Poslednjih 7 dana|Last 7 days|Letzte 7 Tage|Elmúlt 7 nap
+Sa firmom se brišu i svi njeni klijenti, upiti, poslovi, ponude i računi.|All its clients, inquiries, jobs, quotes and invoices are deleted with it.|Mit der Firma werden alle ihre Kunden, Anfragen, Aufträge, Angebote und Rechnungen gelöscht.|A céggel együtt minden ügyfele, érdeklődése, munkája, ajánlata és számlája törlődik.
+Sa klijentom se brišu i svi njegovi upiti, poslovi, ponude i računi.|All of the client's inquiries, jobs, quotes and invoices are deleted too.|Mit dem Kunden werden auch alle seine Anfragen, Aufträge, Angebote und Rechnungen gelöscht.|Az ügyféllel együtt minden érdeklődése, munkája, ajánlata és számlája törlődik.
+Poslovi|Jobs|Aufträge|Munkák
+Ponude i računi|Quotes and invoices|Angebote und Rechnungen|Ajánlatok és számlák
+Iznos nije sačuvan, upiši ga samo brojem.|The amount was not saved. Use numbers only.|Der Betrag wurde nicht gespeichert. Gib nur Zahlen ein.|Az összeg nem lett elmentve. Csak számot írj be.
+Prijavljen si kao|You are signed in as|Du bist angemeldet als|Bejelentkezve mint
+Poveži ovaj nalog|Connect with this account|Mit diesem Konto verbinden|Összekötés ezzel a fiókkal
+Google traži posebnu lozinku za aplikacije. Otvori stranicu ispod, upiši ime Pregled, dodirni Napravi i kopiraj lozinku. Kad se vratiš ovde, pošta se poveže sama. Potrebna je uključena prijava u dva koraka na Google nalogu.|Google asks for a separate app password. Open the page below, type the name Pregled, tap Create and copy the password. When you come back here, the mail connects by itself. Your Google account needs two-step sign-in turned on.|Google verlangt ein eigenes App-Passwort. Öffne die Seite unten, gib den Namen Pregled ein, tippe auf Erstellen und kopiere das Passwort. Wenn du hierher zurückkommst, verbindet sich die Post von selbst. In deinem Google-Konto muss die Anmeldung in zwei Schritten aktiviert sein.|A Google külön alkalmazásjelszót kér. Nyisd meg a lenti oldalt, írd be a Pregled nevet, koppints a Létrehozás gombra, és másold ki a jelszót. Amikor visszatérsz ide, a levelezés magától összekapcsolódik. A Google-fiókodban legyen bekapcsolva a kétlépcsős azonosítás.
+Napravi lozinku|Create the password|Passwort erstellen|Jelszó létrehozása
+Taj telefon ili mejl već ima klijent {0}.|The client {0} already has that phone or email.|Diese Telefonnummer oder E-Mail gehört schon zu {0}.|Ez a telefonszám vagy e-mail már {0} ügyfélnél szerepel.
+Drugi mejl|Another email|Andere E-Mail|Másik e-mail
+Ovo je u međuvremenu obrisano.|This was deleted in the meantime.|Das wurde inzwischen gelöscht.|Ezt közben törölték.
 Vreme upiši kao 9:30.|Enter the time like 9:30.|Gib die Uhrzeit so ein: 9:30.|Az időt így írd be: 9:30.
 Datum upiši kao 15.1.|Enter the date as day.month, like 15.1.|Gib das Datum so ein: 15.1.|A dátumot így írd be: nap.hónap, például 15.1.
 Mapa|Map|Karte|Térkép
@@ -1458,7 +1475,6 @@ Odbijena|Declined|Abgelehnt|Elutasítva
 Vrati u nacrt|Back to draft|Zurück zum Entwurf|Vissza piszkozatba
 Ovo nije fiskalni račun. Ako ti zakon traži fiskalni ili eFakturu, izdaj ih posebno.|This is not a fiscal receipt. If the law requires a fiscal receipt or an e-invoice, issue it separately.|Das ist kein Kassenbeleg. Wenn das Gesetz einen Kassenbeleg oder eine E-Rechnung verlangt, stelle sie separat aus.|Ez nem adóügyi bizonylat. Ha a törvény nyugtát vagy e-számlát ír elő, azt külön állítsd ki.
 Upiši poruku.|Write a message.|Schreib eine Nachricht.|Írj üzenetet.
-Klijent nema ni telefon ni mejl.|The client has no phone or email.|Der Kunde hat weder Telefon noch E-Mail.|Az ügyfélnek nincs se telefonja, se e-mailje.
 Poruka se otvori spremna u toj aplikaciji, a ti je pošalješ. U Viberu izabereš kome.|The message opens ready in that app, and you send it. In Viber you pick the person.|Die Nachricht öffnet sich fertig in der App, und du sendest sie. In Viber wählst du die Person aus.|Az üzenet készen nyílik meg az alkalmazásban, és te küldöd el. A Viberben te választod ki, kinek.
 Koliko dana ranije|How many days before|Wie viele Tage vorher|Hány nappal előtte
 Posle koliko dana|After how many days|Nach wie vielen Tagen|Hány nap után
@@ -1565,7 +1581,6 @@ Svi upiti|All inquiries|Alle Anfragen|Minden érdeklődés
 Otvoreni upiti|Open inquiries|Offene Anfragen|Nyitott érdeklődések
 Pitaj|Ask|Fragen|Kérdezz
 Raspored, računi i automatika trenutno nisu dostupni. Upiti i klijenti rade.|The schedule, invoices and automations are not available right now. Inquiries and clients work.|Plan, Rechnungen und Automatik sind gerade nicht verfügbar. Anfragen und Kunden funktionieren.|A beosztás, a számlák és az automatika most nem érhető el. Az érdeklődések és az ügyfelek működnek.
-{0}: podešavanja|{0}: settings|{0}: Einstellungen|{0}: beállítások
 Krećem|On my way|Los geht’s|Indulok
 Počinjem|Start|Beginnen|Kezdem
 Završi|Finish|Abschließen|Befejezés
@@ -1618,7 +1633,6 @@ poruka za slanje: {0}|messages to send: {0}|Nachrichten zu senden: {0}|küldend�
 računa kasni: {0}|overdue invoices: {0}|überfällige Rechnungen: {0}|késő számla: {0}
 Kasni: {0}|Overdue: {0}|Überfällig: {0}|Késik: {0}
 ako svi pristanu ({0})|if everyone says yes ({0})|wenn alle zusagen ({0})|ha mindenki igent mond ({0})
-Poslova: {0}|Jobs: {0}|Aufträge: {0}|Munkák: {0}
 Dana: {0}.|Days: {0}.|Tage: {0}.|Napok: {0}.
 Uključeno: {0} od {1}|On: {0} of {1}|An: {0} von {1}|Bekapcsolva: {1}/{0}
 poslato za 30 dana: {0}|sent in 30 days: {0}|in 30 Tagen gesendet: {0}|30 nap alatt elküldve: {0}

@@ -287,13 +287,20 @@ def totp(k):
 def polje(ime, tekst): nadji(f'^{ime}$'); shell('input keyevent KEYCODE_MOVE_END'); shell('input keyevent ' + ' '.join(['67'] * 30)); time.sleep(1.5); shell(f"input text '{tekst() if callable(tekst) else tekst}'"); time.sleep(1); spusti() # kod važi pola minuta, pa se računa tek kad je polje spremno
 def pitaj(q): tap('^Komanda$|^Pitaj bilo|^Ili upi'); shell(f"input text '{q}'"); time.sleep(1); tap('^Pošalji$')
 def ima(ime, rx, tries=5): ok = find(rx, tries=tries) is not None; print('Nalog,', ime + ':', ok, flush=True); ok or propust(f'Nalog, {ime}: nije na ekranu'); return ok
+def desno(rx, y): # dugmad za prikaz klize u stranu, a van ekrana ih `uiautomator` ne vidi
+    for _ in range(5):
+        n = find(rx, tries=1)
+        if n is not None and mid(n)[0] < 1000: break
+        shell(f'input swipe 900 {y} 300 {y} 400'); time.sleep(1)
+    return tap(rx)
 def posao(): # plan Business: firma, klijent i upit na pravom serveru, pa prava veza sa serverom za poštu, sa pogrešnom lozinkom
     spusti() # posle razgovora tastatura stoji preko donje trake
     if not tap('^Posao$', last=True): return print('Nalog, Posao: NIJE NAĐEN')
     time.sleep(4); shot('p1_posao'); nadji('^Dodaj firmu$'); polje('Naziv firme', 'Proba'); tap('^Sačuvaj$'); time.sleep(4); ima('firma', '^Proba$')
-    tap('^Klijenti$'); tap('^Novi klijent$'); polje('Ime klijenta', 'Petar'); nadji('^Sačuvaj$'); time.sleep(4); shot('p2_klijent'); tap('^Gotovo$', tries=1); ima('klijent', '^Petar$')
-    tap('^Pošta$'); shot('p3_posta'); tap('^Poveži poštu$'); polje('Mejl', 'proba.pregled.nepostoji@gmail.com'); polje('Lozinka za aplikacije', 'abcdabcdabcdabcd'); nadji('^Poveži poštu$'); time.sleep(8)
-    ima('server za poštu odbio pogrešnu lozinku', 'nije prihvatio mejl ili lozinku'); shot('p4_posta'); tap('^Gotovo$')
+    red = find('^Početna$'); y = mid(red)[1] if red is not None else 400
+    desno('^Klijenti$', y); tap('^Novi klijent$'); polje('Ime klijenta', 'Petar'); nadji('^Sačuvaj$'); time.sleep(4); shot('p2_klijent'); tap('^Gotovo$', tries=1); ima('klijent', '^Petar$')
+    desno('^Novac$', y); shot('p2b_novac'); desno('^Automatika$', y); shot('p2c_automatika'); desno('^Pošta$', y); shot('p3_posta'); tap('^Poveži ovaj nalog$'); time.sleep(2); ima('mejl naloga je upisan', '^' + re.escape(MEJL) + '$'); shot('p3b_nalog'); tap('^Odustani$'); tap('^Drugi mejl$'); polje('Mejl', 'proba.pregled.nepostoji@gmail.com'); polje('Lozinka za aplikacije', 'abcdabcdabcdabcd'); nadji('^Poveži poštu$'); time.sleep(8)
+    ima('server za poštu odbio pogrešnu lozinku', 'nije prihvatio mejl ili lozinku'); shot('p4_posta'); tap('^Odustani$')
 def pro(): # Složi mi dan, podsetnik dok ne završim, nedelja i cilj, sve uz plan Business
     spusti(); tap('^Obaveze$', last=True); tap('^Obaveze$', tries=1); time.sleep(1)
     for t in ('kupi%shleb', 'operi%sauto', 'pozovi%smajstora'): upisi('^Nova obaveza$|^Dodaj: sutra', t)
@@ -320,7 +327,7 @@ def nalog():
     tap('^Odjavi se$'); time.sleep(3); na_lozinku(); polje('Lozinka', SIFRA); tap('^Prijavi se$', last=True); ima('traži kod', '^Još jedan korak$'); shot('n7_kod')
     time.sleep(31 - time.time() % 30); polje('Kod od 6 cifara', lambda: totp(kljuc)); tap('^Potvrdi$'); ima('prijavljen sa kodom', '^Plan (Free|Pro|Business)$')
     # Uz Pro se povezuje svoj mejl, a kartice Posao nema.
-    tap('^Planovi$', last=True); time.sleep(3); nadji('^Pređi na Pro$'); time.sleep(4); tap('^Gotovo$'); shell(f'am start -a android.intent.action.VIEW -d pregled://posta {PKG}'); time.sleep(4); ima('mejl uz Pro', '^Poveži svoj mejl$'); shot('n6b_mejl'); tap('^Poveži poštu$', last=True); time.sleep(2); ima('mejl uz Pro, prijava', '^Tvoj mejl$'); shot('n6c_mejl'); tap('^Gotovo$', last=True); tap('^Gotovo$', last=True)
+    tap('^Planovi$', last=True); time.sleep(3); nadji('^Pređi na Pro$'); time.sleep(4); tap('^Gotovo$'); shell(f'am start -a android.intent.action.VIEW -d pregled://posta {PKG}'); time.sleep(4); ima('mejl uz Pro', '^Poveži svoj mejl$'); shot('n6b_mejl'); tap('^Drugi mejl$', last=True); time.sleep(2); ima('mejl uz Pro, prijava', '^Tvoj mejl$'); shot('n6c_mejl'); tap('^Odustani$', last=True); tap('^Gotovo$', last=True)
     print('Nalog, Pro nema Posao:', find('^Posao$', tries=1) is None, flush=True); tap('^Podešavanja$'); time.sleep(1); tap('^Nalog$'); time.sleep(2)
     # Probni režim: nalog kreće od Free i sam prelazi na Business.
     tap('^Planovi$', last=True); time.sleep(3); shot('n7_planovi'); nadji('^Pređi na Business$'); time.sleep(4); print('Nalog, prešao na Business:', find('^Pređi na (Free|Pro)$', tries=2) is not None and find('^Pređi na Business$', tries=1) is None, flush=True); shot('n7_business'); tap('^Gotovo$')

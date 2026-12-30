@@ -279,7 +279,7 @@ Telefon ne odlučuje ko je platio. On serveru pošalje oznaku kupovine, server j
 
 ## Mejl
 
-Uz plan Pro i Business. U podešavanjima, pod *Mejl*, povežeš sanduče. Telefon na oko 15 minuta proveri novu poštu, AI kaže ko šta traži i do kada, a za važne mejlove stiže obaveštenje. Važni nepročitani mejlovi su i na *Pregledu*, na widgetu *Rezime dana*, u rezimeu koji piše AI i u razgovoru sa asistentom (ako je uključeno *Da zna moj dan*). Kad potrošiš dnevni broj, mejlovi i dalje stižu, samo bez sažetka.
+Uz plan Pro i Business. U podešavanjima, pod *Mejl*, povežeš sanduče. *Poveži ovaj nalog* uzima mejl kojim si prijavljen u Pregled. Za Gmail treba još samo da na Google-ovoj strani napraviš i kopiraš lozinku za aplikacije, a Pregled je sam preuzme kad se vratiš. Telefon na oko 15 minuta proveri novu poštu, AI kaže ko šta traži i do kada, a za važne mejlove stiže obaveštenje. Važni nepročitani mejlovi su i na *Pregledu*, na widgetu *Rezime dana*, u rezimeu koji piše AI i u razgovoru sa asistentom (ako je uključeno *Da zna moj dan*). Kad potrošiš dnevni broj, mejlovi i dalje stižu, samo bez sažetka.
 
 Pregled samo čita. Treba mu server sa IMAP-om i *lozinka za aplikacije* (za Gmail se pravi u Google nalogu, uz uključenu prijavu u dva koraka). Outlook i Hotmail ne dozvoljavaju takvu prijavu. Kad telefon štedi bateriju, Android proveru može da odloži.
 
@@ -289,7 +289,7 @@ Radi po uzoru na aplikaciju LeadFlow, uz plan Business.
 
 - **Početna**: ko je sada na terenu, koliko je poslova danas gotovo, koliko ti duguju, šta je sledeće, zarada po danima i šta čeka tebe.
 - **Raspored**: poslovi po danima i radnicima, sa linijom za trenutno vreme. Upozori te kad isti radnik ima dva posla u isto vreme.
-- **Prilike**: gotov posao bez računa, dogovor bez termina, upit bez odgovora i ponuda koja čeka, uz spreman tekst poruke. *Ne sada* sklanja predlog.
+- **Prilike**: gotov posao bez računa, dogovor bez termina, upit bez odgovora i ponuda koja čeka, uz spreman tekst poruke. *Ne sada* sklanja predlog na 30 dana.
 - **Novac**: ponude i računi, rokovi, plaćeno i PDF. Račun iz aplikacije nije fiskalni račun.
 - **Automatika**: devet pravila (potvrda termina, podsetnik, „krećemo”, molba za ocenu, podsetnik za plaćanje i druga). Aplikacija pripremi poruku, a ti je pošalješ dodirom preko WhatsApp-a, SMS-a, Vibera ili mejla. Ništa se ne šalje samo.
 - **Upravnik**: pitaš ga običnim rečima, a on odgovori i predloži radnje. Svaku potvrđuješ ti. Troši jedno AI pitanje.
