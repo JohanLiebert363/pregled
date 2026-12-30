@@ -3,7 +3,7 @@ import { lang, plural, tr } from './i18n.ts';
 import { latin } from './assistant.ts';
 
 /** `quality` je Androidova ocena od 100 do 500. */
-export type Voice = { id: string; lang: string; quality: number; /** Čita ga server proizvođača glasa, pa tekst ide preko interneta. */ net: boolean };
+export type Voice = { id: string; lang: string; quality: number; /** Čita ga server proizvođača glasa, pa tekst ide preko interneta. */ net: boolean; /** Još nije preuzet na telefon. */ later?: boolean };
 export type VoiceChoice = { /** Prazno je sam izbor. */ id: string; rate: number };
 export const RATES = [[0.88, 'Sporije'], [1, 'Obično'], [1.15, 'Brže']] as const;
 
@@ -13,13 +13,13 @@ const base = (v: Voice) => v.lang.toLowerCase().split(/[-_]/)[0].replace('hrv', 
 /** Glasovi za jezik aplikacije: prvo prirodniji, pa oni koji rade bez interneta. */
 export function voicesFor(all: Voice[]): Voice[] {
   const f = FAMILY();
-  return all.filter(v => f.includes(base(v))).sort((a, b) => f.indexOf(base(a)) - f.indexOf(base(b)) || b.quality - a.quality || +a.net - +b.net || a.id.localeCompare(b.id));
+  return all.filter(v => f.includes(base(v))).sort((a, b) => f.indexOf(base(a)) - f.indexOf(base(b)) || +!!a.later - +!!b.later || b.quality - a.quality || +a.net - +b.net || a.id.localeCompare(b.id));
 }
 export function pickVoice(all: Voice[], chosen = ''): Voice | null {
-  const mine = voicesFor(all), own = mine.find(v => v.id === chosen);
+  const mine = voicesFor(all), own = mine.find(v => v.id === chosen && !v.later);
   if (own) return own;
   // Sam bira samo glas koji radi na telefonu, da tekst ne ode nikome bez pitanja. Preko interneta tek kad drugog nema.
-  const local = mine.filter(v => !v.net), pool = local.length ? local : mine;
+  const here = mine.filter(v => !v.later), local = here.filter(v => !v.net), pool = local.length ? local : here;
   // Loš srpski glas je teži za slušanje od dobrog hrvatskog.
   return pool.find(v => v.quality >= 400) ?? pool[0] ?? null;
 }

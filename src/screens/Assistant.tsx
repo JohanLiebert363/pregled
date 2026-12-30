@@ -75,7 +75,7 @@ export function Assistant(p: Props) {
     return <View style={[x.acts, l.me && { alignSelf: 'flex-end' }]}>
       {tool('kopiraj', tr('Kopiraj'), () => { Clipboard.setStringAsync(text).then(() => toast(tr('Kopirano'))).catch(() => {}); })}
       {l.me ? tool('izmeni', tr('Izmeni'), () => { setDraft(l.text); setPicked(0); field.current?.focus(); }) : <>
-        {tool(reading === l.id ? 'stani' : 'zvuk', reading === l.id ? tr('Prestani da čitaš') : tr('Pročitaj naglas'), () => { if (reading === l.id) { hush(); return setReading(0); } setReading(l.id); void say(text, () => setReading(r => (r === l.id ? 0 : r))).then(ok => { if (!ok) { setReading(0); toast(tr('Telefon nema glas za ovaj jezik.')); } }); })}
+        {tool(reading === l.id ? 'stani' : 'zvuk', reading === l.id ? tr('Prestani da čitaš') : tr('Pročitaj naglas'), () => { if (reading === l.id) { hush(); return setReading(0); } setReading(l.id); void say(text, () => setReading(r => (r === l.id ? 0 : r))).then(ok => { if (!ok) { setReading(0); toast(tr('Telefon nema glas za ovaj jezik. Dodaj ga u podešavanjima, pod Glas.')); } }); })}
         {tool('podeli', tr('Podeli'), () => { Share.share({ message: text }).catch(() => {}); })}
         {q && tool('ponovi', tr('Odgovori ponovo'), () => { p.cut(q.id); setAgain(q.text); })}</>}</View>;
   };

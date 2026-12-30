@@ -798,7 +798,11 @@ Cilj je {0}.|The goal is {0}.|Das Ziel ist {0}.|A cél {0}.
 Prosek je {0} dnevno. Linija je dnevni cilj.|The average is {0} a day. The line is the daily goal.|Der Durchschnitt ist {0} am Tag. Die Linie ist das Tagesziel.|Az átlag napi {0}. A vonal a napi cél.
 Prosek je {0}. Noć se računa u dan buđenja.|The average is {0}. A night counts towards the day you wake up.|Der Durchschnitt ist {0}. Eine Nacht zählt zum Tag des Aufwachens.|Az átlag {0}. Az éjszaka az ébredés napjához számít.
 Dogovor je sklonjen iz rasporeda.|The plan was removed from your schedule.|Die Verabredung wurde aus dem Plan entfernt.|A program lekerült a naptáradról.
-Telefon nema glas za ovaj jezik. Dodaj ga u podešavanjima telefona, pod Tekst u govor.|Your phone has no voice for this language. Add one in the phone settings, under Text-to-speech.|Dein Handy hat keine Stimme für diese Sprache. Füge sie in den Einstellungen unter Text-in-Sprache hinzu.|A telefonon nincs hang ehhez a nyelvhez. Add hozzá a beállításokban, a Szövegfelolvasás alatt.
+Telefon nema glas za ovaj jezik. Dodaj ga u podešavanjima, pod Glas.|Your phone has no voice for this language. Add one in the settings, under Voice.|Dein Handy hat keine Stimme für diese Sprache. Füge sie in den Einstellungen unter Stimme hinzu.|A telefonon nincs hang ehhez a nyelvhez. Adj hozzá egyet a beállításokban, a Hang alatt.
+Glas nije preuzet. Proveri internet, pa pokušaj ponovo.|The voice wasn't downloaded. Check your internet and try again.|Die Stimme wurde nicht geladen. Prüfe dein Internet und versuche es erneut.|A hang nem töltődött le. Ellenőrizd az internetet, és próbáld újra.
+preuzima se|downloading|wird geladen|letöltés folyamatban
+dodirni da ga preuzmeš|tap to download|zum Laden antippen|koppints a letöltéshez
+Još nijedan nije preuzet|None downloaded yet|Noch keine geladen|Még nincs letöltve egy sem
 Računi ove nedelje|Bills this week|Rechnungen diese Woche|E heti számlák
 Svi računi|All bills|Alle Rechnungen|Összes számla
 Računi|Bills|Rechnungen|Számlák

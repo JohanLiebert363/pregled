@@ -305,7 +305,7 @@ function Home() {
   const listen = async () => {
     if (talking) { hush(); setTalking(false); return; }
     setTalking(true); const text = spoken({ name: settings.name, now: new Date(), day: weather?.days.find(d => d.key === today), events: allEvents, tasks, news: (news ?? []).slice(0, 3).map(n => n.title) });
-    if (!(await say(text, () => setTalking(false)).catch(() => false))) { setTalking(false); toast(tr('Telefon nema glas za ovaj jezik. Dodaj ga u podešavanjima telefona, pod Tekst u govor.')); }
+    if (!(await say(text, () => setTalking(false)).catch(() => false))) { setTalking(false); toast(tr('Telefon nema glas za ovaj jezik. Dodaj ga u podešavanjima, pod Glas.')); }
   };
   useEffect(() => { if (!wantTalk || !ready || !calm || (!weather && !failed.weather) || (!news && !failed.news)) return; setWantTalk(false); if (!talking) void listen(); }, [wantTalk, ready, calm, weather, news, failed]);
   useEffect(() => { // jednom dnevno

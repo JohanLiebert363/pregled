@@ -38,8 +38,18 @@ class GlasModule : Module() {
 
     AsyncFunction("voices") Coroutine { ->
       val tts = ready()
-      (try { tts?.voices } catch (e: Exception) { null }).orEmpty().filterNotNull().filter { TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty() }
-        .map { mapOf("id" to it.name, "lang" to it.locale.toLanguageTag(), "quality" to it.quality, "net" to it.isNetworkConnectionRequired) }
+      (try { tts?.voices } catch (e: Exception) { null }).orEmpty().filterNotNull()
+        .map { mapOf("id" to it.name, "lang" to it.locale.toLanguageTag(), "quality" to it.quality, "net" to it.isNetworkConnectionRequired,
+          "later" to (TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED in it.features.orEmpty())) }
+    }
+
+    /** Glas koji nije na telefonu čitač preuzme čim se izabere. */
+    AsyncFunction("fetch") Coroutine { voice: String ->
+      val tts = ready()
+      val chosen = try { tts?.voices?.firstOrNull { it?.name == voice } } catch (e: Exception) { null }
+      if (tts == null || chosen == null) return@Coroutine false
+      turn.incrementAndGet(); tts.stop(); loud()
+      tts.setVoice(chosen) == TextToSpeech.SUCCESS && tts.speak(" ", TextToSpeech.QUEUE_FLUSH, null, "0:preuzmi") == TextToSpeech.SUCCESS
     }
 
     /** Vraća broj čitanja, koji stiže i u `onEnd`, ili 0 ako glas ne može da se pokrene. */

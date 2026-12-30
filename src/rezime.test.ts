@@ -29,6 +29,7 @@ test('glas: prirodniji pre, a preko interneta samo kad ga korisnik izabere ili d
   assert.equal(pickVoice(all)?.id, 'hr'); assert.equal(pickVoice(all, 'sr-net')?.id, 'sr-net'); assert.equal(pickVoice(all, 'obrisan')?.id, 'hr');
   assert.equal(pickVoice([all[1]])?.id, 'sr-net'); assert.equal(pickVoice([all[0]]), null); assert.equal(pickVoice([all[2]])?.id, 'sr');
   assert.deepEqual(named(voicesFor(all)).map(q => q.name), ['Srpski 1', 'Srpski 2', 'Hrvatski']);
+  const off = { ...v('sr-novi', 'sr-RS', 500), later: true }; assert.equal(pickVoice([off, ...all], 'sr-novi')?.id, 'hr'); assert.equal(pickVoice([off]), null); assert.deepEqual(voicesFor([off, ...all]).map(q => q.id), ['sr-net', 'sr', 'sr-novi', 'hr']);
   setLang('en'); assert.equal(pickVoice(all)?.id, 'en'); setLang('sr');
 });
 test('tekst za čitanje je bez znakova koje glas ne ume', () => {

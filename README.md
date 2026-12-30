@@ -565,7 +565,7 @@ Kupovinu proverava funkcija `placanje`, a stanje je u tabeli `kupovine`. Oznake 
 | Čitanje obaveštenja ne može da se uključi | Vidi [Dogovori iz poruka](#dogovori-iz-poruka), korak sa ograničenim podešavanjima. |
 | Dogovor iz poruke nije upisan | Proveri da li za tu aplikaciju stižu obaveštenja sa tekstom i da u poruci piše vreme. Na Samsung-u stavi Pregled među aplikacije koje se nikad ne uspavljuju. |
 | Asistent ne razume govor | Proveri dozvolu za mikrofon i internet. Komandu uvek možeš da upišeš. |
-| Asistent ne odgovara glasom | Telefon nema srpski, hrvatski ni bosanski glas. Dodaj ga u podešavanjima za pretvaranje teksta u govor. |
+| Asistent ne odgovara glasom | Telefon nema srpski, hrvatski ni bosanski glas. Preuzmi ga u podešavanjima aplikacije, pod *Glas*. |
 | Ollama se ne javlja | Telefon i računar moraju biti na istoj mreži, a Ollama otvorena za mrežu. |
 | Projekta nema u Etcode-u | GitHub token ne obuhvata taj projekat. |
 

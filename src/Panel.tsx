@@ -20,7 +20,7 @@ import { person } from './osoba';
 import { home, refreshOutside } from './outside';
 import type { Habit } from './navike';
 import { type Bill, billEvents } from './racuni';
-import { setAlarm } from './phone';
+import { setAlarm, setVoice } from './phone';
 import { Pressable } from './press';
 import { expand } from './repeat';
 import { type Ask, Assistant, type Line } from './screens/Assistant';
@@ -43,7 +43,7 @@ const open = (url: string) => { Linking.openURL(url).then(close, close); };
 function Window({ nacin, upit }: Props) {
   const inset = useSafeAreaInsets(), typing = useKeyboard(), me = useAccount(), own = useRef(false), [now] = useState(() => new Date()), today = dayKey(now);
   const [settings, setSettings, r1] = useStored<Settings>('settings', DEFAULTS);
-  setLang(settings.lang);
+  setVoice(settings.glas); setLang(settings.lang);
   const [stored, setTasks, r2] = useStored<Task[]>('tasks', []), [wx, setWx, r3] = useStored<{ id: string; at: number; v: Weather } | null>('weather', null), [lines, setLines, r4] = useStored<Line[]>('razgovor', []);
   const [bills] = useStored<Bill[]>('racuni', []), [habits] = useStored<Habit[]>('navike', []), [dates, setDates, r5] = useStored<Special[]>('datumi', []), [shop, setShop, r6] = useStored<Buy[]>('kupovina', []), [, setAlarmAt, r7] = useStored<number | null>('alarm', null);
   const [events, setEvents] = useState<CalEvent[] | null>(null), ready = r1 && r2 && r3 && r4 && r5 && r6 && r7 && events !== null;

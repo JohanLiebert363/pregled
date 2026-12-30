@@ -22,7 +22,7 @@ export function setAlarm(at: number, label: string) {
 export const showAlarms = () => intent('android.intent.action.SHOW_ALARMS');
 export const openCalculator = () => intent('android.intent.action.MAIN', { category: 'android.intent.category.APP_CALCULATOR' });
 
-type Glas = { voices(): Promise<Voice[]>; speak(parts: string[], voice: string, rate: number): Promise<number>; stop(): void; settings(): boolean; addListener(name: 'onEnd', f: (e: { id: number; failed: boolean }) => void): unknown };
+type Glas = { voices(): Promise<Voice[]>; speak(parts: string[], voice: string, rate: number): Promise<number>; fetch(voice: string): Promise<boolean>; stop(): void; settings(): boolean; addListener(name: 'onEnd', f: (e: { id: number; failed: boolean }) => void): unknown };
 const native = Platform.OS === 'android' ? requireOptionalNativeModule<Glas>('Glas') : null;
 let choice: VoiceChoice = { id: '', rate: 1 }, voices: Promise<Voice[]> | null = null, turn = 0;
 /** Čitanje koje traje: šta treba javiti kad se završi, i šta probati ako glas zakaže. */
@@ -36,6 +36,8 @@ const listVoices = async (): Promise<Voice[]> => {
 };
 /** `fresh`: korisnik je možda upravo preuzeo nov glas. */
 export const allVoices = (fresh = false): Promise<Voice[]> => { if (fresh || !voices) { const p = listVoices().catch(() => []); voices = p; void p.then(v => { if (!v.length && voices === p) voices = null; }); } return voices; };
+/** Besplatno preuzimanje glasa, u pozadini. */
+export const fetchVoice = async (id: string): Promise<boolean> => { hush(); return (await native?.fetch(id).catch(() => false)) ?? false; };
 export const voiceSettingsSupported = !!native;
 export const voiceSettings = (): boolean => { try { return native?.settings() ?? false; } catch { return false; } };
 
