@@ -34,13 +34,14 @@ async function send(token: string, quiet: boolean): Promise<Checked> {
 const own = async () => mineOf((await store?.owned()) ?? []);
 
 /** Kupi plan ili pređi na njega. Vraća tekst za korisnika, prazan ako je odustao. */
-export async function buyPlan(p: Price): Promise<string> {
+export async function buyPlan(p: Price, trial = false): Promise<string> {
   const { uid } = getAccount();
   if (!store || !uid) return '';
   const old = await own();
   if (old && !old.paid) return said('ceka');
   if (old && old.products.includes(p.product)) { const s = await send(old.token, false); return s === 'ok' ? tr('Plan je aktivan.') : said(s); }
-  const r = await store.buy(p.product, p.offer, uid, old ? old.products[0] : null, old?.token ?? null);
+  if (trial && old) return tr('Već imaš Google pretplatu, pa besplatni dani ne važe.');
+  const r = await store.buy(p.product, trial && p.trial ? p.trial.offer : p.offer, uid, old ? old.products[0] : null, old?.token ?? null);
   if (r.code === 1) return '';
   if (r.code === 7) return restore();
   if (r.code !== 0) { console.warn('Google Play', r.code); throw new AppError(r.code === 2 || r.code === 12 ? tr('Nema veze sa Google Play-om. Proveri internet.') : tr('Google Play nije završio kupovinu. Pokušaj ponovo.')); }

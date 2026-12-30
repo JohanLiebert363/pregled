@@ -11,6 +11,8 @@ import { tr } from './i18n';
 
 export const TOOLS = [['nedelja', 'Isplaniraj nedelju'], ['napisi', 'Napiši'], ['sazmi', 'Sažmi'], ['prevedi', 'Prevedi']] as const;
 export type ToolId = (typeof TOOLS)[number][0];
+/** Sva dugmad u asistentu. „Cilj u plan” ima svoj prozor. */
+export const CHIPS: readonly (readonly [ToolId | 'cilj', string])[] = [['cilj', 'Cilj u plan'], ...TOOLS];
 export function ToolSheet({ tool, pick, close, week }: { tool: ToolId | null; pick: (t: ToolId) => void; close: () => void; /** Obaveze i vreme za sedam dana. */ week: () => string }) {
   const [text, setText] = useState(''), [said, setSaid] = useState(''), [busy, setBusy] = useState(false), [bad, setBad] = useState(''), [copied, setCopied] = useState(false), [shown, setShown] = useState<ToolId>('napisi'), job = useRef(0);
   useEffect(() => { if (tool) { setShown(tool); wakeAI(); } job.current++; setBusy(false); setSaid(''); setBad(''); setCopied(false); }, [tool]);

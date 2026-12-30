@@ -9,6 +9,7 @@ import { Icon } from './icons';
 import { buyPlan, canBuy, loadPrices, manage, restore } from './kupovina';
 import { Btn, f, Page } from './Page';
 import { LIMITS, type Plan, PLAN_NAME, PLANS } from './planovi';
+import { TRIES } from './slozi';
 import { C, F, sheet } from './theme';
 import { toast } from './toast';
 import { Lime } from './ui';
@@ -28,8 +29,8 @@ export function PlansSheet({ open, close, account }: { open: boolean; close: () 
   useEffect(() => { if (open) { setError(''); planTesting().then(setTesting).catch(() => {}); } }, [open]);
   useEffect(() => { if (open) fetchLimits().then(setLimits).catch(() => {}); }, [open]);
   const about: Record<Plan, { text: string; items: string[] }> = {
-    free: { text: tr('Pregled dana i lični AI.'), items: [tr('Vreme, obaveze, datumi, vesti i widgeti'), tr`${limits.free.poruke} poruka asistentu dnevno`, tr`${limits.free.predlozi} AI predloga dnevno`, tr`Lista ili račun sa fotografije, ${limits.free.slike} dnevno`, tr('Beleške o tebi, samo za tvoj nalog')] },
-    pro: { text: tr('Za one koji AI koriste svaki dan.'), items: [tr('Sve iz plana Free'), tr`${limits.pro.poruke} poruka asistentu i ${limits.pro.predlozi} AI predloga dnevno`, tr('Jači AI model i duži odgovori'), tr`Lista ili račun sa fotografije, ${limits.pro.slike} dnevno`, tr`AI alati: plan nedelje, pisanje, sažimanje i prevod, ${limits.pro.alati} dnevno`, tr('Etcode, AI za kod i projekte')] },
+    free: { text: tr('Pregled dana i lični AI.'), items: [tr('Vreme, obaveze, datumi, vesti i widgeti'), tr`${limits.free.poruke} poruka asistentu dnevno`, tr`${limits.free.predlozi} AI predloga dnevno`, tr`Lista ili račun sa fotografije, ${limits.free.slike} dnevno`, tr`Složi mi dan, ${TRIES} puta za probu`, tr('Beleške o tebi, samo za tvoj nalog')] },
+    pro: { text: tr('Pregled planira umesto tebe.'), items: [tr('Sve iz plana Free'), tr('Složi mi dan: obaveze same stanu u slobodno vreme, bez ograničenja'), tr('Cilj u plan: AI ga podeli na korake sa datumom'), tr('Podsetnik koji ne odustaje dok ne završiš'), tr('Nedeljni izveštaj, sa savetom za narednu nedelju'), tr`${limits.pro.poruke} poruka asistentu i ${limits.pro.predlozi} AI predloga dnevno`, tr('Jači AI model i duži odgovori'), tr`Lista ili račun sa fotografije, ${limits.pro.slike} dnevno`, tr`AI alati: ciljevi, plan nedelje, pisanje, sažimanje i prevod, ${limits.pro.alati} dnevno`, tr('Etcode, AI za kod i projekte')] },
     business: { text: tr('Za one koji vode firmu.'), items: [tr('Sve iz plana Pro'), tr`${limits.business.poruke} poruka asistentu i ${limits.business.predlozi} AI predloga dnevno`, tr('Firme, klijenti i upiti, sa podsetnicima kome da se javiš'), tr('Poslovna pošta: AI sam pročita nove mejlove i javi ti šta je važno'), tr('Predlog odgovora na mejl'), tr`AI alati ${limits.business.alati} puta dnevno`, tr`Lista ili račun sa fotografije, ${limits.business.slike} dnevno`] },
   };
   return (
@@ -45,7 +46,8 @@ export function PlansSheet({ open, close, account }: { open: boolean; close: () 
           {paid && sub?.plan === p ? line(sub, true) : <>
             {paid && p !== 'free' && prices.some(v => v.plan === p) && <Text style={f.note}>{tr('Novi plan važi odmah, a Google preračuna ono što si već platio.')}</Text>}
             {busy === p ? <ActivityIndicator color={C.accent} style={{ marginTop: 18, alignSelf: 'flex-start' }} /> : <>
-              {!given && prices.some(v => v.plan === p) && <View style={f.row}>{prices.filter(v => v.plan === p).map(v => { const label = v.year ? tr`${v.text} godišnje` : tr`${v.text} mesečno`, go = () => (inside ? run(p, () => buyPlan(v)) : account()); return v.year ? <Btn inset key={v.offer} label={label} onPress={go} /> : <Lime key={v.offer} label={label} onPress={go} />; })}</View>}
+              {!given && prices.some(v => v.plan === p) && <View style={f.row}>{prices.filter(v => v.plan === p).map(v => { const gift = paid ? undefined : v.trial, price = v.year ? tr`${v.text} godišnje` : tr`${v.text} mesečno`, label = gift ? tr`${gift.days} dana besplatno, pa ${price}` : price, go = () => (inside ? run(p, () => buyPlan(v, !!gift)) : account()); return v.year ? <Btn inset key={v.offer} label={label} onPress={go} /> : <Lime key={v.offer} label={label} onPress={go} />; })}</View>}
+              {!given && !paid && prices.some(v => v.plan === p && v.trial) && <Text style={f.note}>{tr('Besplatni dani važe jednom. Ako otkažeš pre kraja, ništa se ne naplaćuje.')}</Text>}
               {testing && inside && !mine && !paid && <View style={f.row}>{prices.length ? <Btn inset label={p === 'free' ? tr`Pređi na ${PLAN_NAME[p]}` : tr('Probaj besplatno')} onPress={() => run(p, () => switchPlan(p))} /> : <Lime label={tr`Pređi na ${PLAN_NAME[p]}`} onPress={() => run(p, () => switchPlan(p))} />}</View>}</>}</>}
         </View>); })}
       {prices.length > 0 ? <Text style={f.note}>{tr('Pretplata se sama obnavlja dok je ne otkažeš. Otkazuješ je kad hoćeš u Google Play-u, a plan važi do kraja plaćenog perioda. Plaćanje i kartica su kod Google-a, Pregled ih ne vidi.')}</Text>

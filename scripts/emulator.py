@@ -163,6 +163,16 @@ def posao(): # plan Business: firma, klijent i upit na pravom serveru, pa prava 
     tap('^Klijenti$'); tap('^Novi klijent$'); polje('Ime klijenta', 'Petar'); nadji('^Sačuvaj$'); time.sleep(4); shot('p2_klijent'); tap('^Gotovo$', tries=1); ima('klijent', '^Petar$')
     tap('^Pošta$'); shot('p3_posta'); tap('^Poveži poštu$'); polje('Mejl', 'proba.pregled.nepostoji@gmail.com'); polje('Lozinka za aplikacije', 'abcdabcdabcdabcd'); nadji('^Poveži poštu$'); time.sleep(8)
     ima('server za poštu odbio pogrešnu lozinku', 'nije prihvatio mejl ili lozinku'); shot('p4_posta'); tap('^Gotovo$')
+def pro(): # Složi mi dan, podsetnik dok ne završim, nedelja i cilj, sve uz plan Business
+    spusti(); tap('^Obaveze$', last=True); tap('^Obaveze$', tries=1); time.sleep(1)
+    for t in ('kupi%shleb', 'operi%sauto', 'pozovi%smajstora'): upisi('^Nova obaveza$|^Dodaj: sutra', t)
+    shell('input swipe 540 700 540 1900 200'); time.sleep(1); shot('r1_obaveze'); tap('^Složi mi dan$', last=True); time.sleep(2); shot('r2_slozi'); ima('raspored', '^Predlog rasporeda$'); nadji(r'^Upiši \(\d+\)$'); time.sleep(2)
+    ima('raspored upisan', '^Raspored je upisan'); shot('r3_slozeno'); alarma = lambda: len(re.findall(r'\*walarm\*:.*notif', shell(f'dumpsys alarm | grep -i -A3 {PKG}'))); pre = alarma()
+    nadji('^(Operi|operi) auto$'); time.sleep(1); nadji('^Dok ne završim'); shot('r4_dok_ne_zavrsim'); ima('podsetnik se ponavlja', '^Podseća ponovo posle'); nadji('^Sačuvaj$'); time.sleep(4); print('Nalog, zakazanih podsetnika:', pre, '->', alarma(), flush=True)
+    n = [q for q in nodes() if q.get('checkable') == 'true' and re.search('kupi hleb', q.get('content-desc') or '', re.I)]
+    if n: x, y = mid(n[0]); shell(f'input tap {x} {y}'); time.sleep(2)
+    print('Nalog, štiklirano:', bool(n), flush=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Tvoja nedelja$', last=True); time.sleep(2); ima('izveštaj', '^završenih obaveza$'); shot('r5_nedelja'); tap('^Gotovo$')
+    tap('^Cilj u plan$', last=True); polje('Tvoj cilj', 'da%sistrcim%s5%skm'); shot('r6_cilj'); nadji('^Napravi plan$'); time.sleep(15); ima('koraci', r'^Upiši \(\d+\)$', tries=8); shot('r7_koraci'); nadji(r'^Upiši \(\d+\)$'); time.sleep(3); shot('r8_upisano'); tap('^Gotovo$', tries=1)
 def na_lozinku():
     tap('^Prijavi se mejlom$'); polje('Mejl', MEJL); shot('n2_mejl'); tap('^Dalje$')
 def nalog():
@@ -183,6 +193,8 @@ def nalog():
     ima('ostao prijavljen', '^Pitaj bilo šta$|^Pitaj bilo'); pitaj('zasto%sje%snebo%splavo'); time.sleep(1); shot('n8_ai_stize'); time.sleep(11); shot('n8_ai')
     for i, q in enumerate(['objasni%skako%sradi%sduga%su%spet%srecenica', 'predlozi%stri%sknjige%sza%sodmor']): pitaj(q); time.sleep(8); shot(f'n8_ai{i + 2}')
     tap('^Tvoj AI$'); shot('n9_tvoj_ai'); tap('^Gotovo$')
+    try: pro()
+    except Exception as e: print('Nalog, pro, greška:', e)
     posao()
     tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); tap('^Nalog$'); time.sleep(2); nadji('^Obriši nalog$'); nadji('^Obriši zauvek$'); time.sleep(4); ima('obrisan', '^Napravi novi nalog$'); shot('n10_obrisan')
 def placanje(): # pravi server: bez prave kupovine nema plana, a oznake kupovina i upis su zatvoreni i za prijavljenog korisnika

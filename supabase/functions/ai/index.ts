@@ -3,7 +3,7 @@
 import { ask as call, have, inputOf, type Open, REFUSED } from './kompanije.ts';
 import { admin, claims, reply, who } from './ko.ts';
 import { chain, Down, micro, type Name, pause, plan } from './lanac.ts';
-import { type Ask, MAX_IMAGE, readAsk, readMail, readPhoto } from './pitanje.ts';
+import { type Ask, MAX_IMAGE, readAsk, readMail, readPhoto, readSteps } from './pitanje.ts';
 
 const MAX_BODY = 200_000, MAX_ALL = MAX_IMAGE + 2000; // slika je jedina veća
 declare const EdgeRuntime: { waitUntil(p: PromiseLike<unknown>): void };
@@ -80,6 +80,10 @@ Deno.serve(async (req) => {
     if (ask.mails) {
       const mails = readMail(said, ask.mails);
       return mails ? reply(200, { mejlovi: mails, ostalo: data.ostalo }) : await back(BUSY);
+    }
+    if (ask.steps) {
+      const steps = readSteps(said);
+      return steps ? reply(200, { koraci: steps, ostalo: data.ostalo }) : await back(BUSY);
     }
     if (ask.image) {
       const list = readPhoto(said);

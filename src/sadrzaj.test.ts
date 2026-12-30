@@ -47,10 +47,10 @@ test('vreme uz ekran, muzika i ideja', () => {
   setLang('sr'); assert.equal(span(95 * 60e3), '1 h 35 min'); assert.equal(usageText({ total: 100 * 60e3, before: 40 * 60e3, top: [] }), '1 h 0 min više nego juče u ovo doba.'); assert.match(usageText({ total: 1, before: 0, top: [] }), /Otprilike/);
   assert.equal(music('vece', 61, 10).at(-1)?.q, 'rainy day'); const a = imageIdea(now, 'Beograd', 'sneg'); assert.notEqual(a.title, imageIdea(new Date(2026, 11, 30), 'Beograd', 'sneg').title); assert.ok(a.prompt.length > 30);
 });
-const facts: Why = { slot: 'jutro', calendar: true, today: 1, week: 1, dates: 1, bills: 1, due: 1, habits: 1, weather: true, warned: true, trip: true, places: true, people: 1, silent: 1, channels: 1, health: true };
+const facts: Why = { slot: 'jutro', calendar: true, today: 1, week: 1, dates: 1, bills: 1, due: 1, habits: 1, weather: true, warned: true, trip: true, places: true, people: 1, silent: 1, channels: 1, health: true, bare: 2, report: true };
 test('uz uključenu karticu piše zašto je nema, a ćuti kad je na ekranu', () => {
   setLang('sr');
-  for (const k of ['sledece', 'obaveze', 'nedelja', 'datum', 'racuni', 'navike', 'zdravlje', 'vreme', 'upozorenje', 'put', 'saobracaj', 'ljudi', 'video', 'muzika']) assert.equal(why(k, facts), '', k);
+  for (const k of ['sledece', 'obaveze', 'nedelja', 'datum', 'racuni', 'navike', 'zdravlje', 'vreme', 'upozorenje', 'put', 'saobracaj', 'ljudi', 'video', 'muzika', 'slozi', 'izvestaj']) assert.equal(why(k, facts), '', k);
   assert.match(why('obaveze', { ...facts, today: 0, calendar: false }), /Kalendar nije povezan/); assert.match(why('obaveze', { ...facts, today: 0 }), /nema ničega/);
   assert.match(why('alarm', facts), /uveče/); assert.equal(why('alarm', { ...facts, slot: 'vece' }), ''); assert.match(why('nedelja', { ...facts, slot: 'dan' }), /ujutru/);
   assert.match(why('racuni', { ...facts, due: 0 }), /7 dana/); assert.match(why('racuni', { ...facts, bills: 0, due: 0 }), /upisanih/); assert.match(why('upozorenje', { ...facts, weather: false }), /Prognoza/);

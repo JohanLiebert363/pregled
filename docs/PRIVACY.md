@@ -22,7 +22,7 @@ Pregled is made by an independent developer. For questions and requests about yo
 
 ### What stays on your phone
 
-To-dos and their places, habits, bills, dates, the shopping list, conversations with the assistant and in Etcode, the look and the settings.
+To-dos and their places, habits, bills, dates, the shopping list, conversations with the assistant and in Etcode, the look and the settings. For the weekly report the phone remembers when you finished each to-do, for up to ten weeks.
 
 AI keys you enter yourself and the password for your work email. They are kept encrypted in the phone’s secure storage.
 
@@ -84,7 +84,7 @@ The name of a destination from your calendar or to-dos goes to Open-Meteo, to re
 
 ### AI
 
-When you ask Pregled AI, your question, the last few messages and the notes about you go to our server and on to the company whose AI answers. If you allow “Knows my day”, today’s and tomorrow’s weather, calendar and to-dos go too. The week planner sends seven days.
+When you ask Pregled AI, your question, the last few messages and the notes about you go to our server and on to the company whose AI answers. If you allow “Knows my day”, today’s and tomorrow’s weather, calendar and to-dos go too. The week planner sends seven days. Goal to plan sends the goal, the deadline, the notes about you and the number of to-dos per day, without their names. The advice in the weekly report sends numbers and the names of your habits.
 
 The answer comes from Anthropic (Claude, USA, only for Pro and Business), Google (Gemini, USA), Mistral AI (France) or a model reached through OpenRouter (USA), which passes the question to the server that runs it. We ask OpenRouter to use only servers that do not collect questions. When one is down or slow, the next one gets the same question. We do not send them your email or account. Our server does not store questions or answers, only how many there were.
 
@@ -158,7 +158,7 @@ Pregled pravi nezavisni autor. Za pitanja i zahteve o podacima otvori prijavu na
 
 ### Šta ostaje na telefonu
 
-Obaveze, mesta uz njih, navike, računi, datumi, spisak, razgovori sa asistentom i u Etcode-u, izgled i podešavanja.
+Obaveze, mesta uz njih, navike, računi, datumi, spisak, razgovori sa asistentom i u Etcode-u, izgled i podešavanja. Za nedeljni izveštaj telefon pamti kad si završio koju obavezu, najviše deset nedelja.
 
 AI ključevi koje sam upišeš i lozinka za poslovnu poštu. Čuvaju se šifrovano u sigurnom skladištu telefona.
 
@@ -220,7 +220,7 @@ Ime odredišta iz kalendara ili obaveze ide servisu Open-Meteo, da vrati prognoz
 
 ### AI
 
-Kad pitaš Pregled AI, na naš server i dalje do kompanije čiji AI odgovara idu pitanje, poslednjih nekoliko poruka i beleške o tebi. Ako dozvoliš „Da zna moj dan”, idu i vreme, kalendar i obaveze za danas i sutra. Alat za plan nedelje šalje sedam dana.
+Kad pitaš Pregled AI, na naš server i dalje do kompanije čiji AI odgovara idu pitanje, poslednjih nekoliko poruka i beleške o tebi. Ako dozvoliš „Da zna moj dan”, idu i vreme, kalendar i obaveze za danas i sutra. Alat za plan nedelje šalje sedam dana. Cilj u plan šalje cilj, rok, beleške o tebi i broj obaveza po danu, bez naziva. Savet uz nedeljni izveštaj šalje brojeve i nazive navika.
 
 Odgovara Anthropic (Claude, SAD, samo za Pro i Business), Google (Gemini, SAD), Mistral AI (Francuska) ili model preko posrednika OpenRouter (SAD), koji pitanje prosleđuje serveru na kom taj model radi. Od OpenRouter-a tražimo samo servere koji ne prikupljaju pitanja. Kad jedna ne radi ili kasni, isto pitanje dobija sledeća. Ne šaljemo im tvoj mejl ni nalog. Naš server ne čuva pitanja ni odgovore, samo koliko ih je bilo.
 

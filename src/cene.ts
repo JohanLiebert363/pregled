@@ -5,13 +5,18 @@ import { tr } from './i18n.ts';
 export type Paid = Exclude<Plan, 'free'>;
 export const PRODUCT: Record<Paid, string> = { pro: 'pregled_pro', business: 'pregled_business' };
 export type Offer = { product: string; /** Akcija ili probni period, a ne redovna cena. */ promo: boolean; offer: string; phases: { price: string; micros: number; period: string }[] };
-export type Price = { plan: Paid; product: string; offer: string; /** Cena kako je Google ispiše, u valuti kupca. */ text: string; year: boolean };
-/** Redovne cene na mesec i na godinu, prvo mesec. Akcije se ne prikazuju, da na dugmetu uvek piše ono što će se naplatiti. */
+export type Price = { plan: Paid; product: string; offer: string; /** Cena kako je Google ispiše, u valuti kupca. */ text: string; year: boolean; /** Besplatni dani pre prve naplate. Google ih nudi samo onome ko ima pravo na njih. */ trial?: { offer: string; days: number } };
+const UNIT: Record<string, number> = { D: 1, W: 7, M: 30 };
+/** "P1W" je sedam dana. 0 za ono što nije ceo broj dana, nedelja ili meseci. */
+const daysOf = (period: string): number => { const m = /^P(\d{1,2})([DWM])$/.exec(period); return m ? +m[1] * UNIT[m[2]] : 0; };
+/** Redovne cene na mesec i na godinu, prvo mesec. Od akcija se prikazuje samo besplatan početak posle kog ide ista redovna cena, da uvek piše ono što će se naplatiti. */
 export function pricesOf(offers: Offer[]): Price[] {
   const out: Price[] = [];
   for (const plan of ['pro', 'business'] as const) for (const period of ['P1M', 'P1Y']) {
     const o = offers.find(v => v.product === PRODUCT[plan] && !v.promo && v.phases.length === 1 && v.phases[0].period === period && v.phases[0].micros > 0);
-    if (o) out.push({ plan, product: o.product, offer: o.offer, text: o.phases[0].price, year: period === 'P1Y' });
+    if (!o) continue;
+    const t = offers.find(v => v.product === o.product && v.promo && v.phases.length === 2 && v.phases[0].micros === 0 && daysOf(v.phases[0].period) > 0 && v.phases[1].period === period && v.phases[1].micros === o.phases[0].micros);
+    out.push({ plan, product: o.product, offer: o.offer, text: o.phases[0].price, year: period === 'P1Y', ...(t && { trial: { offer: t.offer, days: daysOf(t.phases[0].period) } }) });
   }
   return out;
 }

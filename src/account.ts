@@ -209,9 +209,11 @@ export async function rest<T>(path: string, method: 'GET' | 'POST' | 'PATCH' | '
   throw new AppError(tr('Nije sačuvano. Proveri polja i pokušaj ponovo.'));
 }
 
-type Reply = { text?: string; error?: string; ostalo?: number; mejlovi?: MailNote[]; stavke?: Found[]; stanje?: Checked; potvrdjeno?: boolean };
+type Reply = { text?: string; error?: string; ostalo?: number; mejlovi?: MailNote[]; stavke?: Found[]; koraci?: Step[]; stanje?: Checked; potvrdjeno?: boolean };
 /** Šta je AI našao na fotografiji. */
 export type Found = { vrsta: 'obaveza' | 'kupovina' | 'racun'; naslov: string; datum: string; vreme: string; iznos: number | null; valuta: string };
+/** Korak do cilja, kako ga je AI predložio. */
+export type Step = { naslov: string; datum: string; vreme: string; minuta: number };
 export type MailNote = { i: number; sazetak: string; vazno: boolean; vrsta: 'posao' | 'licno' | 'ostalo'; uradi: string };
 async function call(name: string, init: RequestInit): Promise<{ status: number; body: Reply }> {
   const r = await fetch(`${BASE}/functions/v1/${name}`, { ...init, headers: { apikey: KEY, authorization: `Bearer ${await token()}`, 'content-type': 'application/json' } });
@@ -252,7 +254,7 @@ async function ask(question: object, signal?: AbortSignal): Promise<Reply> {
   return answered(body);
 }
 function answered(body: Reply): Reply {
-  if (body.text || body.mejlovi || body.stavke) return body;
+  if (body.text || body.mejlovi || body.stavke || body.koraci) return body;
   throw new AppError((REFUSED[body.error ?? ''] ?? (() => tr('AI je trenutno zauzet. Pokušaj ponovo za minut.')))());
 }
 setCloud(async ({ system, turns, signal, own, onText }) => {
@@ -263,6 +265,8 @@ setCloud(async ({ system, turns, signal, own, onText }) => {
 
 export type Tool = 'nedelja' | 'napisi' | 'sazmi' | 'prevedi' | 'odgovor';
 export const askTool = async (alat: Tool, tekst: string, o_meni = '', onText?: (piece: string) => void): Promise<string> => { const q = { vrsta: 'alat', alat, tekst, o_meni }; return (await (onText ? askLive(q, onText) : ask(q))).text!; };
+/** Cilj podeljen na korake sa datumom. `zauzeto` je samo broj obaveza po danu, bez naziva. */
+export const splitGoal = async (q: { tekst: string; danas: string; rok: string; zauzeto: string; o_meni: string }): Promise<Step[]> => (await ask({ vrsta: 'alat', alat: 'cilj', ...q })).koraci ?? [];
 /** Najviše deset mejlova odjednom. Server ih ne čuva. */
 export const readMails = async (mejlovi: { od: string; naslov: string; datum: string; tekst: string }[]): Promise<MailNote[]> => (await ask({ vrsta: 'posta', mejlovi })).mejlovi ?? [];
 /** Fotografija liste, table ili računa. Server je prosledi AI-ju i ne čuva. */

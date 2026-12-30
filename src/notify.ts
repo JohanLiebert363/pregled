@@ -19,10 +19,12 @@ export async function askNotify(): Promise<boolean> {
   return (await N.requestPermissionsAsync()).granted;
 }
 
-export type Planned = { at: number; title: string; body: string; /** Šta otvara dodir. */ url?: string };
+export type Planned = { at: number; title: string; body: string; /** Šta otvara dodir. */ url?: string; /** Obaveza koja se završava dugmetom iz obaveštenja. */ task?: { id: string; date: string } };
 /** Pet minuta da se obuješ i zaključaš. */
 const READY = 5;
 const before = (min: number) => (min >= 1440 ? tr('sutra') : min >= 60 ? tr`za ${min / 60} h` : tr`za ${min} min`);
+/** Minuti posle zakazanog vremena u kojima podsetnik koji ne odustaje stiže ponovo. */
+export const NAG = [10, 30, 60, 120, 240];
 /** Pregledi za narednih 7 dana i podsetnici za obaveze sa vremenom. */
 export function plan(s: Settings, w: Weather | null, events: CalEvent[], tasks: Task[], now: Date, dates: Special[] = [], bills: Bill[] = []): Planned[] {
   const out: Planned[] = [];
@@ -37,9 +39,11 @@ export function plan(s: Settings, w: Weather | null, events: CalEvent[], tasks: 
     out.push({ at, title: tr(greeting[slot]), body: parts.join(' ') || tr('Tvoj pregled je spreman.'), ...(slot === 'jutro' && s.jutroGlas ? { url: 'pregled://jutro' } : {}) });
   }
   for (const t of tasks) if (!t.done && t.time) {
-    const at = atTime(t.date, t.time);
+    const at = atTime(t.date, t.time), task = t.uporno ? { task: { id: t.id, date: t.date } } : {};
+    // Samo za danas i sutra: telefon prima ograničen broj zakazanih obaveštenja, a spisak se ionako obnavlja.
+    if (t.uporno && at - now.getTime() < 48 * 3600e3) for (const m of NAG) if (at + m * 60e3 > now.getTime()) out.push({ at: at + m * 60e3, title: t.title, body: tr`Još nije završeno, a bilo je u ${t.time}.`, ...task });
     if (at <= now.getTime()) continue;
-    out.push({ at, title: t.title, body: tr`Zakazano za ${t.time}.` });
+    out.push({ at, title: t.title, body: tr`Zakazano za ${t.time}.`, ...task });
     for (const min of new Set(t.remind)) if (min > 0 && at - min * 60e3 > now.getTime()) out.push({ at: at - min * 60e3, title: t.title, body: [tr`${cap(before(min))}, u ${t.time}.`, t.place].filter(Boolean).join(' ') });
     const go = t.go ? at - (t.go + READY) * 60e3 : 0;
     if (t.place && go > now.getTime()) out.push({ at: go, title: tr('Vreme je da kreneš'), body: tr`${t.title} u ${t.time}. Put traje oko ${t.go} min.`, url: mapsUrl(t.place, t.mode ?? 'kola') });
@@ -71,8 +75,9 @@ export function reschedule(items: Planned[]): Promise<void> {
     const N = lib();
     const old = await N.getAllScheduledNotificationsAsync(); // proba ostaje, da je izmena podešavanja ne otkaže
     if (old.some(r => r.identifier === TEST)) await Promise.all(old.filter(r => r.identifier !== TEST).map(r => N.cancelScheduledNotificationAsync(r.identifier))); else await N.cancelAllScheduledNotificationsAsync();
+    if (items.some(p => p.task)) await N.setNotificationCategoryAsync('uporno', [{ identifier: 'zavrseno', buttonTitle: tr('Završeno'), options: { opensAppToForeground: true } }]);
     for (const p of items) await N.scheduleNotificationAsync({
-      content: { title: p.title, body: p.body, ...(p.url && { data: { url: p.url } }) },
+      content: { title: p.title, body: p.body, ...(p.url && { data: { url: p.url } }), ...(p.task && { categoryIdentifier: 'uporno', data: { url: 'pregled://obaveze', obaveza: p.task.id, dan: p.task.date } }) },
       trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: new Date(p.at), channelId: 'pregled' },
     });
   }).catch(e => console.warn('Obaveštenja nisu zakazana', e));

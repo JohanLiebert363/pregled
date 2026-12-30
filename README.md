@@ -52,6 +52,14 @@ Obaveza može da se ponavlja: `svaki dan u 8h vitamini`, `radnim danima u 7h aut
 
 Obaveza može da ima i mesto i podsetnike pre početka. Uz mesto možeš da uključiš *Javi mi kad treba da krenem*: put se proceni po pravoj liniji, bez gužve, a procenu možeš da popraviš. Dugme otvara Google mape sa pravom gužvom.
 
+Iznad obaveza su tri dugmeta:
+
+- **Složi mi dan** stavlja obaveze bez vremena u slobodno vreme između onoga što je već zakazano. Trajanje menjaš dodirom na minute, a ništa se ne upisuje dok ne potvrdiš. Radi na telefonu, bez interneta.
+- **Cilj u plan** od cilja, na primer `da istrčim 5 km`, napravi male korake sa datumom. Ti izabereš koje da upišeš. Ovo radi AI, uz nalog.
+- **Tvoja nedelja** pokazuje koliko si završio po danima, poređenje sa prošlom nedeljom, najbolji dan, navike i savet za narednu nedelju. Nedeljom uveče i ponedeljkom se sama ponudi na pregledu.
+
+Uz obavezu sa vremenom možeš da uključiš *Dok ne završim*: podsetnik se ponavlja posle 10 i 30 minuta, pa posle 1, 2 i 4 sata, dok je ne štikliraš. Završava se i dugmetom u samom obaveštenju.
+
 U kartici *Obaveze* su još četiri spiska:
 
 - **Kupovina**: `mleko, hleb i jaja` dodaje tri stavke. Spisak možeš da pošalješ drugome.
@@ -239,13 +247,16 @@ Nalog brišeš u aplikaciji. Sa njim se brišu beleške, klijenti i plan.
 |---|---|---|---|
 | Poruke asistentu dnevno | 5 | 10 | 30 |
 | AI predlozi dnevno (rezime, saveti, vesti) | 10 | 30 | 60 |
-| AI alati dnevno (plan nedelje, pisanje, sažimanje, prevod) | | 10 | 30 |
+| AI alati dnevno (cilj u plan, plan nedelje, pisanje, sažimanje, prevod) | | 10 | 30 |
+| Složi mi dan | 3 puta za probu | bez ograničenja | bez ograničenja |
+| Podsetnik koji se ponavlja dok ne završiš | | da | da |
+| Nedeljni izveštaj | broj završenih po danima | ceo | ceo |
 | Jači AI model i duži odgovori | | da | da |
 | Etcode | | da | da |
 | [Posao](#posao): firme, klijenti, upiti | | | da |
 | Poslovna pošta koju AI sam pročita | | | da |
 
-Brojeve i prava određuje server, u tabeli `planovi`, i menjaju se bez nove verzije aplikacije.
+Brojeve i prava za AI, Etcode i Posao određuje server, u tabeli `planovi`, i menjaju se bez nove verzije aplikacije. *Složi mi dan*, podsetnik koji se ponavlja i nedeljni izveštaj rade na telefonu, pa ih otključava aplikacija prema planu.
 
 **Kupovina** ide preko Google Play-a, kao mesečna ili godišnja pretplata. Cenu ispisuje Google, u valuti kupca. U *Planovi* se plan kupi, promeni, vrati na novom telefonu i otvori u Google Play-u da se otkaže. Dok pretplate ne postoje u Play Console, tamo piše da kupovina još nije otvorena. Na iPhone-u se još ne kupuje, a plan kupljen na Androidu važi i tamo.
 
@@ -446,6 +457,9 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/etcode/core`, `state`, `components`, `screens` | kod iz Etcode Mobile |
 | `src/account.ts`, `src/AccountSheet.tsx` | nalog, prijava u dva koraka, Google i Apple |
 | `src/planovi.ts`, `src/PlansSheet.tsx`, `src/ToolSheet.tsx` | planovi i AI alati |
+| `src/slozi.ts`, `src/SloziSheet.tsx` | Složi mi dan, i broj besplatnih proba |
+| `src/CiljSheet.tsx`, `supabase/functions/ai/pitanje.ts` | Cilj u plan |
+| `src/istorija.ts`, `src/IzvestajSheet.tsx` | nedeljni izveštaj |
 | `src/beleske.ts`, `src/useNotes.ts` | beleške koje prate nalog |
 | `src/posao.ts`, `src/posaoData.ts`, `src/PosaoSheets.tsx`, `src/screens/Posao.tsx` | firme, klijenti i upiti |
 | `src/imap.ts`, `src/mejl.ts`, `src/posta.ts`, `VezaModule.kt` | čitanje poslovne pošte |
@@ -517,6 +531,7 @@ Jednom, u [Play Console](https://play.google.com/console), kad je aplikacija otp
 
 1. *Payments profile*: ime, adresa i bankovni račun u istoj zemlji. Zemlja se kasnije ne menja.
 2. *Monetize > Products > Subscriptions*: dve pretplate, sa oznakama tačno `pregled_pro` i `pregled_business`. U svakoj napravi *base plan* koji se sam obnavlja, na mesec dana, a po želji i drugi na godinu, upiši cenu i aktiviraj ga. Dogovorene cene su 7 dolara mesečno za Pro i 20 za Business. Google ih preračuna za svaku zemlju, a aplikacija prikazuje ono što on pošalje.
+   Po želji, besplatna proba: u istom *base plan*-u dodaj *offer* sa uslovom *New customer acquisition* i jednom fazom *Free trial*, na primer sedam dana, pa ga aktiviraj. Aplikacija ga sama prepozna i dugme tada piše „7 dana besplatno”, sa cenom posle toga. Kome proba pripada, odlučuje Google.
 3. [Google Cloud](https://console.cloud.google.com): uključi *Google Play Android Developer API*, napravi *service account* i za njega JSON ključ.
 4. Play Console, *Users and permissions*: pozovi mejl tog naloga i daj mu *View financial data, orders, and cancellation survey responses* i *Manage orders and subscriptions*.
 5. Supabase, *Edge Functions > Secrets*: ceo JSON kao `PLAY_NALOG`. Fajl posle toga obriši i ne stavljaj ga u repozitorijum.

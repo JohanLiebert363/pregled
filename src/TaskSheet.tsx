@@ -17,7 +17,7 @@ import { Trip } from './Trip';
 
 const REMIND: [number, string][] = [[15, '15 min ranije'], [60, 'Sat ranije'], [120, 'Dva sata ranije'], [1440, 'Dan ranije']];
 /** Izmena obaveze: naziv, dan, vreme i ponavljanje. */
-export function TaskSheet({ task, date, close, save, remove, only, skip }: { task: Task | null; /** Dan na koji je dodirnuto, kad se obaveza ponavlja. */ date?: string; close: () => void; save: (t: Task) => void; remove: (t: Task) => void; only: (t: Task, date: string) => void; skip: (t: Task, date: string) => void }) {
+export function TaskSheet({ task, date, close, save, remove, only, skip, nag }: { /** Bez plana Pro, „dok ne završim” otvara planove. */ nag?: () => void; task: Task | null; /** Dan na koji je dodirnuto, kad se obaveza ponavlja. */ date?: string; close: () => void; save: (t: Task) => void; remove: (t: Task) => void; only: (t: Task, date: string) => void; skip: (t: Task, date: string) => void }) {
   const inset = useSafeAreaInsets();
   const [t, setT] = useState<Task | null>(task);
   const [one, setOne] = useState(false), [cal, setCal] = useState(false);
@@ -27,7 +27,7 @@ export function TaskSheet({ task, date, close, save, remove, only, skip }: { tas
   const days = Array.from({ length: 8 }, (_, i) => dayKey(addDays(now, i)));
   if (!days.includes(t.date)) days.unshift(t.date); // daleki ili prošli dan
   const min = t.time ? +t.time.slice(0, 2) * 60 + +t.time.slice(3) : 0;
-  const step = (by: number) => { const m = (min + by + 1440) % 1440; patch({ time: `${pad(Math.floor(m / 60))}:${pad(m % 60)}` }); };
+  const step = (by: number) => { const m = (min + by + 1440) % 1440; patch({ time: `${pad(Math.floor(m / 60))}:${pad(m % 60)}`, slozeno: undefined }); };
   const btn = (label: string, text: string, by: number) => <Pressable style={x.step} onPress={() => step(by)} accessibilityRole="button" accessibilityLabel={label}><Text style={x.stepText}>{text}</Text></Pressable>;
   const day = (d: number) => { const on = every.includes(d); return (
     <Pressable key={d} onPress={() => patch({ every: on && every.length > 1 ? every.filter(e => e !== d) : on ? every : [...every, d] })} style={[x.dayBtn, on && { backgroundColor: C.lime }]} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={weekdayName(d)}>
@@ -61,13 +61,15 @@ export function TaskSheet({ task, date, close, save, remove, only, skip }: { tas
 
           <Text style={x.label}>{tr('Vreme#sat')}</Text>
           {t.time ? <View style={x.time}>{btn(tr('Sat ranije'), '−1h', -60)}{btn(tr('Pet minuta ranije'), '−5', -5)}<Text style={x.clock}>{t.time}</Text>{btn(tr('Pet minuta kasnije'), '+5', 5)}{btn(tr('Sat kasnije'), '+1h', 60)}
-            <Pressable onPress={() => patch({ time: undefined })} style={x.clear} accessibilityRole="button" accessibilityLabel={tr('Bez vremena')}><Icon name="minus" color={C.soft} /></Pressable></View>
+            <Pressable onPress={() => patch({ time: undefined, uporno: undefined })} style={x.clear} accessibilityRole="button" accessibilityLabel={tr('Bez vremena')}><Icon name="minus" color={C.soft} /></Pressable></View>
             : <View style={{ flexDirection: 'row' }}><Chip raised label={tr('Dodaj vreme')} on={false} onPress={() => patch({ time: `${pad(Math.min(23, now.getHours() + 1))}:00` })} /></View>}
 
           {!!t.time && <><Text style={x.label}>{tr('Podseti me')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} keyboardShouldPersistTaps="handled">
               <Chip raised label={tr('U zakazano vreme')} on onPress={() => {}} />
-              {REMIND.map(([m, l]) => { const on = !!t.remind?.includes(m); return <Chip key={m} raised label={tr(l)} on={on} onPress={() => patch({ remind: on ? t.remind!.filter(q => q !== m) : [...(t.remind ?? []), m] })} />; })}</ScrollView></>}
+              {REMIND.map(([m, l]) => { const on = !!t.remind?.includes(m); return <Chip key={m} raised label={tr(l)} on={on} onPress={() => patch({ remind: on ? t.remind!.filter(q => q !== m) : [...(t.remind ?? []), m] })} />; })}</ScrollView>
+            <View style={[x.wrap, { marginTop: 8 }]}><Chip raised label={nag && !t.uporno ? tr('Dok ne završim, uz Pro') : tr('Dok ne završim')} on={!!t.uporno} onPress={() => { if (nag && !t.uporno) { close(); nag(); } else patch({ uporno: t.uporno ? undefined : true }); }} /></View>
+            {t.uporno && <Text style={[x.note, { marginBottom: 0 }]}>{tr('Podseća ponovo posle 10 i 30 minuta, pa posle 1, 2 i 4 sata, dok ne štikliraš.')}</Text>}</>}
 
           <Trip t={t} patch={patch} />
 

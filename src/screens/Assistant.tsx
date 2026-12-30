@@ -20,7 +20,7 @@ import { sayLive, splitCommands } from '../predlozi';
 import { Pressable } from '../press';
 import { C, F, sheet } from '../theme';
 import { toast } from '../toast';
-import { TOOLS, type ToolId } from '../ToolSheet';
+import { CHIPS, type ToolId } from '../ToolSheet';
 import { Turn } from '../Turn';
 import { Card, Chip, EDGE, Lime, s } from '../ui';
 
@@ -32,7 +32,7 @@ const EXAMPLES = ['Šta imam danas', 'Kakvo je vreme sutra', 'Dodaj sutra u 18h 
 type Props = {
   lines: Line[]; clear: () => void; push: (me: boolean, text: string) => void; /** Briše poruke od ove do kraja. */ cut: (id: number) => void;
   run: (text: string, /** Deo odgovora koji je upravo stigao. */ onText: (piece: string) => void, stop: AbortSignal) => Promise<string>; /** Pokreće radnju koju je AI predložio. */ act: (command: string) => Promise<string>;
-  /** Predlozi prema današnjem danu. */ ideas: string[]; signedIn: boolean; account: () => void; personal: () => void; etcode: () => void; plus: boolean; tool: (t: ToolId) => void; /** Preostalo poruka danas. */ left: number | null;
+  /** Predlozi prema današnjem danu. */ ideas: string[]; signedIn: boolean; account: () => void; personal: () => void; etcode: () => void; plus: boolean; tool: (t: ToolId | 'cilj') => void; /** Preostalo poruka danas. */ left: number | null;
   name: string; now: Date; motion: boolean; /** Boja sjaja, null je plavo-ljubičast. */ glow: string | null; ask: Ask; asked: () => void; top: number; /** Prostor koji uzima donja traka. */ navSpace: number; typing: boolean;
   /** Mali prozor koji otvara widget: samo polje, dugmad i odgovor, preko početnog ekrana. */ panel?: { open: () => void; close: () => void };
 };
@@ -78,7 +78,7 @@ export function Assistant(p: Props) {
         {tool('podeli', tr('Podeli'), () => { Share.share({ message: text }).catch(() => {}); })}
         {q && tool('ponovi', tr('Odgovori ponovo'), () => { p.cut(q.id); setAgain(q.text); })}</>}</View>;
   };
-  const extra = <><Card><Text style={s.title}>{tr('AI alati')}</Text><Text style={s.text}>{plus ? tr('Za plan nedelje, pisanje, sažimanje i prevod.') : tr('Za plan nedelje, pisanje, sažimanje i prevod, uz plan Pro.')}</Text><View style={x.wrap}>{TOOLS.map(([k, l]) => <Chip key={k} raised label={tr(l)} on={false} onPress={() => p.tool(k)} />)}</View></Card>
+  const extra = <><Card><Text style={s.title}>{tr('AI alati')}</Text><Text style={s.text}>{plus ? tr('Za ciljeve, plan nedelje, pisanje, sažimanje i prevod.') : tr('Za ciljeve, plan nedelje, pisanje, sažimanje i prevod, uz plan Pro.')}</Text><View style={x.wrap}>{CHIPS.map(([k, l]) => <Chip key={k} raised label={tr(l)} on={false} onPress={() => p.tool(k)} />)}</View></Card>
     <Pressable onPress={p.etcode} style={x.plus} accessibilityRole="button"><Icon name="etcode" /><View style={{ flex: 1 }}><Text style={s.title}>Etcode</Text><Text style={s.text}>{plus ? tr('AI za kod i projekte') : tr('AI za kod i projekte, uz plan Pro')}</Text></View><Icon name="strelica" /></Pressable></>;
 
   const shown = p.panel ? lines.filter(l => l.id > old.current) : lines; // prozor pokazuje samo ono što je u njemu pitano, a ceo razgovor je u aplikaciji
@@ -116,7 +116,7 @@ export function Assistant(p: Props) {
 
       <View style={{ paddingHorizontal: 14, paddingBottom: p.panel ? 14 : p.typing ? 10 : p.navSpace }}>
         {!has && shown.length > 0 && !p.typing && !mic.on && <View style={x.offer}><Text style={[s.text, { flex: 1, marginTop: 0 }]}>{tr('Uključi lični AI')}</Text><Lime label={signedIn ? tr('Podesi') : tr('Prijavi se')} onPress={signedIn ? p.personal : p.account} /></View>}
-        {more && !mic.on && <Turn from={0} y={12} ms={180} style={x.panel}>{TOOLS.map(([k, l]) => <Chip key={k} raised label={tr(l)} on={false} onPress={() => { setMore(false); p.tool(k); }} />)}<Chip raised label="Etcode" on={false} onPress={p.etcode} /></Turn>}
+        {more && !mic.on && <Turn from={0} y={12} ms={180} style={x.panel}>{CHIPS.map(([k, l]) => <Chip key={k} raised label={tr(l)} on={false} onPress={() => { setMore(false); p.tool(k); }} />)}<Chip raised label="Etcode" on={false} onPress={p.etcode} /></Turn>}
         <Animated.View style={[x.box, { minHeight: tall.interpolate({ inputRange: [0, 1], outputRange: [112, 212] }) }]}>
           <Glow g={g} h={62} accent={p.glow} style={{ height: 210 }} />
           {mic.on ? <><Text style={x.heard} accessibilityLiveRegion="polite" numberOfLines={4}>{mic.heard || tr('Slušam')}</Text>

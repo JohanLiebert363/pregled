@@ -98,7 +98,7 @@ export type Spot = { lat: number; lon: number; at: number; /** Tačnost u metrim
 const spot = (n: number) => n.toFixed(6);
 export const walkTo = (s: Spot) => `https://www.google.com/maps/dir/?api=1&destination=${spot(s.lat)},${spot(s.lon)}&travelmode=walking`;
 
-export type Why = { slot: Slot; calendar: boolean; today: number; week: number; dates: number; bills: number; due: number; habits: number; weather: boolean; warned: boolean; trip: boolean; places: boolean; people: number; silent: number; channels: number; health: boolean };
+export type Why = { slot: Slot; calendar: boolean; today: number; week: number; dates: number; bills: number; due: number; habits: number; weather: boolean; warned: boolean; trip: boolean; places: boolean; people: number; silent: number; channels: number; health: boolean; /** Obaveze bez vremena, i da li izveštaj ima šta da pokaže. */ bare: number; report: boolean };
 /** Zašto uključena kartica sada nije na ekranu. Prazno kad jeste, ili kad se to ne zna. */
 export function why(k: string, c: Why): string {
   const plan = !c.calendar ? tr('Kalendar nije povezan, pa vidi samo obaveze.') : '';
@@ -115,6 +115,8 @@ export function why(k: string, c: Why): string {
     case 'saobracaj': return c.places ? '' : tr('Upiši adrese ispod.');
     case 'ljudi': return !c.people ? tr('Dodaj prvu osobu ispod.') : c.silent ? '' : tr('Ni sa kim još nije prošlo previše vremena.');
     case 'video': return c.channels ? '' : tr('Dodaj prvi kanal ispod.');
+    case 'slozi': return c.bare ? '' : tr('Pojavi se kad imaš bar dve obaveze bez vremena, do 20h.');
+    case 'izvestaj': return c.report ? '' : tr('Stiže nedeljom uveče i ponedeljkom, kad nešto završiš.');
     default: return '';
   }
 }

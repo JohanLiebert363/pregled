@@ -683,7 +683,6 @@ manje od sata|less than an hour|weniger als eine Stunde|kevesebb mint egy óráj
 Pregled dana i lični AI.|Your day at a glance and a personal AI.|Dein Tag auf einen Blick und eine persönliche KI.|A napod egy pillantásra és személyes AI.
 Vreme, obaveze, datumi, vesti i widgeti|Weather, to-dos, dates, news and widgets|Wetter, Aufgaben, Termine, Nachrichten und Widgets|Időjárás, teendők, dátumok, hírek és widgetek
 Beleške o tebi, samo za tvoj nalog|Notes about you, only for your account|Notizen über dich, nur für dein Konto|Rólad szóló jegyzetek, csak a fiókodhoz
-Za one koji AI koriste svaki dan.|For people who use AI every day.|Für alle, die KI jeden Tag nutzen.|Azoknak, akik naponta használnak AI-t.
 Sve iz plana Free|Everything in Free|Alles aus Free|Minden, ami a Free csomagban van
 Jači AI model i duži odgovori|A stronger AI model and longer answers|Ein stärkeres KI-Modell und längere Antworten|Erősebb AI-modell és hosszabb válaszok
 Etcode, AI za kod i projekte|Etcode, AI for code and projects|Etcode, KI für Code und Projekte|Etcode, AI kódhoz és projektekhez
@@ -697,10 +696,7 @@ Kupovina još nije otvorena. Kad bude, plan će važiti za tvoj nalog.|You can't
 {0} poruka asistentu dnevno|{0} assistant messages a day|{0} Nachrichten an den Assistenten pro Tag|Napi {0} üzenet az asszisztensnek
 {0} AI predloga dnevno|{0} AI suggestions a day|{0} KI-Vorschläge pro Tag|Napi {0} AI-javaslat
 {0} poruka asistentu i {1} AI predloga dnevno|{0} assistant messages and {1} AI suggestions a day|{0} Nachrichten an den Assistenten und {1} KI-Vorschläge pro Tag|Napi {0} üzenet az asszisztensnek és {1} AI-javaslat
-AI alati: plan nedelje, pisanje, sažimanje i prevod, {0} dnevno|AI tools: week plan, writing, summaries and translation, {0} a day|KI-Werkzeuge: Wochenplan, Schreiben, Zusammenfassen und Übersetzen, {0} pro Tag|AI-eszközök: heti terv, írás, összefoglalás és fordítás, napi {0}
 AI alati {0} puta dnevno|AI tools {0} times a day|KI-Werkzeuge {0}-mal pro Tag|AI-eszközök napi {0} alkalommal
-Za plan nedelje, pisanje, sažimanje i prevod.|For planning the week, writing, summaries and translation.|Für Wochenplan, Schreiben, Zusammenfassen und Übersetzen.|Heti tervhez, íráshoz, összefoglaláshoz és fordításhoz.
-Za plan nedelje, pisanje, sažimanje i prevod, uz plan Pro.|For planning the week, writing, summaries and translation, with the Pro plan.|Für Wochenplan, Schreiben, Zusammenfassen und Übersetzen, im Tarif Pro.|Heti tervhez, íráshoz, összefoglaláshoz és fordításhoz, a Pro csomagban.
 AI za kod i projekte, uz plan Pro|AI for code and projects, with the Pro plan|KI für Code und Projekte, im Tarif Pro|AI kódhoz és projektekhez, a Pro csomagban
 Preostalo danas: {0}|Left today: {0}|Heute noch übrig: {0}|Ma még maradt: {0}
 Posao|Work|Arbeit|Munka
@@ -1157,9 +1153,91 @@ Pretplata se sama obnavlja dok je ne otkažeš. Otkazuješ je kad hoćeš u Goog
 Na iPhone-u se plan još ne može kupiti. Plan kupljen na Android telefonu važi i ovde, uz isti nalog.|Plans can't be bought on iPhone yet. A plan bought on an Android phone works here too, with the same account.|Auf dem iPhone kann man noch keinen Tarif kaufen. Ein auf einem Android-Handy gekaufter Tarif gilt auch hier, mit demselben Konto.|iPhone-on még nem lehet csomagot venni. Az androidos telefonon vett csomag itt is él, ugyanazzal a fiókkal.
 Vrati kupovinu|Restore purchase|Kauf wiederherstellen|Vásárlás visszaállítása
 Google i dalje naplaćuje pretplatu kad obrišeš nalog. Prvo je otkaži u Google Play-u.|Google keeps charging for the subscription after you delete your account. Cancel it in Google Play first.|Google berechnet das Abo weiter, auch wenn du dein Konto löschst. Kündige es zuerst in Google Play.|A Google a fiókod törlése után is felszámítja az előfizetést. Előbb mondd le a Google Playben.
+Koraci#cilj|Steps|Schritte|Lépések
+Završeno|Done|Erledigt|Kész
+Složi mi dan|Plan my day|Plane meinen Tag|Tervezd meg a napomat
+Složi|Plan it|Planen|Tervezés
+Tvoja nedelja|Your week|Deine Woche|A heted
+Pogledaj|View|Ansehen|Megnézem
+{0} bez vremena. Pregled ih stavlja u slobodno vreme.|{0} without a time. Pregled fits them into your free time.|{0} ohne Uhrzeit. Pregled legt sie in deine freie Zeit.|{0} időpont nélkül. A Pregled beilleszti őket a szabad idődbe.
+Raspored je upisan: {0}|Schedule saved: {0}|Zeitplan gespeichert: {0}|Napirend mentve: {0}
+Još nije završeno, a bilo je u {0}.|Not done yet, it was due at {0}.|Noch nicht erledigt, war um {0} geplant.|Még nincs kész, {0}-ra volt tervezve.
+Već imaš Google pretplatu, pa besplatni dani ne važe.|You already have a Google subscription, so the free days don't apply.|Du hast schon ein Google-Abo, daher gelten die Gratistage nicht.|Már van Google-előfizetésed, ezért az ingyenes napok nem érvényesek.
+Upiši cilj.|Type your goal.|Gib dein Ziel ein.|Írd be a célod.
+AI nije mogao da podeli ovo na korake. Napiši cilj malo konkretnije.|AI couldn't split this into steps. Make the goal a bit more specific.|Die KI konnte das nicht in Schritte teilen. Beschreibe das Ziel etwas genauer.|Az AI nem tudta ezt lépésekre bontani. Írd le a célt kicsit pontosabban.
+Cilj u plan|Goal to plan|Vom Ziel zum Plan|Célból terv
+Napiši šta hoćeš da postigneš. AI to podeli na male korake sa datumom, a ti izabereš koje da upišeš.|Write what you want to achieve. AI splits it into small steps with dates, and you pick which ones to add.|Schreib, was du erreichen willst. Die KI teilt es in kleine Schritte mit Datum, und du wählst, welche du übernimmst.|Írd le, mit szeretnél elérni. Az AI kis lépésekre bontja dátummal, te pedig kiválasztod, melyiket veszed fel.
+Tvoj cilj|Your goal|Dein Ziel|A célod
+Na primer: da spremim ispit iz matematike, ili da istrčim 5 km|For example: get ready for my maths exam, or run 5 km|Zum Beispiel: die Matheprüfung vorbereiten oder 5 km laufen|Például: felkészülni a matekvizsgára, vagy lefutni 5 km-t
+Koliko vremena imaš|How much time you have|Wie viel Zeit du hast|Mennyi időd van
+Nedelju dana|One week|Eine Woche|Egy hét
+Dve nedelje|Two weeks|Zwei Wochen|Két hét
+Mesec dana|One month|Einen Monat|Egy hónap
+Tri meseca|Three months|Drei Monate|Három hónap
+Napravi plan, uz Pro|Make a plan, with Pro|Plan erstellen, mit Pro|Terv készítése, Pro csomaggal
+Napravi plan|Make a plan|Plan erstellen|Terv készítése
+Delim cilj na korake.|Splitting your goal into steps.|Ich teile dein Ziel in Schritte.|Lépésekre bontom a célod.
+Napravi drugačiji|Make a different one|Anderen Plan erstellen|Másikat kérek
+AI dobija cilj, rok, ono što si mu rekao o sebi i samo broj tvojih obaveza po danu.|AI gets the goal, the deadline, what you told it about yourself and only the number of your to-dos per day.|Die KI bekommt das Ziel, die Frist, was du ihr über dich gesagt hast, und nur die Anzahl deiner Aufgaben pro Tag.|Az AI megkapja a célt, a határidőt, amit magadról mondtál neki, és csak a napi teendőid számát.
+Dok ne završim, uz Pro|Until I'm done, with Pro|Bis ich fertig bin, mit Pro|Amíg kész nem lesz, Pro csomaggal
+Dok ne završim|Until I'm done|Bis ich fertig bin|Amíg kész nem lesz
+Podseća ponovo posle 10 i 30 minuta, pa posle 1, 2 i 4 sata, dok ne štikliraš.|Reminds you again after 10 and 30 minutes, then after 1, 2 and 4 hours, until you tick it off.|Erinnert dich nach 10 und 30 Minuten wieder, dann nach 1, 2 und 4 Stunden, bis du es abhakst.|Újra szól 10 és 30 perc múlva, majd 1, 2 és 4 óra múlva, amíg ki nem pipálod.
+Isto kao prethodne nedelje|Same as the week before|Wie in der Woche davor|Ugyanannyi, mint az előző héten
+od svega sa spiska|of everything on your list|von allem auf deiner Liste|a listád egészéből
+najbolji dan|best day|bester Tag|legjobb nap
+najbolji dan: {0}|best day: {0}|bester Tag: {0}|legjobb nap: {0}
+Ova nedelja|This week|Diese Woche|Ez a hét
+Prošla nedelja|Last week|Letzte Woche|Múlt hét
+Pre dve nedelje|Two weeks ago|Vor zwei Wochen|Két hete
+završenih obaveza|to-dos done|erledigte Aufgaben|elvégzett teendő
+Kad štikliraš obavezu, ovde se broji.|When you tick off a to-do, it counts here.|Wenn du eine Aufgabe abhakst, zählt sie hier.|Ha kipipálsz egy teendőt, itt számít.
+Najviše završavaš ujutru|You get the most done in the morning|Morgens schaffst du am meisten|Reggel végzel a legtöbbel
+Najviše završavaš preko dana|You get the most done during the day|Tagsüber schaffst du am meisten|Napközben végzel a legtöbbel
+Najviše završavaš uveče|You get the most done in the evening|Abends schaffst du am meisten|Este végzel a legtöbbel
+Tada stavi ono što je najteže.|Put the hardest things there.|Leg das Schwerste in diese Zeit.|Tedd akkorra a legnehezebbet.
+Savet za narednu nedelju|Advice for next week|Tipp für nächste Woche|Tanács a jövő hétre
+Ceo izveštaj je uz Pro|The full report comes with Pro|Den ganzen Bericht gibt es mit Pro|A teljes jelentés a Pro csomagban van
+Poređenje sa prošlom nedeljom, tvoj najbolji dan i deo dana, navike i savet AI-ja za narednu nedelju.|A comparison with last week, your best day and time of day, habits, and AI advice for next week.|Vergleich mit letzter Woche, dein bester Tag und deine beste Tageszeit, Gewohnheiten und ein KI-Tipp für nächste Woche.|Összevetés a múlt héttel, a legjobb napod és napszakod, szokások és AI-tanács a jövő hétre.
+Pogledaj planove|View plans|Pläne ansehen|Csomagok megtekintése
+Izveštaj se pravi na telefonu. Za savet AI dobija brojeve i nazive navika, uz ono što inače zna o tebi.|The report is made on your phone. For the advice, AI gets the numbers and habit names, plus what it already knows about you.|Der Bericht entsteht auf deinem Handy. Für den Tipp bekommt die KI die Zahlen und die Namen der Gewohnheiten, dazu das, was sie sonst über dich weiß.|A jelentés a telefonodon készül. A tanácshoz az AI a számokat és a szokások nevét kapja meg, azzal együtt, amit amúgy is tud rólad.
+{0} više nego prethodne nedelje|{0} more than the week before|{0} mehr als in der Woche davor|{0} több, mint az előző héten
+{0} manje nego prethodne nedelje|{0} fewer than the week before|{0} weniger als in der Woche davor|{0} kevesebb, mint az előző héten
+{0} od {1}|{0} of {1}|{0} von {1}|{0} / {1}
+Obaveze bez vremena staju u slobodno vreme između onoga što je već zakazano. Ništa se ne menja dok ne dodirneš Upiši.|To-dos without a time go into the free time between what's already scheduled. Nothing changes until you tap Add.|Aufgaben ohne Uhrzeit kommen in die freie Zeit zwischen dem, was schon geplant ist. Nichts ändert sich, bis du auf Eintragen tippst.|Az időpont nélküli teendők a már beütemezettek közti szabad időbe kerülnek. Semmi sem változik, amíg a Beírás gombra nem koppintasz.
+Počinjem u|I start at|Ich beginne um|Kezdek
+Završavam do|I finish by|Ich höre auf um|Végzek eddig
+Šta treba da stane|What needs to fit|Was hineinpassen soll|Minek kell beleférnie
+Trajanje: {0} min|Duration: {0} min|Dauer: {0} min|Időtartam: {0} perc
+Menja trajanje|Changes the duration|Ändert die Dauer|Módosítja az időtartamot
+Nema obaveza bez vremena. Dodaj ih u Obaveze, pa se vrati.|No to-dos without a time. Add them in To-dos, then come back.|Keine Aufgaben ohne Uhrzeit. Füge sie unter Aufgaben hinzu und komm zurück.|Nincs időpont nélküli teendő. Vedd fel őket a Teendőknél, aztán gyere vissza.
+Dodirni minute da promeniš koliko traje.|Tap the minutes to change how long it takes.|Tippe auf die Minuten, um die Dauer zu ändern.|Koppints a percekre az időtartam módosításához.
+Predlog rasporeda|Suggested schedule|Vorgeschlagener Zeitplan|Javasolt napirend
+Već zakazano|Already scheduled|Schon geplant|Már beütemezve
+do {0}|until {0}|bis {0}|eddig: {0}
+Nije stalo: {0}. Skrati trajanje, završi kasnije ili ostavi za sutra.|Didn't fit: {0}. Shorten it, finish later or leave it for tomorrow.|Passte nicht hinein: {0}. Kürze die Dauer, höre später auf oder lass es für morgen.|Nem fért bele: {0}. Rövidítsd le, végezz később, vagy hagyd holnapra.
+Upiši uz Pro|Add with Pro|Eintragen mit Pro|Beírás Pro csomaggal
+Besplatno još: {0}. Uz Pro nema ograničenja.|Free uses left: {0}. No limit with Pro.|Noch gratis: {0}. Mit Pro ohne Limit.|Ingyenes még: {0}. A Pro csomagban nincs korlát.
+Besplatna slaganja su potrošena. Uz Pro nema ograničenja.|You've used your free plans. No limit with Pro.|Deine Gratisplanungen sind aufgebraucht. Mit Pro ohne Limit.|Az ingyenes tervezések elfogytak. A Pro csomagban nincs korlát.
+Pregled planira umesto tebe.|Pregled does the planning for you.|Pregled plant für dich.|A Pregled tervez helyetted.
+Složi mi dan: obaveze same stanu u slobodno vreme, bez ograničenja|Plan my day: to-dos fit themselves into your free time, no limit|Plane meinen Tag: Aufgaben legen sich selbst in deine freie Zeit, ohne Limit|Tervezd meg a napomat: a teendők maguktól beférnek a szabad idődbe, korlát nélkül
+Složi mi dan, {0} puta za probu|Plan my day, {0} tries|Plane meinen Tag, {0} Mal zum Testen|Tervezd meg a napomat, {0} próba
+Cilj u plan: AI ga podeli na korake sa datumom|Goal to plan: AI splits it into steps with dates|Vom Ziel zum Plan: die KI teilt es in Schritte mit Datum|Célból terv: az AI dátumozott lépésekre bontja
+Podsetnik koji ne odustaje dok ne završiš|A reminder that doesn't give up until you're done|Eine Erinnerung, die nicht aufgibt, bis du fertig bist|Emlékeztető, amely nem adja fel, amíg kész nem vagy
+Nedeljni izveštaj, sa savetom za narednu nedelju|Weekly report, with advice for next week|Wochenbericht mit Tipp für nächste Woche|Heti jelentés, tanáccsal a jövő hétre
+Besplatni dani važe jednom. Ako otkažeš pre kraja, ništa se ne naplaćuje.|The free days work once. Cancel before they end and you pay nothing.|Die Gratistage gelten einmal. Kündigst du vor dem Ende, zahlst du nichts.|Az ingyenes napok egyszer járnak. Ha a végük előtt lemondod, nem fizetsz semmit.
+{0} dana besplatno, pa {1}|{0} days free, then {1}|{0} Tage gratis, dann {1}|{0} nap ingyen, aztán {1}
+AI alati: ciljevi, plan nedelje, pisanje, sažimanje i prevod, {0} dnevno|AI tools: goals, week plan, writing, summaries and translation, {0} a day|KI-Werkzeuge: Ziele, Wochenplan, Schreiben, Zusammenfassen und Übersetzen, {0} pro Tag|AI-eszközök: célok, heti terv, írás, összefoglalás és fordítás, napi {0}
+Za ciljeve, plan nedelje, pisanje, sažimanje i prevod.|For goals, week plans, writing, summaries and translation.|Für Ziele, Wochenplan, Schreiben, Zusammenfassen und Übersetzen.|Célokhoz, heti tervhez, íráshoz, összefoglaláshoz és fordításhoz.
+Za ciljeve, plan nedelje, pisanje, sažimanje i prevod, uz plan Pro.|For goals, week plans, writing, summaries and translation, with the Pro plan.|Für Ziele, Wochenplan, Schreiben, Zusammenfassen und Übersetzen, mit dem Pro-Plan.|Célokhoz, heti tervhez, íráshoz, összefoglaláshoz és fordításhoz, a Pro csomaggal.
+Kad ima više obaveza bez vremena|When several to-dos have no time|Wenn mehrere Aufgaben keine Uhrzeit haben|Ha több teendőnek nincs időpontja
+Nedeljni izveštaj|Weekly report|Wochenbericht|Heti jelentés
+Nedeljom uveče i ponedeljkom|Sunday evening and Monday|Sonntagabend und Montag|Vasárnap este és hétfőn
+Pojavi se kad imaš bar dve obaveze bez vremena, do 20h.|Shows up when you have at least two to-dos without a time, until 20:00.|Erscheint, wenn du mindestens zwei Aufgaben ohne Uhrzeit hast, bis 20 Uhr.|Akkor jelenik meg, ha legalább két időpont nélküli teendőd van, 20 óráig.
+Stiže nedeljom uveče i ponedeljkom, kad nešto završiš.|Comes on Sunday evening and Monday, once you've finished something.|Kommt Sonntagabend und Montag, sobald du etwas erledigt hast.|Vasárnap este és hétfőn érkezik, ha már elvégeztél valamit.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
   korak: [['step', 'steps'], ['Schritt', 'Schritte'], ['lépés', 'lépés']], obaveza: [['to-do', 'to-dos'], ['Aufgabe', 'Aufgaben'], ['teendő', 'teendő']], stavka: [['item', 'items'], ['Eintrag', 'Einträge'], ['tétel', 'tétel']], dan: [['day', 'days'], ['Tag', 'Tagen'], ['nap', 'nap']],
   godinu: [['', ''], ['', ''], ['', '']], godina: [['year', 'years'], ['Jahr', 'Jahre'], ['év', 'év']], događaj: [['event', 'events'], ['Termin', 'Termine'], ['esemény', 'esemény']], mesec: [['month', 'months'], ['Monat', 'Monaten'], ['hónap', 'hónap']], nedelju: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], nedelja: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], vest: [['story', 'stories'], ['Nachricht', 'Nachrichten'], ['hír', 'hír']], razgovor: [['chat', 'chats'], ['Chat', 'Chats'], ['beszélgetés', 'beszélgetés']],
+  put: [['use', 'uses'], ['Mal', 'Mal'], ['alkalom', 'alkalom']], 'obaveza završena': [['to-do done', 'to-dos done'], ['Aufgabe erledigt', 'Aufgaben erledigt'], ['teendő kész', 'teendő kész']],
 };

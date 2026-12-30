@@ -5,7 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
 import { ComponentRef, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AppState, BackHandler, Keyboard, KeyboardAvoidingView, Linking, LogBox, Platform, RefreshControl, ScrollView, useColorScheme, useWindowDimensions, View } from 'react-native';
+import { AppState, BackHandler, Keyboard, KeyboardAvoidingView, Linking, LogBox, Platform, RefreshControl, ScrollView, useColorScheme, useWindowDimensions, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccountSheet } from './src/AccountSheet';
 import { BACK, explain, messagesLeft, openLink, startAccount, useAccount } from './src/account';
@@ -18,6 +18,11 @@ import { PlansSheet } from './src/PlansSheet';
 import { watchPurchases } from './src/kupovina';
 import { PrivacySheet } from './src/PrivacySheet';
 import { ToolSheet, type ToolId } from './src/ToolSheet';
+import { CiljSheet } from './src/CiljSheet';
+import { IzvestajSheet, reportLine } from './src/IzvestajSheet';
+import { SloziSheet } from './src/SloziSheet';
+import { type History, record, reportDue, weekOf } from './src/istorija';
+import { FIRST, type Saved, TRIES, worth } from './src/slozi';
 import { useNotes } from './src/useNotes';
 import { loadWork, openWork, useWork } from './src/posaoData';
 import { checkMail, openInbox, useInbox } from './src/posta';
@@ -65,8 +70,8 @@ import type { Ping } from './src/dogovor';
 import { freshOffers, freshPings, type Offer, OFFERS, PINGS, taskOf } from './src/poruke';
 import { openMap, PorukeCard, PorukeSheet, useNewNotes } from './src/PorukeSheet';
 import { BillRow, HabitRow } from './src/screens/Lists';
-import { Card, Heading } from './src/ui';
-import { Agenda, type ListView } from './src/screens/Agenda';
+import { Card, Heading, Lime, s as ui } from './src/ui';
+import { Agenda, type ListView, type ProWin } from './src/screens/Agenda';
 import { type Ask, Assistant, type Line } from './src/screens/Assistant';
 import { Brief } from './src/screens/Brief';
 import { Posao, PosaoCard } from './src/screens/Posao';
@@ -82,7 +87,7 @@ import { speechSupported } from './src/listen';
 import { Toasts, toast, toastUndo } from './src/toast';
 import { spreadTheme } from './src/spread';
 import { applyTheme, C, Slot, useTheme } from './src/theme';
-import { setLang, tr } from './src/i18n';
+import { plural, setLang, tr } from './src/i18n';
 
 if (isRunningInExpoGo()) LogBox.ignoreAllLogs(); // poruke za programera inače pokriju donju traku, pa dugmad ne reaguju
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -92,7 +97,7 @@ type Tab = (typeof TABS)[number][0] | 'etcode'; // Etcode je deo pretplate, otva
 type Cached<T> = { id: string; at: number; v: T } | null;
 
 /** Kreće dok se ostatak još učitava, pa prvi ekran odmah ima podatke. */
-const saved = preload(['settings', 'tasks', 'weather', 'news', 'alarm', 'razgovor', 'datumi', 'kupovina', 'gradovi', 'ai-rezime', 'navike', 'racuni']);
+const saved = preload(['settings', 'tasks', 'weather', 'news', 'alarm', 'razgovor', 'datumi', 'kupovina', 'gradovi', 'ai-rezime', 'navike', 'racuni', 'istorija']);
 /** Predlog iz poruke postaje obaveza, sa kartice ili iz obaveštenja. */
 async function acceptOffer(id: string) {
   let o: Offer | undefined;
@@ -121,8 +126,9 @@ function Home() {
   const [shop, setShop, r8] = useStored<Buy[]>('kupovina', []);
   const [cityWx, setCityWx, r9] = useStored<Record<string, Cached<Weather>>>('gradovi', {});
   const [habits, setHabits, r10] = useStored<Habit[]>('navike', []), [bills, setBills, r11] = useStored<Bill[]>('racuni', []), [offers, setOffers] = useStored<Offer[]>(OFFERS, []), [pings, setPings] = useStored<Ping[]>(PINGS, []), [bill, setBill] = useState<Bill | null>(null);
+  const [planned] = useStored<Saved>('slozi', FIRST), [past, setPast, r12] = useStored<History>('istorija', {});
   const [source, setSource] = useState<Source | null>(null), photo = useCallback(() => { setSource(q => ({ n: (q?.n ?? 0) + 1 })); setWin('uvoz'); }, []);
-  const ready = r10 && r11 && r1 && r2 && r3 && r4 && r5 && r6 && r7 && r8 && r9;
+  const ready = r12 && r10 && r11 && r1 && r2 && r3 && r4 && r5 && r6 && r7 && r8 && r9;
   const [alarmOpen, setAlarmOpen] = useState(false);
   const [events, setEvents] = useState<CalEvent[] | null>(DEMO ? demoEvents() : null);
   const [now, setNow] = useState(() => new Date());
@@ -138,7 +144,7 @@ function Home() {
   const me = useAccount(), plus = me.plan !== 'free' || !!process.env.EXPO_PUBLIC_PROBA, business = me.plan === 'business';
   const work = useWork(), inbox = useInbox(), [tool, setTool] = useState<ToolId | null>(null);
   const [ask, setAsk] = useState<Ask>(null), talkTo = useCallback((a: { mic?: boolean; text?: string }) => { go('asistent'); setAsk(q => ({ n: (q?.n ?? 0) + 1, ...a })); }, []);
-  const [win, setWin] = useState<'nalog' | 'planovi' | 'licno' | 'privatnost' | 'zdravlje' | 'poruke' | 'uvoz' | 'sadrzaj' | 'podsetnici' | null>(null), [linkNote, setLinkNote] = useState(''), [first, setFirst] = useState(false), back = useRef(false); // politika otvorena sa stranice za prijavu vraća na nju
+  const [win, setWin] = useState<'nalog' | 'planovi' | 'licno' | 'privatnost' | 'zdravlje' | 'poruke' | 'uvoz' | 'sadrzaj' | 'podsetnici' | ProWin | null>(null), [linkNote, setLinkNote] = useState(''), [first, setFirst] = useState(false), back = useRef(false); // politika otvorena sa stranice za prijavu vraća na nju
   const go = useCallback((t: Tab) => { Keyboard.dismiss(); setTab(t); scroll.current?.scrollTo({ y: 0, animated: false }); }, []);
 
   const health = useHealth(ready, settings.health, on => setSettings(s => ({ ...s, health: on, cards: on ? { ...s.cards, zdravlje: true } : s.cards }))), own = useRef(false); // own: poslednji odgovor sadrži podatke o zdravlju
@@ -240,6 +246,10 @@ function Home() {
     const N = require('expo-notifications') as typeof import('expo-notifications'), tapped = (r: import('expo-notifications').NotificationResponse | null) => {
       const d = r?.notification.request.content.data, url = typeof d?.url === 'string' ? d.url : '';
       if (r?.actionIdentifier === 'ponisti' && typeof d?.dogovor === 'string') { const id = d.dogovor; void N.dismissNotificationAsync(r.notification.request.identifier); void change<Task[]>('tasks', [], ts => ts.filter(t => t.id !== id)).then(() => toast(tr('Dogovor je sklonjen iz rasporeda.'))); route('pregled://obaveze'); return; }
+      if (r?.actionIdentifier === 'zavrseno' && typeof d?.obaveza === 'string' && typeof d.dan === 'string') { // dugme na podsetniku koji ne odustaje
+        const id = d.obaveza, date = d.dan, k = dayKey(new Date()); void N.dismissNotificationAsync(r.notification.request.identifier);
+        void change<Task[]>('tasks', [], ts => { const t = ts.find(q => q.id === baseId(id)); return !t || (id.includes('@') ? t.doneOn?.includes(date) : t.done) ? ts : toggleTask(ts, { ...t, id, date, done: false }, k); }).then(() => toast(tr('Završeno'))); route('pregled://obaveze'); return;
+      }
       if (r?.actionIdentifier === 'dodaj' && typeof d?.predlog === 'string') { void N.dismissNotificationAsync(r.notification.request.identifier); void acceptOffer(d.predlog); route('pregled://obaveze'); return; }
       if (url.startsWith('https://')) openMap(url); else if (['pregled://posao', 'pregled://obaveze', 'pregled://pregled', 'pregled://racuni', 'pregled://jutro', 'pregled://vreme'].includes(url)) route(url);
     };
@@ -252,6 +262,7 @@ function Home() {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (tab !== 'etcode' || !router.back()) go('pregled'); return true; });
     return () => sub.remove();
   }, [tab, go]);
+  useEffect(() => { if (ready && !DEMO) setPast(h => record(h, tasks, new Date())); }, [ready, tasks]);
   useEffect(() => { // završene obaveze starije od danas više ne trebaju
     if (r2) setTasks(ts => tidy(ts, today));
     if (r7) setDates(d => tidyDates(d, new Date()));
@@ -295,7 +306,9 @@ function Home() {
   const paid = (b: Bill) => { setBills(l => pay(l, b.id)); toastUndo(tr`Plaćeno: ${b.title}`, () => setBills(l => (l.some(q => q.id === b.id) ? l.map(q => (q.id === b.id ? b : q)) : [...l, b]))); };
   const due = dueSoon(bills, now), todayHabits = settings.cards.navike ? habits : [];
   const callBack = (p: Ping) => { const at = new Date(Date.now() + 3600e3); push({ title: tr`Uzvrati poziv: ${p.from}`, date: dayKey(at), time: hhmm(at.getTime()), done: false }); setPings(l => l.filter(q => q.id !== p.id)); toast(tr`Podsetiću te u ${hhmm(at.getTime())}.`); };
-  const extra = <><PorukeCard offers={freshOffers(offers, now)} pings={freshPings(pings, now.getTime())} take={o => { void acceptOffer(o.id); toast(tr`Dodato u raspored: ${o.title}`); }} skip={o => setOffers(l => l.filter(q => q.id !== o.id))} call={callBack} drop={p => setPings(l => l.filter(q => q.id !== p.id))} />
+  const bare = settings.cards.slozi && (plus || planned.used < TRIES) ? worth(stored, now) : 0, ago = reportDue(now), sum = ago === null || !settings.cards.izvestaj ? null : weekOf(past, habits, now, ago);
+  const offer = (title: string, text: string, label: string, w: ProWin) => <Card key={w}><Text style={ui.title}>{title}</Text><Text style={ui.text}>{text}</Text><View style={{ flexDirection: 'row', marginTop: 12 }}><Lime label={label} onPress={() => setWin(w)} /></View></Card>;
+  const extra = <>{isToday && bare > 0 && offer(tr('Složi mi dan'), tr`${plural(bare, 'obaveza', 'obaveze', 'obaveza')} bez vremena. Pregled ih stavlja u slobodno vreme.`, tr('Složi'), 'slozi')}{sum && sum.done > 0 && offer(tr('Tvoja nedelja'), `${reportLine(sum)}.`, tr('Pogledaj'), 'izvestaj')}<PorukeCard offers={freshOffers(offers, now)} pings={freshPings(pings, now.getTime())} take={o => { void acceptOffer(o.id); toast(tr`Dodato u raspored: ${o.title}`); }} skip={o => setOffers(l => l.filter(q => q.id !== o.id))} call={callBack} drop={p => setPings(l => l.filter(q => q.id !== p.id))} />
     {settings.cards.racuni && due.length > 0 && <View><Heading title={tr('Računi ove nedelje')} link={tr('Svi računi')} onLink={() => openList('racuni')} /><Card>{due.slice(0, 4).map(b => <BillRow key={b.id} b={b} now={now} edit={() => setBill(b)} paid={() => paid(b)} />)}</Card></View>}
     {todayHabits.length > 0 && <View><Heading title={tr('Navike')} link={tr('Sve navike')} onLink={() => openList('navike')} /><Card>{todayHabits.slice(0, 5).map(h => <HabitRow key={h.id} h={h} now={now} set={setHabits} />)}</Card></View>}</>;
   const parts = { settings, weather, events: allEvents, tasks, slot, now, day, demo: DEMO, open: () => setWin('sadrzaj'), check: () => setWin('podsetnici') };
@@ -340,7 +353,7 @@ function Home() {
       {tab === 'etcode' ? <Etcode navSpace={64 + navY - inset.bottom} />
       : tab === 'asistent' ? <Turn key="asistent" from={turn} style={{ flex: 1 }}><Assistant lines={lines} push={(me, text) => setLines(l => [...l.slice(-99), { id: (l.at(-1)?.id ?? 0) + 1, me, text, ...(!me && own.current && { own: true }) }])} cut={id => setLines(l => l.filter(q => q.id < id))} clear={() => { const had = lines; setLines([]); toastUndo(tr('Razgovor je obrisan.'), () => setLines(l => (l.length ? l : had))); }} run={command} act={doIt} ideas={ideas}
           name={settings.name} now={now} motion={settings.look.motion} glow={glow} ask={ask} asked={() => setAsk(null)} top={inset.top + 14} navSpace={navY + 78} typing={typing}
-          signedIn={me.stage === 'prijavljen'} plus={plus} left={messagesLeft(me)} tool={t => (me.plan === 'free' ? setWin('planovi') : setTool(t))} account={() => setWin('nalog')} personal={() => setWin('licno')} etcode={() => (plus ? go('etcode') : setWin('planovi'))} /></Turn>
+          signedIn={me.stage === 'prijavljen'} plus={plus} left={messagesLeft(me)} tool={t => (t === 'cilj' ? setWin('cilj') : me.plan === 'free' ? setWin('planovi') : setTool(t))} account={() => setWin('nalog')} personal={() => setWin('licno')} etcode={() => (plus ? go('etcode') : setWin('planovi'))} /></Turn>
       : <ScrollView ref={scroll} onScroll={e => { const b = e.nativeEvent.contentOffset.y > 390; if (b !== below) setBelow(b); }} scrollEventThrottle={64} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingTop: tab === 'vreme' ? 0 : inset.top + 14, paddingBottom: navY + 100 }}
         refreshControl={<RefreshControl refreshing={Platform.OS === 'ios' ? pulled : busy} tintColor={C.accent} onRefresh={() => { setPulled(true); const all = [load(), health.refresh(), ...(tab === 'posao' ? [loadWork(), checkMail()] : []), ...(tab === 'vreme' && away ? [loadCity(away, true)] : [])]; void Promise.allSettled(all).then(() => setPulled(false)); }} colors={[C.ink]} progressBackgroundColor={C.lime} progressViewOffset={inset.top} />}>
         <Turn key={tab} from={turn}>
@@ -350,7 +363,7 @@ function Home() {
           cities={[settings.place, ...settings.places].map(p => ({ id: placeKey(p), name: p.name, on: placeKey(p) === (away ? city : placeId), pick: () => { setCity(placeKey(p)); setCityFailed(false); if (placeKey(p) !== placeId) loadCity(p); } }))} add={() => setCities(true)}
           has={(d, r) => tasks.some(t => t.date === d.key && t.title === r.title)} remind={(d, r) => push({ ...r, date: d.key, done: false })} />}
         {tab === 'posao' && business && <Posao now={now} />}
-        {tab === 'obaveze' && <Agenda photo={photo} act={doIt} aiAuto={settings.aiAuto} now={now} events={allEvents} tasks={tasks} add={add} shop={shop} setShop={setShop} dates={dates} addDate={addDate} editDate={setEditDate} habits={habits} setHabits={setHabits} bills={bills} setBills={setBills} editBill={setBill} paid={paid} view={list} setView={setList} connect={later} toggle={toggle} remove={remove} edit={edit} />}
+        {tab === 'obaveze' && <Agenda pro={setWin} plus={plus} photo={photo} act={doIt} aiAuto={settings.aiAuto} now={now} events={allEvents} tasks={tasks} add={add} shop={shop} setShop={setShop} dates={dates} addDate={addDate} editDate={setEditDate} habits={habits} setHabits={setHabits} bills={bills} setBills={setBills} editBill={setBill} paid={paid} view={list} setView={setList} connect={later} toggle={toggle} remove={remove} edit={edit} />}
         {tab === 'vesti' && <NewsScreen words={settings.bez} setWords={f => setSettings(s => ({ ...s, bez: f(s.bez) }))} hidden={(allNews?.length ?? 0) - (news?.length ?? 0)} auto={settings.aiAuto} news={news} failed={failed.news} source={settings.source} setSource={source => setSettings(s => ({ ...s, source }))} open={openNews} />}
         </Turn>
       </ScrollView>}
@@ -360,12 +373,12 @@ function Home() {
       {!(tab === 'etcode' && (typing || path !== '/')) && <NavBar tabs={tabs.map(([id, l]) => ({ id, label: tr(l), icon: ICONS[id] }))} at={bar} go={go} width={width} bottom={navY} />}
       <Toasts bottom={navY + (tab === 'asistent' ? 206 : 78)} />
       <Lazy open={alarmOpen}>{() => <AlarmSheet open={alarmOpen} close={() => setAlarmOpen(false)} last={alarmAt} ring={ring} all={allAlarms} />}</Lazy>
-      <Lazy open={!!editing}>{() => <TaskSheet task={editing} date={editDay} only={(t, date) => setTasks(ts => onlyDay(ts, t.id, date, t, `${Date.now()}`))} skip={dropDay} close={() => setEditing(null)} save={t => setTasks(ts => ts.map(q => (q.id === t.id ? t : q)))} remove={t => removeTask(t.id)} />}</Lazy>
+      <Lazy open={!!editing}>{() => <TaskSheet nag={plus ? undefined : () => setWin('planovi')} task={editing} date={editDay} only={(t, date) => setTasks(ts => onlyDay(ts, t.id, date, t, `${Date.now()}`))} skip={dropDay} close={() => setEditing(null)} save={t => setTasks(ts => ts.map(q => (q.id === t.id ? t : q)))} remove={t => removeTask(t.id)} />}</Lazy>
       <Lazy open={!!editDate}>{() => <DateSheet value={editDate} close={() => setEditDate(null)} remove={d => { setDates(l => l.filter(q => q.id !== d.id)); toastUndo(tr`Obrisano: ${d.title}`, () => setDates(l => [...l, d])); }}
         save={d => (d.id ? setDates(l => l.map(q => (q.id === d.id ? d : q))) : addDate(d))} />}</Lazy>
       <Lazy open={!!bill}>{() => <BillSheet value={bill} close={() => setBill(null)} save={b => setBills(l => l.map(q => (q.id === b.id ? b : q)))} remove={b => { setBills(l => l.filter(q => q.id !== b.id)); toastUndo(tr`Obrisano: ${b.title}`, () => setBills(l => [...l, b])); }} />}</Lazy>
       <Lazy open={win === 'uvoz'}>{() => <UvozSheet open={win === 'uvoz'} source={source} close={() => setWin(null)} account={() => setWin('nalog')} add={o => { const at = Date.now(); setTasks(l => [...l, ...o.tasks.map((t, i) => ({ ...t, id: `${at}-u${i}` }))]); setBills(l => [...l, ...o.bills.map((b, i) => ({ ...b, id: `${at}-u${i}` }))].slice(0, 100)); if (o.shop.length) setShop(l => addItems(l, o.shop, at)); toast(tr`Upisano: ${o.tasks.length + o.bills.length + o.shop.length}`); }} />}</Lazy>
-      <Lazy open={win === 'sadrzaj'}>{() => <SadrzajSheet open={win === 'sadrzaj'} close={() => setWin(null)} value={settings} set={setSettings} health={health.state !== 'nema'} show={setWin} facts={{ slot, calendar: events !== null, ...plans(allEvents, tasks, now), dates: dates.length, bills: bills.length, due: dueSoon(bills, now).length, habits: habits.length, weather: !!weather, warned: warnings(weather, now).length > 0, trip: !!findTrip(allEvents, tasks, now), health: settings.health }} />}</Lazy>
+      <Lazy open={win === 'sadrzaj'}>{() => <SadrzajSheet open={win === 'sadrzaj'} close={() => setWin(null)} value={settings} set={setSettings} health={health.state !== 'nema'} show={setWin} facts={{ slot, calendar: events !== null, ...plans(allEvents, tasks, now), dates: dates.length, bills: bills.length, due: dueSoon(bills, now).length, habits: habits.length, weather: !!weather, warned: warnings(weather, now).length > 0, trip: !!findTrip(allEvents, tasks, now), health: settings.health, bare: worth(stored, now), report: !!sum?.done }} />}</Lazy>
       <Lazy open={win === 'podsetnici'}>{() => <PodsetniciSheet open={win === 'podsetnici'} close={() => setWin(null)} value={settings} set={setSettings} again={() => setRedo(n => n + 1)} />}</Lazy>
       <Lazy open={win === 'poruke'}>{() => <PorukeSheet open={win === 'poruke'} close={() => setWin(null)} value={settings} set={setSettings} />}</Lazy>
       <Lazy open={cities}>{() => <PlaceSheet open={cities} close={() => setCities(false)} main={settings.place} saved={settings.places}
@@ -374,6 +387,9 @@ function Home() {
         setMain={p => { setSettings(s => ({ ...s, ...makeMain(p, s.place, s.places) })); setCity(null); }} />}</Lazy>
       <Lazy open={open}>{() => <SettingsSheet open={open} close={() => setOpen(false)} value={settings} set={setSettings} calendarOn={events !== null} connectCalendar={connect} email={me.stage === 'prijavljen' ? me.email : ''} show={w => { setOpen(false); setWin(w); }} health={health.state !== 'nema'} />}</Lazy>
       <Lazy open={win === 'nalog'}>{() => <AccountSheet open={win === 'nalog'} close={() => { setWin(null); setLinkNote(''); setFirst(false); }} plans={() => setWin('planovi')} privacy={() => { back.current = true; setWin('privatnost'); }} note={linkNote} first={first} value={settings} set={setSettings} />}</Lazy>
+      <Lazy open={win === 'slozi'}>{() => <SloziSheet open={win === 'slozi'} close={() => setWin(null)} now={now} events={allEvents} tasks={stored} plus={plus} plans={() => setWin('planovi')} save={(f, n) => { const was = stored; setTasks(f); toastUndo(tr`Raspored je upisan: ${n}`, () => setTasks(ts => ts.map(t => (t.slozeno ? was.find(q => q.id === t.id) ?? t : t)))); }} />}</Lazy>
+      <Lazy open={win === 'cilj'}>{() => <CiljSheet open={win === 'cilj'} close={() => setWin(null)} plus={plus} plans={() => setWin('planovi')} account={() => setWin('nalog')} busyDays={() => Array.from({ length: 14 }, (_, i) => dayKey(addDays(new Date(), i))).map(k => [k, agenda(allEvents, tasks, k, false).length] as const).filter(([, n]) => n > 1).map(([k, n]) => `${k}: ${n}`).join(', ')} add={l => { const at = Date.now(), ids = new Set(l.map((_, i) => `${at}-c${i}`)); setTasks(ts => [...ts, ...l.map((t, i) => ({ ...t, id: `${at}-c${i}` }))]); toastUndo(tr`Upisano: ${l.length}`, () => setTasks(ts => ts.filter(t => !ids.has(t.id)))); }} />}</Lazy>
+      <Lazy open={win === 'izvestaj'}>{() => <IzvestajSheet open={win === 'izvestaj'} first={ago ?? 0} close={() => setWin(null)} history={past} habits={habits} now={now} plus={plus} plans={() => setWin('planovi')} aiAuto={settings.aiAuto} />}</Lazy>
       <Lazy open={win === 'planovi'}>{() => <PlansSheet open={win === 'planovi'} close={() => setWin(null)} account={() => setWin('nalog')} />}</Lazy>
       <Lazy open={win === 'privatnost'}>{() => <PrivacySheet open={win === 'privatnost'} close={() => { setWin(back.current ? 'nalog' : null); back.current = false; }} />}</Lazy>
       <Lazy open={win === 'zdravlje'}>{() => <HealthSheet open={win === 'zdravlje'} close={() => setWin(null)} api={health} value={settings} set={setSettings} />}</Lazy>

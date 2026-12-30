@@ -1,5 +1,5 @@
 // Rezervna kopija: šta ulazi u fajl i provera fajla pri vraćanju. API ključevi i GitHub token nikad ne ulaze.
-export const KEYS = ['settings', 'tasks', 'datumi', 'kupovina', 'navike', 'racuni', 'ljudi', 'kanali', 'mesta', 'razgovor'] as const;
+export const KEYS = ['settings', 'tasks', 'datumi', 'kupovina', 'navike', 'racuni', 'ljudi', 'kanali', 'mesta', 'razgovor', 'istorija'] as const;
 export type Store = { get: (k: string) => Promise<string | null>; set: (k: string, v: string) => Promise<unknown> };
 export type Backup = { app: 'pregled'; v: 1; at: number; data: Record<string, unknown>; etcode: { settings: unknown; chats: Meta[]; full: Record<string, unknown> } };
 type Meta = { id: string; updatedAt: number };
