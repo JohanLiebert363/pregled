@@ -131,6 +131,8 @@ def tekstovi(rx): return [t for n in nodes() for t in {n.get('text') or '', n.ge
 def obavestenja(): return shell(f"dumpsys notification --noredact | grep -A60 'pkg={PKG}' | grep -E 'android.(title|text)=.*(limit|Limit|Potro|Fokus|Pauza)'").strip()[:500]
 def ugasi(): # uključeno čitanje obaveštenja drži proces, pa `am kill` ne uspe
     p = shell(f'pidof {PKG}').strip(); shell(f'kill -9 {p}') if p else None; time.sleep(1); print('Ugašen proces:', p, '-> sada:', shell(f'pidof {PKG}').strip() or 'nema', flush=True)
+def objavi(ko, oznaka, tekst): # `adb root` je uključen, a obaveštenje sme da objavi samo korisnik `shell`
+    return shell(f'''su 2000 cmd notification post -t '{ko}' {oznaka} '{tekst}' 2>&1''').strip()
 def troskovi():
     # krug fokusa se menja svake sekunde, pa taj ekran uiautomator ne ume da pročita: vidi se sa slika
     sh('root'); time.sleep(5); sh('wait-for-device')
@@ -138,8 +140,8 @@ def troskovi():
     nadji('^Postavi mesečni limit$|^Limit i plaćanja sa kartice$'); time.sleep(1); tap('^Mesečni limit$', last=True); shell("input text '6000'"); time.sleep(1); spusti(); tap('^Sačuvaj limit$'); time.sleep(2); print('Limit sačuvan:', tekstovi('^Ostalo je'), flush=True); nadji('^Limit i plaćanja sa kartice$'); time.sleep(1); nadji('^Upisuj plaćanja sama$'); time.sleep(3); shot('t2_limit'); print('Plaćanja, prekidač:', [(n.get('content-desc') or n.get('text'), n.get('checked')) for n in nodes() if n.get('checkable') == 'true'], flush=True)
     tap('^Gotovo$'); time.sleep(1); shell('input keyevent HOME'); time.sleep(2)
     print('SMS:', sh('emu', 'sms', 'send', '0641234567', 'Placanje karticom 1.250,00 RSD MAXI BEOGRAD. Raspolozivo 20.000,00 RSD').decode().strip()); time.sleep(15); print('Obaveštenje o limitu, 80%:', obavestenja(), flush=True)
-    ugasi(); time.sleep(3); ziva = shell(f'pidof {PKG}').strip(); shell("cmd notification post -t 'Banka' proba 'Uspesno placanje 990,00 RSD na prodajnom mestu LIDL'"); time.sleep(20); print('Drugo plaćanje, posle gašenja (pid pre:', ziva or 'ugašena', '):', obavestenja(), flush=True)
-    shell("cmd notification post -t 'Prodavnica' reklama 'Akcija! Plati karticom i ustedi 500 RSD'"); time.sleep(6)
+    ugasi(); time.sleep(3); ziva = shell(f'pidof {PKG}').strip(); print('Banka:', objavi('Banka', 'proba', 'Uspesno placanje 990,00 RSD na prodajnom mestu LIDL')); time.sleep(20); print('Drugo plaćanje, posle gašenja (pid pre:', ziva or 'ugašena', '):', obavestenja(), flush=True)
+    objavi('Prodavnica', 'reklama', 'Akcija! Plati karticom i ustedi 500 RSD'); time.sleep(6)
     otvori('troskovi'); shell('input swipe 540 1700 540 900 400'); time.sleep(1); print('Troškovi posle plaćanja:', tekstovi('RSD|Maxi|MAXI|Lidl|LIDL|iz poruke'), flush=True); shot('t3_placanja'); shell('input swipe 540 700 540 1900 200'); time.sleep(1); shot('t4_vrh'); tap('^Pregled$', last=True); nadji('^Svi troškovi$'); time.sleep(1); print('Kartica na pregledu vodi u Troškove:', find('^Ovaj mesec$', tries=2) is not None, flush=True)
     otvori('fokus'); shot('f1_fokus'); nadji('^15 min$'); nadji('^Počni$'); time.sleep(4); shot('f2_ide'); print('Fokus, zakazan kraj:', len(re.findall(r'\*walarm\*:.*notif', shell(f'dumpsys alarm | grep -i -A3 {PKG}'))), flush=True)
     shell('input keyevent HOME'); time.sleep(3); ugasi(); time.sleep(20); ugasi(); otvori('fokus'); time.sleep(3); shot('f3_posle_gasenja'); shell('input tap 153 1278'); time.sleep(1); print('Fokus prekinut:', find('^Počni$', tries=2) is not None); tap('^Gotovo$')
