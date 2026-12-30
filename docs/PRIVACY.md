@@ -86,9 +86,9 @@ The name of a destination from your calendar or to-dos goes to Open-Meteo, to re
 
 When you ask Pregled AI, your question, the last few messages and the notes about you go to our server and on to the company whose AI answers. If you allow “Knows my day”, today’s and tomorrow’s weather, calendar and to-dos go too. The week planner sends seven days.
 
-One of three companies answers: Anthropic (Claude, USA), Google (Gemini, USA) or Mistral AI (France). When one is down or slow, the next one gets the same question. We do not send them your email or account. Our server does not store questions or answers, only how many there were.
+The answer comes from Anthropic (Claude, USA, only for Pro and Business), Google (Gemini, USA), Mistral AI (France) or a model reached through OpenRouter (USA), which passes the question to the server that runs it. We ask OpenRouter to use only servers that do not collect questions. When one is down or slow, the next one gets the same question. We do not send them your email or account. Our server does not store questions or answers, only how many there were.
 
-How those companies handle them: https://www.anthropic.com/legal/privacy, https://ai.google.dev/gemini-api/terms and https://legal.mistral.ai/terms.
+How those companies handle them: https://www.anthropic.com/legal/privacy, https://ai.google.dev/gemini-api/terms, https://legal.mistral.ai/terms and https://openrouter.ai/privacy.
 
 If you enter your own key for Claude, OpenAI or Gemini, questions go straight to that company. The AI on your phone and Ollama on your computer send nothing to us.
 
@@ -222,9 +222,9 @@ Ime odredišta iz kalendara ili obaveze ide servisu Open-Meteo, da vrati prognoz
 
 Kad pitaš Pregled AI, na naš server i dalje do kompanije čiji AI odgovara idu pitanje, poslednjih nekoliko poruka i beleške o tebi. Ako dozvoliš „Da zna moj dan”, idu i vreme, kalendar i obaveze za danas i sutra. Alat za plan nedelje šalje sedam dana.
 
-Odgovara jedna od tri kompanije: Anthropic (Claude, SAD), Google (Gemini, SAD) ili Mistral AI (Francuska). Kad jedna ne radi ili kasni, isto pitanje dobija sledeća. Ne šaljemo im tvoj mejl ni nalog. Naš server ne čuva pitanja ni odgovore, samo koliko ih je bilo.
+Odgovara Anthropic (Claude, SAD, samo za Pro i Business), Google (Gemini, SAD), Mistral AI (Francuska) ili model preko posrednika OpenRouter (SAD), koji pitanje prosleđuje serveru na kom taj model radi. Od OpenRouter-a tražimo samo servere koji ne prikupljaju pitanja. Kad jedna ne radi ili kasni, isto pitanje dobija sledeća. Ne šaljemo im tvoj mejl ni nalog. Naš server ne čuva pitanja ni odgovore, samo koliko ih je bilo.
 
-Kako ih te kompanije obrađuju: https://www.anthropic.com/legal/privacy, https://ai.google.dev/gemini-api/terms i https://legal.mistral.ai/terms.
+Kako ih te kompanije obrađuju: https://www.anthropic.com/legal/privacy, https://ai.google.dev/gemini-api/terms, https://legal.mistral.ai/terms i https://openrouter.ai/privacy.
 
 Ako upišeš svoj ključ za Claude, OpenAI ili Gemini, pitanja idu pravo toj kompaniji. AI na telefonu i Ollama na tvom računaru ne šalju ništa nama.
 

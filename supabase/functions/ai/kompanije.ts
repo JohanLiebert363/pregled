@@ -1,15 +1,15 @@
 // Ovde se zovu kompanije za AI. Svaka vraća isti oblik: prvi deo teksta čim stigne, pa ostatak, pa koliko je potrošeno.
 import Anthropic from 'npm:@anthropic-ai/sdk@1.25.0';
-import { Down, guess, type Name, type Used } from './lanac.ts';
+import { Down, guess, type Name, ORDER, type Used } from './lanac.ts';
 import type { Ask } from './pitanje.ts';
 import { sse } from './tok.ts';
 
 const env = (n: string) => Deno.env.get(n)?.trim() || '';
-const KEYS: Record<Name, string> = { claude: 'ANTHROPIC_API_KEY', gemini: 'GEMINI_API_KEY', 'gemini-jaci': 'GEMINI_API_KEY', mistral: 'MISTRAL_API_KEY' };
-/** Kompanije sa ključem, najjeftinija prva. AI_REDOSLED menja redosled, na primer "gemini-jaci,claude,gemini". */
-export const have = (): Name[] => {
-  const want = env('AI_REDOSLED').split(',').map((s) => s.trim()).filter((n): n is Name => Object.hasOwn(KEYS, n));
-  return (want.length ? [...new Set(want)] : ['claude', 'gemini-jaci', 'gemini', 'mistral'] as Name[]).filter((n) => env(KEYS[n]));
+const KEYS: Record<Name, string> = { claude: 'ANTHROPIC_API_KEY', gemini: 'GEMINI_API_KEY', 'gemini-jaci': 'GEMINI_API_KEY', mistral: 'MISTRAL_API_KEY', openrouter: 'OPENROUTER_API_KEY' };
+/** Kompanije sa ključem, za plan. AI_REDOSLED menja redosled za Pro i Business, na primer "gemini-jaci,claude,gemini". Besplatan plan nikad ne dobija Claude. */
+export const have = (free: boolean): Name[] => {
+  const want = (free ? '' : env('AI_REDOSLED')).split(',').map((s) => s.trim()).filter((n): n is Name => Object.hasOwn(KEYS, n));
+  return (want.length ? [...new Set(want)] : ORDER[free ? 'free' : 'paid']).filter((n) => env(KEYS[n]));
 };
 const LITE = 'gemini-3.5-flash-lite', STRONG = () => env('GEMINI_MODEL_JACI') || 'gemini-3.6-flash';
 
@@ -52,12 +52,20 @@ async function* gemini(name: Name, a: Ask, out: number, signal: AbortSignal): As
     yield { text: (v.candidates?.[0]?.content?.parts ?? []).map((p: { thought?: boolean; text?: string }) => (p.thought ? '' : p.text ?? '')).join(''), ...(u ? { in: u.promptTokenCount, out: (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0) } : {}) };
   }
 }
-async function* mistral(a: Ask, out: number, signal: AbortSignal): AsyncGenerator<Piece> {
-  const body = await post('mistral', 'https://api.mistral.ai/v1/chat/completions', { authorization: `Bearer ${env('MISTRAL_API_KEY')}` }, {
-    model: 'mistral-small-latest', max_tokens: out, stream: true,
-    messages: [{ role: 'system', content: a.system }, ...a.turns.map((t, i) => ({ role: t.role, content: a.image && !i ? [{ type: 'image_url', image_url: `data:image/jpeg;base64,${a.image}` }, { type: 'text', text: t.text }] : t.text }))],
+/** Mistral i OpenRouter imaju isti oblik pitanja i odgovora. */
+const CHAT = {
+  mistral: () => ({ url: 'https://api.mistral.ai/v1/chat/completions', body: { model: 'mistral-small-latest' } }),
+  // Samo serveri koji ne čuvaju pitanja za obuku i nisu skuplji od ovoga (dolara za milion tokena), i kad se cene promene.
+  openrouter: () => ({ url: 'https://openrouter.ai/api/v1/chat/completions', body: { model: env('OPENROUTER_MODEL') || 'google/gemma-4-26b-a4b-it', reasoning: { enabled: false }, provider: { data_collection: 'deny', max_price: { prompt: 0.1, completion: 0.4 } } } }),
+};
+async function* chat(name: 'mistral' | 'openrouter', a: Ask, out: number, signal: AbortSignal): AsyncGenerator<Piece> {
+  const to = CHAT[name]();
+  const body = await post(name, to.url, { authorization: `Bearer ${env(KEYS[name])}` }, {
+    ...to.body, max_tokens: out, stream: true,
+    messages: [{ role: 'system', content: a.system }, ...a.turns.map((t, i) => ({ role: t.role, content: a.image && !i ? [{ type: 'image_url', image_url: name === 'mistral' ? `data:image/jpeg;base64,${a.image}` : { url: `data:image/jpeg;base64,${a.image}` } }, { type: 'text', text: t.text }] : t.text }))],
   }, signal);
   for await (const v of sse(body)) {
+    if (v.error) throw new Down(name, Number(v.error.code) || 500);
     const c = v.choices?.[0]?.delta?.content;
     yield { text: typeof c === 'string' ? c : Array.isArray(c) ? c.map((p: { type?: string; text?: string }) => (p.type === 'text' ? p.text ?? '' : '')).join('') : '', in: v.usage?.prompt_tokens, out: v.usage?.completion_tokens };
   }
@@ -69,7 +77,7 @@ export async function ask(name: Name, a: Ask, out: number, off: AbortSignal): Pr
   const signal = AbortSignal.any([ctl.signal, off]), used: Partial<Used> = {};
   let chars = 0, refused = false;
   const text = (async function* () {
-    const list = name === 'claude' ? claude(a, out, signal) : name === 'mistral' ? mistral(a, out, signal) : gemini(name, a, out, signal);
+    const list = name === 'claude' ? claude(a, out, signal) : name === 'mistral' || name === 'openrouter' ? chat(name, a, out, signal) : gemini(name, a, out, signal);
     for await (const p of list) {
       if (p.in) used.in = p.in; if (p.out) used.out = p.out; if (p.refused) refused = true;
       if (p.text) { chars += p.text.length; yield p.text; }

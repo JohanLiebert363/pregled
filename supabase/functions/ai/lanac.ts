@@ -1,14 +1,16 @@
 // Više kompanija za AI u nizu. Pita se prva, a ako ne uspe ili kasni, pita se i sledeća. Ovde nema mreže, da može da se proveri bez servera.
-export type Name = 'claude' | 'gemini' | 'gemini-jaci' | 'mistral';
+export type Name = 'claude' | 'gemini' | 'gemini-jaci' | 'mistral' | 'openrouter';
 /** Cena u dolarima za milion tokena: ulaz, izlaz. To je isto što i milioniti deo dolara po tokenu. */
-export const PRICE: Record<Name, [number, number]> = { claude: [0.1, 0.5], gemini: [0.3, 2.5], 'gemini-jaci': [1.5, 7.5], mistral: [0.15, 0.6] };
+export const PRICE: Record<Name, [number, number]> = { claude: [0.1, 0.5], gemini: [0.3, 2.5], 'gemini-jaci': [1.5, 7.5], mistral: [0.15, 0.6], openrouter: [0.06, 0.25] };
 export type Used = { in: number; out: number };
 export const micro = (n: Name, u: Used): number => Math.ceil(u.in * PRICE[n][0] + u.out * PRICE[n][1]);
 /** Kad kompanija ne javi potrošnju, na primer jer je odgovor prekinut. Naš jezik ima oko 2,5 slova po tokenu. Slika je oko 1500 tokena. */
 export const guess = (chars: number, image = false): number => Math.ceil(chars / 2.5) + (image ? 1500 : 0);
 
 /** Koliko čekamo prvi tekst pre nego što pitamo i sledeću kompaniju. */
-const WAIT: Record<Name, number> = { claude: 2500, gemini: 1500, 'gemini-jaci': 1000, mistral: 2500 };
+const WAIT: Record<Name, number> = { claude: 2500, gemini: 1500, 'gemini-jaci': 1000, mistral: 2500, openrouter: 2500 };
+/** Ko odgovara kom planu. Claude dobijaju samo Pro i Business, a besplatan plan najjeftiniji model. */
+export const ORDER: Record<'free' | 'paid', Name[]> = { free: ['openrouter', 'gemini', 'mistral'], paid: ['claude', 'gemini-jaci', 'gemini', 'mistral', 'openrouter'] };
 export type Step = { name: Name; wait: number };
 /** Redosled za jedno pitanje. Preskočena kompanija ide na kraj, kao poslednja nada. Kad je kompanija samo jedna, pita se do tri puta. */
 export function plan(have: Name[], strong: boolean, skip: Partial<Record<string, string>>, now: number): Step[] {

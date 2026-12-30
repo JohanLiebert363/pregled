@@ -1,4 +1,4 @@
-/** Čita tok „data: {...}” i daje svaki deo kao objekat. Tako šalju i Gemini i Mistral. */
+/** Čita tok „data: {...}” i daje svaki deo kao objekat. Tako šalju i Gemini, Mistral i OpenRouter. */
 // deno-lint-ignore no-explicit-any
 export async function* sse(body: ReadableStream<Uint8Array>): AsyncGenerator<any> {
   const reader = body.getReader(), dec = new TextDecoder();

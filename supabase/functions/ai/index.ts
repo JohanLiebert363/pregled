@@ -1,4 +1,4 @@
-// Zajednički AI za prijavljene korisnike. Ključevi su samo ovde, u tajnama projekta: ANTHROPIC_API_KEY, GEMINI_API_KEY i MISTRAL_API_KEY. Dovoljan je jedan, a sa više njih AI radi i kad neka kompanija stane.
+// Zajednički AI za prijavljene korisnike. Ključevi su samo ovde, u tajnama projekta: ANTHROPIC_API_KEY, GEMINI_API_KEY, MISTRAL_API_KEY i OPENROUTER_API_KEY. Dovoljan je jedan, a sa više njih AI radi i kad neka kompanija stane.
 // Pitanja, mejlovi i odgovori se ne čuvaju i ne upisuju u dnevnik. Koliko ko sme određuje tabela `planovi`, a koliko sme da se potroši `ai_stanje`.
 import { ask as call, have, inputOf, type Open, REFUSED } from './kompanije.ts';
 import { admin, claims, reply, who } from './ko.ts';
@@ -15,8 +15,8 @@ const later = (what: string, job: PromiseLike<{ error: { message: string } | nul
 const skip = (ko: Name, sec: number) => { if (sec) later('preskoci', admin.rpc('ai_preskoci', { p_ko: ko, p_sekundi: sec })); };
 
 /** Odgovor i `paid`, koji se zove kad se završi ili prekine i upisuje koliko je koštao. */
-async function answer(a: Ask, out: number, skipped: Partial<Record<string, string>>): Promise<(Open & { paid: () => void }) | Fail> {
-  const started: Name[] = [], steps = plan(have(), a.strong, skipped, Date.now());
+async function answer(a: Ask, out: number, list: Name[], skipped: Partial<Record<string, string>>): Promise<(Open & { paid: () => void }) | Fail> {
+  const started: Name[] = [], steps = plan(list, a.strong, skipped, Date.now());
   const { got, by } = await chain(steps, (step, off) => call(step.name, a, out, off), {
     started: (n) => { started.push(n); },
     failed: (n, e) => { started.splice(started.lastIndexOf(n), 1); console.warn('ai', e instanceof Error ? e.message.slice(0, 80) : 'greška'); skip(n, e instanceof Down ? pause(e.status) : 30); },
@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return reply(405, { error: 'metod' });
   let taken: { user: string; kind: string } | null = null;
   try {
-    if (!have().length) return reply(503, { error: 'nije-podesen' });
+    if (!have(false).length) return reply(503, { error: 'nije-podesen' });
     if (Number(req.headers.get('content-length') ?? 0) > MAX_ALL) return reply(413, { error: 'pitanje' });
     const raw = await req.text();
     if (raw.length > MAX_ALL) return reply(413, { error: 'pitanje' });
@@ -70,7 +70,9 @@ Deno.serve(async (req) => {
     const back = async (f: Fail) => { await admin.rpc('ai_vrati', { p_user: me.id, p_vrsta: ask.kind }); taken = null; return reply(f.status, { error: f.error }); };
     if (ask.business && data.plan !== 'business') return await back({ status: 403, error: 'plan' });
     if (ask.system.length + ask.turns.reduce((n, t) => n + t.text.length, 0) > (ask.kind === 'posta' ? 60_000 : data.znakova)) return await back({ status: 400, error: 'pitanje' });
-    const got = await answer({ ...ask, strong: ask.strong && data.plan !== 'free' }, ask.json ? 3000 : data.izlaz, data.preskoci ?? {});
+    const free = data.plan === 'free', list = have(free);
+    if (!list.length) return await back({ status: 503, error: 'nije-podesen' });
+    const got = await answer({ ...ask, strong: ask.strong && !free }, ask.json ? 3000 : data.izlaz, list, data.preskoci ?? {});
     if (!('text' in got)) { taken = null; return reply(got.status, { error: got.error }); } // AI je pročitao i odbio, pa se pitanje broji
     if (ask.live) return live(got, data.ostalo);
     let said = got.text;

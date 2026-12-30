@@ -10,10 +10,10 @@ test('politika na GitHub-u je ista kao u aplikaciji, a oba jezika imaju iste del
 });
 test('podaci ne odlaze u rezervnu kopiju telefona, a tajni ključevi nisu u kodu', () => {
   assert.equal(JSON.parse(file('app.json')).expo.android.allowBackup, false);
-  for (const p of ['src/account.ts', 'src/server.ts', 'supabase/functions/ai/index.ts', 'supabase/functions/ai/kompanije.ts', 'supabase/functions/vreme/index.ts', 'supabase/functions/nalog/index.ts']) assert.doesNotMatch(file(p), /sb_secret_|service_role['"]?\s*[:=]\s*['"]ey|AIza[\w-]{30}|sk-ant-/, p);
+  for (const p of ['src/account.ts', 'src/server.ts', 'supabase/functions/ai/index.ts', 'supabase/functions/ai/kompanije.ts', 'supabase/functions/vreme/index.ts', 'supabase/functions/nalog/index.ts']) assert.doesNotMatch(file(p), /sb_secret_|service_role['"]?\s*[:=]\s*['"]ey|AIza[\w-]{30}|sk-ant-|sk-or-/, p);
 });
 test('kad jedna kompanija za AI ne radi ili kasni, odgovori sledeća', async () => {
-  const { chain, plan, Down, micro, pause } = await import('../supabase/functions/ai/lanac.ts');
+  const { chain, plan, Down, micro, ORDER, pause } = await import('../supabase/functions/ai/lanac.ts');
   const step = (name: 'claude' | 'gemini' | 'mistral', wait = 20) => ({ name, wait });
   const run = async (say: Record<string, number | string>) => {
     const asked: string[] = [], slow: string[] = [], failed: string[] = []; let stopped = 0;
@@ -33,6 +33,7 @@ test('kad jedna kompanija za AI ne radi ili kasni, odgovori sledeća', async () 
   const now = Date.now(), names = (...a: Parameters<typeof plan>) => plan(...a).map(s => s.name).join();
   assert.equal(names(['claude', 'gemini-jaci', 'gemini', 'mistral'], false, {}, now), 'claude,gemini,mistral'); // jači model samo uz plan koji se plaća
   assert.equal(names(['claude', 'gemini', 'mistral'], true, { claude: new Date(now + 1e4).toISOString(), gemini: new Date(now - 1e4).toISOString() }, now), 'gemini,mistral,claude');
+  assert.ok(!ORDER.free.includes('claude') && ORDER.free[0] === 'openrouter' && ORDER.paid[0] === 'claude');
   assert.equal(names(['gemini'], false, {}, now), 'gemini,gemini,gemini'); assert.equal(names([], false, {}, now), '');
   assert.equal(micro('claude', { in: 2000, out: 500 }), 450); assert.equal(pause(400), 0); assert.ok(pause(401) > pause(429) && pause(429) > pause(500));
 });

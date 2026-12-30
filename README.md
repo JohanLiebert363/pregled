@@ -321,7 +321,7 @@ Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Android ne 
 | naš server ili Open-Meteo | koordinate mesta i sačuvanih gradova, zaokružene na oko 100 m, i pretraga grada, za prognozu i kvalitet vazduha |
 | N1, Danas ili Hacker News | samo zahtev za vesti i slike |
 | prepoznavanje govora na telefonu (obično Google) | glas, samo dok je mikrofon uključen |
-| Supabase | mejl i lozinka pri prijavi, beleške, klijenti i upiti, i pitanja za Pregled AI. Pitanja server prosleđuje kompaniji čiji AI odgovara (Claude, Gemini ili Mistral) i ne čuva |
+| Supabase | mejl i lozinka pri prijavi, beleške, klijenti i upiti, i pitanja za Pregled AI. Pitanja server prosleđuje kompaniji čiji AI odgovara (Claude, Gemini, Mistral ili OpenRouter) i ne čuva |
 | tvoj server za poštu | mejl i lozinka za aplikacije, šifrovano, samo ako povežeš poštu |
 | ista kompanija preko našeg servera | pošiljalac, naslov i početak teksta novih poslovnih mejlova, bez priloga. Server ih ne čuva |
 | ista kompanija preko našeg servera | slika koju izabereš da od nje nastanu obaveze. Server je ne čuva |
@@ -479,13 +479,21 @@ Probni planovi tada odmah prestaju da važe, a sa `true` se vraćaju. Plaćeni o
 
 ### Hiljade korisnika
 
-**AI ne zavisi od jedne kompanije.** Funkcija `ai` pita redom Claude, Gemini i Mistral, one za koje postoji ključ. Kad jedna vrati grešku ili ne počne da odgovara za sekundu do dve i po, pita se i sledeća, a korisnik dobija prvi odgovor koji stigne. Kompanija koja ne radi preskače se neko vreme za sve. Redosled menja `AI_REDOSLED`, na primer `gemini-jaci,claude,gemini`.
+**AI ne zavisi od jedne kompanije.** Funkcija `ai` pita redom, i to samo kompanije za koje postoji ključ:
+
+- **Free:** OpenRouter, Gemini, Mistral. Claude nikad.
+- **Pro i Business:** Claude, Gemini, Mistral, OpenRouter.
+
+ Kad jedna vrati grešku ili ne počne da odgovara za sekundu do dve i po, pita se i sledeća, a korisnik dobija prvi odgovor koji stigne. Kompanija koja ne radi preskače se neko vreme za sve. Redosled za Pro i Business menja `AI_REDOSLED`, na primer `gemini-jaci,claude,gemini`.
 
 | Tajna | Kompanija i model | Cena za milion tokena (ulaz / izlaz), decembar 2026. |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Claude Haiku 5.5 | $0,10 / $0,50 |
 | `GEMINI_API_KEY` | Gemini 3.5 Flash-Lite, a za Pro i Business i 3.6 Flash (`GEMINI_MODEL_JACI`) | $0,30 / $2,50 i $1,50 / $7,50 |
 | `MISTRAL_API_KEY` | Mistral Small, EU | $0,15 / $0,60 |
+| `OPENROUTER_API_KEY` | Gemma 4 26B (`OPENROUTER_MODEL`) | oko $0,05 / $0,24, najviše $0,10 / $0,40 |
+
+OpenRouter ima i modele sa oznakom `:free`, ali oni zajedno dozvoljavaju 50 pitanja dnevno za celu aplikaciju, ili 1.000 kad se jednom uplati bar 10 dolara. Server traži samo ponuđače koji ne prikupljaju pitanja (`data_collection: deny`), pa besplatan model možda neće imati ko da pokrene. Na OpenRouter-u uplati kredit bez automatske dopune: kad se potroši, odgovara sledeća kompanija.
 
 **Račun ima granicu.** Mesečni budžet je 30 dolara i menja se u *SQL Editor*-u:
 
