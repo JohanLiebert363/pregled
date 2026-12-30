@@ -31,6 +31,31 @@ def nadji(rx, last=True):
         shell('input swipe 540 1500 540 950 400'); time.sleep(1)
     return tap(rx, last=last, tries=2)
 
+def pokret(k): [shell(f'settings put global {n}_scale {k}') for n in ('animator_duration', 'transition_animation')]; time.sleep(2)
+def snimi(ime, s, usred=None):
+    film = subprocess.Popen(['adb', 'shell', f'screenrecord --time-limit {s} /sdcard/{ime}.mp4']); time.sleep(2)
+    if usred: usred()
+    film.wait(timeout=90); time.sleep(1); sh('pull', f'/sdcard/{ime}.mp4', f'proba/{ime}.mp4')
+# Dok se ekran kreće, `uiautomator` ne ume da ga pročita. Zato se mesta dodira nađu dok sve stoji, pa se isti dodiri ponove sa uključenim pokretima.
+def pokreti():
+    def dodirni(mesta, pauza): [(shell(f'input tap {x} {y}'), time.sleep(pauza)) for x, y in mesta]
+    def red(): return [mid(n) for n in nodes() if n.get('checkable') == 'true' and mid(n)[1] < 1950]
+    tap('^Pregled$', last=True); kartice = []
+    for t in ('Vreme', 'Asistent', 'Obaveze', 'Vesti', 'Pregled'):
+        n = find(f'^{t}$', last=True)
+        if n is None: return print('Pokreti, kartica nije nađena:', t)
+        kartice.append(mid(n)); dodirni(kartice[-1:], 2)
+    pokret(1); snimi('pokreti', 16, lambda: dodirni(kartice, 2)); pokret(0)
+    tap('^Obaveze$', last=True); tap('^Obaveze$', tries=1); shell('input swipe 540 700 540 1900 200'); time.sleep(1)
+    for t in ('Zalij%scvece', 'Vrati%sknjigu', 'Pozovi%smamu'): tap('^Nova obaveza$|^Dodaj: sutra'); shell(f"input text '{t}'"); shell('input keyevent ENTER'); time.sleep(2)
+    if 'mInputShown=true' in shell('dumpsys input_method'): shell('input keyevent BACK'); time.sleep(2)
+    kvadratici = red(); dodirni(kvadratici, 1); time.sleep(3); shot('q1_sve_gotovo'); obrisi = [mid(n) for n in nodes() if (n.get('content-desc') or '').startswith('Obriši: ')]; dodirni(kvadratici, 1); time.sleep(1); shot('q2_nista')
+    print('Pokreti, obaveza:', len(kvadratici), '| brisanje:', len(obrisi), flush=True); pokret(1)
+    snimi('spisak', 18, lambda: (dodirni(kvadratici, 1.2), time.sleep(3), dodirni(obrisi[:1], 2))); shot('q3_obrisano'); pokret(0); time.sleep(1); print('Pokreti, posle brisanja:', len(red()), flush=True)
+    n = find('^Tvoja nedelja$', last=True)
+    if n is not None: x, y = mid(n); pokret(1); snimi('prozor', 8, lambda: dodirni([(x, y)], 1)); shot('q4_nedelja'); pokret(0); tap('^Gotovo$')
+    shell(f'am force-stop {PKG}'); pokret(1); snimi('start', 12, lambda: shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1')); shot('q5_start'); pokret(0); time.sleep(3)
+
 print(sh('install', '-r', 'android/app/build/outputs/apk/release/app-release.apk').decode())
 for p in ['ACCESS_COARSE_LOCATION', 'READ_CALENDAR', 'WRITE_CALENDAR', 'POST_NOTIFICATIONS', 'RECORD_AUDIO']: shell(f'pm grant {PKG} android.permission.{p}')
 shell('cmd alarm set-timezone Europe/Belgrade')
@@ -38,6 +63,8 @@ shell('settings put global hide_error_dialogs 1')  # početni ekran emulatora um
 open('proba/mreza.txt', 'w').write(shell('ping -c 2 api.open-meteo.com 2>&1; ping -c 2 n1info.rs 2>&1; dumpsys connectivity | grep -i validated | head -5'))
 shell('logcat -c'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12)
 tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^No thanks$', tries=3); time.sleep(25); shot('1b_prijava'); print('Prijava posle uvoda:', tap('^Nastavi bez naloga$')); shot('1c_jezik'); tap('^Dalje$'); shot('1d_izgled'); print('Koraci posle uvoda:', tap('^Gotovo$')); time.sleep(2); shot('2_pregled')
+if os.environ.get('SAMO') == 'pokreti': # kratka proba, samo snimci pokreta
+    pokreti(); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
 shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
 tap('Pokušaj ponovo$', tries=1); time.sleep(8); shot('3a_posle_ponovo')
 for i, t in enumerate(['Vreme', 'Asistent', 'Obaveze', 'Vesti']): tap(f'^{t}$', last=True); time.sleep(3); shot(f'{4 + i}_{t.lower()}')
@@ -153,7 +180,7 @@ def totp(k):
 def spusti(): # Escape bi zatvorio i prozor za prijavu, a Nazad prvo spusti samo tastaturu
     if 'mInputShown=true' in shell('dumpsys input_method'): shell('input keyevent BACK')
     time.sleep(2)
-def polje(ime, tekst): nadji(f'^{ime}$'); shell('input keyevent KEYCODE_MOVE_END'); shell('input keyevent ' + ' '.join(['67'] * 30)); shell(f"input text '{tekst() if callable(tekst) else tekst}'"); time.sleep(1); spusti() # kod važi pola minuta, pa se računa tek kad je polje spremno
+def polje(ime, tekst): nadji(f'^{ime}$'); shell('input keyevent KEYCODE_MOVE_END'); shell('input keyevent ' + ' '.join(['67'] * 30)); time.sleep(1.5); shell(f"input text '{tekst() if callable(tekst) else tekst}'"); time.sleep(1); spusti() # kod važi pola minuta, pa se računa tek kad je polje spremno
 def pitaj(q): tap('^Komanda$|^Pitaj bilo|^Ili upi'); shell(f"input text '{q}'"); time.sleep(1); tap('^Pošalji$')
 def ima(ime, rx, tries=5): ok = find(rx, tries=tries) is not None; print('Nalog,', ime + ':', ok, flush=True); return ok
 def posao(): # plan Business: firma, klijent i upit na pravom serveru, pa prava veza sa serverom za poštu, sa pogrešnom lozinkom
@@ -196,7 +223,7 @@ def nalog():
     try: pro()
     except Exception as e: print('Nalog, pro, greška:', e)
     posao()
-    tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); tap('^Nalog$'); time.sleep(2); nadji('^Obriši nalog$'); nadji('^Obriši zauvek$'); time.sleep(4); ima('obrisan', '^Napravi novi nalog$'); shot('n10_obrisan')
+    tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); tap('^Nalog$'); time.sleep(2); nadji('^Obriši nalog$'); siguran = nadji('^Obriši zauvek$'); time.sleep(4); print('Nalog, obrisan:', siguran and find('^Napravi novi nalog$') is not None, flush=True); shot('n10_obrisan')
 def placanje(): # pravi server: bez prave kupovine nema plana, a oznake kupovina i upis su zatvoreni i za prijavljenog korisnika
     import json, urllib.error, urllib.request
     koren = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); izvor = open(os.path.join(koren, 'src/server.ts'), encoding='utf-8').read()
@@ -231,15 +258,10 @@ def tema(ime):
 sh('emu', 'sensor', 'set', 'light', '2')
 print('Senzor svetla:', tema('Po osvetljenju')); time.sleep(4); shot('b1_mrak'); sh('emu', 'sensor', 'set', 'light', '900'); time.sleep(5); shot('b2_svetlo'); tap('^Gotovo$')
 # Proba inače radi bez animacija, pa bi aplikacija poštovala to i mirovala. Usporene su da bi snimak uhvatio sličice.
-def pokret(k): [shell(f'settings put global {n}_scale {k}') for n in ('animator_duration', 'transition_animation')]; time.sleep(2)
-def snimi(ime, s, usred=None):
-    film = subprocess.Popen(['adb', 'shell', f'screenrecord --time-limit {s} /sdcard/{ime}.mp4']); time.sleep(2)
-    if usred: usred()
-    film.wait(timeout=90); time.sleep(1); sh('pull', f'/sdcard/{ime}.mp4', f'proba/{ime}.mp4')
 # Širenje teme od mesta dodira i birač boje. Snimak se posle gleda po sličicama.
 tema('Tamna'); n = find('^Svetla$', tries=2); pokret(4)
 if n is not None: x, y = mid(n); snimi('tema', 9, lambda: shell(f'input tap {x} {y}'))
-pokret(1); tap('^Gotovo$'); snimi('pokreti', 14, lambda: [tap(f'^{t}$', last=True) for t in ('Obaveze', 'Vesti', 'Pregled')]); tap('^Vreme$', last=True); snimi('nebo', 5); shot('b8_nebo'); pokret(0); tema('Svetla')
+pokret(0); tap('^Gotovo$'); pokreti(); tap('^Vreme$', last=True); pokret(1); snimi('nebo', 5); shot('b8_nebo'); pokret(0); tema('Svetla')
 print('Birač boje:', nadji('^Sopstvena boja$')); [shell('input swipe 540 1500 540 1000 400') for _ in range(1)]; time.sleep(1); n = find('^Nijansa$', tries=2); f = find('^Jačina boje$', tries=1)
 if n is not None and f is not None:
     x, y = mid(n); shell(f'input swipe 200 {y} {x + 160} {y} 500'); time.sleep(1); x, y = mid(f); shell(f'input swipe {x} {y} {x + 330} {y - 120} 500'); time.sleep(2)

@@ -2,6 +2,8 @@
 name: Emulator
 on:
   workflow_dispatch:
+    inputs:
+      samo: { description: 'Samo jedan deo probe, na primer pokreti', required: false, default: '' }
   push:
     branches: ['claude/**']
 permissions:
@@ -19,6 +21,7 @@ jobs:
       - run: npm ci
       # Lozinka probnog naloga postoji samo na ovoj mašini. Njen bcrypt otisak stoji u nacrtu izdanja, koji vide samo saradnici, da nalog može da se napravi u bazi. Nacrt se na kraju briše.
       - name: Lozinka za probni nalog
+        if: ${{ !inputs.samo }}
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           pip install --quiet --break-system-packages bcrypt==4.2.0 pillow
@@ -44,6 +47,7 @@ jobs:
           "$SDK" --list 2>/dev/null | grep -oE 'system-images;android-[0-9.]+;google_apis;x86_64' | cut -d- -f3 | cut -d';' -f1 | sort -uV | tee slike.txt
           echo "API=$(grep -xE '36\.1|36' slike.txt | tail -1)" | tee -a "$GITHUB_ENV"
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        env: { SAMO: "${{ inputs.samo }}" }
         with:
           api-level: ${{ env.API }}
           target: google_apis
