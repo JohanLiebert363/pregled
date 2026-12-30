@@ -78,6 +78,8 @@ If you turn on “Add payments automatically”, with the Pro or Business plan a
 
 They are part of the backup you make yourself, which is not encrypted. You can delete every entry.
 
+Your streak and total points for finished to-dos also stay on your phone and are part of the backup. The number of points you give a to-do is part of that to-do, so it syncs with it if you turn on syncing.
+
 ### Photos
 
 When you pick or take a photo to turn it into to-dos or bills, it is made smaller and goes through our server to the company whose AI answers (see “AI”). Our server does not store it. Only the photo you pick or share is read this way.
@@ -225,6 +227,8 @@ Troškovi, minuti fokusa i dnevnik ostaju na telefonu. Ne idu na naš server, ni
 Ako uključiš „Upisuj plaćanja sama”, uz plan Pro ili Business i dozvolu za čitanje obaveštenja, Pregled u obaveštenjima banaka, novčanika, SMS-a, Vibera i drugih aplikacija traži iznos i reč o plaćanju. Tekst se obradi na telefonu, bez AI-ja i bez interneta, pa se briše. Ostaju iznos, valuta, prodavnica i vreme. Kad opciju isključiš, briše se i sve što čeka na obradu.
 
 Ulaze u rezervnu kopiju koju sam napraviš, a ona nije šifrovana. Svaki upis možeš da obrišeš.
+
+Niz i zbir poena za završene obaveze takođe ostaju na telefonu i ulaze u rezervnu kopiju. Broj poena koji daš jednoj obavezi je deo te obaveze, pa se usklađuje zajedno sa njom ako uključiš usklađivanje.
 
 ### Slike
 
