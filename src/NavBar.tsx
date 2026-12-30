@@ -18,6 +18,7 @@ export function NavBar<K extends string>({ tabs, at, go, width, bottom }: { tabs
     const raise = (toValue: number) => Animated.spring(lift, { toValue, speed: 24, bounciness: 8, useNativeDriver: true }).start();
     const spot = (px: number) => { const l = live.current; return pillAt(px, l.width, l.tabs.length, l.cell, l.on, from); };
     const land = (j: number) => { Animated.spring(p, { toValue: j, speed: 18, bounciness: 6, useNativeDriver: true }).start(); raise(0); };
+    const drag = (px: number) => { const s = spot(px); at = Math.min(live.current.tabs.length - 1, Math.max(0, s + off * Math.max(0, 1 - Math.abs(s - from)))); };
     return PanResponder.create({
       // Dodir ostaje dugmetu dok prst ne krene u stranu.
       onMoveShouldSetPanResponderCapture: (_, g) => g.numberActiveTouches === 1 && Math.abs(g.dx) > 5 && Math.abs(g.dx) > Math.abs(g.dy),
@@ -26,11 +27,13 @@ export function NavBar<K extends string>({ tabs, at, go, width, bottom }: { tabs
         off = Math.abs(s - l.i) < 0.9 ? l.i - s : 0; at = s + off; // uhvaćeno polje ne skače pod prst, a razlika nestane do prve sledeće kartice
       },
       onPanResponderMove: (_, g) => {
-        const s = spot(g.moveX); at = Math.min(live.current.tabs.length - 1, Math.max(0, s + off * Math.max(0, 1 - Math.abs(s - from)))); p.setValue(at);
+        drag(g.moveX); p.setValue(at);
         const j = Math.round(at); if (j !== over) { over = j; tick(); }
       },
       onPanResponderTerminationRequest: () => false,
-      onPanResponderRelease: (_, g) => { const l = live.current, j = landAt(at, g.vx, l.tabs.length); land(j); if (j !== l.i) l.go(l.tabs[j].id); },
+      onPanResponderRelease: (e, g) => { // na sporom telefonu poslednji pomeraj kasni za prstom, pa se gleda gde je prst stvarno pušten
+        const x = e.nativeEvent.pageX; if (Number.isFinite(x) && x > 0) drag(x);
+        const l = live.current, j = landAt(at, g.vx, l.tabs.length); land(j); if (j !== l.i) l.go(l.tabs[j].id); },
       onPanResponderTerminate: () => land(live.current.i),
     });
   }, [p, lift]);

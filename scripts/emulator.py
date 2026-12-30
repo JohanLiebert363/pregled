@@ -18,18 +18,27 @@ def find(rx, tries=6, last=False):
         hit = [n for n in nodes() if re.search(rx, n.get('text') or '') or re.search(rx, n.get('content-desc') or '')]
         if hit: return hit[-1 if last else 0]
         time.sleep(2)
-def tap(rx, **k):
+# Dugme koje mora da postoji, a nije nađeno, obara probu na kraju. Ranije je svaki sledeći korak dodirivao prazno, a proba je ipak bila zelena.
+# `tries` se zadaje samo kad dugme sme i da izostane. Takav dodir obara probu samo uz `mora=True`.
+propusti = []
+def propust(sta): propusti.append(sta); print('PROPUST:', sta, flush=True)
+def zavrsi(razlog=None):
+    for q in propusti: print(f'::error title=Proba na emulatoru::{q}', flush=True)
+    if razlog or propusti: sys.exit(razlog or f'Proba nije prošla, propusta: {len(propusti)}')
+def tap(rx, mora=None, **k):
     n = find(rx, **k); print('dodir', rx, 'ok' if n is not None else 'NIJE NAĐENO', flush=True)
-    if n is None: return False
+    if n is None:
+        if mora or (mora is None and 'tries' not in k): propust(f'nema dugmeta {rx}')
+        return False
     x, y = mid(n); shell(f'input tap {x} {y}'); time.sleep(2); return True
 
-def nadji(rx, last=True):
+def nadji(rx, last=True, mora=True):
     # Donju ivicu pokriva traka sa karticama, pa se sadržaj prvo podigne.
     for _ in range(7):
         n = find(rx, tries=1, last=last)
         if n is not None and mid(n)[1] < 1950: break
         shell('input swipe 540 1500 540 950 400'); time.sleep(1)
-    return tap(rx, last=last, tries=2)
+    return tap(rx, last=last, tries=2, mora=mora)
 
 # Prva štiklirana obaveza dana otvori proslavu niza preko celog ekrana. Dok se ne zatvori, pokriva sve ostalo.
 def proslava():
@@ -154,13 +163,13 @@ def troskovi():
     otvori('dnevnik'); tap('^Dobar$'); time.sleep(1); tap('^Rečenica o danu$', last=True); shell("input text 'lep%sdan'"); time.sleep(1); spusti(); shot('d1_dnevnik'); tap('^Gotovo$'); time.sleep(1); ugasi(); otvori('dnevnik'); print('Dnevnik sačuvan:', find('lep dan', tries=2) is not None, tekstovi('Prosek|Upiši još|lep'), flush=True); shell('input swipe 540 1700 540 900 400'); time.sleep(1); shot('d2_dnevnik'); tap('^Gotovo$')
 
 if os.environ.get('SAMO') == 'troskovi': # kratka proba troškova, fokusa i dnevnika
-    troskovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
+    troskovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'rezime': # kratka proba widgeta Rezime dana i glasa
-    glas(); print('Dodat:', dodaj(5, 'Rezime dana')); rezime(); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
+    glas(); print('Dodat:', dodaj(5, 'Rezime dana')); rezime(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'nalog': # podsetnici, dogovori iz poruka i ceo nalog, bez widgeta i tema: isti kod kao u celoj probi, samo pre ostalog
-    ovo = open(os.path.abspath(__file__), encoding='utf-8').read(); exec(ovo[ovo.rindex('\n# Dogovori iz poruka: pravi'):ovo.rindex('\nfor _ in range(2): tap(')], globals()); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
+    ovo = open(os.path.abspath(__file__), encoding='utf-8').read(); exec(ovo[ovo.rindex('\n# Dogovori iz poruka: pravi'):ovo.rindex('\nfor _ in range(2): tap(')], globals()); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'pokreti': # kratka proba, samo snimci pokreta
-    pokreti(); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
+    pokreti(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
 tap('Pokušaj ponovo$', tries=1); time.sleep(8); shot('3a_posle_ponovo')
 for i, t in enumerate(['Vreme', 'Asistent', 'Obaveze', 'Vesti']): tap(f'^{t}$', last=True); time.sleep(3); shot(f'{4 + i}_{t.lower()}')
@@ -172,7 +181,7 @@ def prevuci():
     def bira(n, ime): return any(q.get('selected') == 'true' for q in nodes() if ime in ((q.get('content-desc') or ''), (q.get('text') or '')))
     print('Traka prstom, do Vesti:', bira(v, 'Vesti'), flush=True); shell(f'input swipe {x2} {y} {x} {y} 700'); time.sleep(2); print('Traka prstom, nazad na Pregled:', bira(p, 'Pregled'), flush=True)
 try: prevuci()
-except Exception as e: print('Traka prstom, greška:', e)
+except Exception as e: propust(f'Traka prstom, greška: {type(e).__name__} {e}')
 # Koraci i san: upis izmišljenih podataka, pa prava dozvola u Health Connect-u i čitanje. Ako prozor izgleda drugačije, dozvola se da preko adb-a, i to se vidi u ispisu.
 def zdravlje():
     for p in ('WRITE_STEPS', 'WRITE_SLEEP'): shell(f'pm grant {PKG} android.permission.health.{p}')
@@ -197,12 +206,12 @@ def zdravlje():
     # Health Connect je otvara po imenu, a ovako nepovezan poziv bez imena Android odbija.
     shell(f'am start -n {PKG}/rs.mrrobot.telefon.ZdravljeRazlogActivity -a androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE'); time.sleep(3); print('Zdravlje, politika iz Health Connect-a:', find('^Koraci i san$|^Ukratko$', tries=3) is not None); shot('z7_politika'); tap('^Gotovo$', tries=2)
 try: zdravlje()
-except Exception as e: print('Zdravlje, greška:', e)
+except Exception as e: propust(f'Zdravlje, greška: {type(e).__name__} {e}')
 shell(f"am start -a android.intent.action.VIEW -d pregled://vreme {PKG}"); time.sleep(3); shot('7_link_sa_widgeta')
 for _ in range(3): shell('input swipe 540 1700 540 500 400'); time.sleep(1)
 print('vazduh', find('Kvalitet vazduha', tries=2) is not None); shot('7b_vazduh')
 shell(f'am start -a android.intent.action.VIEW -d pregled://etcode {PKG}'); time.sleep(3); shot('7b_etcode_pocetak'); tap('^Choose an AI$'); shot('7c_etcode_podesavanja'); tap('^Add Claude key$'); tap('^Claude key$'); time.sleep(2); shot('7d_etcode_tastatura'); shell('input keyevent 111'); time.sleep(1); shell('input keyevent BACK'); time.sleep(2); shot('7e_etcode_nazad')
-shell(f"am start -a android.intent.action.VIEW -d pregled://asistent {PKG}"); time.sleep(3); tap('^Kakvo je vreme sutra$'); time.sleep(2); tap('^Komanda$|^Ili upi'); shell('input text navij%salarm%su%s7'); tap('^Po.alji$'); time.sleep(6); shot('7a_posle_alarma')
+shell(f"am start -a android.intent.action.VIEW -d pregled://asistent {PKG}"); time.sleep(3); tap('^Komanda$|^Ili upi'); shell('input text kakvo%sje%svreme%ssutra'); tap('^Po.alji$'); time.sleep(3); shot('7a_vreme_sutra'); tap('^Komanda$|^Ili upi'); shell('input text navij%salarm%su%s7'); tap('^Po.alji$'); time.sleep(6); shot('7a_posle_alarma')
 open('proba/alarmi.txt', 'w').write(shell('dumpsys alarm | grep -i -B2 -A8 deskclock'))
 shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(4); shot('7b_asistent')
 
@@ -214,13 +223,19 @@ def u_podesavanja():
         n = find('^Vrati iz kopije$', tries=1)
         if n is not None and mid(n)[1] < 1950: return
         shell('input swipe 540 1800 540 900 300'); time.sleep(1)
-sakrij(); tap('^Obaveze$', last=True); tap('^Datumi$'); upisi('^Novi datum$|^Dodaj: ro', 'odbrojavaj%sdo%s15.7.%smore'); shot('a1_datumi')
-tap('^Kupovina$'); upisi('^Nova stavka$|^Dodaj: mleko', 'mleko,hleb'); shot('a2_kupovina')
+def spisak(ime): # spiskova je šest, pa poslednji nisu u vidnom delu reda
+    n = find('^Kupovina$|^Troškovi$', tries=2); y = mid(n)[1] if n is not None else 380
+    for a, b in ((0, 0), (900, 200), (200, 900)):
+        if a: shell(f'input swipe {a} {y} {b} {y} 300'); time.sleep(1)
+        if find(f'^{ime}$', tries=1) is not None: break
+    return tap(f'^{ime}$')
+sakrij(); tap('^Obaveze$', last=True); spisak('Datumi'); upisi('^Novi datum$|^Dodaj: ro', 'odbrojavaj%sdo%s15.7.%smore'); shot('a1_datumi')
+spisak('Kupovina'); upisi('^Nova stavka$|^Dodaj: mleko', 'mleko,hleb'); shot('a2_kupovina')
 u_podesavanja(); shot('a3_kopija'); tap('^Sačuvaj kopiju$'); time.sleep(5); shot('a4_prozor'); tap('^(?i:save)$', last=True); time.sleep(4); shot('a5_sacuvano')
 print('Kopija sačuvana:', find('^Kopija je sačuvana', tries=2) is not None); tap('^Gotovo$')
-tap('^Obaveze$', last=True); tap('^Kupovina$'); tap('^Obriši: Mleko$'); time.sleep(1); print('Mleko obrisano:', find('^Mleko$', tries=1) is None)
+tap('^Obaveze$', last=True); spisak('Kupovina'); tap('^Obriši: Mleko$'); time.sleep(1); print('Mleko obrisano:', find('^Mleko$', tries=1) is None)
 u_podesavanja(); tap('^Vrati iz kopije$'); time.sleep(5); shot('a6_izbor'); tap('^pregled-.*json'); time.sleep(4); shot('a7_potvrda'); tap('^Vrati ovu kopiju$') or [shell('input keyevent BACK') for _ in range(2)]; time.sleep(12); shot('a8_posle')
-tap('^Obaveze$', last=True); tap('^Kupovina$'); time.sleep(1); shot('a9_vraceno'); print('Mleko vraćeno:', find('^Mleko$', tries=2) is not None)
+tap('^Obaveze$', last=True); spisak('Kupovina'); time.sleep(1); shot('a9_vraceno'); print('Mleko vraćeno:', find('^Mleko$', tries=2) is not None)
 open('proba/kopija.txt', 'w').write(shell('cat /sdcard/Download/pregled-*.json /sdcard/Documents/pregled-*.json 2>&1'))
 
 # Dogovori iz poruka: pravi SMS na emulatoru stigne kao obaveštenje aplikacije za poruke, a Pregled od njega napravi obavezu sa podsetnikom. Drugi put aplikacija nije u memoriji.
@@ -252,15 +267,15 @@ def sadrzaj():
     time.sleep(1); shot('s4_dole'); print('Vreme uz ekran:', find('^Vreme uz ekran$', tries=1) is not None, '| baterije:', find('^Ovaj telefon$', tries=1) is not None, [n.get('text') for n in nodes() if re.search(r'(min|%)$', n.get('text') or '')][:8], flush=True)
 # Provera podsetnika: dozvole iz telefona, pa probno obaveštenje koje mora da stigne.
 def podsetnici():
-    tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); nadji('^Obaveštenja$'); time.sleep(3); nadji('^Da li podsetnici stižu$'); time.sleep(2); shot('o1_podsetnici')
+    tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); nadji('^Obaveštenja$', mora=False); time.sleep(3); nadji('^Da li podsetnici stižu$'); time.sleep(2); shot('o1_podsetnici')
     print('Podsetnici:', [n.get('text') for n in nodes() if re.search('Uključena|Isključena|Podsetnik stiže|sme da|Štednja|Sledeće|nijedan', n.get('text') or '')], flush=True)
     shell(f'appops set {PKG} SCHEDULE_EXACT_ALARM allow'); nadji('^Pošalji probni podsetnik$'); time.sleep(16); print('Probni podsetnik stigao:', 'Podsetnici rade' in nase(), nase()[:300], flush=True); shot('o2_proba'); tap('^Gotovo$')
 try: podsetnici()
-except Exception as e: print('Podsetnici, greška:', e)
+except Exception as e: propust(f'Podsetnici, greška: {type(e).__name__} {e}')
 try: sadrzaj()
-except Exception as e: print('Sadržaj, greška:', e)
+except Exception as e: propust(f'Sadržaj, greška: {type(e).__name__} {e}')
 try: poruke()
-except Exception as e: print('Poruke, greška:', e)
+except Exception as e: propust(f'Poruke, greška: {type(e).__name__} {e}')
 
 # Nalog na pravom Supabase-u: pogrešna lozinka, prijava, drugi korak, AI, Posao i brisanje. Probni nalog se pravi ručno za ovo pokretanje:
 # lozinka je slučajna i zna je samo ova mašina, a u bazu se upiše njen bcrypt otisak iz nacrta izdanja `nalog-…`. Proba ga na kraju sama obriše. Ako ga nema, ostaje samo provera pogrešne lozinke.
@@ -271,7 +286,7 @@ def totp(k):
     return f"{(struct.unpack('>I', h[o:o + 4])[0] & 0x7fffffff) % 10**6:06d}"
 def polje(ime, tekst): nadji(f'^{ime}$'); shell('input keyevent KEYCODE_MOVE_END'); shell('input keyevent ' + ' '.join(['67'] * 30)); time.sleep(1.5); shell(f"input text '{tekst() if callable(tekst) else tekst}'"); time.sleep(1); spusti() # kod važi pola minuta, pa se računa tek kad je polje spremno
 def pitaj(q): tap('^Komanda$|^Pitaj bilo|^Ili upi'); shell(f"input text '{q}'"); time.sleep(1); tap('^Pošalji$')
-def ima(ime, rx, tries=5): ok = find(rx, tries=tries) is not None; print('Nalog,', ime + ':', ok, flush=True); return ok
+def ima(ime, rx, tries=5): ok = find(rx, tries=tries) is not None; print('Nalog,', ime + ':', ok, flush=True); ok or propust(f'Nalog, {ime}: nije na ekranu'); return ok
 def posao(): # plan Business: firma, klijent i upit na pravom serveru, pa prava veza sa serverom za poštu, sa pogrešnom lozinkom
     spusti() # posle razgovora tastatura stoji preko donje trake
     if not tap('^Posao$', last=True): return print('Nalog, Posao: NIJE NAĐEN')
@@ -291,11 +306,13 @@ def pro(): # Složi mi dan, podsetnik dok ne završim, nedelja i cilj, sve uz pl
     tap('^Cilj u plan$', last=True); polje('Tvoj cilj', 'da%sistrcim%s5%skm'); shot('r6_cilj'); nadji('^Napravi plan$'); time.sleep(15); ima('koraci', r'^Upiši \(\d+\)$', tries=8); shot('r7_koraci'); nadji(r'^Upiši \(\d+\)$'); time.sleep(3); shot('r8_upisano'); tap('^Gotovo$', tries=1)
 def na_lozinku():
     tap('^Prijavi se mejlom$'); polje('Mejl', MEJL); shot('n2_mejl'); tap('^Dalje$')
+ima_nalog = False
 def nalog():
     tap('^Asistent$', last=True); shot('n1_asistent'); tap('^AI alati$', last=True); shot('n1b_alati'); tap('^Napiši$', last=True); time.sleep(1); ima('planovi', '^Pro$'); shot('n2_planovi'); tap('^Gotovo$'); time.sleep(1); shell('input swipe 540 700 540 1900 300'); time.sleep(1)
     if not tap('^Prijavi se$', last=True): return
     na_lozinku(); polje('Lozinka', 'pogresna1'); tap('^Prijavi se$', last=True); ima('pogrešna lozinka', '^Mejl ili lozinka nisu'); shot('n3_prijava')
     polje('Lozinka', SIFRA); tap('^Prijavi se$', last=True)
+    if not ima_nalog: return print('Nalog: PRESKOČENO, nema probnog naloga', flush=True)
     if not ima('prijavljen', '^Plan (Free|Pro|Business)$'): return shot('n4_nalog')
     shot('n4_nalog'); tap('^Uključi prijavu u dva koraka$'); k = find('^([A-Z2-7]{4} ){3}'); shot('n5_dva_koraka')
     if k is None: return print('Nalog, ključ: NIJE NAĐEN')
@@ -313,9 +330,9 @@ def nalog():
     for i, q in enumerate(['objasni%skako%sradi%sduga%su%spet%srecenica', 'predlozi%stri%sknjige%sza%sodmor']): pitaj(q); time.sleep(8); shot(f'n8_ai{i + 2}')
     tap('^Tvoj AI$'); shot('n9_tvoj_ai'); tap('^Gotovo$')
     try: pro()
-    except Exception as e: print('Nalog, pro, greška:', e)
+    except Exception as e: propust(f'Nalog, pro, greška: {type(e).__name__} {e}')
     posao()
-    tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); tap('^Nalog$'); time.sleep(2); nadji('^Obriši nalog$'); siguran = nadji('^Obriši zauvek$'); time.sleep(4); print('Nalog, obrisan:', siguran and find('^Napravi novi nalog$') is not None, flush=True); shot('n10_obrisan')
+    tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); tap('^Nalog$'); time.sleep(2); nadji('^Obriši nalog$'); siguran = nadji('^Obriši zauvek$'); time.sleep(4); siguran and ima('obrisan', '^Napravi novi nalog$'); shot('n10_obrisan')
 def placanje(): # pravi server: bez prave kupovine nema plana, a oznake kupovina i upis su zatvoreni i za prijavljenog korisnika
     import json, urllib.error, urllib.request
     koren = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); izvor = open(os.path.join(koren, 'src/server.ts'), encoding='utf-8').read()
@@ -328,7 +345,8 @@ def placanje(): # pravi server: bez prave kupovine nema plana, a oznake kupovina
         try: return o.status, json.loads(t)
         except ValueError: return o.status, t[:80]
     kod, v = pitaj('/auth/v1/token?grant_type=password', {'email': MEJL, 'password': SIFRA})
-    if kod != 200: return print('Plaćanje: nema probnog naloga', kod)
+    if kod != 200: return print('::warning title=Proba na emulatoru::Nema probnog naloga, pa prijavljeni deo (AI, planovi, Posao, brisanje) NIJE proveren', kod, flush=True)
+    globals()['ima_nalog'] = True
     p = v['access_token']; lazna = 'a' * 40
     for ime, dobro, (kod, o) in [
         ('bez prijave', (401,), pitaj('/functions/v1/placanje', {})), ('izmišljena kupovina', (200, 503), pitaj('/functions/v1/placanje', {'token': lazna}, p)), ('loša oznaka', (400,), pitaj('/functions/v1/placanje', {'token': '../../x'}, p)),
@@ -339,16 +357,16 @@ def placanje(): # pravi server: bez prave kupovine nema plana, a oznake kupovina
 try: placanje()
 except Exception as e: print('Plaćanje nije provereno', type(e).__name__, e)
 try: nalog()
-except Exception as e: print('Nalog, greška:', e)
+except Exception as e: propust(f'Nalog, greška: {type(e).__name__} {e}')
 for _ in range(2): tap('^(Gotovo|Zatvori)$', tries=1)
 
 try: glas()
-except Exception as e: print('Glas, greška:', e)
+except Exception as e: propust(f'Glas, greška: {type(e).__name__} {e}')
 # Teme: senzor svetla (emulator ume da ga glumi), pa svetla tema koja ostaje i za widgete.
 def tema(ime):
     tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2)
     if find('^Tamna$', tries=1) is None: shell('input swipe 540 1700 540 1100 300'); time.sleep(1)
-    ok = tap(f'^{ime}$', tries=3); return ok
+    return tap(f'^{ime}$', tries=3, mora=True)
 sh('emu', 'sensor', 'set', 'light', '2')
 print('Senzor svetla:', tema('Po osvetljenju')); time.sleep(4); shot('b1_mrak'); sh('emu', 'sensor', 'set', 'light', '900'); time.sleep(5); shot('b2_svetlo'); tap('^Gotovo$')
 # Proba inače radi bez animacija, pa bi aplikacija poštovala to i mirovala. Usporene su da bi snimak uhvatio sličice.
@@ -419,12 +437,14 @@ def asistent():
     tap('^Govori$|^Speak$|^Talk$'); time.sleep(5); shot('e4_slusa'); print('Asistent widget, mikrofon:', find('^Slušam$|^Prestani da slušaš$|govor|Listening|Stop listening|[Ss]peech|recognition|[Vv]oice', tries=3) is not None)
     shell(f"am start -a android.intent.action.VIEW -d 'pregled://asistent?govori=pogresan' {PKG}"); time.sleep(3); print('Tuđa veza ne uključuje slušanje:', find('^Slušam$|^Listening$', tries=1) is None); shot('e5_tudja_veza')
 try: asistent()
-except Exception as e: print('Asistent widget, greška:', e)
+except Exception as e: propust(f'Asistent widget, greška: {type(e).__name__} {e}')
 try: rezime()
-except Exception as e: print('Rezime dana, greška:', e)
+except Exception as e: propust(f'Rezime dana, greška: {type(e).__name__} {e}')
 log = shell('logcat -d'); open('proba/log.txt', 'w').write('\n'.join(l for l in log.splitlines() if re.search(r'ReactNativeJS|AndroidRuntime|Glance|ExpoWidgets|expo\.modules|pregled', l)))
 open('proba/widgeti.txt', 'w').write(shell('dumpsys appwidget | grep -A12 mrrobot'))
 print(f'Dodato widgeta: {added}/8')
-if 'FATAL EXCEPTION' in log and PKG in log.split('FATAL EXCEPTION')[1][:600]: sys.exit('Aplikacija je pukla')
-if not bar: sys.exit('Traka se nije pojavila')
-if not started: sys.exit('Početni ekran se nije prikazao')
+if added < 8: propust(f'dodato samo {added} od 8 widgeta')
+if 'FATAL EXCEPTION' in log and PKG in log.split('FATAL EXCEPTION')[1][:600]: zavrsi('Aplikacija je pukla')
+if not bar: zavrsi('Traka se nije pojavila')
+if not started: zavrsi('Početni ekran se nije prikazao')
+zavrsi()
