@@ -48,10 +48,10 @@ export async function askPlace(): Promise<boolean> {
   if (Platform.OS !== 'android' || isRunningInExpoGo()) return (await Location.requestForegroundPermissionsAsync()).granted;
   return (await PermissionsAndroid.request('android.permission.ACCESS_COARSE_LOCATION')) === 'granted';
 }
-/** `quiet` ne pita za dozvolu: bez nje samo vrati null. */
+/** `quiet` ništa ne pita: ni za dozvolu, ni Google-ov prozor za tačniju lokaciju. Kad lokacija ne može tako da se dobije, nema novog mesta. */
 export async function myPlace(quiet = false): Promise<Place | null> {
   if (!(quiet ? (await Location.getForegroundPermissionsAsync()).granted : await askPlace())) return null;
-  const pos = (await within(4000, Location.getLastKnownPositionAsync({ maxAge: 3600e3 })).catch(() => null)) ?? (await within(8000, Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low })));
+  const pos = (await within(4000, Location.getLastKnownPositionAsync({ maxAge: 3600e3 })).catch(() => null)) ?? (await within(8000, Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low, mayShowUserSettingsDialog: !quiet })));
   const { latitude: lat, longitude: lon } = pos.coords;
   let name = tr('Moja lokacija');
   try { const [a] = await within(5000, Location.reverseGeocodeAsync({ latitude: lat, longitude: lon })); name = a?.city || a?.subregion || a?.region || name; } catch {}
