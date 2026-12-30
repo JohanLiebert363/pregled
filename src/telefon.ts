@@ -81,10 +81,9 @@ export const takeShared = (key: string) => { try { return poruke?.shared(key) ??
 /** Kad je ko od izabranih ljudi poslednji put pisao ili zvao, po imenu malim slovima. */
 export const notesPeople = (names: string[]): Record<string, number> => { try { return JSON.parse(poruke?.people(names) ?? '{}'); } catch { return {}; } };
 
-type NativeDevice = { reminders(): Reminders; exactSettings(): boolean; usageAllowed(): boolean; usageSettings(): boolean; launch(app: string): boolean; usage(): Promise<Usage | null>; batteries(): Promise<Battery[]>; memories(): Promise<Memory[]> };
+type NativeDevice = { reminders(): Reminders; exactSettings(): boolean; usageAllowed(): boolean; usageSettings(): boolean; launch(app: string): boolean; usage(): Promise<Usage | null>; batteries(): Promise<Battery[]> };
 /** `exact`: podsetnik stiže u minut. `awake`: štednja baterije ne gasi aplikaciju. */
 export type Reminders = { exact: boolean; awake: boolean };
-export type Memory = { uri: string; year: number };
 const uredjaj = requireOptionalNativeModule<NativeDevice>('Uredjaj');
 export const deviceSupported = !!uredjaj;
 export const reminderState = (): Reminders | null => { try { return uredjaj?.reminders() ?? null; } catch { return null; } };
@@ -93,7 +92,6 @@ export const usageAllowed = () => { try { return uredjaj?.usageAllowed() ?? fals
 export const usageSettings = () => { try { return uredjaj?.usageSettings() ?? false; } catch { return false; } };
 export const screenUse = async () => (await uredjaj?.usage()) ?? null;
 export const batteries = async () => (await uredjaj?.batteries()) ?? [];
-export const memories = async () => (await uredjaj?.memories()) ?? [];
 export const launch = (app: 'kuca' | 'gemini') => { try { return uredjaj?.launch(app) ?? false; } catch { return false; } };
 
 /** Ishod kako ga Google javi: 0 je kupljeno, 1 odustao, 7 već ima. */

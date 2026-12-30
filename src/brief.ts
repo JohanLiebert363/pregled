@@ -214,7 +214,7 @@ export const uvWord = (uv: number) => tr(uv < 3 ? 'slabo' : uv < 6 ? 'umereno' :
 /** Kartice pregleda. Kartica postoji samo kada ima šta da kaže, a redosled zavisi od doba dana. */
 export type CardId = 'ai' | 'alarm' | 'sledece' | 'vreme' | 'rezime' | 'obaveze' | 'nedelja' | 'datum' | 'vesti' | 'zdravlje' | 'navike' | 'racuni' | 'troskovi' | 'dnevnik' | 'niz' | 'slozi' | 'izvestaj' | ExtraId;
 /** Delovi po uzoru na Now Brief, u src/Dodaci.tsx. */
-export type ExtraId = 'upozorenje' | 'put' | 'saobracaj' | 'parking' | 'ljudi' | 'ekran' | 'baterije' | 'secanja' | 'muzika' | 'video' | 'ideja' | 'kuca';
+export type ExtraId = 'upozorenje' | 'put' | 'saobracaj' | 'parking' | 'ljudi' | 'ekran' | 'baterije' | 'muzika' | 'video' | 'ideja' | 'kuca';
 export type Card =
   | { id: 'sledece'; row: Row; title: string; text: string }
   | { id: 'ai' }

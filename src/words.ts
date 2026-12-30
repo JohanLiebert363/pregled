@@ -914,7 +914,7 @@ Lokacija nije dozvoljena.|Location is not allowed.|Der Standort ist nicht erlaub
 Zapamćeno gde je auto.|Saved where your car is.|Gemerkt, wo dein Auto steht.|Megjegyeztem, hol az autó.
 Lokacija nije pronađena. Izađi na otvoreno i probaj ponovo.|Location not found. Step outside and try again.|Standort nicht gefunden. Geh ins Freie und versuch es noch einmal.|Nem találom a helyet. Menj ki a szabadba, és próbáld újra.
 Poveži i ostalo|Connect the rest|Den Rest verbinden|Kösd össze a többit is
-Poruke, vreme uz ekran, baterije slušalica i sećanja. Biraš šta želiš.|Messages, screen time, earbud batteries and memories. You choose what you want.|Nachrichten, Bildschirmzeit, Akkus der Kopfhörer und Erinnerungen. Du wählst, was du willst.|Üzenetek, képernyőidő, fülhallgató-akku és emlékek. Te döntöd el, mi kell.
+Poruke, vreme uz ekran i baterije slušalica. Biraš šta želiš.|Messages, screen time and earbud batteries. You choose what you want.|Nachrichten, Bildschirmzeit und Akkus der Kopfhörer. Du wählst, was du willst.|Üzenetek, képernyőidő és fülhallgató-akku. Te döntöd el, mi kell.
 Izaberi|Choose|Auswählen|Kiválasztom
 Auto je parkiran|Your car is parked|Dein Auto ist geparkt|Az autó leparkolva
 Vodi me do auta|Take me to the car|Zum Auto führen|Vezess az autóhoz
@@ -929,7 +929,6 @@ Vreme uz ekran|Screen time|Bildschirmzeit|Képernyőidő
 Baterije|Batteries|Akkus|Akkumulátorok
 Ovaj telefon|This phone|Dieses Handy|Ez a telefon
 telefon|phone|Handy|telefon
-Na današnji dan|On this day|An diesem Tag|Ezen a napon
 Pametan dom|Smart home|Smart Home|Okosotthon
 Otvori SmartThings da upravljaš uređajima.|Open SmartThings to control your devices.|Öffne SmartThings, um deine Geräte zu steuern.|Nyisd meg a SmartThingst az eszközök vezérléséhez.
 Muzika za sada|Music for now|Musik für jetzt|Zene mostanra
@@ -940,7 +939,6 @@ Opis je kopiran. Nalepi ga u Gemini.|Description copied. Paste it into Gemini.|B
 Danas u {0}|Today at {0}|Heute um {0}|Ma {0}
 Ponesi: {0}.|Pack: {0}.|Einpacken: {0}.|Vidd magaddal: {0}.
 Uskoro napuni: {0}.|Charge soon: {0}.|Bald aufladen: {0}.|Hamarosan töltsd fel: {0}.
-Fotografija iz {0}.|Photo from {0}|Foto von {0}|Fénykép, {0}
 sada|now|jetzt|most
 Grmljavina|Thunderstorm|Gewitter|Zivatar
 Skloni se sa otvorenog i isključi osetljive uređaje.|Stay indoors and unplug sensitive devices.|Bleib drinnen und zieh empfindliche Geräte aus der Steckdose.|Menj fedél alá, és húzd ki az érzékeny készülékeket.
@@ -997,7 +995,6 @@ Napravi ilustrovani poster za današnji dan u gradu {0}. Vreme na slici: {1}. Ja
 Napravi mirnu pozadinu za telefon, uspravnu, inspirisanu gradom {0}. Vreme na slici: {1}. Bez teksta.|Make a calm vertical phone wallpaper inspired by {0}. Weather in the picture: {1}. No text.|Erstelle einen ruhigen Handy-Hintergrund im Hochformat, inspiriert von {0}. Wetter im Bild: {1}. Ohne Text.|Készíts nyugodt, álló telefonháttérképet, ihlető város: {0}. Időjárás a képen: {1}. Szöveg nélkül.
 {0} više nego juče u ovo doba.|{0} more than yesterday at this time.|{0} mehr als gestern um diese Zeit.|{0}, ennyivel több, mint tegnap ilyenkor.
 {0} manje nego juče u ovo doba.|{0} less than yesterday at this time.|{0} weniger als gestern um diese Zeit.|{0}, ennyivel kevesebb, mint tegnap ilyenkor.
-Za ovo treba Android 13 ili noviji.|This needs Android 13 or newer.|Dafür ist Android 13 oder neuer nötig.|Ehhez Android 13 vagy újabb kell.
 Dozvola nije data. Možeš da je uključiš u podešavanjima telefona, pod Aplikacije, Pregled, Dozvole.|Permission was not given. You can turn it on in the phone’s settings, under Apps, Pregled, Permissions.|Die Berechtigung wurde nicht erteilt. Du kannst sie in den Handyeinstellungen unter Apps, Pregled, Berechtigungen einschalten.|Nincs engedély. A telefon beállításaiban, az Alkalmazások, Pregled, Engedélyek alatt bekapcsolhatod.
 U podešavanjima koja su se otvorila uključi „Pregled“, pa se vrati ovde.|In the settings that opened, turn on “Pregled”, then come back here.|Schalte in den geöffneten Einstellungen „Pregled“ ein und komm dann zurück.|A megnyílt beállításokban kapcsold be a „Pregled” appot, majd gyere vissza ide.
 Ovde sam parkirao|I parked here|Hier geparkt|Itt parkoltam
@@ -1049,8 +1046,6 @@ Povezani Bluetooth uređaji i telefon|Paired Bluetooth devices and the phone|Gek
 Prečica do SmartThings-a|Shortcut to SmartThings|Verknüpfung zu SmartThings|Parancsikon a SmartThingshez
 Zabava|Entertainment|Unterhaltung|Szórakozás
 Iz izvora koji izabereš|From the source you choose|Aus der Quelle, die du wählst|Az általad választott forrásból
-Sećanja iz galerije|Gallery memories|Erinnerungen aus der Galerie|Emlékek a galériából
-Fotografije na današnji dan ranijih godina|Photos from this day in past years|Fotos von diesem Tag aus früheren Jahren|Korábbi évek képei ugyanerről a napról
 Muzika|Music|Musik|Zene
 Predlozi za Spotify prema danu i vremenu|Spotify ideas for the time of day and weather|Spotify-Ideen passend zu Tageszeit und Wetter|Spotify-ötletek a napszakhoz és az időjáráshoz
 YouTube|YouTube|YouTube|YouTube

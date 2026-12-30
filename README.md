@@ -113,7 +113,6 @@ Po uzoru na *Now brief sadržaj*. U podešavanjima, pod *Sadržaj pregleda*, sva
 | Ljudi | podseti te kad se dugo niste čuli. Uz [dogovore iz poruka](#dogovori-iz-poruka) sam vidi kad ti neko piše. | spisak koji napraviš |
 | Vreme uz ekran | koliko danas koristiš telefon, koje aplikacije i kako je bilo juče u ovo doba | pristup korišćenju, u podešavanjima telefona |
 | Baterije slušalica i sata | telefon i upareni Bluetooth uređaji, ako telefon daje taj podatak | Bluetooth uređaje |
-| Sećanja iz galerije | fotografije na današnji dan ranijih godina, Android 13 i noviji | fotografije |
 | Muzika | predlozi koji otvaraju Spotify | ništa |
 | YouTube | novi snimci kanala koje izabereš | link ili @ime kanala |
 | Ideja za sliku | svaki dan opis za Gemini (Nano Banana). Opis se kopira, a sliku praviš u Gemini-ju. | ništa |
@@ -177,7 +176,7 @@ Posle prvog ekrana ide prijava korak po korak: način prijave, mejl, lozinka, pa
 | Alarmi i podsetnici | Da podsetnik stigne tačno u minut. Od Androida 14 je uključuješ sam, a bez nje podsetnik može da kasni. |
 | Mikrofon | Traži se tek kad prvi put dodirneš mikrofon. |
 | Čitanje obaveštenja | [Dogovori iz poruka](#dogovori-iz-poruka). Uključuješ je sam, u podešavanjima telefona. |
-| Fotografije, Bluetooth uređaji, pristup korišćenju, tačna lokacija | Svaka tek kad uključiš [deo pregleda](#sadržaj-pregleda) kom treba. |
+| Bluetooth uređaji, pristup korišćenju, tačna lokacija | Svaka tek kad uključiš [deo pregleda](#sadržaj-pregleda) kom treba. |
 | Kamera | Traži se tek kad slikaš spisak ili račun. |
 | Koraci i san | Kartica *Zdravlje*. Traži se tek kad dodirneš *Poveži*, svaka dozvola posebno. |
 

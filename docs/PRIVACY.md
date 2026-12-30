@@ -86,7 +86,7 @@ When you pick or take a photo to turn it into to-dos or bills, it is made smalle
 
 ### Device, people and places
 
-Screen time, Bluetooth device batteries, photos from this day, parking, people, addresses and YouTube channels work only if you turn them on or enter them. All of it is read and kept on the phone, except the list of people if you turn on syncing. None of it goes to an AI.
+Screen time, Bluetooth device batteries, parking, people, addresses and YouTube channels work only if you turn them on or enter them. All of it is read and kept on the phone, except the list of people if you turn on syncing. None of it goes to an AI.
 
 Screen time and batteries are read while the app is open and are not stored. Your precise location is read only when you tap “I parked here”; the forecast uses the approximate one. For people you add, only the last time they wrote or called you is remembered.
 
@@ -136,7 +136,7 @@ Some of these companies also process data outside the European Union, under thei
 
 ### Permissions on your phone
 
-Approximate and precise location, calendar, microphone, camera, photos, Bluetooth devices, usage access, notifications, reading notifications, steps and sleep. Each one is optional and you can turn it off in the phone’s settings.
+Approximate and precise location, calendar, microphone, camera, Bluetooth devices, usage access, notifications, reading notifications, steps and sleep. Each one is optional and you can turn it off in the phone’s settings.
 
 ### Why and for how long
 
@@ -238,7 +238,7 @@ Kad izabereš ili napraviš sliku da od nje nastanu obaveze ili računi, ona se 
 
 ### Uređaj, ljudi i mesta
 
-Vreme uz ekran, baterije Bluetooth uređaja, fotografije na današnji dan, parking, ljudi, adrese i YouTube kanali rade samo ako ih uključiš ili upišeš. Sve se čita i ostaje na telefonu, osim spiska ljudi ako uključiš usklađivanje. AI-ju ne ide ništa od toga.
+Vreme uz ekran, baterije Bluetooth uređaja, parking, ljudi, adrese i YouTube kanali rade samo ako ih uključiš ili upišeš. Sve se čita i ostaje na telefonu, osim spiska ljudi ako uključiš usklađivanje. AI-ju ne ide ništa od toga.
 
 Vreme uz ekran i baterije se čitaju dok je aplikacija otvorena i ne čuvaju se. Tačna lokacija se čita samo kad dodirneš „Ovde sam parkirao”, a za prognozu se koristi približna. Za ljude koje dodaš pamti se samo kad su ti poslednji put pisali ili zvali.
 
@@ -288,7 +288,7 @@ Neke od ovih kompanija obrađuju podatke i van Evropske unije, prema svojim uslo
 
 ### Dozvole na telefonu
 
-Približna i tačna lokacija, kalendar, mikrofon, kamera, fotografije, Bluetooth uređaji, pristup korišćenju, obaveštenja, čitanje obaveštenja, koraci i san. Svaka je po izboru i možeš da je isključiš u podešavanjima telefona.
+Približna i tačna lokacija, kalendar, mikrofon, kamera, Bluetooth uređaji, pristup korišćenju, obaveštenja, čitanje obaveštenja, koraci i san. Svaka je po izboru i možeš da je isključiš u podešavanjima telefona.
 
 ### Zašto i koliko dugo
 

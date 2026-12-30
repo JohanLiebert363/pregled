@@ -1,8 +1,8 @@
-// Kartice po uzoru na Now Brief koje nisu obaveze: upozorenja, put, gužva, parking, ljudi, vreme uz ekran, baterije, sećanja, muzika, video i ideja za sliku.
+// Kartice po uzoru na Now Brief koje nisu obaveze: upozorenja, put, gužva, parking, ljudi, vreme uz ekran, baterije, muzika, video i ideja za sliku.
 import * as Clipboard from 'expo-clipboard';
 import * as Location from 'expo-location';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Image, Linking, PermissionsAndroid, Platform, ScrollView, Text, View } from 'react-native';
+import { AppState, Image, Linking, PermissionsAndroid, Platform, Text, View } from 'react-native';
 import { type CalEvent, type Day, dayKey, type ExtraId, type Task, type Weather, word } from './brief';
 import { fetchWeather, get, searchPlace } from './data';
 import { daysTo, inDays } from './dates';
@@ -16,7 +16,7 @@ import { notifyAllowed } from './notify';
 import { mapsUrl, MODE, type Mode } from './put';
 import { type Battery, type Channel, findTrip, heardFrom, imageIdea, lowOnes, music, pack, parseVideos, type Person, quiet, readChannel, silence, span, spotify, type Spot, type Travel, type Usage, usageText, type Video, walkTo, warnings, youtube } from './sadrzaj';
 import { change, type Settings, useStored } from './store';
-import { batteries, deviceSupported, launch, memories, type Memory, notesPeople, notesSupported, reminderState, screenUse } from './telefon';
+import { batteries, deviceSupported, launch, notesPeople, notesSupported, reminderState, screenUse } from './telefon';
 import { C, F, sheet, type Slot } from './theme';
 import { toast, toastUndo } from './toast';
 import { Card, Chip, Heading, Lime, s } from './ui';
@@ -69,11 +69,11 @@ type Props = { settings: Settings; weather: Weather | null; events: CalEvent[]; 
 export function Vazno({ settings, weather, events, tasks, now, demo, open, check }: Props) {
   const on = settings.cards, bad = on.upozorenje ? warnings(weather, now) : [], trip = on.put ? findTrip(events, tasks, now) : null;
   const [spot, setSpot] = useStored<Spot | null>(PARKED, null), [offered, setOffered, known] = useStored<boolean>('ponuda-delova', false);
-  const some = settings.poruke || on.ekran || on.baterije || on.secanja;
+  const some = settings.poruke || on.ekran || on.baterije;
   return (<>
     {settings.notify && !demo && <Cutanje check={check} />}
     {bad.map(b => <Row key={b.id} icon="opasnost" title={b.title} text={b.text} />)}
-    {known && !offered && !some && deviceSupported && !demo && <Row icon="iskra" title={tr('Poveži i ostalo')} text={tr('Poruke, vreme uz ekran, baterije slušalica i sećanja. Biraš šta želiš.')}><Lime label={tr('Izaberi')} onPress={() => { setOffered(true); open(); }} /><More label={tr('Ne sada')} onPress={() => setOffered(true)} /></Row>}
+    {known && !offered && !some && deviceSupported && !demo && <Row icon="iskra" title={tr('Poveži i ostalo')} text={tr('Poruke, vreme uz ekran i baterije slušalica. Biraš šta želiš.')}><Lime label={tr('Izaberi')} onPress={() => { setOffered(true); open(); }} /><More label={tr('Ne sada')} onPress={() => setOffered(true)} /></Row>}
     {on.parking && spot && now.getTime() - spot.at < 7 * 86400e3 && <Row icon="auto" title={tr('Auto je parkiran')} text={`${dayKey(new Date(spot.at)) === dayKey(now) ? tr`Danas u ${hhmm(spot.at)}` : `${new Date(spot.at).getDate()}.${new Date(spot.at).getMonth() + 1}. ${hhmm(spot.at)}`}${spot.near > 30 ? `, ± ${spot.near} m` : ''}`}><Lime label={tr('Vodi me do auta')} onPress={() => openMap(walkTo(spot))} /><More label={tr('Skloni')} onPress={() => { setSpot(null); toastUndo(tr('Parking je sklonjen.'), () => setSpot(spot)); }} /></Row>}
     {trip && <Put key={trip.id + trip.date} trip={trip} now={now} />}
   </>);
@@ -95,7 +95,7 @@ function Put({ trip, now }: { trip: Travel; now: Date }) {
 export function Dodaci({ settings, weather, slot, now, day, demo, open }: Props) {
   const on = settings.cards, mine = deviceSupported && !demo;
   const [people, setPeople] = useStored<Person[]>(PEOPLE, []), [channels] = useStored<Channel[]>(CHANNELS, []), [places] = useStored<Places>(PLACES, NONE);
-  const use = usePull<Usage | null>(mine && on.ekran, 5, screenUse, null), power = usePull<Battery[]>(mine && on.baterije, 2, batteries, []), old = usePull<Memory[]>(mine && on.secanja, 60, memories, []);
+  const use = usePull<Usage | null>(mine && on.ekran, 5, screenUse, null), power = usePull<Battery[]>(mine && on.baterije, 2, batteries, []);
   const feeds = channels.flatMap(c => c.feed ?? []).join(' ');
   const pullVideos = useCallback(async () => (await Promise.all(feeds.split(' ').filter(Boolean).slice(0, 12).map(id => get(FEED(id)).then(t => parseVideos(t).list, () => [] as Video[])))).flat().sort((a, b) => b.at - a.at).slice(0, 4), [feeds]);
   const videos = usePull<Video[]>(on.video && !!feeds && !demo, 30, pullVideos, []);
@@ -109,7 +109,6 @@ export function Dodaci({ settings, weather, slot, now, day, demo, open }: Props)
     {use && use.total > 0 && <View><Heading title={tr('Vreme uz ekran')} /><Card><Text style={x.big}>{span(use.total)}</Text><Text style={s.text}>{usageText(use)}</Text>
       {use.top.map(a => <View key={a.name} style={x.app}><Text style={[s.itemText, { flex: 1 }]} numberOfLines={1}>{a.name}</Text><View style={x.track}><Fill style={x.fill} part={Math.max(0.04, a.ms / use.top[0].ms)} /></View><Text style={x.span}>{span(a.ms)}</Text></View>)}</Card></View>}
     {power.length > 0 && <View><Heading title={tr('Baterije')} /><Card>{power.map((b, i) => <View key={i} style={x.app}><Text style={[s.itemText, { flex: 1 }]} numberOfLines={1}>{b.phone ? tr('Ovaj telefon') : b.name}</Text><View style={x.track}><Fill style={[x.fill, b.level <= 20 && { backgroundColor: C.red }]} part={b.level / 100} /></View><Text style={x.span}>{b.level}%</Text></View>)}{lowOnes(power).length > 0 && <Text style={s.note}>{tr`Uskoro napuni: ${lowOnes(power).map(b => (b.phone ? tr('telefon') : b.name)).join(', ')}.`}</Text>}</Card></View>}
-    {old.length > 0 && <View><Heading title={tr('Na današnji dan')} /><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingTop: 12 }}>{old.map(m => <View key={m.uri}><Image source={{ uri: m.uri }} style={x.photo} accessibilityLabel={tr`Fotografija iz ${m.year}.`} /><Text style={x.year}>{m.year}</Text></View>)}</ScrollView></View>}
     {show('kuca') && <Row icon="kuca" title={tr('Pametan dom')} text={tr('Otvori SmartThings da upravljaš uređajima.')} onPress={() => { if (!launch('kuca')) web('https://play.google.com/store/apps/details?id=com.samsung.android.oneconnect'); }} />}
     {show('muzika') && <View><Heading title={tr('Muzika za sada')} /><View style={x.chips}>{tunes.map(m => <Chip key={m.q} raised label={m.label} on={false} onPress={() => web(spotify(m.q))} />)}</View></View>}
     {show('video') && channels.length > 0 && <View><Heading title="YouTube" link={tr('Kanali')} onLink={open} /><Card>{videos.map(v => <Pressable key={v.id} style={x.video} accessibilityRole="button" onPress={() => web(`https://www.youtube.com/watch?v=${v.id}`)}><Image source={{ uri: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg` }} style={x.thumb} /><View style={{ flex: 1 }}><Text style={s.itemText} numberOfLines={2}>{v.title}</Text><Text style={s.sub}>{v.channel}</Text></View></Pressable>)}
@@ -123,6 +122,5 @@ const x = sheet(() => ({
   line: { flexDirection: 'row', alignItems: 'center', gap: 14 }, dot: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 12 }, more: { height: 46, paddingHorizontal: 16, justifyContent: 'center' }, chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   big: { color: C.accent, fontFamily: F.head, fontSize: 30 }, app: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 }, track: { width: 90, height: 8, borderRadius: 4, backgroundColor: C.high, overflow: 'hidden' }, fill: { height: 8, borderRadius: 4, backgroundColor: C.accent }, span: { minWidth: 72, textAlign: 'right', color: C.soft, fontFamily: F.strong, fontSize: 14 },
-  photo: { width: 150, height: 200, borderRadius: 22, backgroundColor: C.raised }, year: { position: 'absolute', left: 12, bottom: 10, color: C.photo, fontFamily: F.head, fontSize: 18, textShadowColor: 'rgba(0,0,0,0.7)', textShadowRadius: 6 },
   video: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76 }, thumb: { width: 104, height: 60, borderRadius: 12, backgroundColor: C.high },
 }));

@@ -233,9 +233,9 @@ def poruke():
     shell(f'am start -a android.intent.action.VIEW -d pregled://navike {PKG}'); time.sleep(3); upisi('^Nova navika$|^Dodaj: čit', 'voda'); shot('p7_navike'); shell(f'am start -a android.intent.action.VIEW -d pregled://racuni {PKG}'); time.sleep(3); upisi('^Novi račun$|^Dodaj: struja', 'struja%s4500%sdin%s15.'); shot('p8_racuni'); print('Račun upisan:', find('4\\.500', tries=2) is not None)
 # Sadržaj pregleda: vreme uz ekran, baterije i parking, sa dozvolama datim preko adb-a.
 def sadrzaj():
-    shell(f'appops set {PKG} GET_USAGE_STATS allow'); [shell(f'pm grant {PKG} android.permission.{p}') for p in ('BLUETOOTH_CONNECT', 'READ_MEDIA_IMAGES', 'ACCESS_FINE_LOCATION')]; sh('emu', 'geo', 'fix', '20.4651', '44.8040')
+    shell(f'appops set {PKG} GET_USAGE_STATS allow'); [shell(f'pm grant {PKG} android.permission.{p}') for p in ('BLUETOOTH_CONNECT', 'ACCESS_FINE_LOCATION')]; sh('emu', 'geo', 'fix', '20.4651', '44.8040')
     tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); nadji('^Sadržaj pregleda$'); time.sleep(2); shot('s1_sadrzaj')
-    for ime in ('Vreme uz ekran', 'Ovde sam parkirao', 'Baterije slušalica i sata', 'Sećanja iz galerije'):
+    for ime in ('Vreme uz ekran', 'Ovde sam parkirao', 'Baterije slušalica i sata'):
         print('Sadržaj,', ime + ':', nadji(f'^{ime}$')); time.sleep(1)
         if 'parkirao' in ime: tap('^Turn on$', tries=3) # Google pita za tačniju lokaciju
         shot('s2_' + ime.split()[0].lower())

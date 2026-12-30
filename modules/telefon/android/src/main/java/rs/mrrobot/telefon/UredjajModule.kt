@@ -7,7 +7,6 @@ import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
-import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -17,7 +16,6 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
 import android.os.Process
-import android.provider.MediaStore
 import android.provider.Settings
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -25,7 +23,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 
-/** Vreme uz ekran, baterije i fotografije na današnji dan. Samo čita, tek uz dozvolu, i ništa ne čuva ni ne šalje. */
+/** Vreme uz ekran i baterije. Samo čita, tek uz dozvolu, i ništa ne čuva ni ne šalje. */
 class UredjajModule : Module() {
   private val c: Context get() = requireNotNull(appContext.reactContext)
   private val zone get() = ZoneId.systemDefault()
@@ -76,27 +74,6 @@ class UredjajModule : Module() {
     return out
   }
 
-  /** Fotografije snimljene kamerom istog dana ranijih godina. */
-  private fun memories(): List<Map<String, Any>> {
-    if (Build.VERSION.SDK_INT < 33) return emptyList()
-    val out = ArrayList<Map<String, Any>>()
-    val today = LocalDate.now(zone)
-    for (back in 1L..12L) {
-      val day = today.minusYears(back)
-      if (day.dayOfMonth != today.dayOfMonth) continue // 29. februar
-      val from = day.atStartOfDay(zone).toInstant().toEpochMilli()
-      val to = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-      c.contentResolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.Images.Media._ID),
-        "${MediaStore.Images.Media.DATE_TAKEN} >= ? AND ${MediaStore.Images.Media.DATE_TAKEN} < ? AND ${MediaStore.Images.Media.RELATIVE_PATH} LIKE 'DCIM/%'",
-        arrayOf(from.toString(), to.toString()), "${MediaStore.Images.Media.DATE_TAKEN} ASC")?.use { q ->
-        var n = 0
-        while (q.moveToNext() && n++ < 6) out.add(mapOf("uri" to ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, q.getLong(0)).toString(), "year" to day.year))
-      }
-      if (out.size >= 12) break
-    }
-    return out
-  }
-
   override fun definition() = ModuleDefinition {
     Name("Uredjaj")
     Function("usageAllowed") { usageAllowed() }
@@ -136,7 +113,6 @@ class UredjajModule : Module() {
         "top" to today.entries.sortedByDescending { it.value }.map { label(it.key) to it.value }.filter { it.first.isNotEmpty() && it.second >= 60_000 }.take(4).map { mapOf("name" to it.first, "ms" to it.second.toDouble()) })
     }
     AsyncFunction("batteries") { batteries() }
-    AsyncFunction("memories") { try { memories() } catch (e: SecurityException) { emptyList() } }
   }
 
   private companion object { val APPS = mapOf("kuca" to "com.samsung.android.oneconnect", "gemini" to "com.google.android.apps.bard") }
