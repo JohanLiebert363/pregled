@@ -18,10 +18,11 @@ const sync = (uid: string): Promise<void> => { const job = line.then(() => work(
 async function work(uid: string): Promise<void> {
   const s = await loadStored<State>(KEY, OFF); if (!s.on || !uid || s.uid !== uid) return;
   // Mali preklop, jer red upisan u isto vreme ume da postane vidljiv tek posle nas. Isti red dva puta ništa ne menja.
-  let from = s.since && RE_ISO.test(s.since) ? new Date(Date.parse(s.since) - 120e3).toISOString() : '1970-01-01T00:00:00Z', since = s.since; const rows: Remote[] = [];
+  const from = s.since && RE_ISO.test(s.since) ? new Date(Date.parse(s.since) - 120e3).toISOString() : '1970-01-01T00:00:00Z'; let since = s.since; const rows: Remote[] = [];
+  // Strane idu po rednom broju, a ne po vremenu: ceo prvi upis ima isto vreme, pa bi se na granici strane deo preskočio.
   for (let i = 0; i < 10; i++) {
-    const got = await rest<Remote[]>(`stavke?select=${FIELDS}&izmenjeno=gt.${encodeURIComponent(from)}&order=izmenjeno.asc&limit=${PAGE}`); rows.push(...got);
-    const last = got.at(-1)?.izmenjeno; if (last && RE_ISO.test(last)) { from = last; if (!since || Date.parse(last) > Date.parse(since)) since = last; } if (got.length < PAGE) break;
+    const got = await rest<Remote[]>(`stavke?select=${FIELDS}&izmenjeno=gt.${encodeURIComponent(from)}&order=izmenjeno.asc,vrsta.asc,id.asc&limit=${PAGE}&offset=${i * PAGE}`); rows.push(...got);
+    const last = got.at(-1)?.izmenjeno; if (last && RE_ISO.test(last)) { if (!since || Date.parse(last) > Date.parse(since)) since = last; } if (got.length < PAGE) break;
   }
   const latest = [...new Map(rows.map(r => [`${r.vrsta} ${r.id}`, r])).values()], base: Record<string, Base> = {}, next: Record<string, Base> = {}, push: Push[] = [];
   for (const [key, kind] of KINDS) {

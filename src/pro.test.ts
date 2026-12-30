@@ -3,7 +3,7 @@ import test from 'node:test';
 import { atTime, type CalEvent, dayKey, hhmm, type Task } from './brief.ts';
 import { type Offer, pricesOf } from './cene.ts';
 import { type History, record, reportDue, weekOf } from './istorija.ts';
-import { gather, NAG, plan } from './notify.ts';
+import { gather, MOST, NAG, nearest, plan } from './notify.ts';
 import { apply, arrange, frame, gaps, lengthOf, movable, worth } from './slozi.ts';
 import type { Settings } from './store.ts';
 
@@ -72,4 +72,8 @@ test('cene: besplatni dani samo kad posle njih ide ista redovna cena', () => {
   assert.deepEqual(pricesOf([promo(free('P1W'), paid()), base])[0].trial, { offer: 'proba', days: 7 }); assert.equal(pricesOf([promo(free('P14D'), paid()), base])[0].trial?.days, 14);
   for (const bad of [promo(free('P1W'), paid(9e6)), promo(paid(1e6), paid()), promo(free('P1W'), paid(7e6, 'P1Y')), promo(free('P1Y'), paid()), { ...promo(free('P1W'), paid()), product: 'pregled_business' }]) assert.equal(pricesOf([bad, base])[0].trial, undefined);
   assert.equal(pricesOf([base])[0].offer, 'osnova');
+});
+test('previše podsetnika: ostaju najbliži', () => {
+  const many = Array.from({ length: 700 }, (_, i) => ({ at: (700 - i) * 60e3, title: `${i}`, body: '' })), kept = nearest(many, MOST.android);
+  assert.equal(kept.length, 400); assert.equal(kept[0].at, 60e3); assert.ok(kept.every((p, i) => !i || p.at > kept[i - 1].at));
 });

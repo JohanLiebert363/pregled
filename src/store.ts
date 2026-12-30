@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { DEFAULT_LOOK, DEFAULT_WIDGET, type Look, type WidgetSettings } from './look';
+import { type Disk, openStored, parseStored } from './citanje';
 import type { Shown } from './brief';
 import type { Slot } from './theme';
 import type { VoiceChoice } from './glas';
@@ -44,32 +45,34 @@ export function withLang(s: Settings, lang: Lang): Pick<Settings, 'lang' | 'sour
   return { lang, source: now === base || now === '*' ? s.source : (Object.keys(SOURCES) as SourceId[]).find(id => SOURCES[id].lang === base) ?? s.source };
 }
 
-export async function loadStored<T>(key: string, initial: T): Promise<T> { return read(await AsyncStorage.getItem(key), initial); }
-function read<T>(s: string | null, initial: T): T {
-  if (!s) return initial;
-  const v = JSON.parse(s);
-  if (!v || typeof v !== 'object' || Array.isArray(v) || !initial || typeof initial !== 'object') return v;
-  // Ono što je dodato u novoj verziji nije u starim podešavanjima, ni unutar njihovih delova.
-  const part = (x: unknown): x is object => !!x && typeof x === 'object' && !Array.isArray(x), out = { ...initial, ...v };
-  for (const [k, d] of Object.entries(initial)) if (part(d) && part(v[k])) (out as Record<string, unknown>)[k] = { ...d, ...v[k] }; else if (Array.isArray(d) && !Array.isArray(v[k])) (out as Record<string, unknown>)[k] = d;
-  return out;
-}
-
+export async function loadStored<T>(key: string, initial: T): Promise<T> { return parseStored(await AsyncStorage.getItem(key), initial); }
 const early = new Map<string, { v: string | null; at: number }>();
 /** Čita odjednom sve što treba prvom ekranu, pa on krene popunjen umesto da se puni deo po deo. */
 export const preload = (keys: string[]): Promise<void> => AsyncStorage.multiGet(keys).then(rows => { for (const [k, v] of rows) early.set(k, { v, at: Date.now() }); }).catch(() => {});
 
 /** Jedna vrednost u memoriji za sve koji je koriste: aplikaciju i prozor sa widgeta, koji umeju da rade u isto vreme. */
-type Cell = { now: { v: unknown; ready: boolean }; seen: Set<() => void>; asked: boolean };
+type Cell = { now: { v: unknown; ready: boolean }; /** Čitanje nije uspelo, pa se ništa ne upisuje preko onoga što je na telefonu. */ closed?: boolean; seen: Set<() => void>; asked: boolean };
 const cells = new Map<string, Cell>();
 function cellOf(key: string, initial: unknown): Cell {
   const have = cells.get(key); if (have) return have;
   const first = early.get(key); early.delete(key); // sledeći put se čita sa telefona, jer se u međuvremenu menja
   let now: Cell['now'] = { v: initial, ready: false };
-  if (first && Date.now() - first.at < 30e3) try { now = { v: read(first.v, initial), ready: true }; } catch { now = { v: initial, ready: true }; }
+  if (first && Date.now() - first.at < 30e3) try { now = { v: parseStored(first.v, initial), ready: true }; } catch { /* oštećeno: sređuje ga `openStored` */ }
   const c: Cell = { now, seen: new Set(), asked: now.ready };
   cells.set(key, c); return c;
 }
+const disk: Disk = { get: k => AsyncStorage.getItem(k), set: (k, v) => AsyncStorage.setItem(k, v) };
+/** Spisak koji kreće ispočetka nije obrisan spisak: usklađivanje zato ponovo uzima sve sa servera, umesto da i tamo obriše. */
+const restart = () => change<{ since: string; base: object } | null>('sinhro', null, s => s && { ...s, since: '', base: {} });
+async function open(c: Cell, key: string, initial: unknown): Promise<void> {
+  const got = await openStored(disk, key, initial);
+  if (got.broken && key !== 'sinhro') await restart().catch(() => { got.safe = false; });
+  c.closed = !got.safe; tell(c, { v: got.v, ready: true });
+}
+/** Neuspeo upis ne sme da prođe tiho. Poruku postavlja glavni ekran. */
+export const trouble = { tell: () => {} };
+let told = 0;
+const lost = () => { if (Date.now() - told > 60e3) { told = Date.now(); trouble.tell(); } };
 const tell = (c: Cell, now: Cell['now']) => { c.now = now; c.seen.forEach(f => f()); };
 
 /** useState koji se čuva na telefonu. `ready` je tačno kada je sačuvana vrednost učitana. */
@@ -77,14 +80,14 @@ export function useStored<T>(key: string, initial: T) {
   const cell = useMemo(() => cellOf(key, initial), [key]);
   const watch = useCallback((f: () => void) => {
     cell.seen.add(f); if (!cells.has(key)) cells.set(key, cell);
-    if (!cell.asked) { cell.asked = true; loadStored(key, initial).then(v => tell(cell, { v, ready: true })).catch(() => tell(cell, { ...cell.now, ready: true })); }
+    if (!cell.asked) { cell.asked = true; void open(cell, key, initial); }
     return () => { cell.seen.delete(f); if (!cell.seen.size && cells.get(key) === cell) cells.delete(key); }; // niko je ne gleda, a pozadina sme da je promeni na telefonu
   }, [cell, key]);
   const now = useSyncExternalStore(watch, () => cell.now, () => cell.now);
   const set = useCallback((next: T | ((old: T) => T)) => {
     const c = cells.get(key) ?? cell, old = c.now.v as T, v = typeof next === 'function' ? (next as (old: T) => T)(old) : next;
     if (v === old) return;
-    tell(c, { ...c.now, v }); if (c.now.ready) AsyncStorage.setItem(key, JSON.stringify(v)).catch(() => {});
+    tell(c, { ...c.now, v }); if (c.closed) lost(); else if (c.now.ready) AsyncStorage.setItem(key, JSON.stringify(v)).catch(lost);
   }, [cell, key]);
   return [now.v as T, set, now.ready] as const;
 }
@@ -94,6 +97,7 @@ export async function change<T>(key: string, initial: T, f: (old: T) => T): Prom
   const c = cells.get(key);
   if (c) {
     if (!c.now.ready) await new Promise<void>(done => { const look = () => { if (c.now.ready) { c.seen.delete(look); done(); } }; c.seen.add(look); look(); });
+    if (c.closed) throw new Error(`Nije pročitano: ${key}`);
     const v = f(c.now.v as T); if (v !== c.now.v) { tell(c, { ...c.now, v }); await AsyncStorage.setItem(key, JSON.stringify(v)); }
     return v;
   }

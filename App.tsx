@@ -91,7 +91,7 @@ import { Welcome } from './src/screens/Welcome';
 import { baseId, expand, onlyDay, skipDay, tidy, toggleTask } from './src/repeat';
 import { SettingsSheet } from './src/SettingsSheet';
 import { cleanText } from './src/unos';
-import { change, DEFAULTS, loadStored, preload, Settings, useStored, withLang } from './src/store';
+import { change, DEFAULTS, loadStored, preload, Settings, trouble, useStored, withLang } from './src/store';
 import { TaskSheet } from './src/TaskSheet';
 import { speechSupported } from './src/listen';
 import { Toasts, toast, toastUndo } from './src/toast';
@@ -126,6 +126,7 @@ export default function App() {
 function Home() {
   const inset = useSafeAreaInsets(), navY = Platform.OS === 'ios' ? Math.max(inset.bottom - 10, 14) : inset.bottom + 16; // traka: na iPhone-u bliže donjoj crti
   const [settings, setSettings, r1] = useStored<Settings>('settings', DEFAULTS);
+  useEffect(() => { trouble.tell = () => toast(tr('Promena nije sačuvana. Oslobodi prostor na telefonu, pa ponovo otvori aplikaciju.')); return () => { trouble.tell = () => {}; }; }, []);
   setVoice(settings.glas); setLang(settings.lang); // pre crtanja, jer se tekst prevodi dok se crta
   const [stored, setTasks, r2] = useStored<Task[]>('tasks', DEMO ? demoTasks() : []);
   const [wx, setWx, r3] = useStored<Cached<Weather>>('weather', null);

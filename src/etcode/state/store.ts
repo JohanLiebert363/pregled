@@ -180,9 +180,11 @@ let loading: Promise<ChatMeta | null> | null = null;
 export const load = (): Promise<ChatMeta | null> => (loading ??= read());
 
 async function read(): Promise<ChatMeta | null> {
+  // Some phones lose access to their keystore. That may cost a key, but never the settings and what the AI remembers.
+  const secret = (name: string) => secrets.get(name).catch(() => null);
   try {
     const [savedSettings, savedChats, savedFits, token, ...savedKeys] = await Promise.all([
-      storage.get('settings'), storage.get('chats'), storage.get('fits'), secrets.get('github'), ...PROVIDER_IDS.map((id) => secrets.get(`key.${id}`)),
+      storage.get('settings'), storage.get('chats'), storage.get('fits'), secret('github'), ...PROVIDER_IDS.map((id) => secret(`key.${id}`)),
     ]);
     const settings = { ...state.settings, ...parse<Partial<Settings>>(savedSettings, {}) };
     const chats = parse<ChatMeta[]>(savedChats, []);

@@ -37,7 +37,7 @@ export function DateSheet({ value, close, save, remove }: { value: Special | nul
           <View style={x.chips}><Chip raised label={tr('Svake godine')} on={yearly} onPress={() => setYearly(true)} /><Chip raised label={tr('Jednom')} on={!yearly} onPress={() => setYearly(false)} /></View>
           <Text style={x.label}>{tr('Mesec')}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} contentOffset={{ x: Math.max(0, (month - 2) * 90), y: 0 }} keyboardShouldPersistTaps="handled">
-            {MONTHS.map((m, i) => <Chip key={m} raised label={m[0].toUpperCase() + m.slice(1)} on={month === i + 1} onPress={() => setMonth(i + 1)} />)}</ScrollView>
+            {MONTHS.map(m => tr(m)).map((m, i) => <Chip key={m} raised label={m[0].toUpperCase() + m.slice(1)} on={month === i + 1} onPress={() => setMonth(i + 1)} />)}</ScrollView>
           <View style={x.pair}>
             <View style={{ flex: 1 }}><Text style={x.label}>{tr('Dan')}</Text><TextInput style={x.input} value={day} onChangeText={setDay} keyboardType="number-pad" maxLength={2} accessibilityLabel={tr('Dan')} /></View>
             <View style={{ flex: 2 }}><Text style={x.label}>{yearly ? tr('Godina rođenja ili početka') : tr('Godina')}</Text><TextInput style={x.input} value={year} onChangeText={setYear} keyboardType="number-pad" maxLength={4} placeholder={yearly ? tr('Ne mora') : tr('Prva sledeća')} placeholderTextColor={C.soft} accessibilityLabel={tr('Godina')} /></View></View>

@@ -827,7 +827,8 @@ Sa slike ili teksta|From a photo or text|Aus Foto oder Text|Képből vagy szöve
 Slikaj listu, tablu, poziv ili račun, a Pregled od toga napravi obaveze.|Take a photo of a list, board, invitation or bill, and Pregled turns it into to-dos.|Fotografiere eine Liste, Tafel, Einladung oder Rechnung, und Pregled macht daraus Aufgaben.|Fényképezz le egy listát, táblát, meghívót vagy számlát, és a Pregled teendőket készít belőle.
 Slikaj|Take a photo|Fotografieren|Fényképezz
 Iz galerije|From gallery|Aus Galerie|Galériából
-Slika ide preko našeg servera do Google Gemini-ja da se pročita. Server je ne čuva.|The photo goes through our server to Google Gemini to be read. The server does not keep it.|Das Foto geht über unseren Server zu Google Gemini, um gelesen zu werden. Der Server speichert es nicht.|A kép a szerverünkön át a Google Geminihez kerül beolvasásra. A szerver nem tárolja.
+Slika ide preko našeg servera do kompanije čiji AI je čita. Server je ne čuva.|The photo goes through our server to the company whose AI reads it. The server does not keep it.|Das Foto geht über unseren Server an die Firma, deren KI es liest. Der Server speichert es nicht.|A kép a szerverünkön át ahhoz a céghez kerül, amelynek MI-je beolvassa. A szerver nem tárolja.
+Promena nije sačuvana. Oslobodi prostor na telefonu, pa ponovo otvori aplikaciju.|Your change was not saved. Free up space on the phone, then open the app again.|Deine Änderung wurde nicht gespeichert. Gib Speicherplatz auf dem Telefon frei und öffne die App erneut.|A módosítás nem lett elmentve. Szabadíts fel helyet a telefonon, majd nyisd meg újra az alkalmazást.
 Ili nalepi tekst|Or paste text|Oder Text einfügen|Vagy illessz be szöveget
 Svaki red postaje jedna obaveza|Each line becomes one to-do|Jede Zeile wird eine Aufgabe|Minden sor egy teendő lesz
 Pročitaj tekst|Read the text|Text lesen|Szöveg beolvasása

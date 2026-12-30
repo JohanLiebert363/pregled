@@ -77,7 +77,7 @@ export function UvozSheet({ open, source, close, add, account }: { open: boolean
     <Page open={open} close={close} title={tr('Sa slike ili teksta')}>
       <Text style={f.text}>{tr('Slikaj listu, tablu, poziv ili račun, a Pregled od toga napravi obaveze.')}</Text>
       <View style={f.row}><Lime label={tr('Slikaj')} onPress={() => { if (!busy) void pick(true); }} /><Btn label={tr('Iz galerije')} onPress={() => { if (!busy) void pick(false); }} /></View>
-      <Text style={f.note}>{tr('Slika ide preko našeg servera do Google Gemini-ja da se pročita. Server je ne čuva.')}</Text>
+      <Text style={f.note}>{tr('Slika ide preko našeg servera do kompanije čiji AI je čita. Server je ne čuva.')}</Text>
       {!source?.uri && <><Field label={tr('Ili nalepi tekst')} tall value={text} onChangeText={setText} maxLength={8000} placeholder={tr('Svaki red postaje jedna obaveza')} />{!!text.trim() && <View style={f.row}><Btn label={tr('Pročitaj tekst')} onPress={() => readText(text)} /></View>}</>}
       {busy && <View style={[f.row, { marginTop: 24 }]}><ActivityIndicator color={C.accent} /><Text style={f.note}>{tr('Čitam sliku.')}</Text></View>}
       {!!bad && <Text style={f.bad} accessibilityLiveRegion="polite">{bad}</Text>}

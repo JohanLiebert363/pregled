@@ -174,7 +174,8 @@ export async function openLink(url: string): Promise<void> {
   const code = q.get('code'), last = 'poslednji-link';
   if (code && (await AsyncStorage.getItem(last)) !== code.slice(0, 12)) {
     await AsyncStorage.setItem(last, code.slice(0, 12));
-    ok(await client().exchangeCodeForSession(code)); await refresh();
+    try { ok(await client().exchangeCodeForSession(code)); } catch (e) { await AsyncStorage.removeItem(last).catch(() => {}); throw e; } // bez interneta isti link sme ponovo
+    await refresh();
   }
 }
 

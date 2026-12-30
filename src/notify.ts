@@ -10,6 +10,7 @@ import { tr } from './i18n.ts';
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const web = () => (require('react-native') as typeof import('react-native')).Platform.OS === 'web';
+const ios = () => (require('react-native') as typeof import('react-native')).Platform.OS === 'ios';
 const lib = () => require('expo-notifications') as typeof import('expo-notifications');
 
 export async function askNotify(): Promise<boolean> {
@@ -67,6 +68,9 @@ export function gather(items: Planned[]): Planned[] {
   return [...by.values()].map(l => (l.length === 1 ? l[0] : { at: l[0].at, title: l.length === 2 ? l.map(p => p.title).join(', ') : tr`${l[0].title} i još ${l.length - 1}`, body: l.map(p => `${p.title}: ${p.body}`).join('\n'), ...(l.find(p => p.url) && { url: l.find(p => p.url)!.url }) }));
 }
 
+/** Android prima najviše 500 zakazanih buđenja po aplikaciji, a iPhone 64 obaveštenja. Ostaju najbliža, a spisak se obnavlja pri svakom otvaranju i u pozadini. */
+export const MOST = { android: 400, ios: 60 };
+export const nearest = (items: Planned[], most: number): Planned[] => [...items].sort((a, b) => a.at - b.at).slice(0, most);
 let queue = Promise.resolve();
 const TEST = 'proba', FOCUS_END = 'fokus', KEPT: string[] = [TEST, FOCUS_END];
 export function reschedule(items: Planned[]): Promise<void> {
@@ -76,10 +80,12 @@ export function reschedule(items: Planned[]): Promise<void> {
     const old = await N.getAllScheduledNotificationsAsync(); // proba i kraj fokusa ostaju, da ih izmena podešavanja ne otkaže
     if (old.some(r => KEPT.includes(r.identifier))) await Promise.all(old.filter(r => !KEPT.includes(r.identifier)).map(r => N.cancelScheduledNotificationAsync(r.identifier))); else await N.cancelAllScheduledNotificationsAsync();
     if (items.some(p => p.task)) await N.setNotificationCategoryAsync('uporno', [{ identifier: 'zavrseno', buttonTitle: tr('Završeno'), options: { opensAppToForeground: true } }]);
-    for (const p of items) await N.scheduleNotificationAsync({
+    let failed = 0; // jedno odbijeno obaveštenje ne sme da odnese i sva posle njega
+    for (const p of nearest(items, MOST[ios() ? 'ios' : 'android'])) await N.scheduleNotificationAsync({
       content: { title: p.title, body: p.body, ...(p.url && { data: { url: p.url } }), ...(p.task && { categoryIdentifier: 'uporno', data: { url: 'pregled://obaveze', obaveza: p.task.id, dan: p.task.date } }) },
       trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: new Date(p.at), channelId: 'pregled' },
-    });
+    }).catch(() => { failed++; });
+    if (failed) console.warn('Nije zakazano obaveštenja:', failed);
   }).catch(e => console.warn('Obaveštenja nisu zakazana', e));
   return queue;
 }

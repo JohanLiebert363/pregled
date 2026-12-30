@@ -37,3 +37,9 @@ test('neispravan red sa servera se ne upisuje', () => {
   assert.deepEqual(merge([], {}, 'obaveza', bad).list, []);
 });
 test('otisak ne zavisi od redosleda polja', () => { assert.equal(print({ a: 1, b: [1, { c: 2, d: undefined }] }), print({ b: [1, { c: 2 }], a: 1 })); assert.notEqual(print({ a: 1 }), print({ a: '1' })); });
+test('prevelika stavka se ne pamti kao poslata, a ni ne briše sa servera', () => {
+  const big = { id: '1', title: 'x', days: Array.from({ length: 400 }, () => '2026-12-30') };
+  const fresh = pending([big], {}, 'navika'); assert.equal(fresh.rows.length, 0); assert.notEqual(fresh.base['1'], print(big));
+  const grown = pending([big], { 1: 'staro' }, 'navika'); assert.deepEqual([grown.rows.length, grown.base['1']], [0, 'staro']);
+  assert.equal(pending([{ id: '1', title: 'x' } as any], fresh.base, 'navika').rows.length, 1);
+});

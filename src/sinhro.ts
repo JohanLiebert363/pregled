@@ -42,7 +42,9 @@ export function merge<T extends Item>(list: T[], base: Base, kind: string, rows:
 /** Šta server još nema, i osnova posle slanja. */
 export function pending(list: Item[], base: Base, kind: string): { rows: Push[]; base: Base } {
   const rows: Push[] = [], next: Base = {};
-  for (const x of list) { if (!OK.test(x.id)) continue; const { id, ...podaci } = x, p = print(x); next[id] = p; if (base[id] !== p && JSON.stringify(podaci).length <= MAX) rows.push({ vrsta: kind, id, podaci, obrisano: false }); }
-  for (const id of Object.keys(base)) if (!next[id]) rows.push({ vrsta: kind, id, podaci: {}, obrisano: true });
+  for (const x of list) { if (!OK.test(x.id)) continue; const { id, ...podaci } = x, p = print(x);
+    if (base[id] !== p && JSON.stringify(podaci).length > MAX) { next[id] = base[id] ?? ''; continue; } // nije poslata, pa se i ne pamti kao poslata
+    next[id] = p; if (base[id] !== p) rows.push({ vrsta: kind, id, podaci, obrisano: false }); }
+  for (const id of Object.keys(base)) if (next[id] === undefined) rows.push({ vrsta: kind, id, podaci: {}, obrisano: true });
   return { rows, base: next };
 }
