@@ -7,7 +7,9 @@ export type Push = { vrsta: string; id: string; podaci: object; obrisano: boolea
 /** Spisak na telefonu i vrsta reda na serveru. */
 export const KINDS = [['tasks', 'obaveza'], ['datumi', 'datum'], ['kupovina', 'kupovina'], ['navike', 'navika'], ['racuni', 'racun'], ['ljudi', 'covek']] as const;
 /** Server ne prima veću stavku, a jedna takva bi zaustavila i sve ostale. */
-const MAX = 3800;
+// Server prima najviše 8000 bajtova po stavci. Meri se tekst kako ga baza zapiše: naša slova su po dva bajta, a posle svakog zareza i dvotačke stoji razmak.
+const MAX = 7800;
+export function weight(v: unknown): number { let n = 0; for (const c of JSON.stringify(v)) { const p = c.codePointAt(0)!; n += p < 0x80 ? (c === ',' || c === ':' ? 2 : 1) : p < 0x800 ? 2 : p < 0x10000 ? 3 : 4; } return n; }
 const OK = /^[A-Za-z0-9._-]{1,60}$/;
 
 /** Kratak otisak sadržaja, isti bez obzira na redosled polja. */
@@ -43,7 +45,7 @@ export function merge<T extends Item>(list: T[], base: Base, kind: string, rows:
 export function pending(list: Item[], base: Base, kind: string): { rows: Push[]; base: Base } {
   const rows: Push[] = [], next: Base = {};
   for (const x of list) { if (!OK.test(x.id)) continue; const { id, ...podaci } = x, p = print(x);
-    if (base[id] !== p && JSON.stringify(podaci).length > MAX) { next[id] = base[id] ?? ''; continue; } // nije poslata, pa se i ne pamti kao poslata
+    if (base[id] !== p && weight(podaci) > MAX) { next[id] = base[id] ?? ''; continue; } // nije poslata, pa se i ne pamti kao poslata
     next[id] = p; if (base[id] !== p) rows.push({ vrsta: kind, id, podaci, obrisano: false }); }
   for (const id of Object.keys(base)) if (next[id] === undefined) rows.push({ vrsta: kind, id, podaci: {}, obrisano: true });
   return { rows, base: next };

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { type Base, type Item, merge, pending, print, type Push, type Remote } from './sinhro.ts';
+import { type Base, type Item, merge, pending, print, weight, type Push, type Remote } from './sinhro.ts';
 
 type T = Item & { title: string; date: string; done: boolean };
 const t = (id: string, title: string, done = false): T => ({ id, title, date: '2026-12-30', done });
@@ -38,8 +38,20 @@ test('neispravan red sa servera se ne upisuje', () => {
 });
 test('otisak ne zavisi od redosleda polja', () => { assert.equal(print({ a: 1, b: [1, { c: 2, d: undefined }] }), print({ b: [1, { c: 2 }], a: 1 })); assert.notEqual(print({ a: 1 }), print({ a: '1' })); });
 test('prevelika stavka se ne pamti kao poslata, a ni ne briše sa servera', () => {
-  const big = { id: '1', title: 'x', days: Array.from({ length: 400 }, () => '2026-12-30') };
+  const big = { id: '1', title: 'x', days: Array.from({ length: 700 }, () => '2026-12-30') };
   const fresh = pending([big], {}, 'navika'); assert.equal(fresh.rows.length, 0); assert.notEqual(fresh.base['1'], print(big));
   const grown = pending([big], { 1: 'staro' }, 'navika'); assert.deepEqual([grown.rows.length, grown.base['1']], [0, 'staro']);
   assert.equal(pending([{ id: '1', title: 'x' } as any], fresh.base, 'navika').rows.length, 1);
+});
+test('navika sa najviše dana i najdužim nazivom se šalje, i drugi telefon je primi', () => {
+  const day = (i: number) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+  const h = { id: '1', title: 'Šetnja uz reku '.repeat(20).slice(0, 200), days: Array.from({ length: 400 }, (_, i) => day(i)), goal: 5 }, { rows } = pending([h], {}, 'navika');
+  assert.equal(rows.length, 1);
+  assert.deepEqual(merge([], {}, 'navika', [{ ...rows[0], izmenjeno: '1' }]).list, [h]);
+});
+test('veličina stavke se meri kao u bazi: slova po bajtovima, uz razmake', () => {
+  // octet_length('{"a": "šđ", "b": [1, 2]}'::jsonb::text)
+  assert.equal(weight({ a: 'šđ', b: [1, 2] }), new TextEncoder().encode('{"a": "šđ", "b": [1, 2]}').length);
+  assert.equal(weight({ a: '😀' }), new TextEncoder().encode('{"a": "😀"}').length);
+  assert.equal(pending([{ id: '1', title: 'š'.repeat(5000) } as any], {}, 'obaveza').rows.length, 0);
 });

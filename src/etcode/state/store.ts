@@ -15,6 +15,7 @@ import { isBlocked } from '@/core/safety.ts';
 import { parseSlash, renderSkill } from '@/core/skills.ts';
 import { AppError, ToolError, type Change, type Effort, type FetchLike, type Message, type ProviderId } from '@/core/types.ts';
 import { Workspace, type FileSource, type WorkspaceState } from '@/core/workspace.ts';
+import { openStored } from '../../citanje';
 import type { Person } from '../../osoba';
 import { phoneAI } from '../../telefon';
 import { secrets } from './secrets';
@@ -148,13 +149,20 @@ function requireGitHub(): GitHub {
 let writes: Promise<unknown> = Promise.resolve();
 const write = (job: () => Promise<unknown>) => (writes = writes.then(job, job).catch((error) => set({ error: `Could not save: ${describe(error)}` })));
 
+/** Saved data that could not be read. Writing would replace it with what the app has now, which is nothing. */
+const unread = new Set<string>();
+function put(key: 'settings' | 'chats' | 'fits', value: unknown): Promise<void> {
+  if (unread.has(key)) return Promise.reject(new AppError('what was saved earlier could not be read. Close Pregled and open it again.'));
+  return storage.set(key, JSON.stringify(value));
+}
+
 function saveChat(chat: Chat): void {
   const meta: ChatMeta = { id: chat.id, title: chat.title, repo: chat.repo, branch: chat.branch, updatedAt: chat.updatedAt };
   const chats = [meta, ...state.chats.filter((item) => item.id !== chat.id)].sort((a, b) => b.updatedAt - a.updatedAt);
   set({ chat, chats });
   void write(async () => {
     await storage.set(`chat:${chat.id}`, JSON.stringify(chat));
-    await storage.set('chats', JSON.stringify(state.chats));
+    await put('chats', state.chats);
   });
 }
 
@@ -164,7 +172,7 @@ function patchChat(patch: Partial<Chat>): void {
 
 export function updateSettings(patch: Partial<Settings>): void {
   set({ settings: { ...state.settings, ...patch } });
-  void write(() => storage.set('settings', JSON.stringify(state.settings)));
+  void write(() => put('settings', state.settings));
 }
 
 function parse<T>(text: string | null, fallback: T): T {
@@ -184,10 +192,11 @@ async function read(): Promise<ChatMeta | null> {
   const secret = (name: string) => secrets.get(name).catch(() => null);
   try {
     const [savedSettings, savedChats, savedFits, token, ...savedKeys] = await Promise.all([
-      storage.get('settings'), storage.get('chats'), storage.get('fits'), secret('github'), ...PROVIDER_IDS.map((id) => secret(`key.${id}`)),
+      openStored(storage, 'settings', state.settings), openStored<ChatMeta[]>(storage, 'chats', []), openStored<Record<string, Fit>>(storage, 'fits', {}), secret('github'), ...PROVIDER_IDS.map((id) => secret(`key.${id}`)),
     ]);
-    const settings = { ...state.settings, ...parse<Partial<Settings>>(savedSettings, {}) };
-    const chats = parse<ChatMeta[]>(savedChats, []);
+    for (const [key, saved] of [['settings', savedSettings], ['chats', savedChats], ['fits', savedFits]] as const) if (!saved.safe) unread.add(key);
+    const settings = { ...savedSettings.v };
+    const chats = savedChats.v;
     const keys = { ...state.keys };
     PROVIDER_IDS.forEach((id, index) => {
       const key = savedKeys[index];
@@ -196,7 +205,8 @@ async function read(): Promise<ChatMeta | null> {
     });
     if (token) github = new GitHub(token, fetcher);
     else settings.login = null;
-    set({ settings, chats, keys, fits: parse<Record<string, Fit>>(savedFits, {}) });
+    set({ settings, chats, keys, fits: savedFits.v });
+    if (unread.has('settings') || unread.has('chats')) set({ error: 'Your saved chats and settings could not be read. Nothing is lost. Close Pregled and open it again.' });
     return chats[0] && (isPlain(chats[0]) || token) ? chats[0] : null;
   } catch (error) {
     set({ error: describe(error) });
@@ -312,7 +322,7 @@ const missingKey = (provider: ProviderId) =>
 /** Measuring loads the model up to three times, so the result is kept for the next start. */
 function saveFits(fits: Record<string, Fit>): void {
   set({ fits });
-  void write(() => storage.set('fits', JSON.stringify(fits)));
+  void write(() => put('fits', fits));
 }
 
 /** Gets the model on the PC ready while the person is still typing. It is only a head start, so errors wait for the message. */
@@ -380,15 +390,17 @@ export async function disconnectGitHub(): Promise<void> {
 
 export async function deleteEverything(): Promise<void> {
   await closeChat();
-  for (const id of PROVIDER_IDS) await removeKey(id);
+  // The shared AI has no key. It follows the Pregled account, which stays signed in.
+  for (const id of PROVIDER_IDS) if (id !== 'pregled') await removeKey(id);
   await disconnectGitHub();
   await write(async () => {
     for (const chat of state.chats) await storage.remove(`chat:${chat.id}`);
     await storage.remove('chats');
     await storage.remove('settings');
     await storage.remove('fits');
+    unread.clear();
   });
-  set({ chats: [], fits: {}, error: null, settings: FRESH });
+  set({ chats: [], fits: {}, error: null, settings: { ...FRESH, provider: apiKeys.pregled ? 'pregled' : FRESH.provider } });
   showPlain();
 }
 
@@ -504,13 +516,17 @@ async function loadWorkspace(chat: Chat, ticket: number): Promise<void> {
 
 export async function deleteChat(id: string): Promise<void> {
   if (state.chat?.id === id) {
-    await closeChat();
+    try {
+      await closeChat();
+    } catch (error) {
+      return set({ error: describe(error) });
+    }
     showPlain();
   }
   set({ chats: state.chats.filter((chat) => chat.id !== id) });
   await write(async () => {
     await storage.remove(`chat:${id}`);
-    await storage.set('chats', JSON.stringify(state.chats));
+    await put('chats', state.chats);
   });
 }
 
@@ -522,7 +538,7 @@ export async function renameChat(id: string, title: string): Promise<void> {
   await write(async () => {
     const saved = parse<Chat | null>(await storage.get(`chat:${id}`), null);
     if (saved) await storage.set(`chat:${id}`, JSON.stringify({ ...saved, title: name }));
-    await storage.set('chats', JSON.stringify(state.chats));
+    await put('chats', state.chats);
   });
 }
 
@@ -714,7 +730,8 @@ export async function currentChanges(): Promise<Change[]> {
 
 async function exclusive<T>(job: (chat: Chat, files: Workspace) => Promise<T>): Promise<T> {
   if (state.running || state.busy) throw new AppError('Wait until Etcode is done, or stop it first.');
-  if (!state.chat || !workspace) throw new AppError('Open a chat first.');
+  if (!state.chat) throw new AppError('Open a chat first.');
+  if (!workspace) throw new AppError('The project has not loaded yet. Check your connection and open the chat again.');
   set({ busy: true });
   try {
     return await job(state.chat, workspace);
