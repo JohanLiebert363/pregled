@@ -33,6 +33,11 @@ Deno.serve(async (req) => {
         if (error) throw new Error(`baza ${error.code}`);
         return data as string;
       },
+      async invite(token: string, spend: boolean) {
+        const { data, error } = await admin.rpc('poziv_popust', { p_user: me.id, p_token: token, p_upisi: spend });
+        if (error) throw new Error(`baza ${error.code}`);
+        return data === true;
+      },
     }, body.token ?? null));
   } catch (e) {
     console.error('placanje', e instanceof SyntaxError ? 'PLAY_NALOG nije ispravan JSON' : e instanceof Error ? e.message.slice(0, 80) : 'greška');

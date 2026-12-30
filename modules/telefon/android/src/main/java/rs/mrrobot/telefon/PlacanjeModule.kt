@@ -91,7 +91,8 @@ class PlacanjeModule : Module() {
             "product" to d.productId,
             "promo" to (o.offerId != null),
             "offer" to o.offerToken,
-            "phases" to o.pricingPhases.pricingPhaseList.map { mapOf("price" to it.formattedPrice, "micros" to it.priceAmountMicros.toDouble(), "period" to it.billingPeriod) },
+            "tags" to o.offerTags,
+            "phases" to o.pricingPhases.pricingPhaseList.map { mapOf("price" to it.formattedPrice, "micros" to it.priceAmountMicros.toDouble(), "period" to it.billingPeriod, "times" to it.billingCycleCount) },
           )
         }
       }

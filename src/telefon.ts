@@ -101,3 +101,5 @@ export type Bill = { code: number; purchases: Owned[] };
 type NativeStore = { offers(ids: string[]): Promise<Offer[]>; owned(): Promise<Owned[]>; buy(product: string, offer: string, account: string, oldProduct: string | null, oldToken: string | null): Promise<Bill>; addListener(name: 'onPurchase', f: (e: Bill) => void): Sub };
 /** Google Play. Postoji samo na Androidu, a cene ima tek kad je aplikacija u prodavnici. */
 export const store = requireOptionalNativeModule<NativeStore>('Placanje');
+/** Pozivnice: tekst iz linka preko kog je aplikacija instalirana i otisak telefona. Samo na Androidu. */
+export const invite = requireOptionalNativeModule<{ referrer(): Promise<string>; device(): string | null }>('Poziv');
