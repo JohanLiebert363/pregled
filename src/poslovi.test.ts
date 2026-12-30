@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Client, Firm, Lead } from './posao.ts';
-import { brief, chances, chanceSum, offerText, profit, timeline, week, clash, dayJobs, type Doc, docHtml, due, fill, goodDay, invoiceFor, type Job, lateJobs, nextNumber, numbers, readBoss, readDay, readTime, type Shop, sum } from './poslovi.ts';
+import { brief, chances, farJobs, chanceSum, offerText, profit, timeline, week, clash, dayJobs, type Doc, docHtml, due, fill, goodDay, invoiceFor, type Job, lateJobs, nextNumber, numbers, readBoss, readDay, readTime, type Shop, sum } from './poslovi.ts';
 
 const now = new Date(2027, 0, 15, 10, 0), ago = (d: number) => new Date(now.getTime() - d * 864e5).toISOString();
 const firm: Firm = { id: 'f', naziv: 'Moler', mejl: null, telefon: null, valuta: 'EUR' }, ana: Client = { id: 'a', firma_id: 'f', ime: 'Ana Perić', mejl: null, telefon: '0641234567', adresa: 'Glavna 1', beleska: null }, iva: Client = { ...ana, id: 'i', ime: 'Iva Ilić' };
@@ -50,7 +50,23 @@ test('prilike: svaki propušten korak jednom, a sklonjeno se ne vraća', () => {
   assert.deepEqual(kinds(shop({ leads: [lead({ faza: 'dogovor' })] })), ['nezakazan']); assert.deepEqual(kinds(shop({ leads: [lead({ faza: 'dogovor' })], jobs: [job({ upit_id: 'u' })] })), []);
   assert.deepEqual(kinds(shop({ leads: [lead({ faza: 'izgubljen', zatvoreno: ago(20) })] })), ['izgubljen']); assert.deepEqual(kinds(shop({ leads: [lead({ faza: 'ponuda' })], docs: [doc({ upit_id: 'u' })] })), ['ponuda']);
   assert.deepEqual(kinds(shop({ jobs: [job({ status: 'gotov', gotovo: ago(20) })] })), ['nenaplacen', 'dodatno']); assert.deepEqual(kinds(shop({ jobs: [job({ status: 'gotov', gotovo: ago(200) })] })), ['povratak']);
-  assert.deepEqual(kinds(shop({ leads: [lead({})], sent: [{ id: 's', firma_id: 'f', kljuc: 'prilika-odgovor', meta: 'u', ishod: 'preskoceno', napravljeno: '' }] })), []);
+  assert.deepEqual(kinds(shop({ leads: [lead({})], sent: [{ id: 's', firma_id: 'f', kljuc: 'prilika-odgovor', meta: 'u', ishod: 'preskoceno', napravljeno: ago(1) }] })), []);
+});
+test('ista poruka se ne nudi dva puta, a „Ne sada” traje mesec dana', () => {
+  const sent = (kljuc: string, meta: string, ishod: 'poslato' | 'preskoceno', d: number) => [{ id: 's', firma_id: 'f', kljuc, meta, ishod, napravljeno: ago(d) }];
+  assert.deepEqual(kinds(shop({ leads: [lead({})], sent: sent('hvala', 'u', 'poslato', 40) })), []); assert.deepEqual(kinds(shop({ leads: [lead({})], sent: sent('hvala', 'u', 'preskoceno', 1) })), ['odgovor']);
+  assert.deepEqual(keys(shop({ docs: [doc({})], sent: sent('prilika-ponuda', 'd', 'poslato', 1) })), []); assert.deepEqual(keys(shop({ docs: [doc({})], sent: sent('ponuda', 'd', 'preskoceno', 40) })), []);
+  assert.deepEqual(kinds(shop({ docs: [doc({})], sent: sent('prilika-ponuda', 'd', 'preskoceno', 5) })), []); assert.deepEqual(kinds(shop({ docs: [doc({})], sent: sent('prilika-ponuda', 'd', 'preskoceno', 31) })), ['ponuda']);
+});
+test('zatvoren upit, otkazan posao i račun po ponudi', () => {
+  const quote = doc({ upit_id: 'u' }), lost = lead({ faza: 'izgubljen', zatvoreno: ago(1) });
+  assert.deepEqual(keys(shop({ leads: [lost], docs: [quote] })), []); assert.deepEqual(kinds(shop({ leads: [lost], docs: [quote] })), []);
+  assert.deepEqual(kinds(shop({ leads: [lead({ faza: 'dogovor' })], docs: [quote] })), ['nezakazan']);
+  assert.deepEqual(kinds(shop({ leads: [lead({ faza: 'dogovor' })], jobs: [job({ upit_id: 'u', status: 'otkazan' })] })), ['nezakazan']);
+  const done = job({ status: 'gotov', upit_id: 'u', gotovo: ago(1) }), bill = doc({ vrsta: 'racun', upit_id: 'u', status: 'placen' });
+  assert.equal(invoiceFor(shop({ docs: [bill] }), done, now), null); assert.deepEqual(kinds(shop({ jobs: [done], docs: [bill] })), []);
+  assert.deepEqual(farJobs([job({ id: 'b', dan: '2027-03-01' }), job({ id: 'a', dan: '2027-02-10' }), job({ id: 'c' }), job({ id: 'd', dan: '2027-03-01', status: 'otkazan' })], '2027-01-28').map(j => j.id), ['a', 'b']);
+  assert.ok(docHtml(doc({}), firm, ana, '#fff').includes('20. januar 2027.'));
 });
 test('upravnik: prolaze samo postojeće oznake i ispravni podaci', () => {
   const s = shop({ jobs: [job({})], docs: [doc({ vrsta: 'racun' })] }), { text, tags } = brief(s, firm, 'račun za Ivu', now);

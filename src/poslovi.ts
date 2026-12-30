@@ -32,6 +32,8 @@ const mins = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3);
 export const dayJobs = (jobs: Job[], day: string) => jobs.filter(j => j.dan === day && j.status !== 'otkazan').sort((a, b) => (a.vreme ?? '99').localeCompare(b.vreme ?? '99') || a.napravljeno.localeCompare(b.napravljeno));
 /** Ostali od ranijih dana, a nisu završeni. */
 export const lateJobs = (jobs: Job[], today: string) => jobs.filter(j => active(j) && !!j.dan && j.dan < today).sort((a, b) => a.dan!.localeCompare(b.dan!));
+/** Zakazani posle poslednjeg dana koji se vidi u rasporedu. */
+export const farJobs = (jobs: Job[], last: string) => jobs.filter(j => active(j) && !!j.dan && j.dan > last).sort((a, b) => a.dan!.localeCompare(b.dan!) || (a.vreme ?? '99').localeCompare(b.vreme ?? '99'));
 export const looseJobs = (jobs: Job[]) => jobs.filter(j => active(j) && !j.dan);
 /** Isti radnik na dva mesta u isto vreme. */
 export function clash(jobs: Job[], j: Pick<Job, 'dan' | 'vreme' | 'minuta' | 'radnik'> & { id?: string }): Job | undefined {
@@ -48,7 +50,7 @@ export function sum(d: Pick<Doc, 'stavke' | 'popust' | 'pdv'>) {
   return { base, off, tax, all: round(base - off + tax) };
 }
 /** Sledeći broj u godini, posle najvećeg koji već postoji: 2026-0007. */
-export function nextNumber(docs: Doc[], firm: string, kind: Doc['vrsta'], year: number): string {
+export function nextNumber(docs: Pick<Doc, 'firma_id' | 'vrsta' | 'broj'>[], firm: string, kind: Doc['vrsta'], year: number): string {
   const n = docs.filter(d => d.firma_id === firm && d.vrsta === kind).reduce((m, d) => { const q = d.broj.match(/^(\d{4})-(\d+)$/); return q && +q[1] === year ? Math.max(m, +q[2]) : m; }, 0);
   return `${year}-${String(n + 1).padStart(4, '0')}`;
 }
@@ -68,6 +70,8 @@ export function numbers(s: Shop, today: string, now: number) {
   const t = dayJobs(s.jobs, today);
   return { owed, late, paid, today: t.length, done: t.filter(j => j.status === 'gotov').length };
 }
+/** Na papiru datum ide sa godinom. */
+const fullDate = (k: string) => tr`${dayMonth(k)} ${k.slice(0, 4)}.`;
 const esc = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const cash = (n: number, c: Currency) => (Number.isInteger(n) ? money(n, c) : `${money(Math.floor(n), c).slice(0, -c.length - 1)},${String(Math.round((n % 1) * 100)).padStart(2, '0')} ${c}`);
 export { cash };
@@ -75,7 +79,7 @@ export { cash };
 export function docHtml(d: Doc, firm: Firm, client: Client | undefined, color: string): string {
   const v = sum(d), c = firm.valuta, row = (a: string, b: string, strong = false) => `<tr class="${strong ? 'all' : ''}"><td colspan="3">${esc(a)}</td><td>${esc(b)}</td></tr>`, lines = (...l: (string | null | undefined | false)[]) => l.filter(Boolean).map(q => `<div>${esc(q as string)}</div>`).join('');
   return `<!doctype html><html><head><meta charset="utf-8"><style>@page{margin:18mm}body{font:14px -apple-system,Roboto,sans-serif;color:#1c1c1e;margin:0}h1{font-size:30px;margin:0 0 4px}.bar{height:6px;border-radius:3px;background:${esc(color)};margin-bottom:26px}.two{display:flex;justify-content:space-between;gap:30px;margin-bottom:30px;line-height:1.55}.two b{font-size:16px}.r{text-align:right}table{width:100%;border-collapse:collapse}th{font-size:12px;text-align:left;color:#6b6b70;padding:8px 6px;border-bottom:1px solid #d5d5da}td{padding:10px 6px;border-bottom:1px solid #ececef;vertical-align:top}th:nth-child(n+2),td:nth-child(n+2),td[colspan]{text-align:right}td[colspan]{border:0}.all td{font-weight:700;font-size:18px}.n{margin-top:26px;color:#4a4a4f;line-height:1.55;white-space:pre-wrap}</style></head><body><div class="bar"></div>
-<div class="two"><div><h1>${esc(d.vrsta === 'racun' ? tr('Račun') : tr('Ponuda'))} ${esc(d.broj)}</h1>${lines(dayMonth(dayKey(new Date(d.napravljeno))), d.rok && (d.vrsta === 'racun' ? tr`Platiti do: ${dayMonth(d.rok)}` : tr`Važi do: ${dayMonth(d.rok)}`))}</div><div class="r"><b>${esc(firm.naziv)}</b>${lines(firm.adresa, firm.pib && tr`PIB: ${firm.pib}`, firm.telefon, firm.mejl)}</div></div>
+<div class="two"><div><h1>${esc(d.vrsta === 'racun' ? tr('Račun') : tr('Ponuda'))} ${esc(d.broj)}</h1>${lines(fullDate(dayKey(new Date(d.napravljeno))), d.rok && (d.vrsta === 'racun' ? tr`Platiti do: ${fullDate(d.rok)}` : tr`Važi do: ${fullDate(d.rok)}`))}</div><div class="r"><b>${esc(firm.naziv)}</b>${lines(firm.adresa, firm.pib && tr`PIB: ${firm.pib}`, firm.telefon, firm.mejl)}</div></div>
 <div class="two"><div><b>${esc(client?.ime ?? '')}</b>${lines(client?.adresa, client?.telefon, client?.mejl)}</div></div>
 <table><tr><th>${esc(tr('Opis'))}</th><th>${esc(tr('Količina'))}</th><th>${esc(tr('Cena'))}</th><th>${esc(tr('Iznos'))}</th></tr>${d.stavke.map(i => `<tr><td>${esc(i.opis)}</td><td>${esc(String(i.kolicina).replace('.', ','))}</td><td>${esc(cash(num(i.cena), c))}</td><td>${esc(cash(round(num(i.kolicina) * num(i.cena)), c))}</td></tr>`).join('')}
 ${v.off || v.tax ? row(tr('Osnovica'), cash(v.base, c)) : ''}${v.off ? row(tr`Popust ${num(d.popust)}%`, `-${cash(v.off, c)}`) : ''}${v.tax ? row(tr`PDV ${num(d.pdv)}%`, cash(v.tax, c)) : ''}${row(tr('Ukupno'), cash(v.all, c), true)}</table>
@@ -104,12 +108,20 @@ export const fill = (text: string, p: Partial<Record<'ime' | 'posao' | 'dan' | '
 
 export type Due = { key: AutoKey; meta: string; firm: Firm; client: Client; text: string; about: string };
 const FRESH = 14; // staro više od dve nedelje ne traži poruku, da prvo otvaranje ne zatrpa korisnika
+/** Ista poruka postoji i kao prilika i kao automatika. Kad ode jednom, ne nudi se na drugom mestu. */
+const TWIN: Partial<Record<string, string>> = { hvala: 'prilika-odgovor', ponuda: 'prilika-ponuda', povratak: 'prilika-povratak', 'prilika-odgovor': 'hvala', 'prilika-ponuda': 'ponuda', 'prilika-povratak': 'povratak' };
+const PAUSE = 30; // dana posle „Ne sada”
+const doneWith = (list: Sent[]) => { const all = new Set(list.map(q => `${q.kljuc} ${q.meta}`)), out = new Set(list.filter(q => q.ishod === 'poslato').map(q => `${q.kljuc} ${q.meta}`)); return (key: string, meta: string) => all.has(`${key} ${meta}`) || out.has(`${TWIN[key]} ${meta}`); };
+/** Ponuda uz upit koji je već dogovoren ili izgubljen više ne čeka odgovor. */
+const waiting = (s: Shop, d: Doc) => { const l = d.upit_id ? s.leads.find(q => q.id === d.upit_id) : undefined; return d.vrsta === 'ponuda' && d.status === 'poslat' && (!l || (isOpen(l) && l.faza !== 'dogovor')); };
+/** Račun napravljen za posao, ili pravo od ponude za isti upit. */
+const billed = (s: Shop, j: Job) => s.docs.some(d => d.vrsta === 'racun' && (d.posao_id === j.id || (!d.posao_id && !!j.upit_id && d.upit_id === j.upit_id)));
 /** Poruke kojima je danas vreme, a nisu ni poslate ni sklonjene. */
 export function due(s: Shop, now: Date): Due[] {
-  const out: Due[] = [], today = dayKey(now), t = now.getTime(), sent = new Set(s.sent.map(q => `${q.kljuc} ${q.meta}`)), firms = new Map(s.firms.map(q => [q.id, q])), clients = new Map(s.clients.map(q => [q.id, q]));
+  const out: Due[] = [], today = dayKey(now), t = now.getTime(), sent = doneWith(s.sent), firms = new Map(s.firms.map(q => [q.id, q])), clients = new Map(s.clients.map(q => [q.id, q]));
   const age = (iso: string | null) => (iso ? (t - Date.parse(iso)) / DAY : -1), late = (day: string) => Math.round((Date.parse(today) - Date.parse(day)) / DAY);
   const push = (key: AutoKey, meta: string, row: { firma_id: string; klijent_id: string }, about: string, p: Parameters<typeof fill>[1], ok: (days: number) => boolean) => {
-    const firm = firms.get(row.firma_id), client = clients.get(row.klijent_id); if (!firm || !client || !(client.telefon || client.mejl) || sent.has(`${key} ${meta}`)) return;
+    const firm = firms.get(row.firma_id), client = clients.get(row.klijent_id); if (!firm || !client || !(client.telefon || client.mejl) || sent(key, meta)) return;
     const a = autoOf(firm, key); if (a.on && ok(a.days ?? 0)) out.push({ key, meta, firm, client, about, text: fill(a.text, { ime: client.ime.split(' ')[0], firma: firm.naziv, ...p }) });
   };
   const when = (j: Job) => ({ posao: j.naziv, dan: j.dan ? dayMonth(j.dan) : '', vreme: j.vreme ? tr`u ${j.vreme}` : '' });
@@ -125,7 +137,7 @@ export function due(s: Shop, now: Date): Due[] {
   for (const l of s.leads) if (l.faza === 'nov') push('hvala', l.id, l, l.posao, { posao: l.posao }, () => age(l.napravljeno) < FRESH);
   for (const d of s.docs) {
     const p = { broj: d.broj, iznos: cash(num(d.iznos), firms.get(d.firma_id)?.valuta ?? 'RSD'), rok: d.rok ? dayMonth(d.rok) : '' };
-    if (d.vrsta === 'ponuda' && d.status === 'poslat') push('ponuda', d.id, d, `${tr('Ponuda')} ${d.broj}`, p, n => age(d.poslato) >= n && age(d.poslato) < n + 30);
+    if (waiting(s, d)) push('ponuda', d.id, d, `${tr('Ponuda')} ${d.broj}`, p, n => age(d.poslato) >= n && age(d.poslato) < n + 30);
     if (isLate(d, today)) push('naplata', d.id, d, `${tr('Račun')} ${d.broj}`, p, n => late(d.rok!) >= n);
   }
   for (const j of lastJobs(s)) push('povratak', j.id, j, j.naziv, when(j), n => age(j.gotovo) >= n && age(j.gotovo) < n + 60);
@@ -140,7 +152,7 @@ function lastJobs(s: Shop): Job[] {
 }
 /** Nacrt računa za gotov posao, ili null ako račun već postoji ili nema cene. Isti obračun imaju dugme i automatika. */
 export function invoiceFor(s: Shop, j: Job, now: Date): Omit<Doc, 'id' | 'poslato' | 'placeno' | 'napravljeno'> | null {
-  if (s.docs.some(d => d.vrsta === 'racun' && d.posao_id === j.id)) return null;
+  if (billed(s, j)) return null;
   const quote = s.docs.find(d => d.vrsta === 'ponuda' && d.status === 'prihvacen' && !!j.upit_id && d.upit_id === j.upit_id), stavke = quote?.stavke ?? (num(j.cena) ? [{ opis: j.naziv, kolicina: 1, cena: num(j.cena) }] : []);
   if (!stavke.length) return null;
   const d = { firma_id: j.firma_id, klijent_id: j.klijent_id, upit_id: j.upit_id, posao_id: j.id, vrsta: 'racun' as const, broj: nextNumber(s.docs, j.firma_id, 'racun', now.getFullYear()), stavke, popust: num(quote?.popust), pdv: num(quote?.pdv), status: 'nacrt' as const, rok: dayKey(addDays(now, 8)), napomena: null };
@@ -158,17 +170,17 @@ const RANK: ChanceKind[] = ['nenaplacen', 'nezakazan', 'odgovor', 'ponuda', 'bez
 export const chanceKey = (k: ChanceKind) => `prilika-${k}`;
 /** Novac koji bi mogao da promakne, najsigurniji prvi. */
 export function chances(s: Shop, now: Date): Chance[] {
-  const out: Chance[] = [], t = now.getTime(), days = (iso: string | null) => (iso ? Math.floor((t - Date.parse(iso)) / DAY) : 0), gone = new Set(s.sent.map(q => `${q.kljuc} ${q.meta}`));
-  const add = (kind: ChanceKind, r: { id: string; firma_id: string; klijent_id: string }, what: string, value: unknown, d: number, more: Partial<Chance>) => { if (!gone.has(`${chanceKey(kind)} ${r.id}`)) out.push({ kind, id: r.id, firma_id: r.firma_id, klijent_id: r.klijent_id, what, value: num(value), days: d, ...more }); };
-  for (const j of s.jobs) if (j.status === 'gotov' && !s.docs.some(d => d.vrsta === 'racun' && d.posao_id === j.id) && days(j.gotovo) < 90) add('nenaplacen', j, j.naziv, j.cena, days(j.gotovo), { job: j });
+  const out: Chance[] = [], t = now.getTime(), days = (iso: string | null) => (iso ? Math.floor((t - Date.parse(iso)) / DAY) : 0), gone = doneWith(s.sent.filter(q => q.ishod === 'poslato' || t - Date.parse(q.napravljeno) < PAUSE * DAY));
+  const add = (kind: ChanceKind, r: { id: string; firma_id: string; klijent_id: string }, what: string, value: unknown, d: number, more: Partial<Chance>) => { if (!gone(chanceKey(kind), r.id)) out.push({ kind, id: r.id, firma_id: r.firma_id, klijent_id: r.klijent_id, what, value: num(value), days: d, ...more }); };
+  for (const j of s.jobs) if (j.status === 'gotov' && !billed(s, j) && days(j.gotovo) < 90) add('nenaplacen', j, j.naziv, j.cena, days(j.gotovo), { job: j });
   for (const l of s.leads) {
     const docs = s.docs.filter(d => d.upit_id === l.id && d.vrsta === 'ponuda'), quote = docs.find(d => d.status === 'poslat'), yes = docs.find(d => d.status === 'prihvacen'), value = l.vrednost ?? yes?.iznos ?? quote?.iznos;
-    if ((l.faza === 'dogovor' || (l.faza === 'dobijen' && days(l.zatvoreno) < 60)) && !s.jobs.some(j => j.upit_id === l.id)) add('nezakazan', l, l.posao, value, days(l.zatvoreno ?? l.napravljeno), { lead: l, doc: yes });
+    if ((l.faza === 'dogovor' || (l.faza === 'dobijen' && days(l.zatvoreno) < 60)) && !s.jobs.some(j => j.upit_id === l.id && j.status !== 'otkazan')) add('nezakazan', l, l.posao, value, days(l.zatvoreno ?? l.napravljeno), { lead: l, doc: yes });
     else if (l.faza === 'nov' && days(l.napravljeno) >= 1) add('odgovor', l, l.posao, value, days(l.napravljeno), { lead: l });
     else if (l.faza === 'kontakt' && !docs.length && days(l.javljeno) >= 1) add('bezponude', l, l.posao, value, days(l.javljeno), { lead: l });
     else if (l.faza === 'izgubljen' && days(l.zatvoreno) >= 14 && days(l.zatvoreno) < 180) add('izgubljen', l, l.posao, value, days(l.zatvoreno), { lead: l, doc: docs[0] });
   }
-  for (const d of s.docs) if (d.vrsta === 'ponuda' && d.status === 'poslat' && days(d.poslato) >= 2) add('ponuda', d, `${tr('Ponuda')} ${d.broj}`, d.iznos, days(d.poslato), { doc: d });
+  for (const d of s.docs) if (waiting(s, d) && days(d.poslato) >= 2) add('ponuda', d, `${tr('Ponuda')} ${d.broj}`, d.iznos, days(d.poslato), { doc: d });
   for (const j of lastJobs(s)) { const n = days(j.gotovo); if (n >= 180) add('povratak', j, j.naziv, j.cena, n, { job: j }); else if (n >= 14 && n < 90) add('dodatno', j, j.naziv, 0, n, { job: j }); }
   return out.sort((a, b) => RANK.indexOf(a.kind) - RANK.indexOf(b.kind) || b.value - a.value);
 }

@@ -1,10 +1,11 @@
 // Mejl u aplikaciji: spisak sažetih mejlova, veza sa sandučetom i kartica u Pregledu. Koriste ga planovi Pro i Business.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
+import { useAccount } from './account';
 import { dayKey, hhmm } from './brief';
 import { dayMonth } from './dates';
 import { Btn, f, Page } from './Page';
-import { BoxSheet, MailSheet } from './PosaoSheets';
+import { BoxSheet, MailSheet, myMail } from './PosaoSheets';
 import { checkMail, disconnectBox, type Inbox, type MailItem, markRead, useInbox } from './posta';
 import { Pressable } from './press';
 import { useStored } from './store';
@@ -19,15 +20,16 @@ export const MailRow = ({ m, now, name, open }: { m: MailItem; now: Date; name?:
     <Text style={[s.itemText, !m.read && { fontFamily: F.strong }]} numberOfLines={1}>{name ?? m.name}</Text><Text style={x.note} numberOfLines={3}>{m.note || m.subject}</Text>{!!m.todo && <Text style={x.why}>{m.todo}</Text>}</View><Text style={s.sub}>{when(m.at, now)}</Text></Pressable>);
 
 export function MailList({ now, name, open, work }: { now: Date; name?: (from: string) => string | undefined; open: (m: MailItem) => void; /** Sanduče firme. */ work?: boolean }) {
-  const box = useInbox(), [adding, setAdding] = useState(false), [cut, setCut] = useState(false);
+  const box = useInbox(), own = myMail(useAccount()), [adding, setAdding] = useState<string | null>(null), last = useRef(''), [cut, setCut] = useState(false);
+  if (adding !== null) last.current = adding;
   return <>
-    {!box.email ? <Card><Text style={s.title}>{work ? tr('Poveži poslovni mejl') : tr('Poveži svoj mejl')}</Text><Text style={s.text}>{mailSupported ? tr('AI sam čita nove mejlove i javi ti ko šta traži i do kada.') : tr('Pošta radi samo u instaliranoj aplikaciji na Androidu.')}</Text>{mailSupported && <View style={f.row}><Lime label={tr('Poveži poštu')} onPress={() => setAdding(true)} /></View>}</Card> : <>
+    {!box.email ? <Card><Text style={s.title}>{work ? tr('Poveži poslovni mejl') : tr('Poveži svoj mejl')}</Text><Text style={s.text}>{mailSupported ? tr('AI sam čita nove mejlove i javi ti ko šta traži i do kada.') : tr('Pošta radi samo u instaliranoj aplikaciji na Androidu.')}</Text>{mailSupported && !!own && <Text style={[s.itemText, { marginTop: 10 }]}>{own}</Text>}{mailSupported && <View style={f.row}>{own ? <><Lime label={tr('Poveži ovaj nalog')} onPress={() => setAdding(own)} /><Btn inset label={tr('Drugi mejl')} onPress={() => setAdding('')} /></> : <Lime label={tr('Poveži poštu')} onPress={() => setAdding('')} />}</View>}</Card> : <>
       <Heading title={box.email} link={box.busy ? undefined : tr('Osveži')} onLink={() => { void checkMail(); }} />
       {!!box.error && <Text style={s.warn}>{box.error}</Text>}{box.busy && <ActivityIndicator color={C.accent} style={{ marginTop: 14, alignSelf: 'flex-start' }} accessibilityLabel={tr('Čitam poštu')} />}
       <Card>{box.items.map(m => <MailRow key={m.id} m={m} now={now} name={name?.(m.from)} open={open} />)}{!box.items.length && !box.busy && <Text style={s.note}>{tr('Nema novih mejlova.')}</Text>}</Card>
       {cut ? <><Text style={f.note}>{tr('Lozinka i sažeci se brišu sa telefona. Mejlovi u sandučetu ostaju.')}</Text><View style={f.row}><Btn red label={tr('Prekini vezu')} onPress={() => { setCut(false); void disconnectBox(); }} /><Btn label={tr('Odustani')} onPress={() => setCut(false)} /></View></>
         : <Pressable style={f.link} accessibilityRole="button" onPress={() => setCut(true)}><Text style={f.btnText}>{tr('Prekini vezu sa poštom')}</Text></Pressable>}</>}
-    <BoxSheet open={adding} close={() => setAdding(false)} work={work} /></>;
+    <BoxSheet open={adding !== null} start={last.current} close={() => setAdding(null)} work={work} /></>;
 }
 
 export function PostaSheet({ open, close, now, reply }: { open: boolean; close: () => void; now: Date; /** AI piše odgovor, uz plan Business. */ reply: boolean }) {
