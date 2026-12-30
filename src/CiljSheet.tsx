@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { explain, splitGoal, type Step, useAccount, wakeAI } from './account';
 import { aboutUser } from './ai';
-import { addDays, dayKey, type Task } from './brief';
+import { addDays, dayKey, notPast, type Task } from './brief';
 import { Btn, f, Field, Page } from './Page';
 import { whenText } from './poruke';
 import { Pressable } from './press';
@@ -23,7 +23,7 @@ export function CiljSheet({ open, close, busyDays, plus, plans, account, add }: 
     const id = ++job.current, mine = () => id === job.current, now = new Date(), today = dayKey(now), until = dayKey(addDays(now, days)); setBusy(true); setBad(''); setList([]);
     try {
       const got = await splitGoal({ tekst: said, danas: today, rok: until, zauzeto: busyDays(), o_meni: aboutUser(false).slice(0, 6000) });
-      if (mine()) { setList(got.map((g, i) => ({ ...g, naslov: cleanText(g.naslov).slice(0, 120), datum: g.datum < today ? today : g.datum > until ? until : g.datum, id: i, on: true }))); if (!got.length) setBad(tr('AI nije mogao da podeli ovo na korake. Napiši cilj malo konkretnije.')); }
+      if (mine()) { setList(got.map((g, i) => ({ ...g, naslov: cleanText(g.naslov).slice(0, 120), datum: g.datum > until ? until : notPast(g.datum, g.vreme || undefined, now), id: i, on: true }))); if (!got.length) setBad(tr('AI nije mogao da podeli ovo na korake. Napiši cilj malo konkretnije.')); }
     } catch (e) { if (mine()) setBad(explain(e)); }
     if (mine()) setBusy(false);
   };

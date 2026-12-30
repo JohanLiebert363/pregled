@@ -151,6 +151,9 @@ function findTime(s: string, dated: boolean, now: Date): { h: number; m: number;
   return m && { h: hour(m[1]), m: 0, soft: true, rest: cut(m) };
 }
 
+/** Korak koji AI stavi na današnji sat koji je već prošao ide na sutra, jer podsetnik inače nikad ne bi stigao. */
+export const notPast = (date: string, time: string | undefined, now: Date) => { const today = dayKey(now); return date < today || (date === today && !!time && atTime(date, time) <= now.getTime()) ? dayKey(addDays(now, time && atTime(today, time) <= now.getTime() ? 1 : 0)) : date; };
+
 /** "sutra u 18:30 trening", "u petak zubar", "12. marta zubar", "svaki dan u 8 h vitamini" → naslov, datum, vreme i ponavljanje. */
 export function parseTask(input: string, now: Date, fallbackKey: string): Omit<Task, 'id'> | null {
   let s = ` ${toSerbian(input.trim())} `, date = fallbackKey, time: string | undefined;

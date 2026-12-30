@@ -296,7 +296,7 @@ def desno(rx, y): # dugmad za prikaz klize u stranu, a van ekrana ih `uiautomato
 def posao(): # plan Business: firma, klijent i upit na pravom serveru, pa prava veza sa serverom za poštu, sa pogrešnom lozinkom
     spusti() # posle razgovora tastatura stoji preko donje trake
     if not tap('^Posao$', last=True): return print('Nalog, Posao: NIJE NAĐEN')
-    time.sleep(4); shot('p1_posao'); nadji('^Dodaj firmu$'); polje('Naziv firme', 'Proba'); tap('^Sačuvaj$'); time.sleep(4); ima('firma', '^Proba$')
+    time.sleep(4); shot('p1_posao'); nadji('^Dodaj firmu$'); polje('Naziv firme', 'Proba'); tap('^Sačuvaj$'); time.sleep(4); ima('firma', '^Proba(:.*)?$')
     red = find('^Početna$'); y = mid(red)[1] if red is not None else 400
     desno('^Klijenti$', y); tap('^Novi klijent$'); polje('Ime klijenta', 'Petar'); nadji('^Sačuvaj$'); time.sleep(4); shot('p2_klijent'); tap('^Gotovo$', tries=1); ima('klijent', '^Petar$')
     desno('^Novac$', y); shot('p2b_novac'); desno('^Automatika$', y); shot('p2c_automatika'); desno('^Pošta$', y); shot('p3_posta'); tap('^Poveži ovaj nalog$'); time.sleep(2); ima('mejl naloga je upisan', '^' + re.escape(MEJL) + '$'); shot('p3b_nalog'); tap('^Odustani$'); tap('^Drugi mejl$'); polje('Mejl', 'proba.pregled.nepostoji@gmail.com'); polje('Lozinka za aplikacije', 'abcdabcdabcdabcd'); nadji('^Poveži poštu$'); time.sleep(8)
@@ -309,8 +309,8 @@ def pro(): # Složi mi dan, podsetnik dok ne završim, nedelja i cilj, sve uz pl
     nadji('^(Operi|operi) auto$', last=False); time.sleep(1); nadji('^Dok ne završim'); shot('r4_dok_ne_zavrsim'); ima('podsetnik se ponavlja', '^Podseća ponovo posle'); nadji('^Sačuvaj$'); time.sleep(4); print('Nalog, zakazanih podsetnika:', pre, '->', alarma(), flush=True)
     n = [q for q in nodes() if q.get('checkable') == 'true' and re.search('kupi hleb', q.get('content-desc') or '', re.I)]
     if n: x, y = mid(n[0]); shell(f'input tap {x} {y}'); time.sleep(2); proslava()
-    print('Nalog, štiklirano:', bool(n), flush=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Tvoja nedelja$', last=True); time.sleep(2); ima('izveštaj', '^završenih obaveza$'); shot('r5_nedelja'); tap('^Gotovo$')
-    tap('^Cilj u plan$', last=True); polje('Tvoj cilj', 'da%sistrcim%s5%skm'); shot('r6_cilj'); nadji('^Napravi plan$'); time.sleep(15); ima('koraci', r'^Upiši \(\d+\)$', tries=8); shot('r7_koraci'); nadji(r'^Upiši \(\d+\)$'); time.sleep(3); shot('r8_upisano'); tap('^Gotovo$', tries=1)
+    print('Nalog, štiklirano:', bool(n), flush=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); red = find('^Složi mi dan$', last=True); desno('^Tvoja nedelja$', mid(red)[1] if red is not None else 690); time.sleep(2); ima('izveštaj', '^završenih obaveza$'); shot('r5_nedelja'); tap('^Gotovo$')
+    tap('^Cilj u plan$', last=True); polje('Tvoj cilj', 'da%sistrcim%s5%skm'); shot('r6_cilj'); nadji('^Napravi plan$'); time.sleep(15); ima('koraci', '^Koraci$', tries=8); shot('r7_koraci'); nadji(r'^Upiši \(\d+\)$'); time.sleep(3); shot('r8_upisano'); tap('^Gotovo$', tries=1)
 def na_lozinku():
     tap('^Prijavi se mejlom$'); polje('Mejl', MEJL); shot('n2_mejl'); tap('^Dalje$')
 ima_nalog = False

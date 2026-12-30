@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advice, agenda, agendaLine, atTime, type Day, feed, iconKey, parseTask, photoKey, slotFor, targetDate, umbrella, type Weather, weatherLine } from './brief.ts';
+import { advice, agenda, agendaLine, atTime, type Day, feed, iconKey, notPast, parseTask, photoKey, slotFor, targetDate, umbrella, type Weather, weatherLine } from './brief.ts';
 import { plural } from './i18n.ts';
 import { weatherWidget } from './widgetWeather.ts';
 const now = new Date(2026, 11, 28, 17, 24), K = '2026-12-28';
@@ -13,6 +13,9 @@ test('unos obaveze', () => {
   assert.deepEqual(p('prekosutra u 7:05, voz'), { title: 'Voz', date: '2026-12-30', time: '07:05', done: false });
   assert.equal(p('kupi 2 hleba')!.time, undefined); assert.equal(p('kupi 2 hleba')!.title, 'Kupi 2 hleba');
   assert.equal(p('  '), null); assert.equal(p('sutra'), null);
+});
+test('korak plana nije u prošlosti', () => {
+  assert.deepEqual([notPast(K, '17:00', now), notPast(K, '18:00', now), notPast(K, undefined, now), notPast('2026-12-20', '9:00', now), notPast('2026-12-20', '20:00', now), notPast('2027-01-03', '9:00', now)], ['2026-12-29', K, K, '2026-12-29', K, '2027-01-03']);
 });
 test('vreme kako ga ljudi pišu', () => {
   const p = (s: string, at = now) => { const t = parseTask(s, at, K); return t && `${t.title} | ${t.date.slice(5)} ${t.time ?? ''}`.trim(); };
