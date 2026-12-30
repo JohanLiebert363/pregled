@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { understand } from './assistant.ts';
 import { makeBackup, readBackup, restoreBackup, summary } from './backup.ts';
 import { agenda, agendaLine, feed, hhmm, parseTask } from './brief.ts';
-import { cityTime, makeMain } from './city.ts';
+import { apart, cityTime, makeMain, MOVED } from './city.ts';
 import { dateEvents, dateOf, detail, findDate, inDays, parseSpecial, tidyDates, type Special, upcoming } from './dates.ts';
 import { addItems, shopCommand, splitItems } from './shop.ts';
 
@@ -54,6 +54,7 @@ test('mesno vreme grada', () => {
   const c = cityTime(w, new Date(t), 3600); assert.equal(c.differs, true); assert.equal(c.now.getTime() - t, 8 * 3600e3); assert.equal(c.w.days[0].hours[0].t - t, 8 * 3600e3); assert.match(hhmm(c.now.getTime()), /^\d\d:\d\d$/);
   assert.equal(cityTime(w, new Date(t), 32400).w, w);
   const A = { name: 'A', lat: 1, lon: 1 }, B = { name: 'B', lat: 2, lon: 2 }, M = makeMain(B, A, [B]); assert.deepEqual(M, { place: B, places: [A] });
+  const at = (lat: number, lon: number) => ({ name: '', lat, lon }), bg = at(44.804, 20.465); assert.ok(apart(bg, at(44.846, 20.401)) < MOVED); assert.equal(Math.round(apart(bg, at(45.252, 19.837)) / 10), 7); assert.ok(apart(at(0, 179.99), at(0, -179.99)) < 3);
 });
 test('rezervna kopija', async () => {
   const mem = (o: Record<string, string>) => ({ o, get: async (k: string) => o[k] ?? null, set: async (k: string, v: string) => { o[k] = v; } });

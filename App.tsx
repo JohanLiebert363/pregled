@@ -29,7 +29,7 @@ import { checkMail, openInbox, useInbox } from './src/posta';
 import { AlarmSheet } from './src/AlarmSheet';
 import { clock } from './src/assistant';
 import { addDays, agenda, CalEvent, dayKey, dayName, feed, hhmm, parseTask, Row, slotFor, targetDate, Task, Weather, word } from './src/brief';
-import { cityTime, makeMain, placeKey } from './src/city';
+import { apart, MOVED, cityTime, makeMain, placeKey } from './src/city';
 import { type Special, dateEvents, isSpecial, parseSpecial, tidyDates } from './src/dates';
 import { DateSheet } from './src/DateSheet';
 import { PlaceSheet } from './src/PlaceSheet';
@@ -191,9 +191,9 @@ function Home() {
     const missed = (what: 'weather' | 'news', e: unknown) => { console.warn('Nije učitano:', e instanceof Error ? e.message : String(e)); if (live()) setFailed(f => ({ ...f, [what]: true })); };
     const got = (what: 'weather' | 'news') => { if (live()) setFailed(f => (f[what] ? { ...f, [what]: false } : f)); };
     await Promise.all([
-      // Kad nema stare prognoze, nova se prikaže i pre nego što stigne kvalitet vazduha.
-      fresh(mineW, 10) ? null : fetchWeather(settings.place, mineW ? undefined : put).then(v => { put(v); got('weather'); }).catch(e => {
-        // Open-Meteo odbija GitHub-ove servere (429), pa proba na emulatoru tada koristi izmišljenu prognozu.
+      // Server ima novu prognozu jednom na sat, pa se ne pita češće. Povlačenje nadole pita odmah.
+      fresh(mineW, 45) ? null : fetchWeather(settings.place).then(v => { put(v); got('weather'); }).catch(e => {
+        // Kad server ne odgovori, proba na emulatoru koristi izmišljenu prognozu.
         if (process.env.EXPO_PUBLIC_PROBA) put(demoWeather()); missed('weather', e); }),
       fresh(mineN, 5) ? null : fetchNews(settings.source).then(v => { if (live()) setNw({ id: settings.source, at: Date.now(), v }); got('news'); }).catch(e => missed('news', e)),
       fetchEvents(false).then(v => { if (live()) setEvents(v); }).catch(() => {}),
@@ -204,6 +204,18 @@ function Home() {
   useEffect(() => { if (ready) { SplashScreen.hideAsync().catch(() => {}); void load(false); } }, [ready, load]);
   const [calm, setCalm] = useState(false); // prvi ekran je nacrtan, pa može i ostalo
   useEffect(() => { if (!ready || DEMO) return; const t = setTimeout(() => setCalm(true), 50); return () => clearTimeout(t); }, [ready]);
+  const mine = useRef(settings.place); mine.current = settings.place;
+  useEffect(() => { // glavno mesto prati telefon kad se aplikacija otvori, ako je lokacija već dozvoljena
+    if (!calm || DEMO || !settings.started || !settings.prati) return;
+    let on = true, at = 0;
+    const look = async () => {
+      if (Date.now() - at < 15 * 60e3) return; at = Date.now();
+      const from = mine.current, p = await myPlace(true).catch(() => null);
+      if (on && p && apart(p, from) > MOVED) setSettings(s => (s.prati && s.place === from ? { ...s, place: p, places: s.places.filter(q => apart(q, p) > MOVED) } : s));
+    };
+    void look(); const sub = AppState.addEventListener('change', s => { if (s === 'active') void look(); });
+    return () => { on = false; sub.remove(); };
+  }, [calm, settings.started, settings.prati]);
   const often = business && !!inbox.email && inbox.uid === me.uid;
   useEffect(() => { if (calm && me.ready) startBackground(often); }, [calm, me.ready, often]);
   useEffect(() => { if (calm) { void loadAI(); startAccount(); } }, [calm]);
@@ -390,7 +402,7 @@ function Home() {
       <Lazy open={cities}>{() => <PlaceSheet open={cities} close={() => setCities(false)} main={settings.place} saved={settings.places}
         add={p => { if (placeKey(p) !== placeId) setSettings(s => ({ ...s, places: [...s.places.filter(q => placeKey(q) !== placeKey(p)), p] })); setCity(placeKey(p)); if (placeKey(p) !== placeId) loadCity(p); }}
         remove={p => { setSettings(s => ({ ...s, places: s.places.filter(q => placeKey(q) !== placeKey(p)) })); setCityWx(({ [placeKey(p)]: _, ...c }) => c); }}
-        setMain={p => { setSettings(s => ({ ...s, ...makeMain(p, s.place, s.places) })); setCity(null); }} />}</Lazy>
+        setMain={p => { setSettings(s => ({ ...s, prati: false, ...makeMain(p, s.place, s.places) })); setCity(null); }} />}</Lazy>
       <Lazy open={open}>{() => <SettingsSheet open={open} close={() => setOpen(false)} value={settings} set={setSettings} calendarOn={events !== null} connectCalendar={connect} email={me.stage === 'prijavljen' ? me.email : ''} show={w => { setOpen(false); setWin(w); }} health={health.state !== 'nema'} />}</Lazy>
       <Lazy open={win === 'nalog'}>{() => <AccountSheet open={win === 'nalog'} close={() => { setWin(null); setLinkNote(''); setFirst(false); }} plans={() => setWin('planovi')} privacy={() => { back.current = true; setWin('privatnost'); }} note={linkNote} first={first} value={settings} set={setSettings} />}</Lazy>
       <Lazy open={win === 'slozi'}>{() => <SloziSheet open={win === 'slozi'} close={() => setWin(null)} now={now} events={allEvents} tasks={stored} plus={plus} plans={() => setWin('planovi')} save={(f, n) => { const was = stored; setTasks(f); toastUndo(tr`Raspored je upisan: ${n}`, () => setTasks(ts => ts.map(t => (t.slozeno ? was.find(q => q.id === t.id) ?? t : t)))); }} />}</Lazy>

@@ -39,7 +39,7 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
   useEffect(() => { if (!open) return; setBar(barState()); const sub = AppState.addEventListener('change', st => { if (st === 'active') setBar(barState()); }); return () => sub.remove(); }, [open]);
   const patch = (p: Partial<Settings>) => set(s => ({ ...s, ...p }));
   const run = async (f: () => Promise<void>, fail: string) => { setBusy(true); setMsg(''); try { await f(); } catch { setMsg(fail); } setBusy(false); };
-  const pick = (p: Place) => { set(s => ({ ...s, ...makeMain({ name: p.name, lat: p.lat, lon: p.lon }, s.place, s.places), places: s.places.filter(q => `${q.lat},${q.lon}` !== `${p.lat},${p.lon}`) })); setFound(null); setQ(''); };
+  const pick = (p: Place, prati = false) => { set(s => ({ ...s, prati, ...makeMain({ name: p.name, lat: p.lat, lon: p.lon }, s.place, s.places), places: s.places.filter(q => `${q.lat},${q.lon}` !== `${p.lat},${p.lon}`) })); setFound(null); setQ(''); };
   const sw = (v: boolean, f: (v: boolean) => void, label: string) => <Toggle label={label} value={v} onChange={f} />;
 
   return (
@@ -57,13 +57,16 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
           <View style={s.row}>
             <TextInput style={[s.input, { flex: 1 }]} value={q} onChangeText={setQ} placeholder={tr('Upiši grad')} placeholderTextColor={C.soft} returnKeyType="search"
               onSubmitEditing={() => q.trim().length > 1 && run(async () => setFound(await searchPlace(q.trim())), tr('Pretraga nije uspela. Proveri internet.'))} />
-            <Pressable style={s.btn} accessibilityRole="button" onPress={() => run(async () => { const p = await myPlace(); p ? pick(p) : setMsg(tr('Lokacija nije dozvoljena. Upiši grad ručno.')); }, tr('Lokacija nije pronađena. Uključi GPS ili upiši grad.'))}>
+            <Pressable style={s.btn} accessibilityRole="button" onPress={() => run(async () => { const p = await myPlace(); p ? pick(p, true) : setMsg(tr('Lokacija nije dozvoljena. Upiši grad ručno.')); }, tr('Lokacija nije pronađena. Uključi GPS ili upiši grad.'))}>
               <Text style={s.btnText}>{tr('Lociraj me')}</Text></Pressable>
           </View>
           {busy && <ActivityIndicator color={C.accent} style={{ marginTop: 12 }} />}
           {!!msg && <Text style={s.note}>{msg}</Text>}
           {found?.length === 0 && <Text style={s.note}>{tr('Nema mesta sa tim imenom.')}</Text>}
           {found?.map(p => <Pressable key={`${p.lat},${p.lon}`} style={s.result} onPress={() => pick(p)}><Text style={s.text}>{p.name}</Text><Text style={s.sub}>{p.region}</Text></Pressable>)}
+
+          <View style={[s.between, { marginTop: 14 }]}><Text style={[s.text, { flexShrink: 1 }]}>{tr('Sam prati grad u kom sam')}</Text>
+            {sw(value.prati, v => { if (!v) patch({ prati: false }); else run(async () => { const p = await myPlace(); p ? pick(p, true) : setMsg(tr('Lokacija nije dozvoljena. Upiši grad ručno.')); }, tr('Lokacija nije pronađena. Uključi GPS ili upiši grad.')); }, tr('Sam prati grad u kom sam'))}</View>
 
           <Text style={[s.h, { marginTop: 32 }]}>{tr('Jezik')}</Text>
           <View style={[s.row, { flexWrap: 'wrap', marginTop: 12 }]} accessibilityRole="tablist">{LANGS.map(([k, name]) => <Chip key={k} label={name} on={value.lang === k} onPress={() => patch(withLang(value, k))} />)}</View>

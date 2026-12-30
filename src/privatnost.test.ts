@@ -45,8 +45,8 @@ test('odgovor AI-ja stiže deo po deo', async () => {
   assert.equal(sayLive('Sutra je oblačno.\nKOM'), 'Sutra je oblačno.'); assert.equal(sayLive('Prvo.\nKOMANDA: Probudi me\nDrugo.'), 'Prvo.\nDrugo.'); assert.equal(sayLive('Kad stigneš'), 'Kad stigneš');
 });
 test('prognoza sa servera važi za ceo kraj, a loše mesto se odbija', async () => {
-  const { forecast, search, spot } = await import('../supabase/functions/vreme/upit.ts');
+  const { plain, spot } = await import('../supabase/functions/vreme/upit.ts');
   assert.equal(spot('44.8125', '20.4612')?.key, '44.8,20.5'); assert.equal(spot('-0.04', '0')?.key, '0.0,0.0');
   for (const [a, b] of [['91', '1'], ['1', '181'], ['', '1'], [null, '1'], ['1;', '1'], ['NaN', '1'], ['1e1', '1']]) assert.equal(spot(a, b), null, `${a}`);
-  assert.match(forecast('a.b', { lat: '1.0', lon: '2.0' }), /^https:\/\/a\.b\/v1\/forecast\?latitude=1\.0&longitude=2\.0&hourly=/); assert.match(search('a.b', 'x&y=1', "e'"), /language=en&name=x%26y%3D1$/);
+  assert.equal(plain(' Đurđevac  Štrpce!'), 'djurdjevac strpce'); assert.equal(plain('Београд'), 'београд');
 });

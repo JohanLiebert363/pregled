@@ -9,5 +9,9 @@ export function cityTime(w: Weather, now: Date, phone = -now.getTimezoneOffset()
   if (!by) return { w, now, differs: false };
   return { differs: true, now: new Date(now.getTime() + by), w: { ...w, days: w.days.map(d => ({ ...d, sunrise: d.sunrise + by, sunset: d.sunset + by, hours: d.hours.map(h => ({ ...h, t: h.t + by })) })) } };
 }
+/** Kilometara između dva mesta, približno. */
+export const apart = (a: Place, b: Place) => Math.hypot(a.lat - b.lat, ((((a.lon - b.lon) % 360) + 540) % 360 - 180) * Math.cos(((a.lat + b.lat) / 2) * Math.PI / 180)) * 111.2;
+/** Od ovoliko kilometara telefon je u drugom mestu. Manje od toga prognoza je ista. */
+export const MOVED = 12;
 /** Novo glavno mesto. Staro ostaje među sačuvanima. */
 export const makeMain = (p: Place, main: Place, saved: Place[]) => ({ place: p, places: [main, ...saved].filter((q, i, a) => placeKey(q) !== placeKey(p) && a.findIndex(z => placeKey(z) === placeKey(q)) === i) });

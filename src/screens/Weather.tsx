@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Linking, ScrollView, Text, View } from 'react-native';
 import { Pressable } from '../press';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { AiTip } from '../ai';
@@ -13,6 +13,8 @@ import { C, F, sheet } from '../theme';
 import { Card, Chip, Heading, Lime, s, Photo, Scrim } from '../ui';
 import { low, tr } from '../i18n';
 
+/** Licenca traži da izvori pišu tamo gde se prognoza vidi. */
+const SOURCES = [['MET Norway', 'https://www.met.no/en'], ['Open-Meteo', 'https://open-meteo.com/'], ['GeoNames', 'https://www.geonames.org/']] as const;
 const COL = 58, CH = 74, deg = (n: number) => `${n}°`;
 const noon = (d: Day) => d.hours.find(h => new Date(h.t).getHours() === 12) ?? d.hours[0];
 
@@ -82,10 +84,12 @@ export function WeatherScreen({ w, now, place, top, failed, reload, remind, has,
             <View key={label} style={x.air} accessible accessibilityLabel={`${label}: ${v}. ${note}`}><View style={x.airRow}><Text style={s.itemText}>{label}</Text><Text style={x.airV}>{v}</Text></View>
               <View style={x.track}><Fill style={x.fill} part={Math.min(1, Math.max(0.03, share))} /></View><Text style={s.sub}>{note}</Text></View>))}</Card></>}
         {rem && !away && <View style={{ marginTop: 14 }}>{has(day, rem) ? <Text style={s.note}>{tr`Podsetnik je zakazan za ${rem.time}.`}</Text> : <Lime wide label={tr`Podseti me u ${rem.time}: ${low(rem.title)}`} onPress={() => remind(day, rem)} />}</View>}
+        <Text style={[s.sub, { marginTop: 18 }]}>{tr('Podaci')}: {SOURCES.map(([name, url], i) => <Text key={name}>{i ? ', ' : ''}<Text style={x.link} accessibilityRole="link" onPress={() => { void Linking.openURL(url).catch(() => {}); }}>{name}</Text></Text>)} (CC BY 4.0)</Text>
       </View>
     </View>);
 }
 const x = sheet(() => ({
+  link: { textDecorationLine: 'underline' },
   air: { paddingVertical: 8 }, airRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 }, airV: { color: C.accent, fontFamily: F.strong, fontSize: 17 },
   track: { height: 6, borderRadius: 3, backgroundColor: C.high, marginTop: 8, marginBottom: 4, overflow: 'hidden' }, fill: { height: 6, borderRadius: 3, backgroundColor: C.accent },
   cities: { gap: 8, paddingHorizontal: 18 }, plus: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' },
