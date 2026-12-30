@@ -31,6 +31,12 @@ def nadji(rx, last=True):
         shell('input swipe 540 1500 540 950 400'); time.sleep(1)
     return tap(rx, last=last, tries=2)
 
+# Prva štiklirana obaveza dana otvori proslavu niza preko celog ekrana. Dok se ne zatvori, pokriva sve ostalo.
+def proslava():
+    n = find('^Dalje$|^Next$', tries=3); print('Proslava niza, prikazana:', n is not None, flush=True)
+    if n is None: return
+    shot('q0_proslava'); x, y = mid(n); shell(f'input tap {x} {y}'); time.sleep(2); print('Proslava niza, zatvorena:', find('^Dalje$|^Next$', tries=1) is None, flush=True)
+
 def pokret(k): [shell(f'settings put global {n}_scale {k}') for n in ('animator_duration', 'transition_animation')]; time.sleep(2)
 def snimi(ime, s, usred=None):
     film = subprocess.Popen(['adb', 'shell', f'screenrecord --time-limit {s} /sdcard/{ime}.mp4']); time.sleep(2)
@@ -49,7 +55,7 @@ def pokreti():
     tap('^Obaveze$', last=True); tap('^Obaveze$', tries=1); shell('input swipe 540 700 540 1900 200'); time.sleep(1)
     for t in ('Zalij%scvece', 'Vrati%sknjigu', 'Pozovi%smamu'): tap('^Nova obaveza$|^Dodaj: sutra'); shell(f"input text '{t}'"); shell('input keyevent ENTER'); time.sleep(2)
     if 'mInputShown=true' in shell('dumpsys input_method'): shell('input keyevent BACK'); time.sleep(2)
-    kvadratici = red(); dodirni(kvadratici, 1); time.sleep(3); shot('q1_sve_gotovo'); obrisi = [mid(n) for n in nodes() if (n.get('content-desc') or '').startswith('Obriši: ')]; dodirni(kvadratici, 1); time.sleep(1); shot('q2_nista')
+    kvadratici = red(); dodirni(kvadratici[:1], 2); proslava(); dodirni(kvadratici[:1], 1); dodirni(kvadratici, 1); time.sleep(3); shot('q1_sve_gotovo'); obrisi = [mid(n) for n in nodes() if (n.get('content-desc') or '').startswith('Obriši: ')]; dodirni(kvadratici, 1); time.sleep(1); shot('q2_nista')
     print('Pokreti, obaveza:', len(kvadratici), '| brisanje:', len(obrisi), flush=True); pokret(1)
     snimi('spisak', 18, lambda: (dodirni(kvadratici, 1.2), time.sleep(3), dodirni(obrisi[:1], 2))); shot('q3_obrisano'); pokret(0); time.sleep(1); print('Pokreti, posle brisanja:', len(red()), flush=True)
     n = find('^Tvoja nedelja$', last=True)
@@ -280,7 +286,7 @@ def pro(): # Složi mi dan, podsetnik dok ne završim, nedelja i cilj, sve uz pl
     ima('raspored upisan', '^Raspored je upisan'); shot('r3_slozeno'); alarma = lambda: len(re.findall(r'\*walarm\*:.*notif', shell(f'dumpsys alarm | grep -i -A3 {PKG}'))); pre = alarma()
     nadji('^(Operi|operi) auto$', last=False); time.sleep(1); nadji('^Dok ne završim'); shot('r4_dok_ne_zavrsim'); ima('podsetnik se ponavlja', '^Podseća ponovo posle'); nadji('^Sačuvaj$'); time.sleep(4); print('Nalog, zakazanih podsetnika:', pre, '->', alarma(), flush=True)
     n = [q for q in nodes() if q.get('checkable') == 'true' and re.search('kupi hleb', q.get('content-desc') or '', re.I)]
-    if n: x, y = mid(n[0]); shell(f'input tap {x} {y}'); time.sleep(2)
+    if n: x, y = mid(n[0]); shell(f'input tap {x} {y}'); time.sleep(2); proslava()
     print('Nalog, štiklirano:', bool(n), flush=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Tvoja nedelja$', last=True); time.sleep(2); ima('izveštaj', '^završenih obaveza$'); shot('r5_nedelja'); tap('^Gotovo$')
     tap('^Cilj u plan$', last=True); polje('Tvoj cilj', 'da%sistrcim%s5%skm'); shot('r6_cilj'); nadji('^Napravi plan$'); time.sleep(15); ima('koraci', r'^Upiši \(\d+\)$', tries=8); shot('r7_koraci'); nadji(r'^Upiši \(\d+\)$'); time.sleep(3); shot('r8_upisano'); tap('^Gotovo$', tries=1)
 def na_lozinku():
