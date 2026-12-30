@@ -372,8 +372,7 @@ except Exception as e: propust(f'Glas, greška: {type(e).__name__} {e}')
 # Teme: senzor svetla (emulator ume da ga glumi), pa svetla tema koja ostaje i za widgete.
 def tema(ime):
     tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2)
-    if find('^Tamna$', tries=1) is None: shell('input swipe 540 1700 540 1100 300'); time.sleep(1)
-    return tap(f'^{ime}$', tries=3, mora=True)
+    return nadji(f'^{ime}$') # podešavanja su sve duža, pa se teme traže klizanjem
 sh('emu', 'sensor', 'set', 'light', '2')
 print('Senzor svetla:', tema('Po osvetljenju')); time.sleep(4); shot('b1_mrak'); sh('emu', 'sensor', 'set', 'light', '900'); time.sleep(5); shot('b2_svetlo'); tap('^Gotovo$')
 # Proba inače radi bez animacija, pa bi aplikacija poštovala to i mirovala. Usporene su da bi snimak uhvatio sličice.
@@ -388,7 +387,7 @@ shot('b7_birac_boje'); print('Boja izabrana:', '#' in ((q := find('^#[0-9A-F]{6}
 tema('Svetla'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('b3_widgeti'); tap('^Gotovo$'); time.sleep(2); shot('b4_pregled'); tap('^Vreme$', last=True); time.sleep(3); shot('b5_vreme'); tap('^Asistent$', last=True); time.sleep(2); shot('b6_asistent'); time.sleep(3)
 
 # Jezik: engleski ostaje i za traku i widgete. Izvori vesti se proveravaju odavde.
-tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2); tap('^English$'); time.sleep(2); shot('c1_jezik')
+tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2); nadji('^English$'); time.sleep(2); [shell('input swipe 540 500 540 2000 200') for _ in range(2)]; time.sleep(1); shot('c1_jezik')
 print('Engleski:', find('^What should I call you$', tries=2) is not None); tap('^Done$'); time.sleep(3); shot('c2_pregled'); tap('^News$', last=True); time.sleep(8); shot('c3_vesti'); time.sleep(2)
 import urllib.request
 for u in re.findall(r"url: '(https[^']+)'", open('src/data.ts').read()):
