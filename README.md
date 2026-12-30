@@ -508,7 +508,7 @@ select dan, pitanja, round(mikro / 1e6, 2) as dolara from public.ai_potrosnja or
 Jednom, u [Play Console](https://play.google.com/console), kad je aplikacija otpremljena bar na interno testiranje:
 
 1. *Payments profile*: ime, adresa i bankovni račun u istoj zemlji. Zemlja se kasnije ne menja.
-2. *Monetize > Products > Subscriptions*: dve pretplate, sa oznakama tačno `pregled_pro` i `pregled_business`. U svakoj napravi *base plan* koji se sam obnavlja, na mesec dana, a po želji i drugi na godinu, upiši cenu i aktiviraj ga.
+2. *Monetize > Products > Subscriptions*: dve pretplate, sa oznakama tačno `pregled_pro` i `pregled_business`. U svakoj napravi *base plan* koji se sam obnavlja, na mesec dana, a po želji i drugi na godinu, upiši cenu i aktiviraj ga. Dogovorene cene su 7 dolara mesečno za Pro i 20 za Business. Google ih preračuna za svaku zemlju, a aplikacija prikazuje ono što on pošalje.
 3. [Google Cloud](https://console.cloud.google.com): uključi *Google Play Android Developer API*, napravi *service account* i za njega JSON ključ.
 4. Play Console, *Users and permissions*: pozovi mejl tog naloga i daj mu *View financial data, orders, and cancellation survey responses* i *Manage orders and subscriptions*.
 5. Supabase, *Edge Functions > Secrets*: ceo JSON kao `PLAY_NALOG`. Fajl posle toga obriši i ne stavljaj ga u repozitorijum.
