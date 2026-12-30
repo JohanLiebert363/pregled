@@ -2,7 +2,13 @@
 # U ispisu tok.txt korak koji nije uspeo ima WARNED.
 appId: host.exp.Exponent
 ---
-- tapOn: { text: "Kreni", optional: true, waitToSettleTimeoutMs: 500, retryTapIfNoChange: true }
+# Na sporoj mašini se prvi dodir ume izgubiti dok se aplikacija tek diže. U ispisu se vidi koliko ih je trebalo.
+- repeat:
+    times: 5
+    while: { visible: "Kreni" }
+    commands:
+      - tapOn: { text: "Kreni", optional: true, waitToSettleTimeoutMs: 500 }
+      - extendedWaitUntil: { notVisible: "Kreni", timeout: 6000, optional: true }
 # Pitanje za obaveštenja ume da stigne tek posle nekoliko sekundi, i dok stoji pokriva sve ostalo.
 - extendedWaitUntil: { visible: "Allow", timeout: 30000, optional: true }
 - tapOn: { text: "Allow", optional: true }

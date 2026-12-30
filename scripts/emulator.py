@@ -214,7 +214,7 @@ tema('Svetla'); shell('input swipe 540 1800 540 700 400'); time.sleep(1); shot('
 
 # Jezik: engleski ostaje i za traku i widgete. Izvori vesti se proveravaju odavde.
 tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2); tap('^English$'); time.sleep(2); shot('c1_jezik')
-print('Engleski:', find('^Appearance$', tries=2) is not None); tap('^Done$'); time.sleep(3); shot('c2_pregled'); tap('^News$', last=True); time.sleep(8); shot('c3_vesti'); time.sleep(2)
+print('Engleski:', find('^What should I call you$', tries=2) is not None); tap('^Done$'); time.sleep(3); shot('c2_pregled'); tap('^News$', last=True); time.sleep(8); shot('c3_vesti'); time.sleep(2)
 import urllib.request
 for u in re.findall(r"url: '(https[^']+)'", open('src/data.ts').read()):
     try: print('Vesti', u, len(re.findall(rb'<item[\s>]', urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'okhttp/4.12.0'}), timeout=20).read())))
