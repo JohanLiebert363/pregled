@@ -266,6 +266,11 @@ setCloud(async ({ system, turns, signal, own, onText }) => {
 
 export type Tool = 'nedelja' | 'napisi' | 'sazmi' | 'prevedi' | 'odgovor';
 export const askTool = async (alat: Tool, tekst: string, o_meni = '', onText?: (piece: string) => void): Promise<string> => { const q = { vrsta: 'alat', alat, tekst, o_meni }; return (await (onText ? askLive(q, onText) : ask(q))).text!; };
+/** Pitanje upravniku u Poslu. Broji se kao poruka asistentu. */
+export async function askBoss(system: string, turns: { role: 'user' | 'assistant'; text: string }[]): Promise<string> {
+  const { text, ostalo } = await ask({ vrsta: 'poruka', system, turns }); if (ostalo !== undefined) set({ left: { n: ostalo, day: utcDay() } });
+  return text ?? '';
+}
 /** Cilj podeljen na korake sa datumom. `zauzeto` je samo broj obaveza po danu, bez naziva. */
 export const splitGoal = async (q: { tekst: string; danas: string; rok: string; zauzeto: string; o_meni: string }): Promise<Step[]> => (await ask({ vrsta: 'alat', alat: 'cilj', ...q })).koraci ?? [];
 /** Najviše deset mejlova odjednom. Server ih ne čuva. */

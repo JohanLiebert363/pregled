@@ -12,7 +12,7 @@ Last changed: 30 December 2026
 
 Your to-dos, dates, shopping list and conversations stay on your phone. Lists go to the server only if you turn on syncing between phones yourself.
 
-If you create an account, the server holds your email, plan, notes about you and the number of AI questions. With the Business plan it also holds the businesses, clients and inquiries you enter.
+If you create an account, the server holds your email, plan, notes about you and the number of AI questions. With the Business plan it also holds the businesses, clients, inquiries, jobs, quotes and invoices you enter.
 
 There are no ads, no tracking and no sale of data. You can delete your account and everything in it yourself, in the app.
 
@@ -40,7 +40,7 @@ Your plan, how many AI questions you asked on which day, and notes about you: yo
 
 If you turn on “Sync my lists”: to-dos with their places and the note about who sent them, dates, shopping, habits, bills and the people you want to keep in touch with and the day you last heard from them. You delete the copy in the app, under Account.
 
-With Business: the businesses, clients, inquiries, amounts, reminders and notes you enter.
+With Business: businesses with their address, tax number and bank account if you enter them, clients, inquiries, jobs with their time, address and worker’s name, quotes and invoices, amounts, reminders and notes. Your automation settings and a list of prepared messages you sent or skipped are there too, without their text.
 
 The database is hosted by Supabase in Frankfurt, Germany. Supabase also keeps short-lived technical logs, which include IP addresses. Rules in the database let each user reach only their own data. The developer has technical access to the database for maintenance.
 
@@ -95,6 +95,8 @@ The name of a destination from your calendar or to-dos goes to our server, to re
 ### AI
 
 When you ask Pregled AI, your question, the last few messages and the notes about you go to our server and on to the company whose AI answers. If you allow “Knows my day”, today’s and tomorrow’s weather, calendar and to-dos go too. The week planner sends seven days. Goal to plan sends the goal, the deadline, the notes about you and the number of to-dos per day, without their names. The advice in the weekly report sends numbers and the names of your habits.
+
+When you ask the manager in the Work tab, the names of clients and workers, jobs, inquiries, quotes, invoices and amounts of that business go with your question, without clients’ phone numbers and addresses.
 
 The answer comes from Anthropic (Claude, USA, only for Pro and Business), Google (Gemini, USA), Mistral AI (France) or a model reached through OpenRouter (USA), which passes the question to the server that runs it. We ask OpenRouter to use only servers that do not collect questions. When one is down or slow, the next one gets the same question. We do not send them your email or account. Our server does not store questions or answers, only how many there were.
 
@@ -162,7 +164,7 @@ Poslednja izmena: 30. decembar 2026.
 
 Obaveze, datumi, spisak za kupovinu i razgovori ostaju na tvom telefonu. Spiskovi idu na server samo ako sam uključiš usklađivanje između telefona.
 
-Ako napraviš nalog, na serveru su tvoj mejl, plan, beleške o tebi i broj AI pitanja. Uz plan Business tu su i firme, klijenti i upiti koje upišeš.
+Ako napraviš nalog, na serveru su tvoj mejl, plan, beleške o tebi i broj AI pitanja. Uz plan Business tu su i firme, klijenti, upiti, poslovi, ponude i računi koje upišeš.
 
 Nema reklama, praćenja ni prodaje podataka. Nalog i sve uz njega brišeš sam, u aplikaciji.
 
@@ -190,7 +192,7 @@ Plan, koliko si AI pitanja postavio kog dana i beleške o tebi: ime, tekst „O 
 
 Ako uključiš „Uskladi spiskove”: obaveze sa mestima i beleškom od koga su stigle, datumi, kupovina, navike, računi i ljudi sa kojima želiš da se čuješ, sa danom kad ste se poslednji put čuli. Kopiju brišeš u aplikaciji, pod Nalog.
 
-Uz Business: firme, klijenti, upiti, iznosi, podsetnici i beleške koje upišeš.
+Uz Business: firme sa adresom, PIB-om i brojem računa ako ih upišeš, klijenti, upiti, poslovi sa terminom, adresom i imenom radnika, ponude i računi, iznosi, podsetnici i beleške. Tu su i podešavanja automatike i spisak pripremljenih poruka koje si poslao ili preskočio, bez njihovog teksta.
 
 Baza je kod kompanije Supabase, u Frankfurtu u Nemačkoj. Supabase čuva i kratkotrajne tehničke zapise, među njima IP adresu. Pravila u bazi puštaju svakog korisnika samo do njegovih podataka. Autor aplikacije ima tehnički pristup bazi radi održavanja.
 
@@ -245,6 +247,8 @@ Ime odredišta iz kalendara ili obaveze ide našem serveru, da vrati prognozu za
 ### AI
 
 Kad pitaš Pregled AI, na naš server i dalje do kompanije čiji AI odgovara idu pitanje, poslednjih nekoliko poruka i beleške o tebi. Ako dozvoliš „Da zna moj dan”, idu i vreme, kalendar i obaveze za danas i sutra. Alat za plan nedelje šalje sedam dana. Cilj u plan šalje cilj, rok, beleške o tebi i broj obaveza po danu, bez naziva. Savet uz nedeljni izveštaj šalje brojeve i nazive navika.
+
+Kad pitaš upravnika u kartici Posao, uz pitanje idu imena klijenata i radnika, poslovi, upiti, ponude, računi i iznosi te firme, bez telefona i adresa klijenata.
 
 Odgovara Anthropic (Claude, SAD, samo za Pro i Business), Google (Gemini, SAD), Mistral AI (Francuska) ili model preko posrednika OpenRouter (SAD), koji pitanje prosleđuje serveru na kom taj model radi. Od OpenRouter-a tražimo samo servere koji ne prikupljaju pitanja. Kad jedna ne radi ili kasni, isto pitanje dobija sledeća. Ne šaljemo im tvoj mejl ni nalog. Naš server ne čuva pitanja ni odgovore, samo koliko ih je bilo.
 
