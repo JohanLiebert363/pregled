@@ -56,6 +56,56 @@ def pokreti():
     if n is not None: x, y = mid(n); pokret(1); snimi('prozor', 8, lambda: dodirni([(x, y)], 1)); shot('q4_nedelja'); pokret(0); tap('^Gotovo$')
     shell(f'am force-stop {PKG}'); pokret(1); snimi('start', 12, lambda: shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1')); shot('q5_start'); pokret(0); time.sleep(3)
 
+def picker():
+    for y in (1000, 1790, 1790):  # niže je prazno i kad su widgeti već postavljeni
+        shell('input keyevent HOME'); time.sleep(2)
+        shell(f'input swipe 540 {y} 540 {y} 1500'); time.sleep(2)
+        if tap('^Widgets$', tries=2): time.sleep(3); return True
+    return False
+def dodaj(k, name):
+    if not picker(): shot(f'x_meni_{k}'); return False
+    if tap('^Search', tries=3): shell('input text Pregled'); time.sleep(3)
+    tap('^Pregled$', tries=3); time.sleep(3)  # poslednji je polje za pretragu
+    if k == 0: shot('8_birac')
+    # naziv widgeta stoji ispod sličice; "Pregled" je i ime aplikacije i ime widgeta, pa uzimamo poslednji
+    for i in range(12):
+        hit = [n for n in nodes() if 'EditText' not in (n.get('class') or '') and (n.get('text') or '') == name or (n.get('content-desc') or '').startswith(name)]
+        if len(hit) > (1 if name == 'Pregled' else 0): break
+        row = [n for n in nodes() if 'EditText' not in (n.get('class') or '') and re.search('^Pregled', n.get('text') or '')]
+        if i == 0 and row: x, y = mid(row[0]); shell(f'input tap {x} {y}'); time.sleep(2)  # na novijem Androidu red aplikacije treba još jednom dodirnuti
+        else: shell('input swipe 540 1300 540 800 500'); time.sleep(1)
+    if not hit: shot(f'x_naziv_{k}'); return False
+    x, y = mid(hit[-1]); shell(f'input tap {x} {y}'); time.sleep(2)
+    ok = tap('^Add', tries=2)
+    if not ok:
+        shot(f'x_dodaj_{k}'); shell('uiautomator dump /sdcard/u.xml'); open(f'proba/x_dodaj_{k}.xml', 'wb').write(sh('exec-out', 'cat', '/sdcard/u.xml'))
+        shell(f'input draganddrop {x} {y - 120} 540 900 2500'); time.sleep(3)
+    time.sleep(6); return ok
+def okvir(ime):
+    n = [q for q in nodes() if (q.get('content-desc') or '') == ime]
+    return list(map(int, re.findall(r'\d+', n[0].get('bounds')))) if n else None
+def nadji_widget(ime): # početni ekran se pokrene ponovo, jer trajanje animacija pročita samo tada
+    dom = shell('cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME').split()[-1].split('/')[0]
+    shell(f'am force-stop {dom}'); shell('input keyevent HOME'); time.sleep(8); a = okvir(ime)
+    for _ in range(5):
+        if a: break
+        shell('input swipe 900 1100 150 1100 200'); time.sleep(2); a = okvir(ime)
+    return a
+# Rezime dana: prva strana je dan, a posle pet sekundi mora da se pojavi druga, sa sjajem koji se pomera.
+def rezime():
+    pokret(1); a = nadji_widget('Rezime dana')
+    if not a: return print('Rezime dana: NIJE NAĐEN')
+    snimi('rezime', 16); time.sleep(1); vidjeno = []
+    for i in range(6):
+        shot(f'z{i}_rezime'); vidjeno.append(' / '.join(n.get('text') for n in nodes() if n.get('text') and a[1] <= mid(n)[1] <= a[3] and a[0] <= mid(n)[0] <= a[2])); time.sleep(1.5)
+    pokret(0); print('Rezime dana, okvir:', a, '| različitih strana:', len(set(vidjeno)), flush=True); [print('  strana:', t[:300], flush=True) for t in dict.fromkeys(vidjeno)]
+# Glas: da li telefon daje glasove i da li proba krene. Emulator nema srpski, pa je poruka o tome u redu.
+def glas():
+    shell('monkey -p %s -c android.intent.category.LAUNCHER 1' % PKG); time.sleep(6); tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2); tap('^Glas$'); time.sleep(6); shot('g1_glas')
+    red = lambda: [n for n in nodes() if n.get('checkable') == 'true']
+    print('Glas, čitač:', shell('settings get secure tts_default_synth').strip(), '| redova:', len(red()), [n.get('text') for n in nodes() if n.get('text')][2:14], flush=True)
+    tap('^Brže$', tries=2); time.sleep(2); shot('g2_brze'); print('Glas, čita:', 'com.google.android.tts' in shell('dumpsys audio | grep -A3 "AudioPlaybackConfiguration"') or 'state:started' in shell('dumpsys audio'), flush=True); tap('^Obično$', tries=1); tap('^Gotovo$')
+
 print(sh('install', '-r', 'android/app/build/outputs/apk/release/app-release.apk').decode())
 for p in ['ACCESS_COARSE_LOCATION', 'READ_CALENDAR', 'WRITE_CALENDAR', 'POST_NOTIFICATIONS', 'RECORD_AUDIO']: shell(f'pm grant {PKG} android.permission.{p}')
 shell('cmd alarm set-timezone Europe/Belgrade')
@@ -63,6 +113,8 @@ shell('settings put global hide_error_dialogs 1')  # početni ekran emulatora um
 open('proba/mreza.txt', 'w').write(shell('ping -c 2 pmiavaszqutzktwzsaez.supabase.co 2>&1; ping -c 2 n1info.rs 2>&1; dumpsys connectivity | grep -i validated | head -5'))
 shell('logcat -c'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12)
 tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^No thanks$', tries=3); time.sleep(25); shot('1b_prijava'); print('Prijava posle uvoda:', tap('^Nastavi bez naloga$')); shot('1c_jezik'); tap('^Dalje$'); shot('1d_izgled'); print('Koraci posle uvoda:', tap('^Gotovo$')); time.sleep(2); shot('2_pregled')
+if os.environ.get('SAMO') == 'rezime': # kratka proba widgeta Rezime dana i glasa
+    glas(); print('Dodat:', dodaj(5, 'Rezime dana')); rezime(); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
 if os.environ.get('SAMO') == 'pokreti': # kratka proba, samo snimci pokreta
     pokreti(); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
 shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
@@ -213,6 +265,9 @@ def nalog():
     kljuc = k.get('text').replace(' ', ''); polje('Kod od 6 cifara', lambda: totp(kljuc)); nadji('^Uključi$'); ima('drugi korak uključen', '^Uključena je'); shot('n6_ukljuceno')
     tap('^Odjavi se$'); time.sleep(3); na_lozinku(); polje('Lozinka', SIFRA); tap('^Prijavi se$', last=True); ima('traži kod', '^Još jedan korak$'); shot('n7_kod')
     time.sleep(31 - time.time() % 30); polje('Kod od 6 cifara', lambda: totp(kljuc)); tap('^Potvrdi$'); ima('prijavljen sa kodom', '^Plan (Free|Pro|Business)$')
+    # Uz Pro se povezuje svoj mejl, a kartice Posao nema.
+    tap('^Planovi$', last=True); time.sleep(3); nadji('^Pređi na Pro$'); time.sleep(4); tap('^Gotovo$'); shell(f'am start -a android.intent.action.VIEW -d pregled://posta {PKG}'); time.sleep(4); ima('mejl uz Pro', '^Poveži svoj mejl$'); shot('n6b_mejl'); tap('^Poveži poštu$', last=True); time.sleep(2); ima('mejl uz Pro, prijava', '^Tvoj mejl$'); shot('n6c_mejl'); tap('^Gotovo$', last=True); tap('^Gotovo$', last=True)
+    print('Nalog, Pro nema Posao:', find('^Posao$', tries=1) is None, flush=True); tap('^Podešavanja$'); time.sleep(1); tap('^Nalog$'); time.sleep(2)
     # Probni režim: nalog kreće od Free i sam prelazi na Business.
     tap('^Planovi$', last=True); time.sleep(3); shot('n7_planovi'); nadji('^Pređi na Business$'); time.sleep(4); print('Nalog, prešao na Business:', find('^Pređi na (Free|Pro)$', tries=2) is not None and find('^Pređi na Business$', tries=1) is None, flush=True); shot('n7_business'); tap('^Gotovo$')
     # Prijava mora da preživi gašenje aplikacije.
@@ -250,6 +305,8 @@ try: nalog()
 except Exception as e: print('Nalog, greška:', e)
 for _ in range(2): tap('^(Gotovo|Zatvori)$', tries=1)
 
+try: glas()
+except Exception as e: print('Glas, greška:', e)
 # Teme: senzor svetla (emulator ume da ga glumi), pa svetla tema koja ostaje i za widgete.
 def tema(ime):
     tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2)
@@ -287,39 +344,11 @@ bar = 'channel=traka' in note; print('Traka:', 'ima' if bar else 'NEMA', '| Live
 shell(f'appops set {PKG} POST_PROMOTED_NOTIFICATIONS deny'); shell('monkey -p %s -c android.intent.category.LAUNCHER 1' % PKG); time.sleep(12); shell('input keyevent HOME'); time.sleep(3); shot('8c_temperatura')
 shell(f'appops set {PKG} POST_PROMOTED_NOTIFICATIONS allow')
 
-added = 0
-def picker():
-    for y in (1000, 1790, 1790):  # niže je prazno i kad su widgeti već postavljeni
-        shell('input keyevent HOME'); time.sleep(2)
-        shell(f'input swipe 540 {y} 540 {y} 1500'); time.sleep(2)
-        if tap('^Widgets$', tries=2): time.sleep(3); return True
-    return False
-for k, name in enumerate(['Vreme sada', 'Vreme malo', 'Pregled', 'Vreme po satima', 'Vreme po danima', 'Rezime dana', 'Navike', 'Asistent']):
-    if not picker(): shot(f'x_meni_{k}'); continue
-    if tap('^Search', tries=3): shell('input text Pregled'); time.sleep(3)
-    tap('^Pregled$', tries=3); time.sleep(3)  # poslednji je polje za pretragu
-    if k == 0: shot('8_birac')
-    # naziv widgeta stoji ispod sličice; "Pregled" je i ime aplikacije i ime widgeta, pa uzimamo poslednji
-    for i in range(12):
-        hit = [n for n in nodes() if 'EditText' not in (n.get('class') or '') and (n.get('text') or '') == name or (n.get('content-desc') or '').startswith(name)]
-        if len(hit) > (1 if name == 'Pregled' else 0): break
-        row = [n for n in nodes() if 'EditText' not in (n.get('class') or '') and re.search('^Pregled', n.get('text') or '')]
-        if i == 0 and row: x, y = mid(row[0]); shell(f'input tap {x} {y}'); time.sleep(2)  # na novijem Androidu red aplikacije treba još jednom dodirnuti
-        else: shell('input swipe 540 1300 540 800 500'); time.sleep(1)
-    if not hit: shot(f'x_naziv_{k}'); continue
-    x, y = mid(hit[-1]); shell(f'input tap {x} {y}'); time.sleep(2)
-    ok = tap('^Add', tries=2)
-    if not ok:
-        shot(f'x_dodaj_{k}'); shell('uiautomator dump /sdcard/u.xml'); open(f'proba/x_dodaj_{k}.xml', 'wb').write(sh('exec-out', 'cat', '/sdcard/u.xml'))
-        shell(f'input draganddrop {x} {y - 120} 540 900 2500'); time.sleep(3)
-    added += ok; time.sleep(6)
+added = sum(bool(dodaj(k, name)) for k, name in enumerate(['Vreme sada', 'Vreme malo', 'Pregled', 'Vreme po satima', 'Vreme po danima', 'Rezime dana', 'Navike', 'Asistent']))
 shell('input keyevent HOME'); time.sleep(8); shot('9_pocetni_1')
 shell('input swipe 900 1100 150 1100 200'); time.sleep(3); shot('9_pocetni_2')
 for i in (3, 4, 5): shell('input swipe 150 1790 950 1790 200'); time.sleep(3); shot(f'9_pocetni_{i}')
 # Promena veličine: zadrži prst na widgetu, pa povuci donju ivicu: veliki se smanji, mali poraste (desno su susedi, pa tamo nema mesta).
-def okvir(ime):
-    n = [q for q in nodes() if (q.get('content-desc') or '') == ime]
-    return list(map(int, re.findall(r'\d+', n[0].get('bounds')))) if n else None
 shell('input keyevent HOME'); time.sleep(2)
 for ime in ['Vreme sada', 'Vreme malo']:
     a = okvir(ime)
@@ -354,6 +383,8 @@ def asistent():
     shell(f"am start -a android.intent.action.VIEW -d 'pregled://asistent?govori=pogresan' {PKG}"); time.sleep(3); print('Tuđa veza ne uključuje slušanje:', find('^Slušam$|^Listening$', tries=1) is None); shot('e5_tudja_veza')
 try: asistent()
 except Exception as e: print('Asistent widget, greška:', e)
+try: rezime()
+except Exception as e: print('Rezime dana, greška:', e)
 log = shell('logcat -d'); open('proba/log.txt', 'w').write('\n'.join(l for l in log.splitlines() if re.search(r'ReactNativeJS|AndroidRuntime|Glance|ExpoWidgets|expo\.modules|pregled', l)))
 open('proba/widgeti.txt', 'w').write(shell('dumpsys appwidget | grep -A12 mrrobot'))
 print(f'Dodato widgeta: {added}/8')

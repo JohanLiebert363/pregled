@@ -1,4 +1,4 @@
 {
   "platforms": ["android"],
-  "android": { "modules": ["rs.mrrobot.telefon.TelefonAIModule", "rs.mrrobot.telefon.TrakaModule", "rs.mrrobot.telefon.KopijaModule", "rs.mrrobot.telefon.SvetloModule", "rs.mrrobot.telefon.TemaModule", "rs.mrrobot.telefon.VezaModule", "rs.mrrobot.telefon.ZdravljeModule", "rs.mrrobot.telefon.AsistentWidgetModule", "rs.mrrobot.telefon.PorukeModule", "rs.mrrobot.telefon.UredjajModule", "rs.mrrobot.telefon.PlacanjeModule"] }
+  "android": { "modules": ["rs.mrrobot.telefon.TelefonAIModule", "rs.mrrobot.telefon.TrakaModule", "rs.mrrobot.telefon.KopijaModule", "rs.mrrobot.telefon.SvetloModule", "rs.mrrobot.telefon.TemaModule", "rs.mrrobot.telefon.VezaModule", "rs.mrrobot.telefon.ZdravljeModule", "rs.mrrobot.telefon.AsistentWidgetModule", "rs.mrrobot.telefon.PorukeModule", "rs.mrrobot.telefon.UredjajModule", "rs.mrrobot.telefon.PlacanjeModule", "rs.mrrobot.telefon.RezimeWidgetModule", "rs.mrrobot.telefon.GlasModule"] }
 }

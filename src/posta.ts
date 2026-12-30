@@ -1,4 +1,4 @@
-// Poslovna pošta: telefon sam čita novu poštu preko IMAP-a, a AI na serveru je sažme. Lozinka je samo u sigurnom skladištu telefona i ide samo serveru za poštu.
+// Pošta za planove Pro i Business: telefon sam čita novu poštu preko IMAP-a, a AI na serveru je sažme. Lozinka je samo u sigurnom skladištu telefona i ide samo serveru za poštu.
 // Ništa iz mejla ne pokreće radnju: tekst mejla piše neko drugi, pa može samo da se prikaže.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
@@ -22,6 +22,7 @@ let now = EMPTY;
 const listeners = new Set<() => void>();
 const set = (p: Partial<Inbox>) => { now = { ...now, ...p }; listeners.forEach(f => f()); };
 const keep = () => { const { uid, email, items, seen, at, error } = now; return uid ? AsyncStorage.setItem(key(uid), JSON.stringify({ email, items, seen, at, error })) : Promise.resolve(); };
+export const getInbox = () => now;
 export const useInbox = () => useSyncExternalStore(f => { listeners.add(f); return () => { listeners.delete(f); }; }, () => now, () => now);
 
 export async function openInbox(uid: string): Promise<void> {
@@ -38,7 +39,7 @@ const explain = (e: unknown): string => {
 /** Proveri prijavu, pa tek onda sačuvaj. */
 export async function connectBox(b: Box): Promise<void> {
   const { uid, plan } = getAccount();
-  if (!uid || plan !== 'business') throw new Error(tr('Za ovo treba Business plan.'));
+  if (!uid || plan === 'free') throw new Error(tr('Za ovo treba plan Pro ili Business.'));
   const host = b.host.trim().toLowerCase(), email = b.email.trim(), password = /gmail|googlemail/.test(host) ? b.password.replace(/\s/g, '') : b.password;
   if (!validHost(host)) throw new Error(tr('Proveri ime servera, na primer imap.firma.rs.'));
   await openInbox(uid);
@@ -59,8 +60,9 @@ let running: Promise<void> | null = null;
 export const checkMail = (): Promise<void> => (running ??= check().finally(() => { running = null; }));
 async function check(): Promise<void> {
   const { uid, plan } = getAccount();
-  if (!uid || plan !== 'business') return;
-  await openInbox(uid); await openWork(uid);
+  if (!uid || plan === 'free') return;
+  const work = plan === 'business'; // klijente i upite ima samo Business
+  await openInbox(uid); if (work) await openWork(uid);
   const b = await box(uid); if (!b || now.uid !== uid) return;
   const quiet = now.at === 0; // prvi put se ne javlja o starim mejlovima
   set({ busy: true });
@@ -70,13 +72,13 @@ async function check(): Promise<void> {
       const read = mails.map(m => ({ id: `${seen.validity}.${m.uid}`, ...parseMail(m.raw, m.at) }));
       const notes = await readMails(read.map(m => ({ od: `${m.name} <${m.from}>`, naslov: m.subject, datum: m.at ? new Date(m.at).toISOString().slice(0, 16) : '', tekst: m.text }))).catch(e => { console.warn('Pošta', e instanceof Error ? e.message : e); return []; });
       for (const [i, m] of read.entries()) {
-        const n = notes.find(q => q.i === i), client = !!clientByMail(getWork().clients, m.from);
+        const n = notes.find(q => q.i === i), client = work && !!clientByMail(getWork().clients, m.from);
         // Bez AI-ja mejl i dalje stiže, sa početkom teksta umesto sažetka.
         fresh.push({ ...m, text: m.text.slice(0, KEPT_TEXT), note: n?.sazetak ?? m.text.replace(/\s+/g, ' ').slice(0, 160), todo: n?.uradi ?? '', kind: client ? 'posao' : n?.vrsta ?? 'ostalo', hot: client || !!n?.vazno, read: false });
       }
     }
     if (now.uid !== uid || !(await secrets.get(key(uid)))) return; // odjava ili prekid veze usred čitanja
-    if (!quiet) void handle(fresh.map(m => ({ app: tr('Poslovna pošta'), from: m.name || m.from, text: `${m.subject}.\n${m.text}`, at: m.at || Date.now(), kind: 'mejl' as const }))).catch(() => {});
+    if (!quiet) void handle(fresh.map(m => ({ app: tr('Mejl'), from: m.name || m.from, text: `${m.subject}.\n${m.text}`, at: m.at || Date.now(), kind: 'mejl' as const }))).catch(() => {});
     const ids = new Set(fresh.map(m => m.id));
     set({ items: [...fresh.reverse(), ...now.items.filter(m => !ids.has(m.id))].slice(0, KEEP), seen, at: Date.now(), error: '' }); await keep();
     if (!quiet) await announce(fresh.filter(m => m.hot || m.kind === 'posao')).catch(e => console.warn('Obaveštenje', e));
@@ -87,9 +89,9 @@ async function check(): Promise<void> {
 async function announce(mails: MailItem[]): Promise<void> {
   if (Platform.OS === 'web' || !mails.length) return;
   const N = require('expo-notifications') as typeof import('expo-notifications');
-  await N.setNotificationChannelAsync('posta', { name: tr('Poslovna pošta'), importance: N.AndroidImportance.HIGH, lockscreenVisibility: N.AndroidNotificationVisibility.PRIVATE });
+  await N.setNotificationChannelAsync('posta', { name: tr('Mejl'), importance: N.AndroidImportance.HIGH, lockscreenVisibility: N.AndroidNotificationVisibility.PRIVATE });
   const many = mails.length > 3, list = many ? [{ title: tr`Novih mejlova: ${mails.length}`, body: mails.slice(0, 5).map(m => `${m.name}: ${m.subject}`).join('\n') }] : mails.map(m => ({ title: m.name, body: m.todo ? `${m.note} ${m.todo}.`.replace('..', '.') : m.note }));
-  for (const c of list) await N.scheduleNotificationAsync({ content: { ...c, data: { url: 'pregled://posao' } }, trigger: { channelId: 'posta' } });
+  for (const c of list) await N.scheduleNotificationAsync({ content: { ...c, data: { url: 'pregled://posta' } }, trigger: { channelId: 'posta' } });
 }
 
 onLeave(async uid => { await disconnectBox(uid); set(EMPTY); });

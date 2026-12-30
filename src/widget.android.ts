@@ -7,7 +7,6 @@ const safely = (f: () => void) => { try { f(); } catch (e) { console.warn('Widge
 export function updateWidgets(brief: WidgetProps, weather: WeatherWidgetProps, habits: HabitsWidget) {
   if (!widgetSupported) return;
   safely(() => (require('./PregledWidget') as typeof import('./PregledWidget')).default.updateSnapshot(brief));
-  safely(() => (require('./RezimeDana') as typeof import('./RezimeDana')).default.updateSnapshot(brief));
   safely(() => (require('./NavikeWidget') as typeof import('./NavikeWidget')).default.updateSnapshot(habits));
   safely(() => (require('./VremeSada') as typeof import('./VremeSada')).default.updateSnapshot(weather));
   safely(() => (require('./VremeMini') as typeof import('./VremeMini')).default.updateSnapshot(weather));

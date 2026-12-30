@@ -588,6 +588,7 @@ Obriši sa servera|Delete from server|Vom Server löschen|Törlés a szerverről
 Obriši kopiju sa servera|Delete the copy on the server|Kopie auf dem Server löschen|Szerveren lévő másolat törlése
 Plan {0}|{0} plan|Tarif {0}|{0} csomag
 Za ovo treba Business plan.|This needs the Business plan.|Dafür brauchst du den Tarif Business.|Ehhez Business csomag kell.
+Za ovo treba plan Pro ili Business.|This needs the Pro or Business plan.|Dafür brauchst du den Tarif Pro oder Business.|Ehhez Pro vagy Business csomag kell.
 Dostigao si najveći broj. Obriši nešto staro.|You have reached the limit. Delete something old.|Die Höchstzahl ist erreicht. Lösche etwas Altes.|Elérted a határt. Törölj valami régit.
 Nije sačuvano. Proveri polja i pokušaj ponovo.|Not saved. Check the fields and try again.|Nicht gespeichert. Prüfe die Felder und versuche es noch einmal.|Nem sikerült menteni. Ellenőrizd a mezőket, és próbáld újra.
 Potrošio si današnja AI pitanja. Sutra ih ponovo ima, a Pro i Business plan imaju više.|You have used today's AI questions. There are more tomorrow, and the Pro and Business plans have more.|Deine KI-Fragen für heute sind aufgebraucht. Morgen gibt es neue, und Pro und Business haben mehr.|A mai AI-kérdéseid elfogytak. Holnap újra lesz, a Pro és Business csomagban pedig több van.
@@ -691,8 +692,8 @@ Etcode, AI za kod i projekte|Etcode, AI for code and projects|Etcode, KI für Co
 Za one koji vode firmu.|For people who run a business.|Für alle, die eine Firma führen.|Azoknak, akik céget vezetnek.
 Sve iz plana Pro|Everything in Pro|Alles aus Pro|Minden, ami a Pro csomagban van
 Firme, klijenti i upiti, sa podsetnicima kome da se javiš|Businesses, clients and inquiries, with reminders of who to contact|Firmen, Kunden und Anfragen, mit Erinnerungen, bei wem du dich melden sollst|Cégek, ügyfelek és érdeklődések, emlékeztetővel, kit keress
-Poslovna pošta: AI sam pročita nove mejlove i javi ti šta je važno|Work email: the AI reads new emails by itself and tells you what matters|Geschäftliche E-Mail: Die KI liest neue Nachrichten von selbst und meldet, was wichtig ist|Céges e-mail: az AI magától elolvassa az új leveleket, és szól, mi fontos
-Predlog odgovora na mejl|Suggested replies to emails|Antwortvorschläge für E-Mails|Válaszjavaslat a levelekre
+Mejl: AI sam pročita nove mejlove i javi ti šta je važno|Email: the AI reads new emails by itself and tells you what matters|E-Mail: Die KI liest neue Nachrichten von selbst und meldet, was wichtig ist|E-mail: az AI magától elolvassa az új leveleket, és szól, mi fontos
+Poslovna pošta: mejlovi klijenata postaju upiti, a AI predloži odgovor|Work email: client emails become inquiries, and the AI suggests a reply|Geschäftliche E-Mail: Kundenmails werden zu Anfragen, und die KI schlägt eine Antwort vor|Céges e-mail: az ügyfelek leveleiből megkeresés lesz, és az AI választ javasol
 Tvoj plan|Your plan|Dein Tarif|A te csomagod
 Kupovina još nije otvorena. Kad bude, plan će važiti za tvoj nalog.|You can't buy a plan yet. When you can, it will belong to your account.|Der Kauf ist noch nicht möglich. Danach gilt der Tarif für dein Konto.|Még nem lehet vásárolni. Ha elindul, a csomag a fiókodhoz fog tartozni.
 {0} poruka asistentu dnevno|{0} assistant messages a day|{0} Nachrichten an den Assistenten pro Tag|Napi {0} üzenet az asszisztensnek
@@ -1236,6 +1237,37 @@ Nedeljni izveštaj|Weekly report|Wochenbericht|Heti jelentés
 Nedeljom uveče i ponedeljkom|Sunday evening and Monday|Sonntagabend und Montag|Vasárnap este és hétfőn
 Pojavi se kad imaš bar dve obaveze bez vremena, do 20h.|Shows up when you have at least two to-dos without a time, until 20:00.|Erscheint, wenn du mindestens zwei Aufgaben ohne Uhrzeit hast, bis 20 Uhr.|Akkor jelenik meg, ha legalább két időpont nélküli teendőd van, 20 óráig.
 Stiže nedeljom uveče i ponedeljkom, kad nešto završiš.|Comes on Sunday evening and Monday, once you've finished something.|Kommt Sonntagabend und Montag, sobald du etwas erledigt hast.|Vasárnap este és hétfőn érkezik, ha már elvégeztél valamit.
+Rezime dana|Day summary|Tagesüberblick|Napi összefoglaló
+Zdravo! Ovako ću ti čitati pregled dana i odgovore.|Hi! This is how I'll read your day and my answers.|Hallo! So lese ich dir deinen Tag und meine Antworten vor.|Szia! Így fogom felolvasni a napodat és a válaszaimat.
+Ovaj glas trenutno ne radi. Izaberi drugi.|This voice isn't working right now. Pick another one.|Diese Stimme funktioniert gerade nicht. Wähle eine andere.|Ez a hang most nem működik. Válassz másikat.
+Vrlo prirodan|Very natural|Sehr natürlich|Nagyon természetes
+Prirodan|Natural|Natürlich|Természetes
+Osnovni|Basic|Einfach|Alap
+treba mu internet|needs internet|braucht Internet|internet kell hozzá
+radi bez interneta|works offline|funktioniert offline|internet nélkül is működik
+Glas|Voice|Stimme|Hang
+Dodirni glas da ga čuješ. Ovim glasom ti asistent odgovara i čita pregled dana.|Tap a voice to hear it. The assistant uses it to answer you and read your day.|Tippe auf eine Stimme, um sie zu hören. Damit antwortet der Assistent und liest deinen Tag vor.|Koppints egy hangra, hogy meghallgasd. Ezzel válaszol az asszisztens, és ezzel olvassa fel a napodat.
+Najbolji na telefonu|Best on this phone|Beste auf diesem Handy|A legjobb ezen a telefonon
+Uz glas kome treba internet, tekst koji se čita ide firmi koja je napravila glas, najčešće Google-u.|With a voice that needs internet, the text being read goes to the company that made the voice, usually Google.|Bei einer Stimme, die Internet braucht, geht der vorgelesene Text an den Anbieter der Stimme, meist Google.|Ha a hanghoz internet kell, a felolvasott szöveg a hang készítőjéhez kerül, ez többnyire a Google.
+Brzina|Speed|Tempo|Sebesség
+Sporije|Slower|Langsamer|Lassabb
+Obično|Normal|Normal|Normál
+Brže|Faster|Schneller|Gyorsabb
+Još glasova|More voices|Weitere Stimmen|További hangok
+Glasovi se besplatno preuzimaju u podešavanjima telefona. Izaberi „Google“, pa zupčanik, pa „Instaliraj glasovne podatke“.|Voices are free to download in the phone settings. Choose “Google”, then the gear, then “Install voice data”.|Stimmen lädst du kostenlos in den Handy-Einstellungen. Wähle „Google“, dann das Zahnrad, dann „Sprachdaten installieren“.|A hangok ingyen letölthetők a telefon beállításaiban. Válaszd a „Google” lehetőséget, majd a fogaskereket, végül a „Hangadatok telepítése” pontot.
+Otvori podešavanja glasa|Open voice settings|Stimmeinstellungen öffnen|Hangbeállítások megnyitása
+Podešavanja nisu otvorena. Potraži „Tekst u govor“ u podešavanjima telefona.|The settings didn't open. Look for “Text-to-speech” in the phone settings.|Die Einstellungen wurden nicht geöffnet. Suche in den Handy-Einstellungen nach „Text-in-Sprache“.|A beállítások nem nyíltak meg. Keresd a „Szövegfelolvasás” pontot a telefon beállításaiban.
+Ništa hitno ne čeka. Uživaj u danu.|Nothing urgent is waiting. Enjoy your day.|Nichts Dringendes wartet. Genieß den Tag.|Semmi sürgős nem vár. Élvezd a napot.
+Ništa hitno ne čeka. Odmori se.|Nothing urgent is waiting. Get some rest.|Nichts Dringendes wartet. Ruh dich aus.|Semmi sürgős nem vár. Pihenj egyet.
+Bez vremena: {0}{1}.|No time set: {0}{1}.|Ohne Uhrzeit: {0}{1}.|Időpont nélkül: {0}{1}.
+Sutra prvo: {0} u {1}.|First thing tomorrow: {0} at {1}.|Morgen zuerst: {0} um {1}.|Holnap először: {0}, {1}.
+I još {0}.|And {0} more.|Und {0} weitere.|És még {0}.
+Poveži svoj mejl|Connect your email|Verbinde deine E-Mail|Kösd be az e-mailedet
+Odgovori|Reply|Antworten|Válasz
+Tvoj mejl|Your email|Deine E-Mail|Az e-mailed
+AI sam čita nove mejlove|The AI reads new emails by itself|Die KI liest neue E-Mails von selbst|Az AI magától elolvassa az új leveleket
+Kako asistent zvuči|How the assistant sounds|Wie der Assistent klingt|Hogyan szól az asszisztens
+Sažetke važnih mejlova AI koristi i u rezimeu dana i u razgovoru, ako si dozvolio da zna tvoj dan.|The AI also uses summaries of important emails in your day summary and in chat, if you let it know your day.|Die KI nutzt Zusammenfassungen wichtiger E-Mails auch im Tagesüberblick und im Gespräch, wenn du ihr deinen Tag freigegeben hast.|Az AI a fontos levelek összefoglalóit a napi összefoglalóban és a beszélgetésben is használja, ha engedélyezted, hogy ismerje a napodat.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

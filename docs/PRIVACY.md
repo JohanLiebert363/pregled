@@ -24,9 +24,9 @@ Pregled is made by an independent developer. For questions and requests about yo
 
 To-dos and their places, habits, bills, dates, the shopping list, conversations with the assistant and in Etcode, the look and the settings. For the weekly report the phone remembers when you finished each to-do, for up to ten weeks.
 
-AI keys you enter yourself and the password for your work email. They are kept encrypted in the phone’s secure storage.
+AI keys you enter yourself and the password for your email. They are kept encrypted in the phone’s secure storage.
 
-Summaries and the start of the text of the last hundred work emails.
+Summaries and the start of the text of the last hundred emails.
 
 Android does not back this data up to the cloud. You make a backup yourself, in the settings. That file is not encrypted.
 
@@ -94,13 +94,15 @@ If you enter your own key for Claude, OpenAI or Gemini, questions go straight to
 
 AI can be wrong. Do not make important decisions only on the basis of its answer.
 
-### Work email
+### Email
 
-It works only if you connect it yourself, with the Business plan. Your phone signs in to your mail server over an encrypted connection and only reads new emails. It deletes nothing, sends nothing and marks nothing as read.
+It works only if you connect it yourself, with the Pro or Business plan. Your phone signs in to your mail server over an encrypted connection and only reads new emails. It deletes nothing, sends nothing and marks nothing as read.
 
 The sender, subject and start of the text of new emails go through our server to that same company to be summarized. Our server does not store them. Attachments are not sent.
 
-You disconnect it in the Work tab. The password and the summaries are then deleted from the phone.
+If “Knows my day” is on, sender names and summaries of important unread emails also go with your questions to the AI, so that it can mention them in the summary and in chat. The most important email is also on the Day summary widget, if you put it on your home screen.
+
+You disconnect it in the settings, under Email, or in the Work tab. The password and the summaries are then deleted from the phone.
 
 ### Other people’s data
 
@@ -113,6 +115,8 @@ Our server receives a location rounded to about 10 km or a city name, to return 
 When you add a place to a to-do and ask for a travel estimate, the location service on your phone, usually Google’s, receives that place. The map button opens Google Maps with that place.
 
 Voice commands are turned into text by the speech service on your phone, usually Google’s.
+
+When the assistant reads aloud, it picks a voice that works on the phone. If you choose a voice that needs internet, or the phone has no other, the text being read goes to the company that made that voice, usually Google.
 
 Google and Apple take part only if you choose their sign-in. GitHub receives data only if you connect it in Etcode.
 
@@ -160,9 +164,9 @@ Pregled pravi nezavisni autor. Za pitanja i zahteve o podacima otvori prijavu na
 
 Obaveze, mesta uz njih, navike, računi, datumi, spisak, razgovori sa asistentom i u Etcode-u, izgled i podešavanja. Za nedeljni izveštaj telefon pamti kad si završio koju obavezu, najviše deset nedelja.
 
-AI ključevi koje sam upišeš i lozinka za poslovnu poštu. Čuvaju se šifrovano u sigurnom skladištu telefona.
+AI ključevi koje sam upišeš i lozinka za mejl. Čuvaju se šifrovano u sigurnom skladištu telefona.
 
-Sažeci i početak teksta poslednjih sto poslovnih mejlova.
+Sažeci i početak teksta poslednjih sto mejlova.
 
 Android ne pravi kopiju ovih podataka u oblaku. Rezervnu kopiju praviš sam, u podešavanjima. Taj fajl nije šifrovan.
 
@@ -230,13 +234,15 @@ Ako upišeš svoj ključ za Claude, OpenAI ili Gemini, pitanja idu pravo toj kom
 
 AI može da pogreši. Ne donosi važne odluke samo na osnovu njegovog odgovora.
 
-### Poslovna pošta
+### Mejl
 
-Radi samo ako je sam povežeš, uz plan Business. Telefon se šifrovano prijavi tvom serveru za poštu i samo čita nove mejlove. Ništa ne briše, ne šalje i ne označava kao pročitano.
+Radi samo ako ga sam povežeš, uz plan Pro ili Business. Telefon se šifrovano prijavi tvom serveru za poštu i samo čita nove mejlove. Ništa ne briše, ne šalje i ne označava kao pročitano.
 
 Pošiljalac, naslov i početak teksta novih mejlova idu preko našeg servera do iste te kompanije da se sažmu. Naš server ih ne čuva. Prilozi se ne šalju.
 
-Vezu prekidaš u kartici Posao. Tada se sa telefona brišu lozinka i sažeci.
+Ako je uključeno „Da zna moj dan”, imena pošiljalaca i sažeci važnih nepročitanih mejlova idu i uz pitanja AI-ju, da ih pomene u rezimeu i razgovoru. Najvažniji mejl je i na widgetu Rezime dana, ako ga postaviš na početni ekran.
+
+Vezu prekidaš u podešavanjima, pod Mejl, ili u kartici Posao. Tada se sa telefona brišu lozinka i sažeci.
 
 ### Podaci drugih ljudi
 
@@ -249,6 +255,8 @@ Naš server dobija lokaciju zaokruženu na oko 10 km ili ime grada, da vrati pro
 Kad uz obavezu upišeš mesto i tražiš procenu puta, servis za lokaciju na tvom telefonu, najčešće Google-ov, dobija to mesto. Dugme za mapu otvara Google mape sa tim mestom.
 
 Glasovne komande u tekst pretvara servis za govor na tvom telefonu, najčešće Google.
+
+Kad asistent čita naglas, sam bira glas koji radi na telefonu. Ako izabereš glas kome treba internet, ili telefon drugog nema, tekst koji se čita ide firmi koja je napravila taj glas, najčešće Google-u.
 
 Google i Apple učestvuju samo ako izabereš njihovu prijavu. GitHub dobija podatke samo ako ga povežeš u Etcode-u.
 

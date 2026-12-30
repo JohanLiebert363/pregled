@@ -3,7 +3,7 @@ export type Plan = 'free' | 'pro' | 'business';
 export type Limits = { poruke: number; predlozi: number; alati: number; posta: number; slike: number };
 export const PLANS: Plan[] = ['free', 'pro', 'business'];
 export const PLAN_NAME: Record<Plan, string> = { free: 'Free', pro: 'Pro', business: 'Business' };
-export const LIMITS: Record<Plan, Limits> = { free: { poruke: 5, predlozi: 10, alati: 0, posta: 0, slike: 3 }, pro: { poruke: 10, predlozi: 30, alati: 10, posta: 0, slike: 20 }, business: { poruke: 30, predlozi: 60, alati: 30, posta: 60, slike: 60 } };
+export const LIMITS: Record<Plan, Limits> = { free: { poruke: 5, predlozi: 10, alati: 0, posta: 0, slike: 3 }, pro: { poruke: 10, predlozi: 30, alati: 10, posta: 20, slike: 20 }, business: { poruke: 30, predlozi: 60, alati: 30, posta: 60, slike: 60 } };
 type Row = { plan?: unknown; do_kada?: string | null };
 export function planOf(rows: Row[] | null, now: number): Plan {
   const r = rows?.[0];

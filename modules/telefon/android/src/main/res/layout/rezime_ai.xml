@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/rezime_ai" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ProgressBar android:id="@+id/rezime_sjaj" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="match_parent" android:indeterminate="true" android:indeterminateOnly="false" android:indeterminateDrawable="@drawable/asistent_sjaj" android:importantForAccessibility="no" />
+  <LinearLayout android:id="@+id/rezime_ai_sadrzaj" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout android:id="@+id/rezime_ai_glava" android:layout_width="match_parent" android:layout_height="24dp" android:gravity="center_vertical" android:orientation="horizontal">
+      <ImageView android:id="@+id/rezime_iskra" android:layout_width="18dp" android:layout_height="18dp" android:layout_marginEnd="6dp" android:src="@drawable/rezime_iskra" android:importantForAccessibility="no" />
+      <TextView android:id="@+id/rezime_naslov" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+    <TextView android:id="@+id/rezime_tekst" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical|start" android:textStyle="bold" android:ellipsize="end" />
+  </LinearLayout>
+</FrameLayout>

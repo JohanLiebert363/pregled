@@ -6,15 +6,16 @@ import { PROVIDERS } from './etcode/core/providers/index';
 import { updateSettings, useStore } from './etcode/state/store';
 import { C } from './theme';
 import { Card, Heading, Lime, s } from './ui';
-import { inLanguage, tr } from './i18n';
-
-const rules = () => `Pišeš kratak lični pregled dana za aplikaciju na telefonu. Piši ${inLanguage()} i obraćaj se sa „ti". Najviše tri rečenice, bez naslova, nabrajanja i emodžija. Počni od onoga što je najvažnije i poveži vreme sa obavezama kad to pomaže. Koristi samo podatke koje dobiješ i ništa ne izmišljaj.`;
+import { tr } from './i18n';
+import { summaryAsk, summaryRules } from './rezime';
+import { redrawDayWidget } from './rezimeWidget';
 
 export function AiCard({ id, evening, auto, choose, act }: { id: string; evening: boolean; auto: boolean; choose: () => void; act: (command: string) => Promise<string> }) {
   const loaded = useStore(v => v.loaded), provider = useStore(v => v.settings.provider), has = useStore(v => v.keys[v.settings.provider]), on = useAiReady();
-  const ai = useAi('ai-rezime', id, on && auto, () => ({ system: `${rules()} ${commandRule()}`, text: evening ? 'Napiši mi pregled za sutra.' : 'Napiši mi pregled za danas, od ovog trenutka.' }));
+  const ai = useAi('ai-rezime', id, on && auto, () => ({ system: `${summaryRules()} ${commandRule()}`, text: summaryAsk(evening) }));
   const [ask, setAsk] = useState(false);
   useEffect(() => { setAsk(false); }, [id]);
+  useEffect(() => { if (ai.text) void redrawDayWidget(); }, [ai.text]); // isti rezime je i na widgetu
   if (!loaded || !ai.ready) return null;
   const who = provider === 'ollama' ? tr('svom računaru') : tr`AI-ju (${PROVIDERS[provider].label})`;
   const press = () => { if (!has) return choose(); if (ask) updateSettings({ day: true }); else if (!mayShareDay()) return setAsk(true); setAsk(false); void ai.run(); };

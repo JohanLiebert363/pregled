@@ -6,6 +6,7 @@ import type { Special } from './dates';
 import { accentOf, widgetLook } from './look';
 import { plan, reschedule } from './notify';
 import { type Habit, habitsWidget } from './navike';
+import { updateDayWidget } from './rezimeWidget';
 import type { Bill } from './racuni';
 import type { Settings } from './store';
 import { updateBar } from './telefon';
@@ -18,7 +19,7 @@ export const home = { on: false };
 export function refreshOutside(s: Settings, w: Weather | null, events: CalEvent[], tasks: Task[], dates: Special[], bills: Bill[], habits: Habit[]) {
   const now = new Date(), entries = widgetEntries(s, w, events, tasks, now), look = widgetLook(s);
   updateBar(s.bar && s.started ? barEntries(entries, accentOf(s.look.accent).fill) : null);
-  updateAssistantWidget(s, w);
+  updateAssistantWidget(s, w); void updateDayWidget({ s, w, entries });
   updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look), habitsWidget(habits, look));
   void reschedule(s.notify ? plan(s, w, events, tasks, now, dates, bills) : []);
 }

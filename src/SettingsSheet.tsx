@@ -14,9 +14,10 @@ import { calendarSupported, myPlace, Place, searchPlace, SourceId, SOURCES } fro
 import { Icon } from './icons';
 import { LookSettings } from './LookSettings';
 import { askNotify } from './notify';
+import { useInbox } from './posta';
 import { alarmSupported } from './phone';
 import { type Settings, withLang } from './store';
-import { barDeveloper, barSettings, barState, barSupported } from './telefon';
+import { barDeveloper, barSettings, barState, barSupported, mailSupported } from './telefon';
 import { Chip, Toggle } from './ui';
 import { widgetSupported } from './widget';
 import { C, F, Slot, sheet } from './theme';
@@ -26,9 +27,10 @@ const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'V
 const shift = (t: string, by: number) => { const [h, m] = t.split(':').map(Number), x = (h * 60 + m + by + 1440) % 1440; return `${pad(Math.floor(x / 60))}:${pad(x % 60)}`; };
 
 export function SettingsSheet({ open, close, value, set, calendarOn, connectCalendar, email, show, health }: {
-  email: string; show: (w: 'nalog' | 'planovi' | 'licno' | 'privatnost' | 'zdravlje' | 'poruke' | 'sadrzaj' | 'podsetnici') => void; /** Telefon ume da deli korake i san. */ health: boolean;
+  email: string; show: (w: 'nalog' | 'planovi' | 'licno' | 'privatnost' | 'zdravlje' | 'poruke' | 'sadrzaj' | 'podsetnici' | 'glas' | 'posta') => void; /** Telefon ume da deli korake i san. */ health: boolean;
   open: boolean; close: () => void; value: Settings; set: (f: (s: Settings) => Settings) => void; calendarOn: boolean; connectCalendar: () => void;
 }) {
+  const box = useInbox().email;
   const [q, setQ] = useState(''), [found, setFound] = useState<(Place & { region: string })[] | null>(null);
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState(''), [locked, setLocked] = useState(false);
   const [copy, setCopy] = useState<Backup | null>(null), [copyMsg, setCopyMsg] = useState('');
@@ -48,7 +50,7 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
         <View style={s.top}><Text style={s.title}>{tr('Podešavanja')}</Text>
           <Pressable onPress={close} style={s.btn} accessibilityRole="button"><Text style={s.btnText}>{tr('Gotovo')}</Text></Pressable></View>
         <ScrollView ref={list} automaticallyAdjustKeyboardInsets contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-          {([['nalog', tr('Nalog'), email || tr('Prijavi se za Pregled AI')], ['licno', tr('Tvoj AI'), tr('Šta zna o tebi i šta sme')], ['planovi', tr('Planovi'), 'Free, Pro, Business'], ['sadrzaj', tr('Sadržaj pregleda'), tr('Šta se prikazuje: vreme, putovanja, ljudi, muzika i još')], ['poruke', tr('Dogovori iz poruka'), value.poruke ? tr('Uključeno') : tr('Poruke i mejlovi sami u raspored')], ['privatnost', tr('Privatnost'), tr('Koji podaci idu gde')], ...(health ? [['zdravlje', tr('Zdravlje'), tr('Koraci, san i dnevni cilj')] as const] : [])] as const).map(([k, name, sub]) => (
+          {([['nalog', tr('Nalog'), email || tr('Prijavi se za Pregled AI')], ['licno', tr('Tvoj AI'), tr('Šta zna o tebi i šta sme')], ['planovi', tr('Planovi'), 'Free, Pro, Business'], ['sadrzaj', tr('Sadržaj pregleda'), tr('Šta se prikazuje: vreme, putovanja, ljudi, muzika i još')], ['poruke', tr('Dogovori iz poruka'), value.poruke ? tr('Uključeno') : tr('Poruke i mejlovi sami u raspored')], ...(mailSupported ? [['posta', tr('Mejl'), box ? box : tr('AI sam čita nove mejlove')] as const] : []), ['glas', tr('Glas'), tr('Kako asistent zvuči')], ['privatnost', tr('Privatnost'), tr('Koji podaci idu gde')], ...(health ? [['zdravlje', tr('Zdravlje'), tr('Koraci, san i dnevni cilj')] as const] : [])] as const).map(([k, name, sub]) => (
             <Pressable key={k} style={s.between} accessibilityRole="button" onPress={() => show(k)}><View style={{ flexShrink: 1 }}><Text style={s.text}>{name}</Text><Text style={s.sub} numberOfLines={1}>{sub}</Text></View><Icon name="strelica" size={18} /></Pressable>))}
           <Text style={s.label}>{tr('Kako da te oslovljavam')}</Text>
           <TextInput style={s.input} value={value.name} onChangeText={name => patch({ name })} placeholder={tr('Ime')} placeholderTextColor={C.soft} maxLength={24} />

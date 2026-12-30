@@ -1,6 +1,6 @@
 # Pregled
 
-Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz osam widgeta, alarm, glasovne komande i lični AI asistent. Uz plan Pro ide i Etcode za kod, a uz Business vođenje klijenata i poslovne pošte.
+Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz osam widgeta, alarm, glasovne komande i lični AI asistent. Uz plan Pro AI čita i tvoj mejl, a tu je i Etcode za kod. Uz Business ide vođenje klijenata i poslovne pošte.
 
 ![Pregled, vreme, asistent i obaveze](docs/ekrani.jpg)
 
@@ -25,6 +25,7 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 - [Lični AI](#lični-ai)
 - [Nalog i prijava u dva koraka](#nalog-i-prijava-u-dva-koraka)
 - [Planovi](#planovi)
+- [Mejl](#mejl)
 - [Posao](#posao)
 - [Etcode](#etcode)
 - [Gde su tvoji podaci](#gde-su-tvoji-podaci)
@@ -91,6 +92,7 @@ iPhone ne dozvoljava aplikacijama da čitaju tuđe poruke, pa tamo ovo ne postoj
 
 - **Slika u obaveze**: dugme sa slikom pored polja za upis. Slikaj spisak, poziv ili račun i dobiješ obaveze, kupovinu i račune koje pregledaš pre upisa. Traži nalog, jer sliku čita Pregled AI.
 - **Podeli u Pregled**: u bilo kojoj Android aplikaciji izaberi *Podeli*, pa *Pregled*, za tekst ili sliku.
+- **Glas asistenta**: u podešavanjima, pod *Glas*. Pregled sam uzme najprirodniji glas koji telefon već ima, a ti možeš da izabereš drugi, čuješ ga i promeniš brzinu. Glasove daje Google ili drugi čitač na telefonu, pa ne koštaju ništa. Ako za srpski nema dobrog glasa, uzima se hrvatski.
 - **Jutro naglas**: u podešavanjima. Kad ujutru prvi put otvoriš aplikaciju, pročita ti dan naglas. Na pregledu je i dugme za slušanje.
 
 ## Sadržaj pregleda
@@ -181,7 +183,7 @@ U podešavanjima (dugme gore desno) menjaš ime, mesto, izvor vesti, vreme obave
 | Widget | Veličina | Šta pokazuje |
 |---|---|---|
 | Pregled | 4×2 | temperaturu preko fotografije, rečenicu o danu i obaveze, uveče za sutra. Kad ga razvučeš u visinu, dobija do tri dugmeta, koja biraš u podešavanjima. |
-| Rezime dana | 4×2 | dan u nekoliko rečenica, bez slika: pozdrav, vreme, obaveze i koliko ih je završeno. Uveče govori o sutrašnjem danu. |
+| Rezime dana | 4×2 | bez slika: prvo vreme, obaveze i koliko ih je završeno, a posle pet sekundi rezime dana i najvažniji mejl, uz isti pokretni sjaj kao pri dnu aplikacije. Rezime piše AI, a bez njega ga telefon sam složi. Uveče govori o sutrašnjem danu. |
 | Navike | 2×2 | današnje navike i koliko dana zaredom ih držiš |
 | Vreme sada | 2×2 | trenutnu temperaturu preko fotografije i kad počinju padavine |
 | Vreme malo | 2×1 | temperaturu, sličicu i padavine u jednom redu |
@@ -256,15 +258,22 @@ Nalog brišeš u aplikaciji. Sa njim se brišu beleške, klijenti i plan.
 | Jači AI model i duži odgovori | | da | da |
 | Etcode | | da | da |
 | [Posao](#posao): firme, klijenti, upiti | | | da |
-| Poslovna pošta koju AI sam pročita | | | da |
+| [Mejl](#mejl) koji AI sam pročita, dnevno | | 20 | 60 |
+| Predlog odgovora i mejl koji postaje upit | | | da |
 
-Brojeve i prava za AI, Etcode i Posao određuje server, u tabeli `planovi`, i menjaju se bez nove verzije aplikacije. *Složi mi dan*, podsetnik koji se ponavlja i nedeljni izveštaj rade na telefonu, pa ih otključava aplikacija prema planu.
+Brojeve i prava za AI, mejl, Etcode i Posao određuje server, u tabeli `planovi`, i menjaju se bez nove verzije aplikacije. *Složi mi dan*, podsetnik koji se ponavlja i nedeljni izveštaj rade na telefonu, pa ih otključava aplikacija prema planu.
 
 **Kupovina** ide preko Google Play-a, kao mesečna ili godišnja pretplata. Cenu ispisuje Google, u valuti kupca. U *Planovi* se plan kupi, promeni, vrati na novom telefonu i otvori u Google Play-u da se otkaže. Dok pretplate ne postoje u Play Console, tamo piše da kupovina još nije otvorena. Na iPhone-u se još ne kupuje, a plan kupljen na Androidu važi i tamo.
 
 Telefon ne odlučuje ko je platio. On serveru pošalje oznaku kupovine, server je proveri kod Google-a i tek onda upiše plan. Jedna kupovina važi za jedan nalog. Upisani plan važi najviše tri dana, pa se ponovo proverava, zato otkazivanje, neuspelo plaćanje i povraćaj novca stignu sami. Šta treba podesiti, piše pod [Plaćanje](#plaćanje).
 
 **Probni režim** je uključen: dok traje, svaki prijavljen korisnik u *Planovi* sam bira plan, besplatno, a promena važi odmah. Kad pređe na manji plan, klijenti i upiti ostaju sačuvani. Kako se gasi, piše pod [Server](#server).
+
+## Mejl
+
+Uz plan Pro i Business. U podešavanjima, pod *Mejl*, povežeš sanduče. Telefon na oko 15 minuta proveri novu poštu, AI kaže ko šta traži i do kada, a za važne mejlove stiže obaveštenje. Važni nepročitani mejlovi su i na *Pregledu*, na widgetu *Rezime dana*, u rezimeu koji piše AI i u razgovoru sa asistentom (ako je uključeno *Da zna moj dan*). Kad potrošiš dnevni broj, mejlovi i dalje stižu, samo bez sažetka.
+
+Pregled samo čita. Treba mu server sa IMAP-om i *lozinka za aplikacije* (za Gmail se pravi u Google nalogu, uz uključenu prijavu u dva koraka). Outlook i Hotmail ne dozvoljavaju takvu prijavu. Kad telefon štedi bateriju, Android proveru može da odloži.
 
 ## Posao
 
@@ -273,9 +282,7 @@ Radi po uzoru na aplikaciju LeadFlow, uz plan Business.
 - **Danas**: ko čeka tvoj odgovor i kome danas treba da se javiš, važna pošta i vrednost poslova. Isto se vidi i na kartici *Pregled*.
 - **Upiti**: šta klijent traži, iznos, podsetnik, beleške i dokle je stiglo (nov, javljeno, ponuda, dogovor, dobijen, izgubljen). Poziv, Viber, WhatsApp i mejl su na dodir.
 - **Klijenti**: imenik sa pretragom. Možeš da vodiš više firmi.
-- **Pošta**: telefon na oko 15 minuta proveri novu poštu, AI kaže ko šta traži i do kada, a za važne mejlove stiže obaveštenje. Mejl može da postane upit, a AI može da predloži odgovor. Šalješ ga ti, iz svoje aplikacije za poštu.
-
-Za poštu treba server sa IMAP-om i *lozinka za aplikacije* (za Gmail se pravi u Google nalogu, uz uključenu prijavu u dva koraka). Outlook i Hotmail ne dozvoljavaju takvu prijavu. Kad telefon štedi bateriju, Android proveru može da odloži.
+- **Pošta**: isto kao [Mejl](#mejl), uz to da se mejlovi klijenata prepoznaju. Mejl može da postane upit, a AI može da predloži odgovor. Šalješ ga ti, iz svoje aplikacije za poštu.
 
 ## Etcode
 
@@ -321,9 +328,9 @@ Pregled nema reklame ni praćenje. Cela [politika privatnosti](docs/PRIVACY.md) 
 | obaveze, navike, računi, spisak, datumi, podešavanja, prognoza, vesti, razgovor sa asistentom (poslednjih 100 poruka) | u privatnom prostoru aplikacije | brisanjem u aplikaciji |
 | Etcode razgovori, neposlate izmene i ono što Etcode zna o tebi | u bazi u privatnom prostoru aplikacije | brisanjem razgovora ili sa *Delete everything* |
 | usklađeni spiskovi, samo ako to uključiš | i na serveru, uz tvoj nalog | dugmetom *Obriši kopiju sa servera* ili brisanjem naloga |
-| sažeci i početak teksta poslednjih 100 poslovnih mejlova | u privatnom prostoru aplikacije | prekidom veze sa poštom ili odjavom |
+| sažeci i početak teksta poslednjih 100 mejlova | u privatnom prostoru aplikacije | prekidom veze sa poštom ili odjavom |
 | tekst poruka iz obaveštenja, samo ako uključiš *Dogovori iz poruka* | u privatnom prostoru aplikacije | čim se pročita, obično za par sekundi |
-| prijava, AI ključevi, GitHub token i lozinka za poslovnu poštu | u bezbednom skladištu, šifrovani ključem iz Android Keystore-a | kad ih ukloniš |
+| prijava, AI ključevi, GitHub token i lozinka za mejl | u bezbednom skladištu, šifrovani ključem iz Android Keystore-a | kad ih ukloniš |
 
 Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Android ne pravi kopiju ovih podataka u oblaku. Zato pre promene telefona napravi svoju [rezervnu kopiju](#rezervna-kopija).
 
@@ -336,7 +343,8 @@ Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Android ne 
 | prepoznavanje govora na telefonu (obično Google) | glas, samo dok je mikrofon uključen |
 | Supabase | mejl i lozinka pri prijavi, beleške, klijenti i upiti, i pitanja za Pregled AI. Pitanja server prosleđuje kompaniji čiji AI odgovara (Claude, Gemini, Mistral ili OpenRouter) i ne čuva |
 | tvoj server za poštu | mejl i lozinka za aplikacije, šifrovano, samo ako povežeš poštu |
-| ista kompanija preko našeg servera | pošiljalac, naslov i početak teksta novih poslovnih mejlova, bez priloga. Server ih ne čuva |
+| ista kompanija preko našeg servera | pošiljalac, naslov i početak teksta novih mejlova, bez priloga. Server ih ne čuva |
+| proizvođač glasa (obično Google) | tekst koji se čita naglas, samo ako izabereš glas kome treba internet ili telefon drugog nema |
 | ista kompanija preko našeg servera | slika koju izabereš da od nje nastanu obaveze. Server je ne čuva |
 | servis za lokaciju na telefonu (obično Google) | mesto uz obavezu, samo kad tražiš procenu puta |
 | AI koji izabereš | poruke, ime, tekst o tebi i zapamćene stavke, fajlovi koje AI pročita, a dan (vreme, kalendar, obaveze) samo ako to dozvoliš (*Da zna moj dan*, u Etcode-u *Your day*). Isto važi za *Rezime uz AI* i pitanja asistentu |
@@ -413,7 +421,7 @@ EXPO_PUBLIC_DEMO=1 npx expo start --web    probni prikaz u pregledaču
 2. Na iPhone instaliraj Expo Go iz App Store-a i prijavi se istim nalogom (ikona gore desno).
 3. Računar i telefon stavi na isti Wi-Fi, pa kamerom skeniraj QR kod iz terminala. Ako se ne poveže, pokreni `npx expo start --tunnel`.
 
-Na iPhone-u nema widgeta, trake na zaključanom ekranu, koraka i sna, alarma preko aplikacije Sat, kalendara, glasovnih komandi ni poslovne pošte. App Store verzija otvara samo najnoviji Expo SDK, pa kad izađe novi, projekat prvo treba nadograditi. Za aplikaciju koja ostaje na telefonu treba plaćen Apple Developer nalog.
+Na iPhone-u nema widgeta, trake na zaključanom ekranu, koraka i sna, alarma preko aplikacije Sat, kalendara, glasovnih komandi ni mejla. App Store verzija otvara samo najnoviji Expo SDK, pa kad izađe novi, projekat prvo treba nadograditi. Za aplikaciju koja ostaje na telefonu treba plaćen Apple Developer nalog.
 
 ### APK
 
@@ -442,15 +450,17 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/data.ts` | prognoza, vesti (novi izvor dodaješ u `SOURCES`) i kalendar |
 | `src/store.ts` | podešavanja i čuvanje na telefonu |
 | `src/notify.ts`, `src/PodsetniciSheet.tsx`, `src/background.native.ts` | obaveštenja, provera da li stižu i osvežavanje u pozadini |
-| `src/assistant.ts`, `src/phone.ts`, `src/listen.ts` | komande, alarm, glas i mikrofon |
+| `src/assistant.ts`, `src/phone.ts`, `src/listen.ts` | komande, alarm i mikrofon |
+| `src/glas.ts`, `src/GlasSheet.tsx`, `modules/telefon/…/GlasModule.kt` | izbor glasa i čitanje naglas |
 | `src/dogovor.ts`, `src/poruke.ts`, `modules/telefon/…/PorukeSlusalac.kt` | čitanje dogovora iz poruka |
 | `src/navike.ts`, `src/racuni.ts`, `src/put.ts`, `src/jutro.ts` | navike, računi, vreme polaska i jutro naglas |
 | `src/sadrzaj.ts`, `src/Dodaci.tsx`, `src/SadrzajSheet.tsx`, `modules/telefon/…/UredjajModule.kt` | delovi po uzoru na Now Brief i stranica sa prekidačima |
 | `src/UvozSheet.tsx`, `modules/telefon/…/PodeliActivity.kt` | obaveze sa slike i meni Podeli |
-| `src/Vreme*.tsx`, `src/PregledWidget.tsx`, `src/RezimeDana.tsx` | izgled widgeta |
+| `src/Vreme*.tsx`, `src/PregledWidget.tsx` | izgled widgeta |
 | `modules/telefon`, `src/telefon.ts`, `src/bar.ts` | Android kod za AI iz telefona i traku na zaključanom ekranu |
 | `src/widgetWeather.ts`, `src/widgetData.ts` | podaci za widgete |
 | `src/asistentWidget.ts`, `modules/telefon/…/AsistentWidget.kt`, `res/drawable/asistent_*.xml` | widget Asistent i njegov sjaj |
+| `src/rezime.ts`, `src/rezimeWidget.ts`, `modules/telefon/…/RezimeWidget.kt` | widget Rezime dana, koji se posle pet sekundi menja u rezime |
 | `src/Panel.tsx`, `plugins/withPanel.js` | prozor asistenta koji se otvara sa widgeta |
 | `src/commands.ts`, `src/outside.ts` | komande i osvežavanje widgeta, zajedničko za aplikaciju i taj prozor |
 | `src/unos.ts`, `src/TextInput.tsx` | čišćenje teksta koji se upisuje |
@@ -465,7 +475,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/istorija.ts`, `src/IzvestajSheet.tsx` | nedeljni izveštaj |
 | `src/beleske.ts`, `src/useNotes.ts` | beleške koje prate nalog |
 | `src/posao.ts`, `src/posaoData.ts`, `src/PosaoSheets.tsx`, `src/screens/Posao.tsx` | firme, klijenti i upiti |
-| `src/imap.ts`, `src/mejl.ts`, `src/posta.ts`, `VezaModule.kt` | čitanje poslovne pošte |
+| `src/imap.ts`, `src/mejl.ts`, `src/posta.ts`, `src/Posta.tsx`, `VezaModule.kt` | čitanje i prikaz mejla |
 | `src/zdravlje.ts`, `src/useHealth.ts`, `src/Health.tsx` | koraci i san iz Health Connect-a (`ZdravljeModule.kt`); `scripts/proba/` služi samo za probu na emulatoru |
 | `src/privatnost.ts` | politika privatnosti; posle izmene pokreni `npm run privatnost` |
 | `src/ai.tsx`, `src/predlozi.ts`, `src/PersonalSheet.tsx` | lični AI: predlozi, dugmad za radnje i šta zna o tebi |

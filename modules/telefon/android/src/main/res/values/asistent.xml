@@ -3,4 +3,6 @@
   <string name="asistent_widget">Asistent</string>
   <string name="asistent_widget_opis">Pitaj ili reci, uz sjaj koji se talasa</string>
   <string name="poruke_slusalac">Pregled: dogovori iz poruka</string>
+  <string name="rezime_widget">Rezime dana</string>
+  <string name="rezime_widget_opis">Dan rečima, pa rezime i važna pošta uz sjaj</string>
 </resources>

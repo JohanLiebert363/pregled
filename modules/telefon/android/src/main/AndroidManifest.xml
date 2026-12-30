@@ -22,6 +22,10 @@
       <category android:name="android.intent.category.LAUNCHER" />
     </intent>
     <package android:name="com.google.android.apps.healthdata" />
+    <!-- Glas kojim asistent čita. -->
+    <intent>
+      <action android:name="android.intent.action.TTS_SERVICE" />
+    </intent>
   </queries>
   <application>
     <!-- Health Connect odavde otvara politiku privatnosti: prva stavka do Androida 13, druga od Androida 14. Bez njih dozvola ne može da se traži. -->
@@ -64,6 +68,13 @@
         <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/asistent_widget_info" />
+    </receiver>
+    <!-- Ime i paket su ostali isti kao dok ga je pravio expo-widgets, da postavljen widget preživi nadogradnju. -->
+    <receiver android:name="rs.mrrobot.pregled.RezimeDanaProvider" android:exported="false" android:label="@string/rezime_widget">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/rezime_widget_info" />
     </receiver>
   </application>
 </manifest>

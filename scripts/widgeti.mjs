@@ -20,7 +20,6 @@ const w = { fetched: 0, days: [day(0, 1, 8, h => (h >= 15 && h < 21 ? 61 : 2)), 
 const ev = [{ id: '1', title: 'Trening', start: at(0, 18), end: at(0, 19), allDay: false }];
 const L = (m, photo = true, a = 'FF', r = 24) => ({ m, photo, a, acc: '#E4F91C', accL: '#5B6600', r, links: [['Obaveze', 'x'], ['Kupovina', 'x']] });
 const S = { name: '', place: { name: 'Beograd' } };
-const jobs = [{ id: 'a', title: 'Kupi hleb i mleko', date: dayKey(now), done: false }, { id: 'b', title: 'Plati struju', date: dayKey(now), done: true }, { id: 'c', title: 'Pozovi Anu', date: dayKey(now), done: false }];
 const wx = weatherWidget(w, 'Beograd', now), brief = { entries: widgetEntries(S, w, ev, [{ id: 'a', title: 'Kupi hleb i mleko', date: dayKey(now), done: false }], now) };
 
 function render(name, props, width, height) {
@@ -64,23 +63,22 @@ const shot = async (file, name, props, W, H) => {
 };
 if (process.argv[3]) { // sve veličine na izabranom jeziku: node … scripts/widgeti.mjs folder en
   setLang(process.argv[3]);
-  const look = widgetLook({ look: DEFAULT_LOOK, widget: { ...DEFAULT_WIDGET, photo: process.argv[4] !== 'boja' } }), all = { RezimeDana: { entries: widgetEntries(S, w, ev, jobs, now), look }, PregledWidget: { ...{ entries: widgetEntries(S, w, ev, [{ id: 'a', title: 'Kupi hleb i mleko', date: dayKey(now), done: false }], now) }, look } };
+  const look = widgetLook({ look: DEFAULT_LOOK, widget: { ...DEFAULT_WIDGET, photo: process.argv[4] !== 'boja' } }), all = { PregledWidget: { ...{ entries: widgetEntries(S, w, ev, [{ id: 'a', title: 'Kupi hleb i mleko', date: dayKey(now), done: false }], now) }, look } };
   const sizes = { VremeMini: [[57, 50], [73, 100], [110, 50], [165, 72], [250, 72], [350, 72], [165, 165], [350, 165]], VremeSada: [[57, 50], [73, 100], [110, 72], [165, 72], [110, 110], [165, 165], [165, 260], [350, 165], [350, 350]],
     VremeSati: [[110, 50], [110, 110], [165, 72], [350, 50], [350, 90], [350, 110], [350, 165], [350, 260], [560, 260]], VremeDani: [[110, 50], [110, 110], [110, 260], [165, 165], [250, 165], [350, 50], [350, 165], [350, 260], [350, 440]],
-    RezimeDana: [[110, 50], [110, 165], [165, 110], [250, 50], [250, 110], [350, 72], [350, 165], [350, 260], [350, 440], [560, 260]], PregledWidget: [[110, 50], [110, 165], [165, 110], [250, 50], [250, 110], [350, 72], [350, 165], [350, 260], [350, 440], [560, 260]] };
+    PregledWidget: [[110, 50], [110, 165], [165, 110], [250, 50], [250, 110], [350, 72], [350, 165], [350, 260], [350, 440], [560, 260]] };
   for (const [n, list] of Object.entries(sizes)) for (const [W, H] of list) await shot(path.join(out, `${n}_${W}x${H}.png`), n, all[n] ?? weatherWidget(w, 'Beograd', now, look), W, H);
 } else if (out) {
   fs.mkdirSync(out, { recursive: true });
   const none = { place: '', hours: [], days: [] };
   for (const [n, p, W, H] of [['VremeSada', wx, 165, 165], ['VremeSada', wx, 120, 110], ['VremeSada', none, 165, 165], ['VremeSati', wx, 350, 165], ['VremeSati', wx, 270, 115], ['VremeSati', none, 350, 165], ['VremeSati', wx, 336, 210], ['PregledWidget', brief, 336, 210], ['VremeSada', wx, 160, 210], ['VremeDani', wx, 350, 260], ['VremeDani', wx, 270, 180], ['VremeDani', none, 350, 260], ['PregledWidget', brief, 350, 165], ['PregledWidget', brief, 270, 115], ['PregledWidget', brief, 350, 260], ['PregledWidget', { entries: [] }, 350, 166]])
     await shot(path.join(out, `${n}_${W}_${H}_${p === none ? 'prazno' : 'puno'}.png`), n, p, W, H);
-  for (const n of ['VremeMini', 'VremeSada', 'VremeSati', 'VremeDani', 'PregledWidget', 'RezimeDana']) for (const [tag, look] of [['obicno', undefined], ['svetla', L('light')], ['boja', L('dark', false)], ['bojasvetla', L('light', false, 'FF', 12)]]) {
-    const [W, H] = { VremeMini: [165, 72], VremeSada: [165, 165], VremeSati: [350, 165], VremeDani: [350, 260], PregledWidget: [350, 230], RezimeDana: [350, 200] }[n];
-    await shot(path.join(out, `tema_${n}_${tag}.png`), n, { ...(n === 'PregledWidget' ? brief : n === 'RezimeDana' ? { entries: widgetEntries(S, w, ev, jobs, now) } : wx), look }, W, H);
+  for (const n of ['VremeMini', 'VremeSada', 'VremeSati', 'VremeDani', 'PregledWidget']) for (const [tag, look] of [['obicno', undefined], ['svetla', L('light')], ['boja', L('dark', false)], ['bojasvetla', L('light', false, 'FF', 12)]]) {
+    const [W, H] = { VremeMini: [165, 72], VremeSada: [165, 165], VremeSati: [350, 165], VremeDani: [350, 260], PregledWidget: [350, 230] }[n];
+    await shot(path.join(out, `tema_${n}_${tag}.png`), n, { ...(n === 'PregledWidget' ? brief : wx), look }, W, H);
   }
   await shot(path.join(out, 'tema_mini_usko.png'), 'VremeMini', wx, 110, 50); await shot(path.join(out, 'tema_mini_prazno.png'), 'VremeMini', none, 165, 72);
 } else {
-  await shot('assets/widget/preview_rezime_dana.png', 'RezimeDana', { entries: widgetEntries(S, w, ev, jobs, now) }, 350, 165);
   await shot('assets/widget/preview_vreme_mini.png', 'VremeMini', wx, 165, 72);
   await shot('assets/widget/preview_vreme_sada.png', 'VremeSada', wx, 165, 165); await shot('assets/widget/preview_vreme_sati.png', 'VremeSati', wx, 350, 165);
   await shot('assets/widget/preview_vreme_dani.png', 'VremeDani', wx, 350, 260); await shot('assets/widget/preview_pregled_widget.png', 'PregledWidget', brief, 350, 165);

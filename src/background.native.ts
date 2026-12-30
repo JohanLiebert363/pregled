@@ -14,7 +14,12 @@ import { accentOf, widgetLook } from './look';
 import { setLang } from './i18n';
 import { DEFAULTS, loadStored, Settings } from './store';
 import { getAccount, refresh } from './account';
-import { checkMail } from './posta';
+import { checkMail, getInbox, openInbox } from './posta';
+import { mailFacts } from './rezime';
+import { dayWidgetPlaced, makeSummary, showMail, updateDayWidget } from './rezimeWidget';
+import { setMailFacts } from './ai';
+import { person } from './osoba';
+import { load as loadAI, setPerson } from './etcode/state/store';
 import { drain } from './poruke';
 import { updateBar } from './telefon';
 import { updateWidgets } from './widget';
@@ -25,9 +30,10 @@ const TASK = 'pregled-osvezi', EVERY = 'pozadina', LAST = 'pozadina.vreme';
 // Mora biti van komponenti: sistem ovo pokreće i kada aplikacija nije otvorena.
 TaskManager.defineTask(TASK, async () => {
   try {
-    // Sa poslovnom poštom posao se budi na 15 minuta. Ostalo se i tada osvežava jednom na sat, da ne troši bateriju.
+    // Sa povezanom poštom posao se budi na 15 minuta. Ostalo se i tada osvežava jednom na sat, da ne troši bateriju.
     setLang((await loadStored<Settings>('settings', DEFAULTS)).lang);
-    const mail = (await AsyncStorage.getItem(EVERY)) !== '15' ? undefined : refresh().then(() => (getAccount().plan === 'business' ? checkMail() : undefined)).catch(e => console.warn('Pošta u pozadini', e instanceof Error ? e.message : e));
+    const box = (await AsyncStorage.getItem(EVERY)) === '15', paid = () => { const { uid, plan } = getAccount(); return plan !== 'free' ? uid : ''; };
+    const mail = !box && !dayWidgetPlaced() ? undefined : refresh().then(async () => { if (!paid()) return; await openInbox(paid()); if (box) await checkMail(); const { items } = getInbox(); setMailFacts(mailFacts(items)); showMail(items); }).catch(e => console.warn('Pošta u pozadini', e instanceof Error ? e.message : e));
     if (Date.now() - Number((await AsyncStorage.getItem(LAST)) ?? 0) < 50 * 60e3) { await mail; return BackgroundTask.BackgroundTaskResult.Success; }
     await AsyncStorage.setItem(LAST, `${Date.now()}`);
     await drain().catch(e => console.warn('Poruke', e instanceof Error ? e.message : e));
@@ -50,11 +56,13 @@ TaskManager.defineTask(TASK, async () => {
     updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look), habitsWidget(await loadStored<Habit[]>('navike', []), look));
     await reschedule(s.notify ? plan(s, w, ev, tasks, now, dates, bills) : []);
     await mail;
+    if (paid()) await loadAI().then(() => { setPerson(person(s.name, s.place.name, w, ev, tasks, now)); return makeSummary(s); }).catch(e => console.warn('Rezime', e instanceof Error ? e.message : e));
+    await updateDayWidget({ s, w, entries });
     return ok ? BackgroundTask.BackgroundTaskResult.Success : BackgroundTask.BackgroundTaskResult.Failed;
   } catch { return BackgroundTask.BackgroundTaskResult.Failed; }
 });
 
-/** `often`: povezana je poslovna pošta, pa se proverava na 15 minuta. */
+/** `often`: povezana je pošta, pa se proverava na 15 minuta. */
 export async function startBackground(often = false) {
   if (isRunningInExpoGo()) return; // Expo Go nema posao u pozadini
   const every = often ? 15 : 60;
