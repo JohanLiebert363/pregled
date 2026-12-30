@@ -153,7 +153,7 @@ def totp(k):
 def spusti(): # Escape bi zatvorio i prozor za prijavu, a Nazad prvo spusti samo tastaturu
     if 'mInputShown=true' in shell('dumpsys input_method'): shell('input keyevent BACK')
     time.sleep(2)
-def polje(ime, tekst): nadji(f'^{ime}$'); shell('input keyevent KEYCODE_MOVE_END'); shell('input keyevent ' + ' '.join(['67'] * 30)); shell(f"input text '{tekst}'"); time.sleep(1); spusti()
+def polje(ime, tekst): nadji(f'^{ime}$'); shell('input keyevent KEYCODE_MOVE_END'); shell('input keyevent ' + ' '.join(['67'] * 30)); shell(f"input text '{tekst() if callable(tekst) else tekst}'"); time.sleep(1); spusti() # kod važi pola minuta, pa se računa tek kad je polje spremno
 def pitaj(q): tap('^Komanda$|^Pitaj bilo|^Ili upi'); shell(f"input text '{q}'"); time.sleep(1); tap('^Pošalji$')
 def ima(ime, rx, tries=5): ok = find(rx, tries=tries) is not None; print('Nalog,', ime + ':', ok, flush=True); return ok
 def posao(): # plan Business: firma, klijent i upit na pravom serveru, pa prava veza sa serverom za poštu, sa pogrešnom lozinkom
@@ -168,7 +168,7 @@ def pro(): # Složi mi dan, podsetnik dok ne završim, nedelja i cilj, sve uz pl
     for t in ('kupi%shleb', 'operi%sauto', 'pozovi%smajstora'): upisi('^Nova obaveza$|^Dodaj: sutra', t)
     shell('input swipe 540 700 540 1900 200'); time.sleep(1); shot('r1_obaveze'); tap('^Složi mi dan$', last=True); time.sleep(2); shot('r2_slozi'); ima('raspored', '^Predlog rasporeda$'); nadji(r'^Upiši \(\d+\)$'); time.sleep(2)
     ima('raspored upisan', '^Raspored je upisan'); shot('r3_slozeno'); alarma = lambda: len(re.findall(r'\*walarm\*:.*notif', shell(f'dumpsys alarm | grep -i -A3 {PKG}'))); pre = alarma()
-    nadji('^(Operi|operi) auto$'); time.sleep(1); nadji('^Dok ne završim'); shot('r4_dok_ne_zavrsim'); ima('podsetnik se ponavlja', '^Podseća ponovo posle'); nadji('^Sačuvaj$'); time.sleep(4); print('Nalog, zakazanih podsetnika:', pre, '->', alarma(), flush=True)
+    nadji('^(Operi|operi) auto$', last=False); time.sleep(1); nadji('^Dok ne završim'); shot('r4_dok_ne_zavrsim'); ima('podsetnik se ponavlja', '^Podseća ponovo posle'); nadji('^Sačuvaj$'); time.sleep(4); print('Nalog, zakazanih podsetnika:', pre, '->', alarma(), flush=True)
     n = [q for q in nodes() if q.get('checkable') == 'true' and re.search('kupi hleb', q.get('content-desc') or '', re.I)]
     if n: x, y = mid(n[0]); shell(f'input tap {x} {y}'); time.sleep(2)
     print('Nalog, štiklirano:', bool(n), flush=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Tvoja nedelja$', last=True); time.sleep(2); ima('izveštaj', '^završenih obaveza$'); shot('r5_nedelja'); tap('^Gotovo$')
@@ -176,16 +176,16 @@ def pro(): # Složi mi dan, podsetnik dok ne završim, nedelja i cilj, sve uz pl
 def na_lozinku():
     tap('^Prijavi se mejlom$'); polje('Mejl', MEJL); shot('n2_mejl'); tap('^Dalje$')
 def nalog():
-    tap('^Asistent$', last=True); shot('n1_asistent'); tap('^AI alati$', last=True); shot('n1b_alati'); tap('^Napiši$', last=True); time.sleep(1); ima('planovi', '^Business$'); shot('n2_planovi'); tap('^Gotovo$'); time.sleep(1); shell('input swipe 540 700 540 1900 300'); time.sleep(1)
+    tap('^Asistent$', last=True); shot('n1_asistent'); tap('^AI alati$', last=True); shot('n1b_alati'); tap('^Napiši$', last=True); time.sleep(1); ima('planovi', '^Pro$'); shot('n2_planovi'); tap('^Gotovo$'); time.sleep(1); shell('input swipe 540 700 540 1900 300'); time.sleep(1)
     if not tap('^Prijavi se$', last=True): return
     na_lozinku(); polje('Lozinka', 'pogresna1'); tap('^Prijavi se$', last=True); ima('pogrešna lozinka', '^Mejl ili lozinka nisu'); shot('n3_prijava')
     polje('Lozinka', SIFRA); tap('^Prijavi se$', last=True)
     if not ima('prijavljen', '^Plan (Free|Pro|Business)$'): return shot('n4_nalog')
     shot('n4_nalog'); tap('^Uključi prijavu u dva koraka$'); k = find('^([A-Z2-7]{4} ){3}'); shot('n5_dva_koraka')
     if k is None: return print('Nalog, ključ: NIJE NAĐEN')
-    kljuc = k.get('text').replace(' ', ''); polje('Kod od 6 cifara', totp(kljuc)); nadji('^Uključi$'); ima('drugi korak uključen', '^Uključena je'); shot('n6_ukljuceno')
+    kljuc = k.get('text').replace(' ', ''); polje('Kod od 6 cifara', lambda: totp(kljuc)); nadji('^Uključi$'); ima('drugi korak uključen', '^Uključena je'); shot('n6_ukljuceno')
     tap('^Odjavi se$'); time.sleep(3); na_lozinku(); polje('Lozinka', SIFRA); tap('^Prijavi se$', last=True); ima('traži kod', '^Još jedan korak$'); shot('n7_kod')
-    time.sleep(31 - time.time() % 30); polje('Kod od 6 cifara', totp(kljuc)); tap('^Potvrdi$'); ima('prijavljen sa kodom', '^Plan (Free|Pro|Business)$')
+    time.sleep(31 - time.time() % 30); polje('Kod od 6 cifara', lambda: totp(kljuc)); tap('^Potvrdi$'); ima('prijavljen sa kodom', '^Plan (Free|Pro|Business)$')
     # Probni režim: nalog kreće od Free i sam prelazi na Business.
     tap('^Planovi$', last=True); time.sleep(3); shot('n7_planovi'); nadji('^Pređi na Business$'); time.sleep(4); print('Nalog, prešao na Business:', find('^Pređi na (Free|Pro)$', tries=2) is not None and find('^Pređi na Business$', tries=1) is None, flush=True); shot('n7_business'); tap('^Gotovo$')
     # Prijava mora da preživi gašenje aplikacije.
