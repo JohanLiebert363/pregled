@@ -7,6 +7,7 @@ import { fetchEvents, fetchWeather } from './data';
 import { dateEvents, type Special } from './dates';
 import { barEntries } from './bar';
 import { plan, reschedule } from './notify';
+import { streakFor } from './outside';
 import { type Habit, habitsWidget } from './navike';
 import { type Bill, billEvents } from './racuni';
 import { expand } from './repeat';
@@ -54,7 +55,7 @@ TaskManager.defineTask(TASK, async () => {
     updateBar(s.bar ? barEntries(entries, accentOf(s.look.accent).fill) : null);
     const look = widgetLook(s);
     updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look), habitsWidget(await loadStored<Habit[]>('navike', []), look));
-    await reschedule(s.notify ? plan(s, w, ev, tasks, now, dates, bills) : []);
+    await reschedule(s.notify ? plan(s, w, ev, tasks, now, dates, bills, await streakFor(tasks, now)) : []);
     await mail;
     if (paid()) await loadAI().then(() => { setPerson(person(s.name, s.place.name, w, ev, tasks, now)); return makeSummary(s); }).catch(e => console.warn('Rezime', e instanceof Error ? e.message : e));
     await updateDayWidget({ s, w, entries });

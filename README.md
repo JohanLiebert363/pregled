@@ -60,7 +60,7 @@ Iznad obaveza su tri dugmeta:
 - **Tvoja nedelja** pokazuje koliko si završio po danima, poređenje sa prošlom nedeljom, najbolji dan, navike i savet za narednu nedelju. Nedeljom uveče i ponedeljkom se sama ponudi na pregledu.
 
 - **Fokus** odbrojava za jednu obavezu. Zvuk na kraju stiže i kad je aplikacija zatvorena, a obavezu odmah možeš da štikliraš. Besplatno je 25 minuta, a uz Pro 15 do 90, pauze i sati po nedelji.
-- **Niz i poeni** broji dane zaredom u kojima je završena bar jedna obaveza. Svaka završena obaveza donosi 10 poena, a u izmeni obaveze sam biraš 5, 10, 20 ili 50. Skinuta kvačica vraća poene. Besplatno je, a zbir ostaje na telefonu.
+- **Niz i poeni** broji dane zaredom u kojima je završena bar jedna obaveza. Svaka završena obaveza donosi 10 poena, a u izmeni obaveze sam biraš 5, 10, 20 ili 50. Skinuta kvačica vraća poene. Prva završena obaveza dana prikaže proslavu, a u 20:30 stiže podsetnik ako niz ističe. Propušten dan možeš da oživiš: jednom mesečno besplatno, a tri puta uz Pro i Business. Zbir ostaje na telefonu.
 - **Dnevnik** uveče pita kakav je bio dan: jedan dodir i, ako hoćeš, rečenica. Uz Pro vidiš mesec u bojama i koje navike, obaveze i dani idu uz bolje raspoloženje.
 
 Uz obavezu sa vremenom možeš da uključiš *Dok ne završim*: podsetnik se ponavlja posle 10 i 30 minuta, pa posle 1, 2 i 4 sata, dok je ne štikliraš. Završava se i dugmetom u samom obaveštenju.
@@ -262,6 +262,7 @@ Nalog brišeš u aplikaciji. Sa njim se brišu beleške, klijenti i plan.
 | Nedeljni izveštaj | broj završenih po danima | ceo | ceo |
 | [Troškovi](#obaveze) | upis i zbir za mesec | limit, grupe, poređenje, plaćanja karticom | isto kao Pro |
 | Fokus | 25 minuta | 15 do 90 minuta, pauze, nedelja | isto kao Pro |
+| Oživljavanje niza | 1 mesečno | 3 mesečno | isto kao Pro |
 | Dnevnik | upis | mesec u bojama i šta ti prija | isto kao Pro |
 | Jači AI model i duži odgovori | | da | da |
 | Etcode | | da | da |

@@ -30,8 +30,8 @@ import { type Journal, JOURNAL } from './src/dnevnik';
 import { FokusCard, FokusSheet, useFokus } from './src/FokusSheet';
 import { dropSpend, LimitSheet, SpendCard, Spends, SpendSheet } from './src/Troskovi';
 import { addSpend, billSpend, homeCur, type Spend, SPENDS } from './src/troskovi';
-import { award, EMPTY, POENI, pointsOn, type Score, streakOf } from './src/poeni';
-import { NizCard, NizSheet } from './src/NizSheet';
+import { award, broken, EMPTY, POENI, pointsOn, revive, type Score, streakOf, toCelebrate } from './src/poeni';
+import { NizCard, NizSheet, Proslava } from './src/NizSheet';
 import { type History, record, reportDue, weekOf } from './src/istorija';
 import { FIRST, type Saved, TRIES, worth } from './src/slozi';
 import { useNotes } from './src/useNotes';
@@ -305,7 +305,7 @@ function Home() {
       refreshOutside(settings, weather, allEvents, tasks, dates, bills, habits);
     }, 800);
     return () => clearTimeout(id);
-  }, [ready, settings, wx, allEvents, tasks, dates, bills, habits, redo, me.uid]);
+  }, [ready, settings, wx, allEvents, tasks, dates, bills, habits, redo, me.uid, score]);
   useNewNotes(ready && !DEMO && me.ready, settings.poruke, settings.banka && plus);
   const [people] = useStored<Person[]>(PEOPLE, []);
   useSinhro(calm && me.ready, me.stage === 'prijavljen' ? me.uid : '', [stored, dates, shop, habits, bills, people]);
@@ -326,6 +326,9 @@ function Home() {
 
   useEffect(() => { if (ready) setPerson(person(settings.name, settings.place.name, weather, events, tasks, now, dateEvents(dates, now))); }, [ready, settings.lang, settings.name, settings.place.name, wx, events, dates, tasks, now]);
 
+  // Prva završena obaveza dana slavi niz, ali tek kad se zatvori prozor u kom je štiklirana.
+  const [cheer, setCheer] = useState(false), cheers = ready && !DEMO && settings.started && settings.cards.niz && !win && !editing && toCelebrate(score, now);
+  useEffect(() => { if (!cheers) { setCheer(false); return; } const t = setTimeout(() => setCheer(true), 900); return () => clearTimeout(t); }, [cheers]);
   const [party, setParty] = useState(0), fokus = useFokus(r => { if (!r.pause) setParty(n => n + 1); toast(r.pause ? tr('Pauza je gotova') : tr('Fokus je gotov')); });
   const auto = slotFor(now), slot = picked ?? auto;
   const target = targetDate(slot, now), key = dayKey(target), isToday = key === today;
@@ -341,8 +344,10 @@ function Home() {
   const callBack = (p: Ping) => { const at = new Date(Date.now() + 3600e3); push({ title: tr`Uzvrati poziv: ${p.from}`, date: dayKey(at), time: hhmm(at.getTime()), done: false }); setPings(l => l.filter(q => q.id !== p.id)); toast(tr`Podsetiću te u ${hhmm(at.getTime())}.`); };
   const bare = settings.cards.slozi && (plus || planned.used < TRIES) ? worth(stored, now) : 0, ago = reportDue(now), sum = ago === null || !settings.cards.izvestaj ? null : weekOf(past, habits, now, ago);
   const offer = (title: string, text: string, label: string, w: ProWin) => <Card key={w}><Text style={ui.title}>{title}</Text><Text style={ui.text}>{text}</Text><View style={{ flexDirection: 'row', marginTop: 12 }}><Lime label={label} onPress={() => setWin(w)} /></View></Card>;
-  const streak = streakOf(score, now), inRow = streak > 0 || pointsOn(score, today) > 0;
-  const extra = <>{settings.cards.niz && inRow && <NizCard score={score} now={now} open={() => setWin('niz')} />}{fokus.focus.now && <FokusCard r={fokus.focus.now} open={() => setWin('fokus')} />}{settings.cards.dnevnik && now.getHours() >= 17 && !journal[today] && <DnevnikCard set={setJournal} now={now} open={() => setWin('dnevnik')} />}{plus && settings.cards.troskovi && settings.limit.amount > 0 && <SpendCard list={spends} limit={settings.limit} now={now} open={() => openList('troskovi')} />}{isToday && bare > 0 && offer(tr('Složi mi dan'), tr`${plural(bare, 'obaveza', 'obaveze', 'obaveza')} bez vremena. Pregled ih stavlja u slobodno vreme.`, tr('Složi'), 'slozi')}{sum && sum.done > 0 && offer(tr('Tvoja nedelja'), `${reportLine(sum)}.`, tr('Pogledaj'), 'izvestaj')}<PorukeCard offers={freshOffers(offers, now)} pings={freshPings(pings, now.getTime())} take={o => { void acceptOffer(o.id); toast(tr`Dodato u raspored: ${o.title}`); }} skip={o => setOffers(l => l.filter(q => q.id !== o.id))} call={callBack} drop={p => setPings(l => l.filter(q => q.id !== p.id))} />
+  const streak = streakOf(score, now), inRow = streak > 0 || pointsOn(score, today) > 0 || !!broken(score, now);
+  const saveStreak = () => { const next = revive(score, plus, new Date()); if (next === score) return; setScore(next); setParty(n => n + 1); toast(tr('Niz je oživljen')); };
+  const niz = { score, now, plus, save: saveStreak, plans: () => setWin('planovi'), skip: () => { const b = broken(score, new Date()); if (b) setScore(v => ({ ...v, no: b.days[0] })); } };
+  const extra = <>{settings.cards.niz && inRow && <NizCard {...niz} open={() => setWin('niz')} />}{fokus.focus.now && <FokusCard r={fokus.focus.now} open={() => setWin('fokus')} />}{settings.cards.dnevnik && now.getHours() >= 17 && !journal[today] && <DnevnikCard set={setJournal} now={now} open={() => setWin('dnevnik')} />}{plus && settings.cards.troskovi && settings.limit.amount > 0 && <SpendCard list={spends} limit={settings.limit} now={now} open={() => openList('troskovi')} />}{isToday && bare > 0 && offer(tr('Složi mi dan'), tr`${plural(bare, 'obaveza', 'obaveze', 'obaveza')} bez vremena. Pregled ih stavlja u slobodno vreme.`, tr('Složi'), 'slozi')}{sum && sum.done > 0 && offer(tr('Tvoja nedelja'), `${reportLine(sum)}.`, tr('Pogledaj'), 'izvestaj')}<PorukeCard offers={freshOffers(offers, now)} pings={freshPings(pings, now.getTime())} take={o => { void acceptOffer(o.id); toast(tr`Dodato u raspored: ${o.title}`); }} skip={o => setOffers(l => l.filter(q => q.id !== o.id))} call={callBack} drop={p => setPings(l => l.filter(q => q.id !== p.id))} />
     {settings.cards.racuni && due.length > 0 && <View><Heading title={tr('Računi ove nedelje')} link={tr('Svi računi')} onLink={() => openList('racuni')} /><Card>{due.slice(0, 4).map(b => <BillRow key={b.id} b={b} now={now} edit={() => setBill(b)} paid={() => paid(b)} />)}</Card></View>}
     {todayHabits.length > 0 && <View><Heading title={tr('Navike')} link={tr('Sve navike')} onLink={() => openList('navike')} /><Card>{todayHabits.slice(0, 5).map(h => <HabitRow key={h.id} h={h} now={now} set={setHabits} />)}</Card></View>}</>;
   const parts = { settings, weather, events: allEvents, tasks, slot, now, day, demo: DEMO, open: () => setWin('sadrzaj'), check: () => setWin('podsetnici') };
@@ -434,7 +439,8 @@ function Home() {
       <Lazy open={win === 'limit'}>{() => <LimitSheet open={win === 'limit'} close={() => setWin(null)} value={settings} set={setSettings} cur={spends.at(-1)?.cur ?? homeCur()} />}</Lazy>
       <Lazy open={win === 'fokus'}>{() => <FokusSheet open={win === 'fokus'} close={() => setWin(null)} api={fokus} tasks={tasks} now={now} plus={plus} plans={() => setWin('planovi')} finish={t => { const mine = tasks.find(q => q.id === t.id && q.date === t.date); if (mine && !mine.done) { setTasks(ts => toggleTask(ts, mine, today)); toast(tr('Završeno')); } }} />}</Lazy>
       <Lazy open={win === 'dnevnik'}>{() => <DnevnikSheet open={win === 'dnevnik'} close={() => setWin(null)} journal={journal} set={setJournal} history={past} habits={habits} focus={fokus.focus} now={now} plus={plus} plans={() => setWin('planovi')} />}</Lazy>
-      <Lazy open={win === 'niz'}>{() => <NizSheet open={win === 'niz'} close={() => setWin(null)} score={score} now={now} />}</Lazy>
+      <Lazy open={win === 'niz'}>{() => <NizSheet open={win === 'niz'} close={() => setWin(null)} {...niz} />}</Lazy>
+      <Lazy open={cheer}>{() => <Proslava open={cheer} close={() => setScore(v => ({ ...v, saw: today }))} score={score} now={now} />}</Lazy>
       <Lazy open={win === 'planovi'}>{() => <PlansSheet open={win === 'planovi'} close={() => setWin(null)} account={() => setWin('nalog')} />}</Lazy>
       <Lazy open={win === 'privatnost'}>{() => <PrivacySheet open={win === 'privatnost'} close={() => { setWin(back.current ? 'nalog' : null); back.current = false; }} />}</Lazy>
       <Lazy open={win === 'zdravlje'}>{() => <HealthSheet open={win === 'zdravlje'} close={() => setWin(null)} api={health} value={settings} set={setSettings} />}</Lazy>

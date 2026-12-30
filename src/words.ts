@@ -1394,10 +1394,29 @@ najduži niz|longest streak|längste Serie|leghosszabb sorozat
 Kako radi|How it works|So funktioniert es|Hogyan működik
 Dan se računa u niz kad završiš bar jednu obavezu. Dok današnji dan traje, niz se ne prekida.|A day counts toward your streak when you finish at least one to-do. Your streak doesn't break while today is still going.|Ein Tag zählt zur Serie, wenn du mindestens eine Aufgabe erledigst. Solange der heutige Tag läuft, reißt die Serie nicht ab.|Egy nap akkor számít a sorozatba, ha legalább egy teendőt elvégzel. Amíg a mai nap tart, a sorozat nem szakad meg.
 Obaveza donosi {0}. Dodirni je u spisku i sam izaberi koliko vredi.|A to-do earns {0}. Tap it in the list to choose what it's worth.|Eine Aufgabe bringt {0}. Tippe sie in der Liste an und wähle selbst, was sie wert ist.|Egy teendő {0}. Koppints rá a listában, és válaszd ki, mennyit érjen.
-Niz i zbir poena ostaju na ovom telefonu i ulaze u rezervnu kopiju.|Your streak and total points stay on this phone and are included in your backup.|Deine Serie und dein Punktestand bleiben auf diesem Handy und sind in der Sicherung enthalten.|A sorozatod és a pontjaid ezen a telefonon maradnak, és bekerülnek a biztonsági mentésbe.`;
+Niz i zbir poena ostaju na ovom telefonu i ulaze u rezervnu kopiju.|Your streak and total points stay on this phone and are included in your backup.|Deine Serie und dein Punktestand bleiben auf diesem Handy und sind in der Sicherung enthalten.|A sorozatod és a pontjaid ezen a telefonon maradnak, és bekerülnek a biztonsági mentésbe.
+Tvoj niz: {0}|Your streak: {0}|Deine Serie von {0}|A sorozatod: {0}
+Završi jednu obavezu do ponoći da ga sačuvaš.|Finish one to-do before midnight to keep it.|Erledige vor Mitternacht eine Aufgabe, um sie zu retten.|Végezz el egy teendőt éjfélig, hogy megmaradjon.
+Niz koji ističe|Streak about to end|Serie in Gefahr|Veszélyben lévő sorozat
+Niz i poeni, uz jedno oživljavanje niza mesečno|Streak and points, with one streak revive a month|Serie und Punkte, mit einer Serienrettung im Monat|Sorozat és pontok, havi egy sorozat-újraélesztéssel
+Tri oživljavanja niza mesečno|Three streak revives a month|Drei Serienrettungen im Monat|Havi három sorozat-újraélesztés
+Niz je oživljen|Your streak is back|Deine Serie ist zurück|A sorozatod visszatért
+Niz od {0} je prekinut|Your streak was {0} long|Deine Serie von {0} ist gerissen|A sorozatod {0} volt
+Oživi ga i nastavi gde si stao: {0}.|Revive it and pick up where you left off: {0}.|Rette sie und mach nach {0} weiter.|Éleszd újra, és folytasd, ahol abbahagytad: {0}.
+Za ovo treba {0}, a ovog meseca imaš još {1}.|This takes {0}, and you have {1} left this month.|Dafür brauchst du {0}, diesen Monat hast du noch {1}.|Ehhez {0} kell, ebben a hónapban még {1} maradt.
+Oživi niz|Revive streak|Serie retten|Újraélesztés
+Uz Pro imaš 3 mesečno|Get 3 a month with Pro|Mit Pro 3 im Monat|Próval havi 3
+Kreni ispočetka|Start over|Neu anfangen|Újrakezdem
+Oživljavanje niza|Streak revives|Serienrettungen|Sorozat-újraélesztés
+Ostalo ovog meseca: {0} od {1}|Left this month: {0} of {1}|Diesen Monat übrig: {0} von {1}|Ebben a hónapban maradt: {0} / {1}
+Jedno oživljavanje pokriva jedan propušten dan. Prvog u mesecu ih opet imaš sve.|One revive covers one missed day. You get them all back on the 1st of the month.|Eine Rettung gleicht einen verpassten Tag aus. Am Monatsersten hast du wieder alle.|Egy újraélesztés egy kihagyott napot pótol. Minden hónap elsején újra mind megvan.
+Sledeća prekretnica: {0}|Next milestone: {0}|Nächster Meilenstein nach {0}|Következő mérföldkő: {0}
+Nova prekretnica!|New milestone!|Neuer Meilenstein!|Új mérföldkő!
+Vidimo se sutra. Jedna obaveza dnevno je dovoljna.|See you tomorrow. One to-do a day is enough.|Bis morgen. Eine Aufgabe am Tag genügt.|Holnap találkozunk. Napi egy teendő elég.
+Prvi dan niza. Vrati se sutra da ga produžiš.|Day one of your streak. Come back tomorrow to keep it going.|Tag eins deiner Serie. Komm morgen wieder und mach weiter.|A sorozat első napja. Gyere vissza holnap, és folytasd.`;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
   korak: [['step', 'steps'], ['Schritt', 'Schritte'], ['lépés', 'lépés']], obaveza: [['to-do', 'to-dos'], ['Aufgabe', 'Aufgaben'], ['teendő', 'teendő']], stavka: [['item', 'items'], ['Eintrag', 'Einträge'], ['tétel', 'tétel']], dan: [['day', 'days'], ['Tag', 'Tagen'], ['nap', 'nap']],
   godinu: [['', ''], ['', ''], ['', '']], godina: [['year', 'years'], ['Jahr', 'Jahre'], ['év', 'év']], događaj: [['event', 'events'], ['Termin', 'Termine'], ['esemény', 'esemény']], mesec: [['month', 'months'], ['Monat', 'Monaten'], ['hónap', 'hónap']], nedelju: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], nedelja: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], vest: [['story', 'stories'], ['Nachricht', 'Nachrichten'], ['hír', 'hír']], razgovor: [['chat', 'chats'], ['Chat', 'Chats'], ['beszélgetés', 'beszélgetés']],
-  'dan zaredom': [['day in a row', 'days in a row'], ['Tag in Folge', 'Tage in Folge'], ['nap egymás után', 'nap egymás után']], poen: [['point', 'points'], ['Punkt', 'Punkte'], ['pont', 'pont']], minut: [['minute', 'minutes'], ['Minute', 'Minuten'], ['perc', 'perc']], put: [['use', 'uses'], ['Mal', 'Mal'], ['alkalom', 'alkalom']], 'obaveza završena': [['to-do done', 'to-dos done'], ['Aufgabe erledigt', 'Aufgaben erledigt'], ['teendő kész', 'teendő kész']],
+  'propušten dan': [['missed day', 'missed days'], ['verpasster Tag', 'verpasste Tage'], ['kihagyott nap', 'kihagyott nap']], oživljavanje: [['revive', 'revives'], ['Rettung', 'Rettungen'], ['újraélesztés', 'újraélesztés']], 'dan zaredom': [['day in a row', 'days in a row'], ['Tag in Folge', 'Tage in Folge'], ['nap egymás után', 'nap egymás után']], poen: [['point', 'points'], ['Punkt', 'Punkte'], ['pont', 'pont']], minut: [['minute', 'minutes'], ['Minute', 'Minuten'], ['perc', 'perc']], put: [['use', 'uses'], ['Mal', 'Mal'], ['alkalom', 'alkalom']], 'obaveza završena': [['to-do done', 'to-dos done'], ['Aufgabe erledigt', 'Aufgaben erledigt'], ['teendő kész', 'teendő kész']],
 };
