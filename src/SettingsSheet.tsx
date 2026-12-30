@@ -10,7 +10,8 @@ import { applyBackup, backupSupported, openBackup, saveBackup } from './backupFi
 import { dayKey, pad } from './brief';
 import { makeMain } from './city';
 import { dayMonth } from './dates';
-import { calendarSupported, myPlace, Place, searchPlace, SourceId, SOURCES } from './data';
+import { usePlaces } from './usePlaces';
+import { calendarSupported, myPlace, Place, SourceId, SOURCES } from './data';
 import { Icon } from './icons';
 import { LookSettings } from './LookSettings';
 import { askNotify } from './notify';
@@ -31,7 +32,7 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
   open: boolean; close: () => void; value: Settings; set: (f: (s: Settings) => Settings) => void; calendarOn: boolean; connectCalendar: () => void;
 }) {
   const box = useInbox().email;
-  const [q, setQ] = useState(''), [found, setFound] = useState<(Place & { region: string })[] | null>(null);
+  const city = usePlaces();
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState(''), [locked, setLocked] = useState(false);
   const [copy, setCopy] = useState<Backup | null>(null), [copyMsg, setCopyMsg] = useState('');
   // Potvrda i poruka o kopiji ispadnu ispod ivice ekrana, pa se dokliže do njih.
@@ -41,7 +42,7 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
   useEffect(() => { if (!open) return; setBar(barState()); const sub = AppState.addEventListener('change', st => { if (st === 'active') setBar(barState()); }); return () => sub.remove(); }, [open]);
   const patch = (p: Partial<Settings>) => set(s => ({ ...s, ...p }));
   const run = async (f: () => Promise<void>, fail: string) => { setBusy(true); setMsg(''); try { await f(); } catch { setMsg(fail); } setBusy(false); };
-  const pick = (p: Place, prati = false) => { set(s => ({ ...s, prati, ...makeMain({ name: p.name, lat: p.lat, lon: p.lon }, s.place, s.places), places: s.places.filter(q => `${q.lat},${q.lon}` !== `${p.lat},${p.lon}`) })); setFound(null); setQ(''); };
+  const pick = (p: Place, prati = false) => { set(s => ({ ...s, prati, ...makeMain({ name: p.name, lat: p.lat, lon: p.lon }, s.place, s.places), places: s.places.filter(q => `${q.lat},${q.lon}` !== `${p.lat},${p.lon}`) })); city.reset(); };
   const sw = (v: boolean, f: (v: boolean) => void, label: string) => <Toggle label={label} value={v} onChange={f} />;
 
   return (
@@ -57,15 +58,14 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
 
           <Text style={s.label}>{tr`Mesto za prognozu: ${value.place.name}`}</Text>
           <View style={s.row}>
-            <TextInput style={[s.input, { flex: 1 }]} value={q} onChangeText={setQ} placeholder={tr('Upiši grad')} placeholderTextColor={C.soft} returnKeyType="search"
-              onSubmitEditing={() => q.trim().length > 1 && run(async () => setFound(await searchPlace(q.trim())), tr('Pretraga nije uspela. Proveri internet.'))} />
+            <TextInput style={[s.input, { flex: 1 }]} value={city.q} onChangeText={city.setQ} placeholder={tr('Upiši grad')} placeholderTextColor={C.soft} returnKeyType="search"
+              onSubmitEditing={city.search} />
             <Pressable style={s.btn} accessibilityRole="button" onPress={() => run(async () => { const p = await myPlace(); p ? pick(p, true) : setMsg(tr('Lokacija nije dozvoljena. Upiši grad ručno.')); }, tr('Lokacija nije pronađena. Uključi GPS ili upiši grad.'))}>
               <Text style={s.btnText}>{tr('Lociraj me')}</Text></Pressable>
           </View>
-          {busy && <ActivityIndicator color={C.accent} style={{ marginTop: 12 }} />}
-          {!!msg && <Text style={s.note}>{msg}</Text>}
-          {found?.length === 0 && <Text style={s.note}>{tr('Nema mesta sa tim imenom.')}</Text>}
-          {found?.map(p => <Pressable key={`${p.lat},${p.lon}`} style={s.result} onPress={() => pick(p)}><Text style={s.text}>{p.name}</Text><Text style={s.sub}>{p.region}</Text></Pressable>)}
+          {(busy || city.busy) && <ActivityIndicator color={C.accent} style={{ marginTop: 12 }} />}
+          {!!(msg || city.msg) && <Text style={s.note}>{msg || city.msg}</Text>}
+          {city.found?.map(p => <Pressable key={`${p.lat},${p.lon}`} style={s.result} onPress={() => pick(p)}><Text style={s.text}>{p.name}</Text><Text style={s.sub}>{p.region}</Text></Pressable>)}
 
           <View style={[s.between, { marginTop: 14 }]}><Text style={[s.text, { flexShrink: 1 }]}>{tr('Sam prati grad u kom sam')}</Text>
             {sw(value.prati, v => { if (!v) patch({ prati: false }); else run(async () => { const p = await myPlace(); p ? pick(p, true) : setMsg(tr('Lokacija nije dozvoljena. Upiši grad ručno.')); }, tr('Lokacija nije pronađena. Uključi GPS ili upiši grad.')); }, tr('Sam prati grad u kom sam'))}</View>

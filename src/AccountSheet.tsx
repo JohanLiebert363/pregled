@@ -62,7 +62,7 @@ export function AccountSheet({ open, close, plans, privacy, note, first, value, 
     {label && <View style={f.row}><Lime wide label={label} onPress={() => { if (code.length === 6) go(); else setBad(tr('Upiši svih 6 cifara.')); }} /></View>}</>;
   const sendCode = () => { if (code.length === 6) void run(() => checkCode(code)); else setBad(tr('Upiši svih 6 cifara.')); };
   const password = (label: string, done: () => void) => <><Text style={f.label}>{label}</Text>
-    <TextInput style={f.input} value={pass} onChangeText={setPass} secureTextEntry={!see} autoCorrect={false} autoFocus returnKeyType="go" autoCapitalize="none" autoComplete={fresh || me.stage === 'lozinka' ? 'new-password' : 'current-password'} onSubmitEditing={done} accessibilityLabel={label} />
+    <TextInput style={f.input} value={pass} onChangeText={setPass} raw secureTextEntry={!see} autoCorrect={false} autoFocus returnKeyType="go" autoCapitalize="none" autoComplete={fresh || me.stage === 'lozinka' ? 'new-password' : 'current-password'} onSubmitEditing={done} accessibilityLabel={label} />
     {link(see ? tr('Sakrij lozinku') : tr('Prikaži lozinku'), () => setSee(v => !v))}</>;
   const out = <Pressable style={f.link} accessibilityRole="button" onPress={() => run(signOut)}><Text style={f.btnText}>{tr('Odjavi se')}</Text></Pressable>;
   const messages = <>{busy && <ActivityIndicator color={C.accent} style={{ marginTop: 16, alignSelf: 'flex-start' }} />}{!!(bad || note) && <Text style={f.bad} accessibilityLiveRegion="polite">{bad || note}</Text>}{!!good && <Text style={f.note} accessibilityLiveRegion="polite">{good}</Text>}</>;

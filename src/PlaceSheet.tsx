@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
 import { TextInput } from './TextInput';
 import { backTo } from './Page';
@@ -6,21 +6,16 @@ import { Modal } from './Modal';
 import { Pressable } from './press';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { placeKey } from './city';
-import { type Place, searchPlace } from './data';
+import { type Place } from './data';
+import { usePlaces } from './usePlaces';
 import { C, F, sheet } from './theme';
 import { s } from './ui';
 import { tr } from './i18n';
 
 /** Dodavanje i uređivanje gradova u prognozi. */
 export function PlaceSheet({ open, close, main, saved, add, remove, setMain }: { open: boolean; close: () => void; main: Place; saved: Place[]; add: (p: Place) => void; remove: (p: Place) => void; setMain: (p: Place) => void }) {
-  const inset = useSafeAreaInsets(), [q, setQ] = useState(''), [found, setFound] = useState<(Place & { region: string })[] | null>(null), [busy, setBusy] = useState(false), [msg, setMsg] = useState('');
-  useEffect(() => { if (open) { setQ(''); setFound(null); setMsg(''); } }, [open]);
-  const search = async () => {
-    if (q.trim().length < 2 || busy) return;
-    setBusy(true); setMsg('');
-    try { const r = await searchPlace(q.trim()); setFound(r); if (!r.length) setMsg(tr('Nema mesta sa tim imenom.')); } catch { setMsg(tr('Pretraga nije uspela. Proveri internet.')); }
-    setBusy(false);
-  };
+  const inset = useSafeAreaInsets(), { q, setQ, found, busy, msg, reset, search } = usePlaces();
+  useEffect(() => { if (open) reset(); }, [open]);
   const act = (label: string, p: Place, f: () => void, color = C.accent) => <Pressable onPress={f} style={x.act} accessibilityRole="button" accessibilityLabel={`${label}: ${p.name}`}><Text style={[x.actText, { color }]}>{label}</Text></Pressable>;
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={backTo(close)}>

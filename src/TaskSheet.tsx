@@ -17,6 +17,13 @@ import { low, tr } from './i18n';
 import { Trip } from './Trip';
 
 const REMIND: [number, string][] = [[15, '15 min ranije'], [60, 'Sat ranije'], [120, 'Dva sata ranije'], [1440, 'Dan ranije']];
+/** Sat koji se i upisuje, na primer 9, 930, 9:30 ili 18.45. Nedovršeno ili pogrešno ostaje na starom vremenu. */
+function Clock({ value, set }: { value: string; set: (t: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const read = (v: string) => { const m = /^\s*([01]?\d|2[0-3])(?:[:., ]?([0-5]\d))?\s*h?\s*$/.exec(v); return m && `${pad(+m[1])}:${m[2] ?? '00'}`; };
+  // Upisano važi odmah, da se ne izgubi ako se dodirne Sačuvaj dok je polje još otvoreno.
+  return <TextInput style={x.clock} value={draft ?? value} onFocus={() => setDraft(value)} onBlur={() => setDraft(null)} onChangeText={v => { setDraft(v); const at = read(v); if (at) set(at); }} selectTextOnFocus maxLength={5} keyboardType="numbers-and-punctuation" returnKeyType="done" accessibilityLabel={tr('Vreme#sat')} />;
+}
 /** Izmena obaveze: naziv, dan, vreme i ponavljanje. */
 export function TaskSheet({ task, date, close, save, remove, only, skip, nag }: { /** Bez plana Pro, „dok ne završim” otvara planove. */ nag?: () => void; task: Task | null; /** Dan na koji je dodirnuto, kad se obaveza ponavlja. */ date?: string; close: () => void; save: (t: Task) => void; remove: (t: Task) => void; only: (t: Task, date: string) => void; skip: (t: Task, date: string) => void }) {
   const inset = useSafeAreaInsets();
@@ -61,7 +68,7 @@ export function TaskSheet({ task, date, close, save, remove, only, skip, nag }: 
             {cal && <Mesec value={t.date} now={now} pick={k => { patch({ date: k }); setCal(false); }} />}</>}
 
           <Text style={x.label}>{tr('Vreme#sat')}</Text>
-          {t.time ? <View style={x.time}>{btn(tr('Sat ranije'), '−1h', -60)}{btn(tr('Pet minuta ranije'), '−5', -5)}<Text style={x.clock}>{t.time}</Text>{btn(tr('Pet minuta kasnije'), '+5', 5)}{btn(tr('Sat kasnije'), '+1h', 60)}
+          {t.time ? <View style={x.time}>{btn(tr('Sat ranije'), '−1h', -60)}{btn(tr('Pet minuta ranije'), '−5', -5)}<Clock key={t.id} value={t.time} set={time => patch({ time, slozeno: undefined })} />{btn(tr('Pet minuta kasnije'), '+5', 5)}{btn(tr('Sat kasnije'), '+1h', 60)}
             <Pressable onPress={() => patch({ time: undefined, uporno: undefined })} style={x.clear} accessibilityRole="button" accessibilityLabel={tr('Bez vremena')}><Icon name="minus" color={C.soft} /></Pressable></View>
             : <View style={{ flexDirection: 'row' }}><Chip raised label={tr('Dodaj vreme')} on={false} onPress={() => patch({ time: `${pad(Math.min(23, now.getHours() + 1))}:00` })} /></View>}
 
@@ -94,7 +101,7 @@ const x = sheet(() => ({
   input: { backgroundColor: C.high, color: C.text, fontFamily: F.body, fontSize: 17, borderRadius: 24, paddingHorizontal: 18, height: 50 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, rule: { flex: 1, textAlign: 'center', color: C.text, fontFamily: F.strong, fontSize: 16 },
   label: { color: C.text, fontFamily: F.strong, fontSize: 15, marginTop: 20, marginBottom: 10 },
-  time: { flexDirection: 'row', alignItems: 'center', gap: 6 }, clock: { flex: 1, textAlign: 'center', color: C.accent, fontFamily: F.head, fontSize: 28 },
+  time: { flexDirection: 'row', alignItems: 'center', gap: 6 }, clock: { flex: 1, minWidth: 0, height: 44, paddingVertical: 0, paddingHorizontal: 4, borderRadius: 22, backgroundColor: C.high, textAlign: 'center', color: C.accent, fontFamily: F.head, fontSize: 24 },
   step: { height: 44, minWidth: 44, paddingHorizontal: 8, borderRadius: 22, backgroundColor: C.high, alignItems: 'center', justifyContent: 'center' }, stepText: { color: C.text, fontFamily: F.strong, fontSize: 15 }, clear: { width: 36, height: 44, alignItems: 'center', justifyContent: 'center' },
   week: { flexDirection: 'row', justifyContent: 'space-between' }, dayBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.high, alignItems: 'center', justifyContent: 'center' }, dayText: { color: C.text, fontFamily: F.strong, fontSize: 16 },
   note: { color: C.soft, fontFamily: F.body, fontSize: 14, marginTop: 10, marginBottom: 20 },
