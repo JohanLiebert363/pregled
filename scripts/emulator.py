@@ -187,7 +187,7 @@ def nalog():
     tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); tap('^Nalog$'); time.sleep(2); nadji('^Obriši nalog$'); nadji('^Obriši zauvek$'); time.sleep(4); ima('obrisan', '^Napravi novi nalog$'); shot('n10_obrisan')
 def placanje(): # pravi server: bez prave kupovine nema plana, a oznake kupovina i upis su zatvoreni i za prijavljenog korisnika
     import json, urllib.error, urllib.request
-    koren = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); izvor = open(os.path.join(koren, 'src/account.ts'), encoding='utf-8').read()
+    koren = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); izvor = open(os.path.join(koren, 'src/server.ts'), encoding='utf-8').read()
     baza, kljuc = re.search(r"BASE = '([^']+)', KEY = '([^']+)'", izvor).groups()
     def pitaj(put, telo=None, prolaz=None):
         z = urllib.request.Request(baza + put, headers={'apikey': kljuc, 'content-type': 'application/json', **({'authorization': f'Bearer {prolaz}'} if prolaz else {})}, data=None if telo is None else json.dumps(telo).encode())
