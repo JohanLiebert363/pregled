@@ -5,3 +5,5 @@ export function spot(lat: string | null, lon: string | null): { lat: number; lon
 }
 /** Kako se ime mesta poredi: malim slovima i bez kvačica. Isto radi i kolona `trazi` u tabeli `mesta_imena`. */
 export const plain = (s: string): string => s.toLowerCase().replace(/đ/g, 'dj').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+/** U spisku strana imena često nemaju kvačice. Ko upiše „beč”, vidi „Beč”, a ne „Bec”. */
+export const shown = (found: string, asked: string): string => (plain(found) === plain(asked) && !/[^\x00-\x7f]/.test(found) && /[^\x00-\x7f]/.test(asked) ? asked.replace(/(^|[\s-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : found);

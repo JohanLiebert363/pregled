@@ -45,8 +45,9 @@ test('odgovor AI-ja stiže deo po deo', async () => {
   assert.equal(sayLive('Sutra je oblačno.\nKOM'), 'Sutra je oblačno.'); assert.equal(sayLive('Prvo.\nKOMANDA: Probudi me\nDrugo.'), 'Prvo.\nDrugo.'); assert.equal(sayLive('Kad stigneš'), 'Kad stigneš');
 });
 test('prognoza sa servera važi za ceo kraj, a loše mesto se odbija', async () => {
-  const { plain, spot } = await import('../supabase/functions/vreme/upit.ts');
+  const { plain, shown, spot } = await import('../supabase/functions/vreme/upit.ts');
   assert.equal(spot('44.8125', '20.4612')?.key, '44.8,20.5'); assert.equal(spot('-0.04', '0')?.key, '0.0,0.0');
   for (const [a, b] of [['91', '1'], ['1', '181'], ['', '1'], [null, '1'], ['1;', '1'], ['NaN', '1'], ['1e1', '1']]) assert.equal(spot(a, b), null, `${a}`);
   assert.equal(plain(' Đurđevac  Štrpce!'), 'djurdjevac strpce'); assert.equal(plain('Београд'), 'београд');
+  assert.deepEqual([shown('Bec', 'beč'), shown('Bec', 'bec'), shown('Niš', 'nis'), shown('Beograd', 'beog'), shown('Frankfurt am Main', 'frankfurt')], ['Beč', 'Bec', 'Niš', 'Beograd', 'Frankfurt am Main']);
 });

@@ -5,7 +5,7 @@ import tz from 'npm:@photostructure/tz-lookup@11.8.0';
 import { createClient } from 'npm:@supabase/supabase-js@2.121.0';
 import { grid } from './mreza.ts';
 import { airOf, build, type Point, points, type Series } from './oblik.ts';
-import { plain, spot } from './upit.ts';
+import { plain, shown, spot } from './upit.ts';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!, admin = createClient(URL_, JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!).default, { auth: { persistSession: false, autoRefreshToken: false } });
 const DAILY = Number(Deno.env.get('VREME_DNEVNO') ?? 100_000);
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
       const { data, error } = await admin.rpc('mesta_trazi', { p_ime: want });
       if (error) throw new Error(error.message);
       const lands = new Intl.DisplayNames([lang === 'sr' ? 'sr-Latn' : lang, 'en'], { type: 'region' });
-      return send(req, { results: (data ?? []).map((m: { ime: string; lat: number; lon: number; drzava: string; oblast: string | null }) => ({ name: m.ime, latitude: m.lat, longitude: m.lon, admin1: m.oblast ?? undefined, country: lands.of(m.drzava) })) });
+      return send(req, { results: (data ?? []).map((m: { ime: string; lat: number; lon: number; drzava: string; oblast: string | null }) => ({ name: shown(m.ime, name), latitude: m.lat, longitude: m.lon, admin1: m.oblast ?? undefined, country: lands.of(m.drzava) })) });
     }
     const where = spot(q.get('lat'), q.get('lon'));
     if (!where) return Response.json({ error: 'mesto' }, { status: 400 });

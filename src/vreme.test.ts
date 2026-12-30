@@ -16,6 +16,7 @@ test('prognoza ima juče i sedam dana, a norveška ima prednost za naredne sate'
   assert.deepEqual([hour(-3).temp, hour(-3).code], [5, 3]); // pre ovog sata samo iz baze
   assert.deepEqual([hour(1).temp, hour(1).code, hour(1).wind, hour(1).gust, hour(1).rain], [10, 0, 7.2, 36, 20]);
   assert.deepEqual([hour(2).code, hour(2).mm], [65, 6]); assert.equal(hour(80).temp, 5); assert.equal(w.days[1].uv, 1);
+  assert.equal(toWeather(build([], { ...grid, uv: flat(1, 3600, 53) }, 44.8, 20.5, 3600, now)!).days[1].uv, undefined); // UV staje u pet ujutru
 });
 test('kad jedan izvor ne radi, prognoza se pravi od drugog', () => {
   const only = toWeather(build(met, {}, 44.8, 20.5, 3600, now)!), hours = only.days.flatMap(d => d.hours), later = hours.find(h => h.t === (Math.floor(now / 3600) + 63) * 3600e3)!;

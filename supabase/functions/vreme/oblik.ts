@@ -74,7 +74,7 @@ export function build(met: Point[], g: Grid, lat: number, lon: number, offset: n
   const H: Record<string, (number | null)[] & (string | null)[]> = {}, D: typeof H = {}, put = (o: typeof H, k: string, v: number | string | null) => { ((o[k] ??= []) as unknown[]).push(v); };
   let j = 0;
   for (let d = -1; d < 7; d++) {
-    const from = start + d * 86400, day: { temp: number; rain: number; code: number; uv: number | null }[] = [];
+    const from = start + d * 86400, day: { temp: number; rain: number; code: number; uv: number | null; noon: boolean }[] = [];
     for (let k = 0; k < 24; k++) {
       const t = from + k * 3600;
       while (j + 1 < met.length && met[j + 1].t <= t) j++;
@@ -94,10 +94,10 @@ export function build(met: Point[], g: Grid, lat: number, lon: number, offset: n
       put(H, 'temperature_2m', temp === null ? null : round(temp)); put(H, 'apparent_temperature', temp === null ? null : round(feels(temp, hum, wind)));
       put(H, 'precipitation_probability', rain); put(H, 'weather_code', code); put(H, 'wind_speed_10m', round(wind * 3.6)); put(H, 'relative_humidity_2m', Math.round(hum));
       put(H, 'wind_gusts_10m', gust === null ? null : round(Math.max(gust, wind) * 3.6)); put(H, 'precipitation', round(mm, 100)); put(H, 'snowfall', round(white ? (own || !gridSnow ? mm : gridSnow) * 0.7 : 0, 100));
-      if (temp !== null) day.push({ temp, rain, code, uv });
+      if (temp !== null) day.push({ temp, rain, code, uv, noon: k === 12 });
     }
     if (d === 0 && !day.length) return null;
-    const [up, down] = sun(from + 43200, lat, lon), most = (l: number[]) => (l.length ? Math.max(...l) : null), uv = most(day.flatMap((h) => h.uv ?? []));
+    const [up, down] = sun(from + 43200, lat, lon), most = (l: number[]) => (l.length ? Math.max(...l) : null), uv = day.some((h) => h.noon && h.uv !== null) ? most(day.flatMap((h) => h.uv ?? [])) : null; // bez podneva bi najveći UV bio pogrešan
     put(D, 'time', local(from).slice(0, 10)); put(D, 'weather_code', most(day.map((h) => h.code))); put(D, 'temperature_2m_max', most(day.map((h) => round(h.temp)))); put(D, 'temperature_2m_min', day.length ? Math.min(...day.map((h) => round(h.temp))) : null);
     put(D, 'precipitation_probability_max', most(day.map((h) => h.rain))); put(D, 'sunrise', local(Math.max(from, up))); put(D, 'sunset', local(Math.min(from + 86340, down))); put(D, 'uv_index_max', uv === null ? null : round(uv));
   }
