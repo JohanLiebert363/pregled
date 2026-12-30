@@ -1,7 +1,7 @@
 // Posao, po uzoru na LeadFlow: firme, klijenti i upiti od prvog javljanja do dobijenog posla. Čista logika, bez React-a i mreže.
 import { tr } from './i18n.ts';
 
-export type Firm = { id: string; naziv: string; mejl: string | null; telefon: string | null; valuta: Currency };
+export type Firm = { id: string; naziv: string; mejl: string | null; telefon: string | null; valuta: Currency; /** Stižu odvojeno, sa rasporedom i računima. */ adresa?: string | null; pib?: string | null; ziro?: string | null; automatika?: Record<string, { on?: boolean; dana?: number; tekst?: string } | undefined> };
 export type Client = { id: string; firma_id: string; ime: string; mejl: string | null; telefon: string | null; adresa: string | null; beleska: string | null };
 export type Lead = {
   id: string; firma_id: string; klijent_id: string; posao: string; poruka: string | null; izvor: Source; faza: Stage; vrednost: number | null; razlog: string | null;

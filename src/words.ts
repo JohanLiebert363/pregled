@@ -1413,7 +1413,213 @@ Jedno oživljavanje pokriva jedan propušten dan. Prvog u mesecu ih opet imaš s
 Sledeća prekretnica: {0}|Next milestone: {0}|Nächster Meilenstein nach {0}|Következő mérföldkő: {0}
 Nova prekretnica!|New milestone!|Neuer Meilenstein!|Új mérföldkő!
 Vidimo se sutra. Jedna obaveza dnevno je dovoljna.|See you tomorrow. One to-do a day is enough.|Bis morgen. Eine Aufgabe am Tag genügt.|Holnap találkozunk. Napi egy teendő elég.
-Prvi dan niza. Vrati se sutra da ga produžiš.|Day one of your streak. Come back tomorrow to keep it going.|Tag eins deiner Serie. Komm morgen wieder und mach weiter.|A sorozat első napja. Gyere vissza holnap, és folytasd.`;
+Prvi dan niza. Vrati se sutra da ga produžiš.|Day one of your streak. Come back tomorrow to keep it going.|Tag eins deiner Serie. Komm morgen wieder und mach weiter.|A sorozat első napja. Gyere vissza holnap, és folytasd.
+Prvo dodaj klijenta.|Add a client first.|Füge zuerst einen Kunden hinzu.|Előbb adj hozzá egy ügyfelet.
+Upiši šta se radi.|Enter what the job is.|Gib an, was gemacht wird.|Írd be, mi a munka.
+Izaberi klijenta.|Pick a client.|Wähle einen Kunden.|Válassz ügyfelet.
+Vreme upiši kao 9:30.|Enter the time like 9:30.|Gib die Uhrzeit so ein: 9:30.|Az időt így írd be: 9:30.
+Datum upiši kao 15.1.|Enter the date as day.month, like 15.1.|Gib das Datum so ein: 15.1.|A dátumot így írd be: nap.hónap, például 15.1.
+Mapa|Map|Karte|Térkép
+Poruka|Message|Nachricht|Üzenet
+Šta se radi|What is the job|Was wird gemacht|Mi a munka
+Bez termina|No date yet|Ohne Termin|Időpont nélkül
+Drugi datum|Another date|Anderes Datum|Másik dátum
+Koliko traje|How long it takes|Wie lange es dauert|Mennyi ideig tart
+Ko ide|Who goes|Wer fährt hin|Ki megy
+Ime radnika ili ekipe|Name of the worker or team|Name des Mitarbeiters oder Teams|A dolgozó vagy a csapat neve
+Materijal, gorivo, saradnik|Material, fuel, helper|Material, Sprit, Helfer|Anyag, üzemanyag, segítő
+Zakaži|Schedule|Einplanen|Ütemezés
+Svakoj stavci treba opis, količina i cena.|Every item needs a description, quantity and price.|Jeder Posten braucht Beschreibung, Menge und Preis.|Minden tételhez kell leírás, mennyiség és ár.
+Ukupno|Total|Gesamt|Összesen
+Opis|Description|Beschreibung|Leírás
+Količina|Quantity|Menge|Mennyiség
+Dodaj stavku|Add item|Posten hinzufügen|Tétel hozzáadása
+Popust, %|Discount, %|Rabatt, %|Kedvezmény, %
+PDV, %|VAT, %|MwSt., %|ÁFA, %
+Rok za plaćanje|Payment due|Zahlbar bis|Fizetési határidő
+Ponuda važi|Quote valid until|Angebot gültig bis|Az ajánlat érvényes
+Napomena|Note|Hinweis|Megjegyzés
+Pošalji poruku|Send message|Nachricht senden|Üzenet küldése
+Označi kao poslato|Mark as sent|Als gesendet markieren|Megjelölés elküldöttként
+Plaćeno je|It is paid|Ist bezahlt|Kifizették
+Prihvaćena|Accepted|Angenommen|Elfogadva
+Odbijena|Declined|Abgelehnt|Elutasítva
+Vrati u nacrt|Back to draft|Zurück zum Entwurf|Vissza piszkozatba
+Ovo nije fiskalni račun. Ako ti zakon traži fiskalni ili eFakturu, izdaj ih posebno.|This is not a fiscal receipt. If the law requires a fiscal receipt or an e-invoice, issue it separately.|Das ist kein Kassenbeleg. Wenn das Gesetz einen Kassenbeleg oder eine E-Rechnung verlangt, stelle sie separat aus.|Ez nem adóügyi bizonylat. Ha a törvény nyugtát vagy e-számlát ír elő, azt külön állítsd ki.
+Upiši poruku.|Write a message.|Schreib eine Nachricht.|Írj üzenetet.
+Klijent nema ni telefon ni mejl.|The client has no phone or email.|Der Kunde hat weder Telefon noch E-Mail.|Az ügyfélnek nincs se telefonja, se e-mailje.
+Poruka se otvori spremna u toj aplikaciji, a ti je pošalješ. U Viberu izabereš kome.|The message opens ready in that app, and you send it. In Viber you pick the person.|Die Nachricht öffnet sich fertig in der App, und du sendest sie. In Viber wählst du die Person aus.|Az üzenet készen nyílik meg az alkalmazásban, és te küldöd el. A Viberben te választod ki, kinek.
+Koliko dana ranije|How many days before|Wie viele Tage vorher|Hány nappal előtte
+Posle koliko dana|After how many days|Nach wie vielen Tagen|Hány nap után
+Reči u zagradama se same popune podacima klijenta i posla.|The words in brackets are filled in with the client and job details.|Die Wörter in Klammern werden mit den Daten von Kunde und Auftrag gefüllt.|A zárójeles szavak helyére az ügyfél és a munka adatai kerülnek.
+Vrati početni tekst|Restore the original text|Ursprünglichen Text zurückholen|Eredeti szöveg vissza
+Uključeno.|Turned on.|Eingeschaltet.|Bekapcsolva.
+Isključeno.|Turned off.|Ausgeschaltet.|Kikapcsolva.
+Dodato u raspored.|Added to the schedule.|Zum Plan hinzugefügt.|Hozzáadva a beosztáshoz.
+Sačuvano.|Saved.|Gespeichert.|Mentve.
+Označeno kao plaćeno.|Marked as paid.|Als bezahlt markiert.|Megjelölve kifizetettként.
+Upit je dodat.|The inquiry was added.|Die Anfrage wurde hinzugefügt.|Az érdeklődés hozzáadva.
+Poruka je spremna.|The message is ready.|Die Nachricht ist fertig.|Az üzenet kész.
+Evo predloga:|Here is what I suggest:|Mein Vorschlag:|A javaslatom:
+Nisam razumeo. Napiši malo drugačije.|I did not understand. Try writing it differently.|Das habe ich nicht verstanden. Formuliere es anders.|Nem értettem. Írd le másképp.
+Jedan predlog nije bio ispravan, pa ga nema.|One suggestion was not valid, so it is left out.|Ein Vorschlag war ungültig und fehlt deshalb.|Egy javaslat hibás volt, ezért kimaradt.
+Pitaj šta te zanima ili reci šta da uradi. Svaku radnju prvo vidiš i potvrdiš.|Ask a question or say what to do. You see and confirm every action first.|Stell eine Frage oder sag, was zu tun ist. Jede Aktion siehst und bestätigst du zuerst.|Kérdezz, vagy mondd meg, mit tegyen. Minden műveletet előbb látsz és jóváhagysz.
+Ko mi duguje i koliko?|Who owes me and how much?|Wer schuldet mir wie viel?|Ki tartozik nekem és mennyivel?
+Šta je sutra na rasporedu?|What is on the schedule tomorrow?|Was steht morgen im Plan?|Mi lesz holnap a beosztásban?
+Isključi molbu za ocenu|Turn off the review request|Schalte die Bitte um Bewertung aus|Kapcsold ki az értékeléskérést
+Koje ponude čekaju odgovor?|Which quotes are waiting for an answer?|Welche Angebote warten auf Antwort?|Mely ajánlatok várnak válaszra?
+Pitanje za upravnika|Question for the manager|Frage an den Manager|Kérdés a menedzsernek
+Na primer: napravi račun za Anu|For example: make an invoice for Ana|Zum Beispiel: Rechnung für Ana erstellen|Például: készíts számlát Annának
+AI dobija imena klijenata, poslove, upite i iznose ove firme, bez telefona i adresa.|The AI gets this business's client names, jobs, inquiries and amounts, without phones and addresses.|Die KI bekommt Kundennamen, Aufträge, Anfragen und Beträge dieser Firma, ohne Telefon und Adressen.|Az AI a cég ügyfeleinek nevét, munkáit, érdeklődéseit és összegeit kapja meg, telefon és cím nélkül.
+Zakaži posao|Schedule a job|Auftrag einplanen|Munka ütemezése
+Upravnik|Manager|Manager|Menedzser
+{0} je tada već na poslu: {1}, {2}.|{0} already has a job then: {1}, {2}.|{0} hat dann schon einen Auftrag: {1}, {2}.|{0} akkor már dolgozik: {1}, {2}.
+Cena, {0}|Price, {0}|Preis, {0}|Ár, {0}
+Trošak, {0}|Cost, {0}|Kosten, {0}|Költség, {0}
+Zarada: {0}|Profit: {0}|Gewinn: {0}|Haszon: {0}
+Popust {0}%|Discount {0}%|Rabatt {0}%|Kedvezmény {0}%
+Platiti do: {0}|Pay by: {0}|Zahlbar bis: {0}|Fizetendő eddig: {0}
+Uplata na račun: {0}|Pay to account: {0}|Zahlung auf das Konto: {0}|Fizetés erre a számlára: {0}
+Stavka {0}|Item {0}|Posten {0}|{0}. tétel
+Nacrt {0} je napravljen.|Draft {0} was created.|Entwurf {0} wurde erstellt.|A(z) {0} piszkozat elkészült.
+Gotovo. Nacrt računa {0} te čeka.|Done. Draft invoice {0} is waiting for you.|Erledigt. Der Rechnungsentwurf {0} wartet auf dich.|Kész. A(z) {0} számlapiszkozat rád vár.
+Danas još {0} pitanja.|Questions left today: {0}.|Fragen heute übrig: {0}.|Ma még {0} kérdés.
+Zakazan|Scheduled|Geplant|Ütemezve
+Na putu|On the way|Unterwegs|Úton
+U toku|In progress|In Arbeit|Folyamatban
+Gotov|Done|Fertig|Kész
+Otkazan|Cancelled|Abgesagt|Lemondva
+Nacrt|Draft|Entwurf|Piszkozat
+Čeka uplatu|Awaiting payment|Wartet auf Zahlung|Fizetésre vár
+Poslata|Sent|Gesendet|Elküldve
+Plaćen|Paid|Bezahlt|Kifizetve
+Cena|Price|Preis|Ár
+Osnovica|Subtotal|Zwischensumme|Részösszeg
+Odgovor na nov upit|Reply to a new inquiry|Antwort auf neue Anfrage|Válasz új érdeklődésre
+Kad upišeš nov upit, spremi odgovor da je stigao.|When you add a new inquiry, prepare a reply that it arrived.|Wenn du eine neue Anfrage einträgst, bereite eine Eingangsbestätigung vor.|Ha új érdeklődést írsz be, készítsen választ, hogy megérkezett.
+Zdravo {ime}, hvala na upitu za: {posao}. Javljamo se uskoro sa detaljima. {firma}|Hi {ime}, thank you for your inquiry about: {posao}. We will be in touch soon with details. {firma}|Hallo {ime}, danke für Ihre Anfrage: {posao}. Wir melden uns bald mit Details. {firma}|Kedves {ime}, köszönjük az érdeklődést: {posao}. Hamarosan jelentkezünk a részletekkel. {firma}
+Podsetnik za ponudu|Quote follow-up|Nachfassen zum Angebot|Emlékeztető az ajánlatról
+Kad na ponudu nema odgovora, spremi kratak podsetnik.|When a quote has no answer, prepare a short follow-up.|Wenn auf ein Angebot keine Antwort kommt, bereite eine kurze Erinnerung vor.|Ha az ajánlatra nincs válasz, készítsen rövid emlékeztetőt.
+Zdravo {ime}, da li ste stigli da pogledate ponudu {broj} od {iznos}? Tu smo za sva pitanja. {firma}|Hi {ime}, did you get a chance to look at quote {broj} for {iznos}? We are happy to answer any questions. {firma}|Hallo {ime}, konnten Sie sich das Angebot {broj} über {iznos} ansehen? Bei Fragen sind wir gern da. {firma}|Kedves {ime}, sikerült megnézni a(z) {broj} ajánlatot, {iznos} összegben? Kérdés esetén szívesen segítünk. {firma}
+Potvrda termina|Booking confirmation|Terminbestätigung|Időpont visszaigazolása
+Kad zakažeš posao, spremi potvrdu sa danom i vremenom.|When you schedule a job, prepare a confirmation with the day and time.|Wenn du einen Auftrag einplanst, bereite eine Bestätigung mit Tag und Uhrzeit vor.|Ha munkát ütemezel, készítsen visszaigazolást a nappal és az idővel.
+Zdravo {ime}, termin je zakazan: {posao}, {dan} {vreme}. {firma}|Hi {ime}, you are booked in: {posao}, {dan} {vreme}. {firma}|Hallo {ime}, der Termin steht: {posao}, {dan} {vreme}. {firma}|Kedves {ime}, az időpont rögzítve: {posao}, {dan} {vreme}. {firma}
+Podsetnik pre dolaska|Reminder before the visit|Erinnerung vor dem Besuch|Emlékeztető érkezés előtt
+Kad se termin približi, spremi podsetnik da ga klijent ne zaboravi.|When the visit gets close, prepare a reminder so the client does not forget.|Wenn der Termin näher rückt, bereite eine Erinnerung für den Kunden vor.|Ha közeledik az időpont, készítsen emlékeztetőt, hogy az ügyfél ne felejtse el.
+Zdravo {ime}, podsećamo na termin: {posao}, {dan} {vreme}. Vidimo se! {firma}|Hi {ime}, a reminder of your booking: {posao}, {dan} {vreme}. See you then! {firma}|Hallo {ime}, wir erinnern an den Termin: {posao}, {dan} {vreme}. Bis dann! {firma}|Kedves {ime}, emlékeztetjük az időpontra: {posao}, {dan} {vreme}. Viszlát! {firma}
+Krećemo ka vama|On our way|Wir sind unterwegs|Úton vagyunk
+Kad posao označiš sa „Na putu”, spremi poruku da krećete.|When you mark a job "On the way", prepare a message that you are coming.|Wenn du einen Auftrag auf „Unterwegs“ setzt, bereite eine Nachricht vor, dass ihr kommt.|Ha a munkát „Úton” állapotra teszed, készítsen üzenetet, hogy indultok.
+Zdravo {ime}, krećemo ka vama. {firma}|Hi {ime}, we are on our way to you. {firma}|Hallo {ime}, wir sind auf dem Weg zu Ihnen. {firma}|Kedves {ime}, úton vagyunk Önhöz. {firma}
+Račun kad je posao gotov|Invoice when the job is done|Rechnung nach Abschluss|Számla a munka végén
+Kad je posao gotov, sam napravi nacrt računa od cene posla.|When a job is done, create a draft invoice from its price by itself.|Wenn ein Auftrag fertig ist, erstelle von selbst einen Rechnungsentwurf aus dem Preis.|Ha kész a munka, magától készítsen számlapiszkozatot az árából.
+Podsetnik za uplatu|Payment reminder|Zahlungserinnerung|Fizetési emlékeztető
+Kad računu prođe rok, spremi učtiv podsetnik.|When an invoice is overdue, prepare a polite reminder.|Wenn eine Rechnung überfällig ist, bereite eine höfliche Erinnerung vor.|Ha a számla határideje lejárt, készítsen udvarias emlékeztetőt.
+Zdravo {ime}, račun {broj} od {iznos} je imao rok {rok}. Ako ste već platili, zanemarite poruku. Hvala! {firma}|Hi {ime}, invoice {broj} for {iznos} was due on {rok}. If you have already paid, please ignore this message. Thank you! {firma}|Hallo {ime}, die Rechnung {broj} über {iznos} war am {rok} fällig. Falls Sie schon bezahlt haben, ignorieren Sie diese Nachricht bitte. Danke! {firma}|Kedves {ime}, a(z) {broj} számla ({iznos}) határideje {rok} volt. Ha már fizetett, kérjük, hagyja figyelmen kívül az üzenetet. Köszönjük! {firma}
+Molba za ocenu|Review request|Bitte um Bewertung|Értékelés kérése
+Kad je posao gotov, a utisak svež, spremi molbu za ocenu.|When the job is done and still fresh in mind, prepare a review request.|Wenn der Auftrag fertig und der Eindruck frisch ist, bereite eine Bitte um Bewertung vor.|Ha kész a munka és friss az élmény, készítsen értékeléskérést.
+Zdravo {ime}, hvala na poverenju! Ako ste zadovoljni, značila bi nam vaša ocena. {firma}|Hi {ime}, thank you for choosing us! If you are happy with the work, a review would mean a lot. {firma}|Hallo {ime}, danke für Ihr Vertrauen! Wenn Sie zufrieden sind, freuen wir uns über eine Bewertung. {firma}|Kedves {ime}, köszönjük a bizalmát! Ha elégedett, sokat jelentene egy értékelés. {firma}
+Javljanje starom klijentu|Contact a past client|Früheren Kunden anschreiben|Jelentkezés régi ügyfélnél
+Kad klijent dugo nema nov posao, spremi poruku da se javiš.|When a client has had no new job for a long time, prepare a message.|Wenn ein Kunde lange keinen Auftrag hatte, bereite eine Nachricht vor.|Ha egy ügyfélnek rég nem volt munkája, készítsen üzenetet.
+Zdravo {ime}, prošlo je neko vreme od: {posao}. Treba li vam nešto novo? {firma}|Hi {ime}, it has been a while since: {posao}. Is there anything new you need? {firma}|Hallo {ime}, es ist eine Weile her seit: {posao}. Brauchen Sie etwas Neues? {firma}|Kedves {ime}, eltelt egy kis idő ez óta: {posao}. Szüksége van valami újra? {firma}
+Posao je gotov, a račun nije napravljen.|The job is done, but there is no invoice.|Der Auftrag ist fertig, aber es gibt keine Rechnung.|A munka kész, de nincs számla.
+Dogovoreno je, a nije zakazano.|It is agreed, but not scheduled.|Es ist vereinbart, aber nicht eingeplant.|Megegyeztetek, de nincs ütemezve.
+Niko mu još nije odgovorio.|Nobody has replied yet.|Noch niemand hat geantwortet.|Még senki sem válaszolt.
+Ponuda čeka odgovor.|The quote is waiting for an answer.|Das Angebot wartet auf Antwort.|Az ajánlat válaszra vár.
+Javili ste se, ali nema ponudu.|You got in touch, but there is no quote.|Ihr habt euch gemeldet, aber es gibt kein Angebot.|Jelentkeztetek, de nincs ajánlat.
+Odbio je. Probaj sa boljom cenom.|It was declined. Try a better price.|Abgelehnt. Versuch es mit einem besseren Preis.|Elutasítva. Próbáld jobb árral.
+Zadovoljan klijent. Ponudi još nešto.|A recent client. Offer something more.|Ein aktueller Kunde. Biete noch etwas an.|Friss ügyfél. Ajánlj még valamit.
+Davno nije ništa naručio.|No orders for a long time.|Hat lange nichts bestellt.|Rég nem rendelt semmit.
+Zdravo {ime}, posao je gotov: {posao}. Račun vam šaljemo uskoro. Hvala! {firma}|Hi {ime}, the job is done: {posao}. We will send your invoice soon. Thank you! {firma}|Hallo {ime}, der Auftrag ist fertig: {posao}. Die Rechnung kommt in Kürze. Danke! {firma}|Kedves {ime}, a munka elkészült: {posao}. Hamarosan küldjük a számlát. Köszönjük! {firma}
+Zdravo {ime}, možemo da zakažemo: {posao}. Koji dan vam odgovara? {firma}|Hi {ime}, we can book this in: {posao}. Which day suits you? {firma}|Hallo {ime}, wir können einplanen: {posao}. Welcher Tag passt Ihnen? {firma}|Kedves {ime}, egyeztethetünk időpontot: {posao}. Melyik nap felel meg? {firma}
+Zdravo {ime}, spremamo ponudu za: {posao}. Da li ima još nešto što treba da znamo? {firma}|Hi {ime}, we are preparing a quote for: {posao}. Is there anything else we should know? {firma}|Hallo {ime}, wir erstellen ein Angebot für: {posao}. Gibt es noch etwas, das wir wissen sollten? {firma}|Kedves {ime}, készítjük az ajánlatot: {posao}. Van még valami, amit tudnunk kell? {firma}
+Zdravo {ime}, pogledali smo ponovo: {posao}, i možemo da ponudimo bolju cenu. Da li vam to još treba? {firma}|Hi {ime}, we took another look at: {posao}, and can offer a better price. Do you still need it? {firma}|Hallo {ime}, wir haben noch einmal nachgesehen: {posao}, und können einen besseren Preis anbieten. Brauchen Sie das noch? {firma}|Kedves {ime}, újra átnéztük: {posao}, és jobb árat tudunk ajánlani. Szüksége van még rá? {firma}
+Zdravo {ime}, nadamo se da ste zadovoljni: {posao}. Kao našem klijentu možemo da ponudimo i redovno održavanje. Da pošaljemo ponudu? {firma}|Hi {ime}, we hope you are happy with: {posao}. As our client, you can also get regular maintenance. Shall we send a quote? {firma}|Hallo {ime}, wir hoffen, Sie sind zufrieden mit: {posao}. Als unser Kunde können Sie auch regelmäßige Wartung bekommen. Sollen wir ein Angebot senden? {firma}|Kedves {ime}, reméljük, elégedett: {posao}. Ügyfelünkként rendszeres karbantartást is ajánlunk. Küldjünk ajánlatot? {firma}
+Bez računa|Not invoiced|Ohne Rechnung|Nincs számla
+Nije zakazano|Not scheduled|Nicht eingeplant|Nincs ütemezve
+Bez odgovora|Not answered|Ohne Antwort|Nincs válasz
+Ponuda čeka|Quote waiting|Angebot offen|Ajánlat vár
+Bez ponude|No quote yet|Ohne Angebot|Nincs ajánlat
+Odbijeno|Declined offers|Abgelehnte|Elutasított
+Dodatna ponuda|Offer more|Zusatzangebot|További ajánlat
+Stari klijent|Past client|Früherer Kunde|Régi ügyfél
+Napravi račun|Make an invoice|Rechnung erstellen|Számla készítése
+Napravi ponudu|Make a quote|Angebot erstellen|Ajánlat készítése
+Označi kao plaćen|Mark as paid|Als bezahlt markieren|Megjelölés kifizetettként
+Poruka za|Message for|Nachricht an|Üzenet neki
+PIB: {0}|Tax number: {0}|Steuernummer: {0}|Adószám: {0}
+PDV {0}%|VAT {0}%|MwSt. {0}%|ÁFA {0}%
+u {0}|at {0}|um {0}|{0}
+Novi posao|New job|Neuer Auftrag|Új munka
+Svi upiti|All inquiries|Alle Anfragen|Minden érdeklődés
+Otvoreni upiti|Open inquiries|Offene Anfragen|Nyitott érdeklődések
+Pitaj|Ask|Fragen|Kérdezz
+Raspored, računi i automatika trenutno nisu dostupni. Upiti i klijenti rade.|The schedule, invoices and automations are not available right now. Inquiries and clients work.|Plan, Rechnungen und Automatik sind gerade nicht verfügbar. Anfragen und Kunden funktionieren.|A beosztás, a számlák és az automatika most nem érhető el. Az érdeklődések és az ügyfelek működnek.
+{0}: podešavanja|{0}: settings|{0}: Einstellungen|{0}: beállítások
+Krećem|On my way|Los geht’s|Indulok
+Počinjem|Start|Beginnen|Kezdem
+Završi|Finish|Abschließen|Befejezés
+Bez imena|No name|Ohne Namen|Név nélkül
+Termin je prošao|The date has passed|Der Termin ist vorbei|Az időpont elmúlt
+Ne treba|Not needed|Nicht nötig|Nem kell
+Danas nema zakazanih poslova|No jobs scheduled today|Heute sind keine Aufträge geplant|Mára nincs ütemezett munka
+Sada na terenu|On site now|Gerade vor Ort|Most a helyszínen
+završeno|done|erledigt|kész
+Duguju ti|Owed to you|Dir geschuldet|Neked tartoznak
+Ništa ne kasni|Nothing is overdue|Nichts ist überfällig|Semmi sem késik
+Sledeće|Next up|Als Nächstes|Következő
+od gotovih poslova|from finished jobs|aus fertigen Aufträgen|kész munkákból
+Prilike|Opportunities|Chancen|Lehetőségek
+čekaju tvoj potez|waiting for your move|warten auf dich|rád várnak
+Zakaži prvi posao, pa se ovde vidi ko je gde.|Schedule your first job to see who is where.|Plane den ersten Auftrag ein, dann siehst du hier, wer wo ist.|Ütemezd az első munkát, és itt látod, ki hol van.
+Raspored|Schedule|Einsatzplan|Beosztás
+Ekipa danas|Team today|Team heute|A csapat ma
+Automatika ih je spremila, ti ih pošalješ.|The automations prepared them, you send them.|Die Automatik hat sie vorbereitet, du sendest sie.|Az automatika előkészítette, te küldöd el.
+Sve|All|Alle|Mind
+Poruke za slanje|Messages to send|Nachrichten zum Senden|Küldendő üzenetek
+Svi|Everyone|Alle|Mindenki
+Ovaj dan je slobodan.|This day is free.|Dieser Tag ist frei.|Ez a nap szabad.
+Završi ih ili im daj nov termin.|Finish them or give them a new date.|Schließe sie ab oder gib ihnen einen neuen Termin.|Fejezd be, vagy adj új időpontot.
+Otvori ponudu|Open the quote|Angebot öffnen|Ajánlat megnyitása
+Nađene u tvojim upitima, poslovima i ponudama.|Found in your inquiries, jobs and quotes.|Gefunden in deinen Anfragen, Aufträgen und Angeboten.|Az érdeklődéseidben, munkáidban és ajánlataidban találtuk.
+Ako svi pristanu|If everyone says yes|Wenn alle zusagen|Ha mindenki igent mond
+Vrsta prilike|Kind of opportunity|Art der Chance|A lehetőség fajtája
+Ništa ti ne promiče. Kad neki upit, ponuda ili račun zapne, pojaviće se ovde.|Nothing is slipping through. When an inquiry, quote or invoice gets stuck, it shows up here.|Dir entgeht nichts. Wenn eine Anfrage, ein Angebot oder eine Rechnung hängen bleibt, steht es hier.|Semmi sem marad ki. Ha egy érdeklődés, ajánlat vagy számla elakad, itt jelenik meg.
+Naplaćeno za 30 dana|Collected in 30 days|In 30 Tagen eingenommen|30 nap alatt befolyt
+Zarada za 30 dana|Profit in 30 days|Gewinn in 30 Tagen|30 napi haszon
+gotovi poslovi bez troška|finished jobs minus costs|fertige Aufträge ohne Kosten|kész munkák költség nélkül
+Vrsta|Kind|Art|Fajta
+Računi#posao|Invoices|Rechnungen|Számlák
+Ponude|Quotes|Angebote|Ajánlatok
+Nov račun|New invoice|Neue Rechnung|Új számla
+Nova ponuda|New quote|Neues Angebot|Új ajánlat
+Ovde još nema ničega.|Nothing here yet.|Hier ist noch nichts.|Itt még nincs semmi.
+Obrisano|Deleted|Gelöscht|Törölve
+Automatika|Automations|Automatik|Automatika
+Spisak|List|Liste|Lista
+Poslato|Sent messages|Gesendete|Elküldött
+Još ništa nije poslato.|Nothing has been sent yet.|Noch nichts gesendet.|Még semmi sincs elküldve.
+Traži automatiku|Search automations|Automatik suchen|Automatika keresése
+Pre posla|Before the job|Vor dem Auftrag|A munka előtt
+Na dan posla|On the day|Am Tag des Auftrags|A munka napján
+Posle posla|After the job|Nach dem Auftrag|A munka után
+Danas poslova: {0}|Jobs today: {0}|Aufträge heute: {0}|Mai munkák: {0}
+poruka za slanje: {0}|messages to send: {0}|Nachrichten zu senden: {0}|küldendő üzenet: {0}
+računa kasni: {0}|overdue invoices: {0}|überfällige Rechnungen: {0}|késő számla: {0}
+Kasni: {0}|Overdue: {0}|Überfällig: {0}|Késik: {0}
+ako svi pristanu ({0})|if everyone says yes ({0})|wenn alle zusagen ({0})|ha mindenki igent mond ({0})
+Poslova: {0}|Jobs: {0}|Aufträge: {0}|Munkák: {0}
+Dana: {0}.|Days: {0}.|Tage: {0}.|Napok: {0}.
+Uključeno: {0} od {1}|On: {0} of {1}|An: {0} von {1}|Bekapcsolva: {1}/{0}
+poslato za 30 dana: {0}|sent in 30 days: {0}|in 30 Tagen gesendet: {0}|30 nap alatt elküldve: {0}
+Poslednja: {0}, za 30 dana {1}.|Last: {0}, in 30 days {1}.|Zuletzt: {0}, in 30 Tagen {1}.|Utoljára: {0}, 30 nap alatt {1}.
+PIB|Tax number|Steuernummer|Adószám
+Broj računa za uplatu|Account number for payments|Kontonummer für Zahlungen|Számlaszám a fizetéshez
+Dnevnik#posao|Log|Protokoll|Napló
+Za slanje|To send|Zu senden|Küldendő
+Sve je poslato.|Everything is sent.|Alles ist gesendet.|Minden elküldve.
+Početna|Home|Start|Kezdőlap
+Novac|Money|Geld|Pénz
+`;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
   korak: [['step', 'steps'], ['Schritt', 'Schritte'], ['lépés', 'lépés']], obaveza: [['to-do', 'to-dos'], ['Aufgabe', 'Aufgaben'], ['teendő', 'teendő']], stavka: [['item', 'items'], ['Eintrag', 'Einträge'], ['tétel', 'tétel']], dan: [['day', 'days'], ['Tag', 'Tagen'], ['nap', 'nap']],

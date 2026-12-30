@@ -11,7 +11,7 @@ const now = new Date(2026, 11, 28, 10, 0), K = '2026-12-28', TOM = '2026-12-29';
 const each = (f: (l: Lang) => void) => (['en', 'de', 'hu'] as Lang[]).forEach(l => { setLang(l); f(l); });
 
 test('svaki prevod je potpun i ima ista mesta za podatke', () => {
-  const holes = (s: string) => [...new Set(s.match(/\{\d\}/g))].sort().join();
+  const holes = (s: string) => [...new Set(s.match(/\{(\d|[a-z]+)\}/g))].sort().join();
   assert.ok(words().size > 300);
   for (const [k, v] of words()) { assert.equal(v.length, 3, k); for (const s of v) { assert.ok(s, k); if (!k.startsWith('Na spisku {0}')) assert.equal(holes(s), holes(k), k); } }
 });

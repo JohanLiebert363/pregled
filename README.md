@@ -43,7 +43,7 @@ Slike su iz probnog prikaza sa izmišljenim podacima.
 | **Asistent** | Glasovne komande i lični AI koji odgovara na sva pitanja, zna ko si i, ako dozvoliš, šta te danas čeka. |
 | **Obaveze** | Tvoje obaveze i događaji iz kalendara telefona, po danima. |
 | **Vesti** | N1, Danas ili Hacker News. Na dnu upisuješ reči, a vesti koje ih imaju u naslovu se ne vide. |
-| **Posao** | Uz plan Business: firme, klijenti, upiti i poslovna pošta. |
+| **Posao** | Uz plan Business: raspored poslova, prilike, upiti, klijenti, ponude i računi, automatika, upravnik i poslovna pošta. |
 
 Kartice menjaš dodirom na donju traku ili tako što prevučeš prst preko nje i pustiš na željenoj kartici.
 
@@ -266,7 +266,7 @@ Nalog brišeš u aplikaciji. Sa njim se brišu beleške, klijenti i plan.
 | Dnevnik | upis | mesec u bojama i šta ti prija | isto kao Pro |
 | Jači AI model i duži odgovori | | da | da |
 | Etcode | | da | da |
-| [Posao](#posao): firme, klijenti, upiti | | | da |
+| [Posao](#posao): poslovi, klijenti, upiti, ponude i računi | | | da |
 | [Mejl](#mejl) koji AI sam pročita, dnevno | | 20 | 60 |
 | Predlog odgovora i mejl koji postaje upit | | | da |
 
@@ -288,7 +288,12 @@ Pregled samo čita. Treba mu server sa IMAP-om i *lozinka za aplikacije* (za Gma
 
 Radi po uzoru na aplikaciju LeadFlow, uz plan Business.
 
-- **Danas**: ko čeka tvoj odgovor i kome danas treba da se javiš, važna pošta i vrednost poslova. Isto se vidi i na kartici *Pregled*.
+- **Početna**: ko je sada na terenu, koliko je poslova danas gotovo, koliko ti duguju, šta je sledeće, zarada po danima i šta čeka tebe.
+- **Raspored**: poslovi po danima i radnicima, sa linijom za trenutno vreme. Upozori te kad isti radnik ima dva posla u isto vreme.
+- **Prilike**: gotov posao bez računa, dogovor bez termina, upit bez odgovora i ponuda koja čeka, uz spreman tekst poruke. *Ne sada* sklanja predlog.
+- **Novac**: ponude i računi, rokovi, plaćeno i PDF. Račun iz aplikacije nije fiskalni račun.
+- **Automatika**: devet pravila (potvrda termina, podsetnik, „krećemo”, molba za ocenu, podsetnik za plaćanje i druga). Aplikacija pripremi poruku, a ti je pošalješ dodirom preko WhatsApp-a, SMS-a, Vibera ili mejla. Ništa se ne šalje samo.
+- **Upravnik**: pitaš ga običnim rečima, a on odgovori i predloži radnje. Svaku potvrđuješ ti. Troši jedno AI pitanje.
 - **Upiti**: šta klijent traži, iznos, podsetnik, beleške i dokle je stiglo (nov, javljeno, ponuda, dogovor, dobijen, izgubljen). Poziv, Viber, WhatsApp i mejl su na dodir.
 - **Klijenti**: imenik sa pretragom. Možeš da vodiš više firmi.
 - **Pošta**: isto kao [Mejl](#mejl), uz to da se mejlovi klijenata prepoznaju. Mejl može da postane upit, a AI može da predloži odgovor. Šalješ ga ti, iz svoje aplikacije za poštu.
@@ -484,6 +489,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/istorija.ts`, `src/IzvestajSheet.tsx` | nedeljni izveštaj |
 | `src/beleske.ts`, `src/useNotes.ts` | beleške koje prate nalog |
 | `src/posao.ts`, `src/posaoData.ts`, `src/PosaoSheets.tsx`, `src/screens/Posao.tsx` | firme, klijenti i upiti |
+| `src/poslovi.ts`, `src/PosaoRad.tsx`, `src/PosaoIzgled.tsx`, `src/screens/PosaoDelovi.tsx`, `src/pdf.ts` | raspored, prilike, ponude i računi, automatika, upravnik i izgled te kartice |
 | `src/imap.ts`, `src/mejl.ts`, `src/posta.ts`, `src/Posta.tsx`, `VezaModule.kt` | čitanje i prikaz mejla |
 | `src/zdravlje.ts`, `src/useHealth.ts`, `src/Health.tsx` | koraci i san iz Health Connect-a (`ZdravljeModule.kt`); `scripts/proba/` služi samo za probu na emulatoru |
 | `src/privatnost.ts` | politika privatnosti; posle izmene pokreni `npm run privatnost` |
