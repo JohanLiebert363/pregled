@@ -11,6 +11,7 @@ import { home, refreshOutside } from './outside';
 import { type Bill, billEvents } from './racuni';
 import { expand } from './repeat';
 import { change, DEFAULTS, loadStored, type Settings } from './store';
+import { addSpend, already, crossed, leftOf, leftText, monthOf, readPayment, type Spend, SPENDS } from './troskovi';
 import { notesAllowed, notesTake } from './telefon';
 
 export type Offer = Plan & { id: string };
@@ -43,8 +44,10 @@ let line: Promise<unknown> = Promise.resolve();
 export const handle = (list: Message[]): Promise<void> => { const job = line.then(() => work(list)); line = job.catch(e => console.warn('Poruke', e instanceof Error ? e.message : e)); return job; };
 async function work(list: Message[]): Promise<void> {
   const s = await loadStored<Settings>('settings', DEFAULTS);
-  if (!s.poruke || !list.length) return;
+  if (!list.length) return;
   setLang(s.lang);
+  const paid = list.filter(m => m.kind === 'placanje'); if (paid.length && s.banka) await payments(s, paid);
+  list = list.filter(m => m.kind !== 'placanje'); if (!s.poruke || !list.length) return;
   const now = new Date(), added: Task[] = [], offers: Offer[] = [], pings: Ping[] = [];
   for (const m of list) {
     const ping = readPing(m); if (ping) { pings.push({ ...ping, id: newId() }); if (ping.kind === 'poziv') continue; }
@@ -70,6 +73,17 @@ async function work(list: Message[]): Promise<void> {
   for (const t of added) await notice({ title: tr`Dodato u raspored: ${t.title}`, body: [whenText(t), t.note].filter(Boolean).join(', '), categoryIdentifier: 'dogovor', data: { url: 'pregled://obaveze', dogovor: t.id } });
   for (const o of shown.slice(0, 3)) await notice({ title: tr`Da upišem? ${o.title}`, body: [whenText(o), o.note].filter(Boolean).join(', '), categoryIdentifier: 'predlog', data: { url: 'pregled://pregled', predlog: o.id } });
 }
+/** Plaćanja iz poruka banke. Obaveštenje stiže samo kad se pređe 80% limita ili ceo limit. */
+async function payments(s: Settings, list: Message[]): Promise<void> {
+  let was = 0, is = 0; const now = new Date(), sum = (l: Spend[]) => monthOf(l, now, 0, s.limit.cur).total;
+  const all = await change<Spend[]>(SPENDS, [], old => {
+    let out = old; was = sum(old);
+    for (const m of list) { const p = readPayment(m); if (p && !already(out, p) && out.filter(q => q.auto && Date.now() - (q.at ?? 0) < HOUR).length < 2 * PER_HOUR) out = addSpend(out, { ...p, id: newId() }); }
+    is = sum(out); return out;
+  });
+  const over = crossed(was, is, s.limit), left = leftOf(monthOf(all, now, 0, s.limit.cur), s.limit, now);
+  if (over && left && s.notify) await notice({ title: over === 100 ? tr('Mesečni limit je potrošen') : tr('Potrošeno je 80% mesečnog limita'), body: leftText(left, s.limit.cur), data: { url: 'pregled://troskovi' } });
+}
 /** Widgeti, traka i podsetnici, kad glavni ekran nije napravljen pa to ne radi on. */
 async function outside(s: Settings): Promise<void> {
   const now = new Date(), wx = await loadStored<{ id: string; v: Weather } | null>('weather', null), dates = await loadStored<Special[]>('datumi', []), bills = await loadStored<Bill[]>('racuni', []);
@@ -77,7 +91,7 @@ async function outside(s: Settings): Promise<void> {
   refreshOutside(s, wx?.id === `${s.place.lat},${s.place.lon}` ? wx.v : null, events, expand(await loadStored<Task[]>('tasks', []), now), dates, bills, await loadStored<Habit[]>('navike', []));
 }
 
-const KINDS = ['poruka', 'mejl', 'poziv'];
+const KINDS = ['poruka', 'mejl', 'poziv', 'placanje'];
 /** Ono što je Kotlin deo sačuvao od prošlog puta. */
 export async function drain(): Promise<void> {
   if (!notesAllowed()) return;

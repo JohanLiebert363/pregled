@@ -118,6 +118,31 @@ shell('settings put global hide_error_dialogs 1')  # početni ekran emulatora um
 open('proba/mreza.txt', 'w').write(shell('ping -c 2 pmiavaszqutzktwzsaez.supabase.co 2>&1; ping -c 2 n1info.rs 2>&1; dumpsys connectivity | grep -i validated | head -5'))
 shell('logcat -c'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12)
 tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^No thanks$', tries=3); time.sleep(25); shot('1b_prijava'); print('Prijava posle uvoda:', tap('^Nastavi bez naloga$')); shot('1c_jezik'); tap('^Dalje$'); shot('1d_izgled'); print('Koraci posle uvoda:', tap('^Gotovo$')); time.sleep(2); shot('2_pregled')
+def sakrij():
+    if 'mInputShown=true' in shell('dumpsys input_method'): shell('input keyevent 111')
+    time.sleep(2)
+def upisi(polje, tekst): tap(polje); shell(f"input text '{tekst}'"); shell('input keyevent ENTER'); time.sleep(1); sakrij()
+def spusti(): # Escape bi zatvorio i prozor za prijavu, a Nazad prvo spusti samo tastaturu
+    if 'mInputShown=true' in shell('dumpsys input_method'): shell('input keyevent BACK')
+    time.sleep(2)
+# Troškovi, fokus i dnevnik. Probna verzija ima sve iz plana Pro. Plaćanje stiže kao pravi SMS i kao obaveštenje neke druge aplikacije, i kad Pregled nije u memoriji.
+def otvori(sta): shell(f'am start -a android.intent.action.VIEW -d pregled://{sta} {PKG}'); time.sleep(4)
+def tekstovi(rx): return [t for n in nodes() for t in {n.get('text') or '', n.get('content-desc') or ''} if t and re.search(rx, t)][:14]
+def obavestenja(): return shell(f"dumpsys notification --noredact | grep -A60 'pkg={PKG}' | grep -E 'android.title=|android.text='")[:500]
+def troskovi():
+    print('Troškovi, dozvola:', shell(f'cmd notification allow_listener {PKG}/rs.mrrobot.telefon.PorukeSlusalac').strip() or 'ok'); otvori('troskovi'); upisi('^Novi trošak$|^Dodaj: kafa', 'gorivo%s4000'); print('Trošak upisan:', tekstovi('RSD|Gorivo'), flush=True); shot('t1_troskovi')
+    nadji('^Limit i plaćanja sa kartice$'); time.sleep(1); tap('^Mesečni limit$|^Na primer'); shell("input text '6000'"); time.sleep(1); spusti(); tap('^Sačuvaj limit$'); time.sleep(2); nadji('^Upisuj plaćanja sama$'); time.sleep(3); shot('t2_limit'); print('Plaćanja, prekidač:', [(n.get('content-desc') or n.get('text'), n.get('checked')) for n in nodes() if n.get('checkable') == 'true'], flush=True)
+    tap('^Gotovo$'); time.sleep(1); shell('input keyevent HOME'); time.sleep(2)
+    print('SMS:', sh('emu', 'sms', 'send', '0641234567', 'Placanje karticom 1.250,00 RSD MAXI BEOGRAD. Raspolozivo 20.000,00 RSD').decode().strip()); time.sleep(15); print('Obaveštenje o limitu, 80%:', obavestenja(), flush=True)
+    shell(f'am kill {PKG}'); time.sleep(3); ziva = shell(f'pidof {PKG}').strip(); shell("cmd notification post -t 'Banka' proba 'Uspesno placanje 990,00 RSD na prodajnom mestu LIDL'"); time.sleep(20); print('Drugo plaćanje, posle gašenja (pid pre:', ziva or 'ugašena', '):', obavestenja(), flush=True)
+    shell("cmd notification post -t 'Prodavnica' reklama 'Akcija! Plati karticom i ustedi 500 RSD'"); time.sleep(6)
+    otvori('troskovi'); shell('input swipe 540 1700 540 900 400'); time.sleep(1); print('Troškovi posle plaćanja:', tekstovi('RSD|Maxi|MAXI|Lidl|LIDL|iz poruke'), flush=True); shot('t3_placanja'); shell('input swipe 540 700 540 1900 200'); time.sleep(1); shot('t4_vrh'); tap('^Pregled$', last=True); nadji('^Svi troškovi$'); time.sleep(1); print('Kartica na pregledu vodi u Troškove:', find('^Ovaj mesec$', tries=2) is not None, flush=True)
+    otvori('fokus'); shot('f1_fokus'); nadji('^15 min$'); nadji('^Počni$'); time.sleep(4); shot('f2_ide'); print('Fokus ide:', tekstovi(r'^\d+:\d\d$|^Još \d'), '| zakazan kraj:', len(re.findall(r'\*walarm\*:.*notif', shell(f'dumpsys alarm | grep -i -A3 {PKG}'))), flush=True)
+    shell(f'am kill {PKG}'); shell('input keyevent HOME'); time.sleep(20); shell(f'am kill {PKG}'); otvori('fokus'); time.sleep(3); print('Fokus posle gašenja:', tekstovi(r'^\d+:\d\d$|^Još \d'), flush=True); nadji('^Prekini$'); time.sleep(1); print('Fokus prekinut:', find('^Počni$', tries=2) is not None); tap('^Gotovo$')
+    otvori('dnevnik'); tap('^Dobar$'); time.sleep(1); tap('^Rečenica o danu$'); shell("input text 'lep%sdan'"); time.sleep(1); spusti(); shot('d1_dnevnik'); tap('^Gotovo$'); time.sleep(1); shell(f'am kill {PKG}'); otvori('dnevnik'); print('Dnevnik sačuvan:', find('lep dan', tries=2) is not None, tekstovi('Prosek|Upiši još|zaredom'), flush=True); shell('input swipe 540 1700 540 900 400'); time.sleep(1); shot('d2_dnevnik'); tap('^Gotovo$')
+
+if os.environ.get('SAMO') == 'troskovi': # kratka proba troškova, fokusa i dnevnika
+    troskovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
 if os.environ.get('SAMO') == 'rezime': # kratka proba widgeta Rezime dana i glasa
     glas(); print('Dodat:', dodaj(5, 'Rezime dana')); rezime(); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
 if os.environ.get('SAMO') == 'pokreti': # kratka proba, samo snimci pokreta
@@ -169,10 +194,6 @@ shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(4); 
 
 # Spisak, datumi i rezervna kopija: fajl se čuva kroz sistemski prozor, pa se podatak obriše i vrati iz kopije.
 # Tastatura prekrije donju traku, pa dodir ode njoj.
-def sakrij():
-    if 'mInputShown=true' in shell('dumpsys input_method'): shell('input keyevent 111')
-    time.sleep(2)
-def upisi(polje, tekst): tap(polje); shell(f"input text '{tekst}'"); shell('input keyevent ENTER'); time.sleep(1); sakrij()
 def u_podesavanja():
     tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2)
     for _ in range(16): # na sporijoj mašini jedan potez pomeri manje
@@ -234,9 +255,6 @@ RUN = os.environ.get('GITHUB_RUN_ID', '0'); MEJL, SIFRA = f'proba-{RUN}@example.
 def totp(k):
     h = hmac.new(base64.b32decode(k), struct.pack('>Q', int(time.time()) // 30), 'sha1').digest(); o = h[-1] & 15
     return f"{(struct.unpack('>I', h[o:o + 4])[0] & 0x7fffffff) % 10**6:06d}"
-def spusti(): # Escape bi zatvorio i prozor za prijavu, a Nazad prvo spusti samo tastaturu
-    if 'mInputShown=true' in shell('dumpsys input_method'): shell('input keyevent BACK')
-    time.sleep(2)
 def polje(ime, tekst): nadji(f'^{ime}$'); shell('input keyevent KEYCODE_MOVE_END'); shell('input keyevent ' + ' '.join(['67'] * 30)); time.sleep(1.5); shell(f"input text '{tekst() if callable(tekst) else tekst}'"); time.sleep(1); spusti() # kod važi pola minuta, pa se računa tek kad je polje spremno
 def pitaj(q): tap('^Komanda$|^Pitaj bilo|^Ili upi'); shell(f"input text '{q}'"); time.sleep(1); tap('^Pošalji$')
 def ima(ime, rx, tries=5): ok = find(rx, tries=tries) is not None; print('Nalog,', ime + ':', ok, flush=True); return ok

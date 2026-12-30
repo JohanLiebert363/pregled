@@ -16,8 +16,8 @@ import { tr } from './i18n';
 export function PorukeSheet({ open, close, value, set }: { open: boolean; close: () => void; value: Settings; set: (f: (s: Settings) => Settings) => void }) {
   const [allowed, setAllowed] = useState(notesAllowed), [went, setWent] = useState(false), want = useRef(false);
   useEffect(() => { if (!open) return; const look = () => { const ok = notesAllowed(); setAllowed(ok); if (ok && want.current) { want.current = false; void start(); } }; look(); const sub = AppState.addEventListener('change', st => { if (st === 'active') look(); }); return () => sub.remove(); }, [open]);
-  const start = async () => { notesTurn(true); const ok = await askNotify().catch(() => false); set(v => ({ ...v, poruke: true, notify: ok || v.notify })); };
-  const turn = (on: boolean) => { if (!on) { want.current = false; notesTurn(false); set(v => ({ ...v, poruke: false })); } else if (notesAllowed()) void start(); else { want.current = true; setWent(true); notesSettings(); } };
+  const start = async () => { notesTurn(true, value.banka); const ok = await askNotify().catch(() => false); set(v => ({ ...v, poruke: true, notify: ok || v.notify })); };
+  const turn = (on: boolean) => { if (!on) { want.current = false; notesTurn(false, value.banka); set(v => ({ ...v, poruke: false })); } else if (notesAllowed()) void start(); else { want.current = true; setWent(true); notesSettings(); } };
   const on = value.poruke && allowed;
   return (
     <Page open={open} close={close} title={tr('Dogovori iz poruka')}>
@@ -49,8 +49,8 @@ export function PorukeCard({ offers, pings, take, skip, call, drop }: { offers: 
         <View style={x.buttons}>{p.kind === 'poziv' && <Lime label={tr('Podseti me da uzvratim')} onPress={() => call(p)} />}<No label={tr('Skloni')} onPress={() => drop(p)} /></View></Card>)}
     </View>);
 }
-/** Novo iz obaveštenja, dok je aplikacija otvorena. */
-export const useNewNotes = (ready: boolean, on: boolean) => useEffect(() => { if (!ready || !notesSupported) return; notesTurn(on); if (!on) return; const go = () => { drain().catch(e => console.warn('Poruke', e instanceof Error ? e.message : e)); }; go(); const sub = AppState.addEventListener('change', st => { if (st === 'active') go(); }); return () => sub.remove(); }, [ready, on]);
+/** Novo iz obaveštenja, dok je aplikacija otvorena. `bank` su plaćanja za troškove, uz Pro. */
+export const useNewNotes = (ready: boolean, on: boolean, bank: boolean) => useEffect(() => { if (!ready || !notesSupported) return; notesTurn(on, bank); if (!on && !bank) return; const go = () => { drain().catch(e => console.warn('Poruke', e instanceof Error ? e.message : e)); }; go(); const sub = AppState.addEventListener('change', st => { if (st === 'active') go(); }); return () => sub.remove(); }, [ready, on, bank]);
 export const openMap = (url: string) => { if (url.startsWith('https://www.google.com/maps/')) Linking.openURL(url).catch(() => {}); };
 
 const x = sheet(() => ({

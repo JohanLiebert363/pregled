@@ -1272,10 +1272,116 @@ Tvoj mejl|Your email|Deine E-Mail|Az e-mailed
 AI sam čita nove mejlove|The AI reads new emails by itself|Die KI liest neue E-Mails von selbst|Az AI magától elolvassa az új leveleket
 Kako asistent zvuči|How the assistant sounds|Wie der Assistent klingt|Hogyan szól az asszisztens
 Sažetke važnih mejlova AI koristi i u rezimeu dana i u razgovoru, ako si dozvolio da zna tvoj dan.|The AI also uses summaries of important emails in your day summary and in chat, if you let it know your day.|Die KI nutzt Zusammenfassungen wichtiger E-Mails auch im Tagesüberblick und im Gespräch, wenn du ihr deinen Tag freigegeben hast.|Az AI a fontos levelek összefoglalóit a napi összefoglalóban és a beszélgetésben is használja, ha engedélyezted, hogy ismerje a napodat.
-`;
+
+Troškovi|Spending|Ausgaben|Kiadások
+Svi troškovi|All spending|Alle Ausgaben|Összes kiadás
+Novi trošak|New expense|Neue Ausgabe|Új kiadás
+Izmeni trošak|Edit expense|Ausgabe bearbeiten|Kiadás szerkesztése
+Dodaj: kafa 250|Add: coffee 4.50|Neu: Kaffee 3,50|Új: kávé 900
+Ovaj mesec|This month|Dieser Monat|Ez a hónap
+Prošli mesec|Last month|Letzter Monat|Múlt hónap
+Potrošeno, {0}|Spent, {0}|Ausgegeben, {0}|Elköltve, {0}
+i još {0}|plus {0}|plus {0}|és még {0}
+{0} više nego do ovog dana prethodnog meseca.|{0} more than by this day last month.|{0} mehr als bis zu diesem Tag im Vormonat.|{0}: ennyivel több, mint az előző hónapban eddig a napig.
+{0} manje nego do ovog dana prethodnog meseca.|{0} less than by this day last month.|{0} weniger als bis zu diesem Tag im Vormonat.|{0}: ennyivel kevesebb, mint az előző hónapban eddig a napig.
+Limit i plaćanja sa kartice, uz Pro|Limit and card payments, with Pro|Limit und Kartenzahlungen, mit Pro|Limit és kártyás fizetések, Próval
+Limit i plaćanja sa kartice|Limit and card payments|Limit und Kartenzahlungen|Limit és kártyás fizetések
+Postavi mesečni limit|Set a monthly limit|Monatslimit festlegen|Havi limit beállítása
+Na šta ide|Where it goes|Wofür|Mire megy el
+Vidi na šta ti ide novac|See where your money goes|Sieh, wofür dein Geld draufgeht|Nézd meg, mire megy el a pénzed
+Pro deli troškove po grupama, čuva mesečni limit i sam upisuje plaćanja iz poruka banke.|Pro sorts your spending into groups, keeps a monthly limit and adds payments from your bank's messages by itself.|Pro ordnet deine Ausgaben in Gruppen, achtet auf ein Monatslimit und trägt Zahlungen aus Banknachrichten selbst ein.|A Pro csoportokba rendezi a kiadásaidat, figyeli a havi limitet, és magától beírja a fizetéseket a bank üzeneteiből.
+Iz poruke|From a message|Aus einer Nachricht|Üzenetből
+Upiši na šta je otišlo i koliko, na primer „gorivo 5000 juče“. Troškovi ostaju na telefonu.|Write what it was for and how much, for example “fuel 40 yesterday”. Spending stays on your phone.|Schreib, wofür und wie viel, zum Beispiel „Tanken 60 gestern“. Ausgaben bleiben auf dem Handy.|Írd be, mire ment el és mennyi, például „benzin 15000 tegnap”. A kiadások a telefonon maradnak.
+Grupa|Group|Gruppe|Csoport
+Limit i kartica|Limit and card|Limit und Karte|Limit és kártya
+Mesečni limit|Monthly limit|Monatslimit|Havi limit
+Na primer: 60000|For example: 600|Zum Beispiel: 600|Például: 200000
+Na pregledu vidiš koliko je ostalo i koliko je to dnevno. Kad pređeš 80% ili ceo limit zbog plaćanja karticom, stiže obaveštenje. Prazno polje isključuje limit.|Your brief shows how much is left and how much that is per day. When a card payment takes you over 80% or the whole limit, you get a notification. An empty field turns the limit off.|In der Übersicht siehst du, wie viel übrig ist und wie viel das pro Tag ist. Wenn eine Kartenzahlung 80 % oder das ganze Limit überschreitet, kommt eine Benachrichtigung. Ein leeres Feld schaltet das Limit aus.|Az áttekintésben látod, mennyi maradt, és az mennyi naponta. Ha egy kártyás fizetéssel átléped a 80%-ot vagy a teljes limitet, értesítést kapsz. Az üres mező kikapcsolja a limitet.
+Sačuvaj limit|Save limit|Limit speichern|Limit mentése
+Plaćanja sa kartice|Card payments|Kartenzahlungen|Kártyás fizetések
+Kad platiš karticom i stigne poruka banke, Google Wallet-a ili Samsung Wallet-a, Pregled sam upiše iznos i prodavnicu.|When you pay by card and a message from your bank, Google Wallet or Samsung Wallet arrives, Pregled adds the amount and the shop by itself.|Wenn du mit Karte zahlst und eine Nachricht von deiner Bank, Google Wallet oder Samsung Wallet kommt, trägt Pregled Betrag und Geschäft selbst ein.|Ha kártyával fizetsz, és üzenet jön a banktól, a Google Wallettől vagy a Samsung Wallettől, a Pregled magától beírja az összeget és az üzletet.
+Upisuj plaćanja sama|Add payments automatically|Zahlungen automatisch eintragen|Fizetések automatikus beírása
+Sve se čita na telefonu, bez AI-ja i bez interneta. Tekst poruke se odmah briše, a ostaju samo iznos, prodavnica i dan. Banke pišu različito, pa povremeno proveri da li je sve tačno.|Everything is read on your phone, without AI and without the internet. The text of the message is deleted right away, and only the amount, the shop and the day stay. Banks write differently, so check now and then that everything is right.|Alles wird auf dem Handy gelesen, ohne KI und ohne Internet. Der Text der Nachricht wird sofort gelöscht, nur Betrag, Geschäft und Tag bleiben. Banken schreiben unterschiedlich, also prüfe ab und zu, ob alles stimmt.|Minden a telefonon történik, AI és internet nélkül. Az üzenet szövege azonnal törlődik, csak az összeg, az üzlet és a nap marad meg. A bankok eltérően írnak, ezért néha ellenőrizd, hogy minden pontos-e.
+Reci šta i koliko, na primer: potrošio sam 500 dinara na gorivo.|Say what and how much, for example: I spent 20 dollars on fuel.|Sag, wofür und wie viel, zum Beispiel: Ich habe 20 Euro für Benzin ausgegeben.|Mondd meg, mire és mennyit, például: elköltöttem 5000 forintot benzinre.
+Upisan trošak: {0}, {1}.|Expense added: {0}, {1}.|Ausgabe eingetragen: {0}, {1}.|Kiadás beírva: {0}, {1}.
+Plaćanje karticom|Card payment|Kartenzahlung|Kártyás fizetés
+Limit je potrošen.|The limit is used up.|Das Limit ist aufgebraucht.|A limit elfogyott.
+Danas nema upisanih troškova.|No spending written down today.|Heute sind keine Ausgaben eingetragen.|Ma nincs beírt kiadás.
+Ovog meseca nema upisanih troškova.|No spending written down this month.|Diesen Monat sind keine Ausgaben eingetragen.|Ebben a hónapban nincs beírt kiadás.
+Ostalo je {0}, oko {1} dnevno.|{0} left, about {1} a day.|Noch {0}, etwa {1} pro Tag.|Maradt {0}, naponta körülbelül {1}.
+Limit je pređen za {0}.|You are {0} over the limit.|Das Limit ist um {0} überschritten.|{0} összeggel túllépted a limitet.
+Danas je potrošeno: {0}.|Spent today: {0}.|Heute ausgegeben: {0}.|Ma elköltve: {0}.
+Ovog meseca: {0}.|This month: {0}.|Diesen Monat: {0}.|Ebben a hónapban: {0}.
+Mesečni limit je potrošen|Monthly limit used up|Monatslimit aufgebraucht|A havi limit elfogyott
+Potrošeno je 80% mesečnog limita|80% of the monthly limit is spent|80 % des Monatslimits sind ausgegeben|A havi limit 80%-a elfogyott
+Namirnice|Groceries|Lebensmittel|Élelmiszer
+Kafa i hrana napolju|Eating out|Essen gehen|Étterem és kávé
+Prevoz|Transport|Verkehr|Közlekedés
+Dom i računi|Home and bills|Wohnen und Rechnungen|Otthon és számlák
+Zdravlje i nega|Health and care|Gesundheit und Pflege|Egészség és ápolás
+Odeća|Clothes|Kleidung|Ruházat
+Ostalo|Other|Sonstiges|Egyéb
+Pojavi se kad postaviš mesečni limit u Troškovima, uz Pro.|Appears once you set a monthly limit in Spending, with Pro.|Erscheint, sobald du unter Ausgaben ein Monatslimit festlegst, mit Pro.|Akkor jelenik meg, ha a Kiadásoknál havi limitet állítasz be, Próval.
+Koliko je ostalo od mesečnog limita|How much of the monthly limit is left|Wie viel vom Monatslimit übrig ist|Mennyi maradt a havi limitből
+Fokus|Focus|Fokus|Fókusz
+u fokusu|in focus|im Fokus|fókuszban
+Fokus je gotov|Focus is done|Fokus ist fertig|A fókusz kész
+Pauza|Break|Pause|Szünet
+Pauza je gotova|The break is over|Die Pause ist vorbei|Vége a szünetnek
+Vreme je za nastavak.|Time to carry on.|Zeit weiterzumachen.|Ideje folytatni.
+Još {0}|{0} left|Noch {0}|Még {0}
+Možeš da zaključaš telefon. Javiću ti kad bude gotovo.|You can lock your phone. I'll tell you when it's done.|Du kannst das Handy sperren. Ich sage dir Bescheid, wenn es fertig ist.|Lezárhatod a telefont. Szólok, ha kész.
+Preskoči pauzu|Skip the break|Pause überspringen|Szünet kihagyása
+Prekini|Stop|Beenden|Leállítás
+Bravo!|Well done!|Gut gemacht!|Szép munka!
+Štikliraj obavezu|Check off the to-do|Aufgabe abhaken|Teendő kipipálása
+Novi fokus|New focus|Neuer Fokus|Új fókusz
+Izaberi jednu stvar i radi samo nju dok se krug ne isprazni.|Pick one thing and do only that until the circle runs out.|Wähle eine Sache und mach nur die, bis der Kreis leer ist.|Válassz egy dolgot, és csak azzal foglalkozz, amíg a kör ki nem ürül.
+Koliko dugo|How long|Wie lange|Mennyi ideig
+Besplatno je 25 minuta. Druga trajanja, pauze i pregled nedelje su uz Pro.|25 minutes is free. Other lengths, breaks and the weekly view come with Pro.|25 Minuten sind kostenlos. Andere Längen, Pausen und die Wochenansicht gibt es mit Pro.|A 25 perc ingyenes. A többi időtartam, a szünetek és a heti nézet a Próval jár.
+Na čemu radiš|What are you working on|Woran arbeitest du|Min dolgozol
+Počni|Start|Starten|Indítás
+Pro pokazuje celu nedelju po danima i poređenje sa prošlom.|Pro shows the whole week day by day and compares it with the last one.|Pro zeigt die ganze Woche Tag für Tag und den Vergleich mit der letzten.|A Pro napokra bontva mutatja a hetet, és összeveti az előzővel.
+{0}: {1}|{0}: {1}|{0}: {1}|{0}: {1}
+Pauza {0} min|{0} min break|{0} Min. Pause|{0} perc szünet
+Pauza {0} min, uz Pro|{0} min break, with Pro|{0} Min. Pause, mit Pro|{0} perc szünet, Próval
+Prošle nedelje: {0}|Last week: {0}|Letzte Woche: {0}|Múlt héten: {0}
+Dnevnik|Diary|Tagebuch|Napló
+Uveče pita kakav je bio dan|Asks in the evening how your day was|Fragt abends, wie dein Tag war|Este megkérdezi, milyen volt a napod
+Kakav je bio dan?|How was your day?|Wie war dein Tag?|Milyen volt a napod?
+Kakav je bio dan, {0}?|How was the day, {0}?|Wie war der Tag, {0}?|Milyen volt a nap, {0}?
+Rečenica o danu|A sentence about the day|Ein Satz zum Tag|Egy mondat a napról
+Obriši ovaj dan|Delete this day|Diesen Tag löschen|Nap törlése
+Upisuješ {0} zaredom.|You've written {0} in a row.|Du schreibst seit {0} in Folge.|{0} óta írsz folyamatosan.
+Mesec u bojama|Your month in colors|Dein Monat in Farben|A hónapod színekben
+Prosek: {0} od 5|Average: {0} out of 5|Durchschnitt: {0} von 5|Átlag: {0} az 5-ből
+Šta ti prija|What does you good|Was dir guttut|Ami jót tesz neked
+Vidi šta ti prija|See what does you good|Sieh, was dir guttut|Nézd meg, mi tesz jót neked
+Za sada nema jasne razlike između boljih i lošijih dana.|So far there's no clear difference between better and worse days.|Bisher gibt es keinen klaren Unterschied zwischen besseren und schlechteren Tagen.|Egyelőre nincs egyértelmű különbség a jobb és a rosszabb napok között.
+Upiši još {0}, pa Pregled poredi bolje i lošije dane.|Write {0} more, and Pregled will compare better and worse days.|Schreib noch {0}, dann vergleicht Pregled bessere und schlechtere Tage.|Írj be még {0}, és a Pregled összeveti a jobb és a rosszabb napokat.
+Ovo je poređenje iz tvojih upisa, a ne dokaz da jedno izaziva drugo.|This is a comparison of what you wrote, not proof that one causes the other.|Das ist ein Vergleich deiner Einträge, kein Beweis, dass das eine das andere verursacht.|Ez a bejegyzéseid összevetése, nem bizonyíték arra, hogy az egyik okozza a másikat.
+Pro pokazuje mesec u bojama i koje navike, obaveze i dani idu uz tvoje bolje raspoloženje.|Pro shows your month in colors and which habits, to-dos and days go with your better mood.|Pro zeigt deinen Monat in Farben und welche Gewohnheiten, Aufgaben und Tage zu besserer Stimmung gehören.|A Pro színekben mutatja a hónapodat, és azt, mely szokások, teendők és napok járnak jobb hangulattal.
+Dnevnik ostaje na telefonu. AI ga ne vidi.|Your diary stays on your phone. The AI doesn't see it.|Dein Tagebuch bleibt auf dem Handy. Die KI sieht es nicht.|A naplód a telefonon marad. Az AI nem látja.
+Današnji dan je već upisan.|Today is already written.|Der heutige Tag ist schon eingetragen.|A mai nap már be van írva.
+Bolji su ti dani kad je tu: {0}.|Your days are better with: {0}.|Deine Tage sind besser mit: {0}.|Jobbak a napjaid, ha megvan: {0}.
+Bolji su ti dani kad završiš bar tri obaveze.|Your days are better when you finish at least three to-dos.|Deine Tage sind besser, wenn du mindestens drei Aufgaben erledigst.|Jobbak a napjaid, ha legalább három teendőt elvégzel.
+Bolji su ti dani sa manje obaveza.|Your days are better with fewer to-dos.|Deine Tage sind besser mit weniger Aufgaben.|Jobbak a napjaid, ha kevesebb a teendőd.
+Bolji su ti dani kad imaš vreme za fokus.|Your days are better when you have focus time.|Deine Tage sind besser, wenn du Fokuszeit hast.|Jobbak a napjaid, ha van időd a fókuszra.
+Vikend ti je bolji od radnih dana.|Your weekends are better than your workdays.|Deine Wochenenden sind besser als deine Arbeitstage.|A hétvégéid jobbak, mint a munkanapjaid.
+Radni dani su ti bolji od vikenda.|Your workdays are better than your weekends.|Deine Arbeitstage sind besser als deine Wochenenden.|A munkanapjaid jobbak, mint a hétvégéid.
+Najbolji dan u nedelji ti je {0}.|Your best day of the week is {0}.|Dein bester Wochentag ist {0}.|A hét legjobb napja nálad: {0}.
+Loš|Bad|Schlecht|Rossz
+Slab|Not great|Mäßig|Gyenge
+Onako|Okay|Geht so|Elmegy
+Dobar|Good|Gut|Jó
+Odličan|Great|Super|Kiváló
+Troškovi, fokus od 25 minuta i dnevnik|Spending, a 25-minute focus timer and a diary|Ausgaben, 25 Minuten Fokus und ein Tagebuch|Kiadások, 25 perces fókusz és napló
+Troškovi: mesečni limit, na šta ti ide novac i plaćanja karticom koja se sama upišu|Spending: a monthly limit, where your money goes, and card payments that add themselves|Ausgaben: Monatslimit, wofür dein Geld draufgeht und Kartenzahlungen, die sich selbst eintragen|Kiadások: havi limit, mire megy el a pénzed, és kártyás fizetések, amelyek maguktól bekerülnek
+Fokus do 90 minuta, sa pauzama i satima po nedelji|Focus for up to 90 minutes, with breaks and weekly hours|Fokus bis zu 90 Minuten, mit Pausen und Wochenstunden|Fókusz akár 90 percig, szünetekkel és heti óraszámmal
+Dnevnik: mesec u bojama i šta ti prija|Diary: your month in colors and what does you good|Tagebuch: dein Monat in Farben und was dir guttut|Napló: a hónapod színekben, és ami jót tesz neked`;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
   korak: [['step', 'steps'], ['Schritt', 'Schritte'], ['lépés', 'lépés']], obaveza: [['to-do', 'to-dos'], ['Aufgabe', 'Aufgaben'], ['teendő', 'teendő']], stavka: [['item', 'items'], ['Eintrag', 'Einträge'], ['tétel', 'tétel']], dan: [['day', 'days'], ['Tag', 'Tagen'], ['nap', 'nap']],
   godinu: [['', ''], ['', ''], ['', '']], godina: [['year', 'years'], ['Jahr', 'Jahre'], ['év', 'év']], događaj: [['event', 'events'], ['Termin', 'Termine'], ['esemény', 'esemény']], mesec: [['month', 'months'], ['Monat', 'Monaten'], ['hónap', 'hónap']], nedelju: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], nedelja: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], vest: [['story', 'stories'], ['Nachricht', 'Nachrichten'], ['hír', 'hír']], razgovor: [['chat', 'chats'], ['Chat', 'Chats'], ['beszélgetés', 'beszélgetés']],
-  put: [['use', 'uses'], ['Mal', 'Mal'], ['alkalom', 'alkalom']], 'obaveza završena': [['to-do done', 'to-dos done'], ['Aufgabe erledigt', 'Aufgaben erledigt'], ['teendő kész', 'teendő kész']],
+  minut: [['minute', 'minutes'], ['Minute', 'Minuten'], ['perc', 'perc']], put: [['use', 'uses'], ['Mal', 'Mal'], ['alkalom', 'alkalom']], 'obaveza završena': [['to-do done', 'to-dos done'], ['Aufgabe erledigt', 'Aufgaben erledigt'], ['teendő kész', 'teendő kész']],
 };

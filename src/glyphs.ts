@@ -54,6 +54,9 @@ export const UI = {
   video: '<rect x="3.500" y="5.500" width="17" height="13" rx="3.500"/><path d="M10.500 9.200v5.600l4.700-2.800z" fill="C"/>',
   kuca: '<path d="M4 11.200 12 4.500l8 6.700V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19z"/><path d="M10 20v-5.500h4V20"/>',
   opasnost: '<path d="M12 4 21 19.500H3z"/><path d="M12 10v4.500M12 17v.2"/>',
+  novac: '<path d="M4 7.500h14.500A1.500 1.500 0 0 1 20 9v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18zM4 7.500 15.500 4v3.500"/><circle cx="16" cy="13.500" r="1.200" fill="C"/>',
+  meta: '<circle cx="12" cy="12" r="8.200"/><circle cx="12" cy="12" r="3.600" fill="C"/>',
+  knjiga: '<path d="M6 4h12v16H7.500A1.500 1.500 0 0 1 6 18.500zM6 17h12M9.500 8h5"/>',
   sat: '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/>',
 };
 export const svg = (body: string, color: string) =>

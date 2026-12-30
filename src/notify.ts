@@ -68,13 +68,13 @@ export function gather(items: Planned[]): Planned[] {
 }
 
 let queue = Promise.resolve();
-const TEST = 'proba';
+const TEST = 'proba', FOCUS_END = 'fokus', KEPT: string[] = [TEST, FOCUS_END];
 export function reschedule(items: Planned[]): Promise<void> {
   if (web()) return queue;
   queue = queue.then(async () => {
     const N = lib();
-    const old = await N.getAllScheduledNotificationsAsync(); // proba ostaje, da je izmena podešavanja ne otkaže
-    if (old.some(r => r.identifier === TEST)) await Promise.all(old.filter(r => r.identifier !== TEST).map(r => N.cancelScheduledNotificationAsync(r.identifier))); else await N.cancelAllScheduledNotificationsAsync();
+    const old = await N.getAllScheduledNotificationsAsync(); // proba i kraj fokusa ostaju, da ih izmena podešavanja ne otkaže
+    if (old.some(r => KEPT.includes(r.identifier))) await Promise.all(old.filter(r => !KEPT.includes(r.identifier)).map(r => N.cancelScheduledNotificationAsync(r.identifier))); else await N.cancelAllScheduledNotificationsAsync();
     if (items.some(p => p.task)) await N.setNotificationCategoryAsync('uporno', [{ identifier: 'zavrseno', buttonTitle: tr('Završeno'), options: { opensAppToForeground: true } }]);
     for (const p of items) await N.scheduleNotificationAsync({
       content: { title: p.title, body: p.body, ...(p.url && { data: { url: p.url } }), ...(p.task && { categoryIdentifier: 'uporno', data: { url: 'pregled://obaveze', obaveza: p.task.id, dan: p.task.date } }) },
@@ -91,6 +91,16 @@ export async function pending(): Promise<Pending> {
   await queue;
   const list = (await lib().getAllScheduledNotificationsAsync()).filter(r => r.identifier !== TEST).flatMap(r => { const t = r.trigger as { value?: number; date?: number | Date } | null, at = Number(t?.value ?? t?.date); return at > Date.now() ? [{ title: r.content.title ?? '', at }] : []; }).sort((a, b) => a.at - b.at);
   return { count: list.length, next: list[0] };
+}
+/** Zvuk na kraju fokusa ili pauze, i kad je aplikacija zatvorena. `null` ga otkazuje. */
+export function focusEnd(p: { at: number; title: string; body: string } | null): Promise<void> {
+  if (web()) return queue;
+  queue = queue.then(async () => {
+    const N = lib(); await N.cancelScheduledNotificationAsync(FOCUS_END); if (!p) return;
+    await N.setNotificationChannelAsync('pregled', { name: tr('Pregledi i podsetnici'), importance: N.AndroidImportance.HIGH });
+    await N.scheduleNotificationAsync({ identifier: FOCUS_END, content: { title: p.title, body: p.body, data: { url: 'pregled://fokus' } }, trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: new Date(p.at), channelId: 'pregled' } });
+  }).catch(e => console.warn('Kraj fokusa nije zakazan', e));
+  return queue;
 }
 export const notifyAllowed = async (): Promise<boolean> => !web() && (await lib().getPermissionsAsync()).granted;
 /** Proba stiže za deset sekundi, da stigne da se zaključa ekran. */

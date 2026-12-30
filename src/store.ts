@@ -5,6 +5,7 @@ import type { Shown } from './brief';
 import type { Slot } from './theme';
 import type { VoiceChoice } from './glas';
 import type { Lang } from './i18n';
+import type { Limit } from './troskovi';
 import { GOAL } from './zdravlje';
 import { type Place, type SourceId, SOURCES } from './data';
 
@@ -16,6 +17,10 @@ export type Settings = {
   health: boolean; steps: number;
   /** Dogovori iz poruka i mejlova se upisuju u raspored. */
   poruke: boolean;
+  /** Plaćanja iz poruka banke se upisuju u troškove, uz Pro. */
+  banka: boolean;
+  /** Mesečni limit za troškove. Nula znači da ga nema. */
+  limit: Limit;
   /** Jutarnji pregled se čita naglas pri prvom otvaranju ujutru. */
   jutroGlas: boolean;
   times: Record<Slot, string>; on: Record<Slot, boolean>;
@@ -28,8 +33,8 @@ export type Settings = {
 };
 export const DEFAULTS: Settings = {
   lang: 'sr', name: '', place: { name: 'Beograd', lat: 44.804, lon: 20.465 }, prati: true, source: 'n1', places: [], notify: false, started: false, lead: 90, ollama: '', bar: true, look: DEFAULT_LOOK, widget: DEFAULT_WIDGET,
-  aiAuto: true, health: false, steps: GOAL.start, poruke: false, jutroGlas: false,
-  cards: { ai: true, alarm: true, sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, datum: true, navike: true, racuni: true, slozi: true, izvestaj: true, vesti: true, zdravlje: true, upozorenje: true, put: true, saobracaj: true, parking: true, ljudi: true, ekran: false, baterije: false, secanja: false, muzika: true, video: true, ideja: true, kuca: false },
+  aiAuto: true, health: false, steps: GOAL.start, poruke: false, banka: false, limit: { amount: 0, cur: 'RSD' }, jutroGlas: false,
+  cards: { ai: true, alarm: true, sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, datum: true, navike: true, racuni: true, troskovi: true, dnevnik: true, slozi: true, izvestaj: true, vesti: true, zdravlje: true, upozorenje: true, put: true, saobracaj: true, parking: true, ljudi: true, ekran: false, baterije: false, secanja: false, muzika: true, video: true, ideja: true, kuca: false },
   times: { jutro: '07:00', dan: '13:00', vece: '20:00' }, on: { jutro: true, dan: true, vece: true }, tell: { racuni: true, datumi: true }, bez: [], glas: { id: '', rate: 1 },
 };
 

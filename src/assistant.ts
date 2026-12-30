@@ -10,7 +10,7 @@ import { isPrivateHost } from './etcode/core/providers/ollama.ts';
 export type Action =
   | { id: 'alarm'; at: number | null; late?: boolean }
   | { id: 'zapisi'; task: Omit<Task, 'id'> | null }
-  | { id: 'kupi'; items: string[] } | { id: 'spisak' } | { id: 'datum'; date: Omit<Special, 'id'> | null } | { id: 'datumi' }
+  | { id: 'kupi'; items: string[] } | { id: 'spisak' } | { id: 'datum'; date: Omit<Special, 'id'> | null } | { id: 'datumi' } | { id: 'trosak'; text: string } | { id: 'troskovi'; today: boolean }
   | { id: 'sat' } | { id: 'vreme'; tomorrow: boolean } | { id: 'obaveze'; tomorrow: boolean } | { id: 'vesti' } | { id: 'zdravlje'; what: 'koraci' | 'san' }
   | { id: 'otvori'; name: string; url: string } | { id: 'kalkulator' };
 
@@ -28,13 +28,14 @@ const LINKS: Record<string, { name: string; url: string; words: string[]; about:
 /** Komande koje model sme da izabere. Alarm i zapis traže tačne reči, pa ih model ne pokreće. */
 export const MODEL_COMMANDS: Record<string, string> = {
   sat: 'koliko je sati', vreme: 'vremenska prognoza za danas', vreme_sutra: 'vremenska prognoza za sutra', obaveze: 'raspored i obaveze za danas', obaveze_sutra: 'raspored i obaveze za sutra',
-  spisak: 'spisak za kupovinu', datumi: 'rođendani i važni datumi', vesti: 'najnovije vesti', koraci: 'broj koraka danas', san: 'koliko je korisnik spavao', kalkulator: 'računanje', ...Object.fromEntries(Object.entries(LINKS).map(([k, v]) => [k, v.about])),
+  spisak: 'spisak za kupovinu', datumi: 'rođendani i važni datumi', vesti: 'najnovije vesti', troskovi: 'koliko je korisnik potrošio novca ovog meseca', koraci: 'broj koraka danas', san: 'koliko je korisnik spavao', kalkulator: 'računanje', ...Object.fromEntries(Object.entries(LINKS).map(([k, v]) => [k, v.about])),
 };
 export function byName(name: unknown): Action | null {
   if (typeof name !== 'string') return null;
   if (Object.hasOwn(LINKS, name)) return { id: 'otvori', name: LINKS[name].name, url: LINKS[name].url };
   switch (name) {
     case 'sat': case 'vesti': case 'kalkulator': case 'spisak': case 'datumi': return { id: name };
+    case 'troskovi': return { id: name, today: false };
     case 'koraci': case 'san': return { id: 'zdravlje', what: name };
     case 'vreme': case 'obaveze': return { id: name, tomorrow: false };
     case 'vreme_sutra': return { id: 'vreme', tomorrow: true };
@@ -76,6 +77,9 @@ export function understand(input: string, now: Date, today: string): Action | nu
   const has = (...p: string[]) => words.some(w => p.some(x => w.startsWith(x)));
   const tomorrow = words.includes('sutra');
   if (has('alarm', 'budilnik', 'probud', 'navij')) return { id: 'alarm', ...alarmTime(text, now) };
+  const raw = plain(input).trim();
+  if (/\b(?:koliko|sta)\b.*\bpotrosi(?:o|la)\b|\bmoji troskovi\b|\bhow much\b.*\b(?:spen[dt])\b|\bwie ?viel\b.*\bausgegeben\b|\bmennyit\b.*\bkoltottem\b/.test(raw)) return { id: 'troskovi', today: /\b(?:danas|today|heute|ma)\b/.test(raw) };
+  if (/\d/.test(raw) && /^(?:(?:dodaj|upisi|zapisi)\s+)?(?:trosak|potrosi(?:o|la)|(?:ja\s+)?(?:sam\s+)?plati(?:o|la)|i spent|i paid|spent|paid|elkoltottem|fizettem)\b|^ich habe\b.*\b(?:ausgegeben|bezahlt)\b/.test(raw)) return { id: 'trosak', text: input.replace(/^\s*(?:dodaj|upiši|upisi|zapiši|zapisi)\s+/i, '') };
   const items = shopCommand(text);
   if (items) return { id: 'kupi', items };
   const note = text.match(/^(?:dodaj|zapiši|zapisi|upiši|upisi|podseti(?:\s+me)?)(?:\s+(?:obavezu|podsetnik))?(?:\s+|$)(.*)$/i);

@@ -17,6 +17,16 @@ export function readAmount(s: string): number | undefined {
   const n = +`${whole || 0}.${dec?.[1] ?? 0}`;
   return /^\d/.test(t) && Number.isFinite(n) && n > 0 && n < 1e9 ? n : undefined;
 }
+/** Svi iznosi sa valutom, redom kojim stoje u tekstu. */
+export function moneyIn(s: string): { at: number; end: number; amount: number; cur: Currency }[] {
+  return [...s.matchAll(new RegExp(`(?<![\\d.,])${NUM}\\s?${CUR}|(?<!\\p{L})${CUR}\\s?${NUM}`, 'giu'))].flatMap(m => { const n = m[1] ?? m[4], c = m[2] ?? m[3], amount = readAmount(n), cur = WORD.find(([re]) => re.test(c))?.[1]; return amount && cur ? [{ at: m.index, end: m.index + m[0].length, amount, cur }] : []; });
+}
+/** Prvi iznos u tekstu i ono što ostane kad se skloni. Bez valute važi `cur`. */
+export function takeMoney(s: string, cur: Currency): { amount: number; cur: Currency; rest: string } | null {
+  const t = ` ${s} `, m = t.match(new RegExp(`${NUM}\\s?${CUR}`, 'iu')) ?? t.match(new RegExp(`${CUR}\\s?${NUM}`, 'iu'));
+  if (m) { const [a, b] = /^\d/.test(m[1]) ? [m[1], m[2]] : [m[2], m[1]], amount = readAmount(a); return amount ? { amount, cur: WORD.find(([re]) => re.test(b))?.[1] ?? cur, rest: t.replace(m[0], ' ') } : null; }
+  const n = t.match(new RegExp(`\\s${NUM}(?=\\s)`)), amount = n && readAmount(n[1]); return n && amount ? { amount, cur, rest: t.replace(n[0], ' ') } : null;
+}
 /** Isti dan u mesecu, a u kraćem mesecu njegov poslednji dan. */
 const inMonth = (y: number, m: number, day: number) => { const d = new Date(y, m, 1), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(Math.min(day, last))}`; };
 export const nextDue = (day: number, now: Date) => { const k = inMonth(now.getFullYear(), now.getMonth(), day); return k >= dayKey(now) ? k : inMonth(now.getFullYear(), now.getMonth() + 1, day); };

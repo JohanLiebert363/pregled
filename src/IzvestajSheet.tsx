@@ -5,6 +5,7 @@ import { AiTip } from './ai';
 import { dayName, shortDay } from './brief';
 import { dayMonth } from './dates';
 import { type History, type Week, weekOf } from './istorija';
+import { type Focus, hours, weekFocus } from './fokus';
 import type { Habit } from './navike';
 import { Count, Fill } from './motion';
 import { f, Page } from './Page';
@@ -21,11 +22,11 @@ function Bars({ w }: { w: Week }) {
   return <View style={x.chart} accessible accessibilityLabel={w.days.map(d => `${dayName(d.key)}: ${d.n}`).join(', ')}>{w.days.map(d => (
     <View key={d.key} style={x.col}><Text style={x.n}>{d.n || ''}</Text><Fill tall={96} part={Math.max(0.03, d.n / top)} style={[x.bar, !d.n && { backgroundColor: C.line }]} /><Text style={x.day}>{shortDay(d.key)}</Text></View>))}</View>;
 }
-export function IzvestajSheet({ open, first, close, history, habits, now, plus, plans, aiAuto }: { open: boolean; /** Koja se nedelja prvo vidi: 0 ova, 1 prošla. */ first: 0 | 1; close: () => void; history: History; habits: Habit[]; now: Date; plus: boolean; plans: () => void; aiAuto: boolean }) {
+export function IzvestajSheet({ open, first, close, history, habits, now, plus, plans, aiAuto, focus }: { open: boolean; /** Koja se nedelja prvo vidi: 0 ova, 1 prošla. */ first: 0 | 1; close: () => void; history: History; habits: Habit[]; now: Date; plus: boolean; plans: () => void; aiAuto: boolean; focus: Focus }) {
   const [ago, setAgo] = useState<number>(first);
   useEffect(() => { if (open) setAgo(first); }, [open, first]);
   const w = weekOf(history, habits, now, ago), facts = [
-    w.rate !== null && [`${w.rate}%`, tr('od svega sa spiska')], w.best && [dayName(w.best), tr('najbolji dan')]].filter(v => !!v) as [string, string][];
+    w.rate !== null && [`${w.rate}%`, tr('od svega sa spiska')], w.best && [dayName(w.best), tr('najbolji dan')], weekFocus(focus, now, ago).sum > 0 && [hours(weekFocus(focus, now, ago).sum), tr('u fokusu')]].filter(v => !!v) as [string, string][];
   const ask = `Nedelja od ${w.from} do ${w.to}${w.open ? ', još traje' : ''}. Završeno obaveza: ${w.done}, prethodne nedelje u isto vreme: ${w.before}.${w.rate !== null ? ` To je ${w.rate}% od svega na spisku.` : ''} Po danima: ${w.days.map(d => `${shortDay(d.key)} ${d.n}`).join(', ')}.${w.habits.length ? ` Navike: ${w.habits.slice(0, 8).map(h => `${h.title} ${h.n} od ${h.goal}`).join(', ')}.` : ''} Reci mi jednu stvar koja je išla dobro i jednu malu promenu za narednu nedelju.`;
   return (
     <Page open={open} close={close} title={tr('Tvoja nedelja')}>

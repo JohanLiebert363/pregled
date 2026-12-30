@@ -62,13 +62,21 @@ Pregled writes nothing to Health Connect. An assistant answer with this data sta
 
 ### Messages, emails and calls
 
-This works only on Android, and only if you turn on “Plans from messages” and allow notification access in the phone’s settings. Android then gives Pregled all notifications, and it reads only those from message, email and phone apps.
+This works only on Android, and only if you turn on “Plans from messages” (for payments see “Spending, focus and diary”) and allow notification access in the phone’s settings. Android then gives Pregled all notifications, and it reads only those from message, email and phone apps.
 
 It looks for a plan, a deadline, a missed call or a parcel. Ordinary code on the phone does this, without AI and without the internet. The text of messages does not go to our server or to anyone else.
 
 The text of a message is deleted as soon as it has been read. Only what was found stays: the title, day and time of the plan, the sender’s name and the name of the app, and for a parcel a short part of the message, for two days at most. The plan stays in your to-dos until you delete it.
 
 If you later ask the AI about your day, it receives those to-dos too, like all others. When you turn the option off, everything still waiting to be read is deleted. You remove the permission in the phone’s settings.
+
+### Spending, focus and diary
+
+Spending, focus minutes and the diary stay on your phone. They do not go to our server, not even with syncing, and they do not go to an AI. A question to the assistant about your spending, and its answer, are left out of the conversation the AI receives.
+
+If you turn on “Add payments automatically”, with the Pro or Business plan and notification access, Pregled looks for an amount and a word about payment in notifications from banks, wallets, SMS, Viber and other apps. The text is processed on the phone, without AI and without the internet, and then deleted. The amount, currency, shop and time stay. When you turn the option off, everything waiting to be processed is deleted too.
+
+They are part of the backup you make yourself, which is not encrypted. You can delete every entry.
 
 ### Photos
 
@@ -202,13 +210,21 @@ Pregled ništa ne upisuje u Health Connect. Odgovor asistenta sa ovim podacima o
 
 ### Poruke, mejlovi i pozivi
 
-Radi samo na Androidu i samo ako uključiš „Dogovori iz poruka” i u podešavanjima telefona dozvoliš čitanje obaveštenja. Android tada Pregledu daje sva obaveštenja, a on čita samo ona iz aplikacija za poruke, mejl i pozive.
+Radi samo na Androidu i samo ako uključiš „Dogovori iz poruka” (za plaćanja vidi „Troškovi, fokus i dnevnik”) i u podešavanjima telefona dozvoliš čitanje obaveštenja. Android tada Pregledu daje sva obaveštenja, a on čita samo ona iz aplikacija za poruke, mejl i pozive.
 
 U njima traži dogovor, rok, propušten poziv ili paket. To radi običan program na telefonu, bez AI-ja i bez interneta. Tekst poruka ne ide ni na naš server ni bilo kome drugom.
 
 Tekst poruke briše se čim se pročita. Ostaje samo ono što nađe: naslov, dan i vreme dogovora, ime pošiljaoca i naziv aplikacije, a za paket kratak deo poruke, najduže dva dana. Dogovor ostaje u obavezama dok ga ne obrišeš.
 
 Ako posle pitaš AI o svom danu, on dobija i te obaveze, kao i sve druge. Kad isključiš opciju, briše se i sve što čeka na obradu. Dozvolu ukidaš u podešavanjima telefona.
+
+### Troškovi, fokus i dnevnik
+
+Troškovi, minuti fokusa i dnevnik ostaju na telefonu. Ne idu na naš server, ni uz usklađivanje, i ne idu AI-ju. Pitanje asistentu o troškovima i odgovor na njega se izostavljaju iz razgovora koji AI dobija.
+
+Ako uključiš „Upisuj plaćanja sama”, uz plan Pro ili Business i dozvolu za čitanje obaveštenja, Pregled u obaveštenjima banaka, novčanika, SMS-a, Vibera i drugih aplikacija traži iznos i reč o plaćanju. Tekst se obradi na telefonu, bez AI-ja i bez interneta, pa se briše. Ostaju iznos, valuta, prodavnica i vreme. Kad opciju isključiš, briše se i sve što čeka na obradu.
+
+Ulaze u rezervnu kopiju koju sam napraviš, a ona nije šifrovana. Svaki upis možeš da obrišeš.
 
 ### Slike
 

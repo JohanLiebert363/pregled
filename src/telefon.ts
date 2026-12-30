@@ -67,11 +67,12 @@ export async function mailLine(host: string): Promise<Line> {
   return { read: () => veza.read(id).catch(down), write: d => veza.write(id, d).catch(down), close: () => veza.close(id) };
 }
 
-type NativeNotes = { allowed(): boolean; turn(on: boolean): void; take(): string; settings(): boolean; info(): boolean; shared(key: string): { text?: string; uri?: string } | null; people(names: string[]): string };
+type NativeNotes = { allowed(): boolean; turn(on: boolean, bank: boolean): void; take(): string; settings(): boolean; info(): boolean; shared(key: string): { text?: string; uri?: string } | null; people(names: string[]): string };
 const poruke = requireOptionalNativeModule<NativeNotes>('Poruke');
 export const notesSupported = !!poruke;
 export const notesAllowed = () => { try { return poruke?.allowed() ?? false; } catch { return false; } };
-export const notesTurn = (on: boolean) => { try { poruke?.turn(on); } catch (e) { console.warn('Poruke', e); } };
+/** `bank`: i plaćanja karticom, za troškove. */
+export const notesTurn = (on: boolean, bank: boolean) => { try { poruke?.turn(on, bank); } catch (e) { console.warn('Poruke', e); } };
 export const notesTake = (): string => { try { return poruke?.take() ?? '[]'; } catch { return '[]'; } };
 export const notesSettings = () => { try { return poruke?.settings() ?? false; } catch { return false; } };
 export const notesInfo = () => { try { return poruke?.info() ?? false; } catch { return false; } };

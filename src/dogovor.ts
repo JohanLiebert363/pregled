@@ -7,7 +7,7 @@ import { toSerbian } from './govor.ts';
 import { type Lang, lang } from './i18n.ts';
 import { cleanText } from './unos.ts';
 
-export type Message = { app: string; from: string; text: string; at: number; kind?: 'poruka' | 'mejl' | 'poziv' };
+export type Message = { app: string; from: string; text: string; at: number; kind?: 'poruka' | 'mejl' | 'poziv' | 'placanje' };
 /** `sure`: jasan dogovor, upisuje se sam. Ostalo se samo predloži. */
 export type Plan = Omit<Task, 'id'> & { sure: boolean };
 

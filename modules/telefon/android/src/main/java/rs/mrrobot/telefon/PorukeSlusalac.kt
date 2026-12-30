@@ -30,7 +30,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Čita obaveštenja aplikacija za poruke i mejl, da bi se dogovor iz njih upisao u raspored. Radi samo kad korisnik
+ * Čita obaveštenja aplikacija za poruke i mejl, da bi se dogovor iz njih upisao u raspored, a plaćanje karticom u troškove. Radi samo kad korisnik
  * to uključi u Pregledu i još dozvoli u podešavanjima Androida. Tekst čeka u privatnom prostoru aplikacije dok ga ona
  * ne obradi, pa se briše. Ništa se ne upisuje u dnevnik.
  */
@@ -45,8 +45,11 @@ class PorukeSlusalac : NotificationListenerService() {
 
   private fun read(sbn: StatusBarNotification): Boolean {
     val n = sbn.notification ?: return false
-    if (sbn.packageName == packageName || !Red.on(this)) return false
+    val plans = Red.on(this); val bank = Red.bank(this)
+    if (sbn.packageName == packageName || !(plans || bank)) return false
     if (n.flags and (Notification.FLAG_ONGOING_EVENT or Notification.FLAG_FOREGROUND_SERVICE or Notification.FLAG_GROUP_SUMMARY) != 0) return false
+    if (bank && payment(sbn, n)) return true
+    if (!plans) return false
     if (n.category == Notification.CATEGORY_MISSED_CALL || (sbn.packageName in PHONE && n.category != Notification.CATEGORY_CALL)) {
       val title = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
       val text = n.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
@@ -74,6 +77,18 @@ class PorukeSlusalac : NotificationListenerService() {
     return Red.add(this, app, title, text, sbn.postTime, if (mail) "mejl" else "poruka")
   }
 
+  /** Plaćanje karticom: SMS ili Viber poruka banke, njena aplikacija ili novčanik. Bez iznosa i reči o plaćanju ništa se ne čuva. */
+  private fun payment(sbn: StatusBarNotification, n: Notification): Boolean {
+    val pkg = sbn.packageName
+    if (pkg in MAIL || (pkg in CHAT && pkg !in BANKED) || pkg in PHONE) return false
+    val last = NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(n)?.messages?.lastOrNull()
+    if (last != null && last.person == null) return false // to je napisao korisnik
+    val title = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+    val text = last?.text?.toString() ?: (n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: n.extras.getCharSequence(Notification.EXTRA_TEXT))?.toString().orEmpty()
+    if (!SUM.containsMatchIn(text) || !(pkg in WALLET || PAID.containsMatchIn("$title $text"))) return false
+    return Red.add(this, WALLET[pkg] ?: label(pkg, n), title, text, last?.timestamp ?: sbn.postTime, "placanje")
+  }
+
   private fun label(pkg: String, n: Notification): String = NAMES[pkg] ?: try {
     @Suppress("DEPRECATION")
     val info = n.extras.getParcelable<ApplicationInfo>("android.appInfo") ?: packageManager.getApplicationInfo(pkg, 0)
@@ -89,6 +104,11 @@ class PorukeSlusalac : NotificationListenerService() {
       "com.google.android.apps.messaging" to "SMS", "com.samsung.android.messaging" to "SMS", "com.android.mms" to "SMS", "com.android.messaging" to "SMS")
     private val PHONE = setOf("com.samsung.android.dialer", "com.google.android.dialer", "com.android.dialer", "com.android.server.telecom", "com.samsung.android.incallui")
     private val CHAT = NAMES.keys - MAIL
+    /** Aplikacije za poruke kroz koje se javljaju i banke. */
+    private val BANKED = setOf("com.google.android.apps.messaging", "com.samsung.android.messaging", "com.android.mms", "com.android.messaging", "com.viber.voip")
+    private val WALLET = mapOf("com.google.android.apps.walletnfcrel" to "Google Wallet", "com.samsung.android.spay" to "Samsung Wallet", "com.samsung.android.spaylite" to "Samsung Wallet")
+    private val SUM = Regex("(?:\\d\\s?(?:€|\\$|rsd|din|дин|eur|evr|bam|km|huf|ft|usd))|(?:(?:€|\\$|rsd|eur|bam|huf|usd)\\s?\\d)", RegexOption.IGNORE_CASE)
+    private val PAID = Regex("pla[cć]en|pla[cć]anj|platili|kupovin|transakcij|napla[cć]en|tere[cć]en|zadu[zž]en|kartic|плаћ|плаћањ|картиц|куповин|трансакциј|purchase|paid|payment|spent|charged|transaction|\\bcard\\b|zahlung|bezahlt|karte|abbuchung|v[aá]s[aá]rl[aá]s|fizet|k[aá]rtya|terhel[eé]s", RegexOption.IGNORE_CASE)
 
     /** Pokreće obradu u JavaScript-u, i kad aplikacija nije otvorena. */
     fun wake(c: Context) {
@@ -113,11 +133,14 @@ internal object Red {
   private val HINT = Regex("\\d|noon|midnight|tomorrow|tonight|today|\\w+day\\b|podne|pono[cć]|sutra|danas|ve[cč]eras|ponedelj|utor|sred|[cč]etvrt|petak|petk|subot|nedelj|подне|поноћ|сутра|данас|вечерас|понедељ|утор|сред|четврт|пет|субот|недељ|morgen|heute|mittag|\\w+tag\\b|holnap|\\bma\\b|d[eé]l|hétf|kedd|szerd|csüt|pént|szomb|vasárn|paket|pošilj|posilj|isporu|kurir|пакет|пошиљ|parcel|package|deliver|courier|shipment|sendung|liefer|csomag|futár", RegexOption.IGNORE_CASE)
   private fun prefs(c: Context) = c.getSharedPreferences("poruke", Context.MODE_PRIVATE)
   fun on(c: Context) = prefs(c).getBoolean("on", false)
-  fun turn(c: Context, on: Boolean) { prefs(c).edit().apply { if (!on) clear() }.putBoolean("on", on).apply() }
+  fun bank(c: Context) = prefs(c).getBoolean("banka", false)
+  /** Kad se nešto isključi, briše se i ono što čeka na obradu. */
+  @Synchronized
+  fun turn(c: Context, on: Boolean, bank: Boolean) { val less = (on(c) && !on) || (bank(c) && !bank); prefs(c).edit().apply { if (less) remove("red"); if (!on) { remove("ljudi"); if (!bank) remove("seen") } }.putBoolean("on", on).putBoolean("banka", bank).apply() }
 
   @Synchronized
   fun add(c: Context, app: String, from: String, text: String, at: Long, kind: String): Boolean {
-    if (kind == "poziv") { if (from.isBlank()) return false } else if (text.isBlank() || !HINT.containsMatchIn(text)) return false
+    if (kind == "poziv") { if (from.isBlank()) return false } else if (text.isBlank() || (kind != "placanje" && !HINT.containsMatchIn(text))) return false
     val id = MessageDigest.getInstance("SHA-256").digest("$app|$from|${text.take(2000)}|${if (kind == "mejl") 0 else at}".toByteArray()).take(8).joinToString("") { "%02x".format(it) }
     val p = prefs(c)
     val seen = p.getString("seen", "").orEmpty().split(',').filter { it.isNotEmpty() }
@@ -154,7 +177,7 @@ class PorukeModule : Module() {
     Name("Poruke")
     /** Da li je Android dozvolio čitanje obaveštenja. */
     Function("allowed") { NotificationManagerCompat.getEnabledListenerPackages(c).contains(c.packageName) }
-    Function("turn") { on: Boolean -> Red.turn(c, on) }
+    Function("turn") { on: Boolean, bank: Boolean -> Red.turn(c, on, bank) }
     Function("take") { Red.take(c) }
     Function("people") { names: List<String> -> Red.people(c, names) }
     Function("settings") {

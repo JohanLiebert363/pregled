@@ -12,7 +12,9 @@ import { alarmSupported, askModel, openCalculator } from './phone';
 import { repeating, repeatLabel } from './repeat';
 import type { Line } from './screens/Assistant';
 import { addItems, type Buy } from './shop';
-import type { Settings } from './store';
+import { change, loadStored, type Settings } from './store';
+import { addSpend, parseSpend, type Spend, spendAnswer, SPENDS } from './troskovi';
+import { money } from './racuni';
 import { type Health, healthAnswer } from './zdravlje';
 
 type Deps = {
@@ -50,6 +52,13 @@ export function commands(d: Deps) {
         const open = agenda(d.allEvents, d.tasks, k, here).filter(r => !r.task?.done && (!r.time || !here || r.at > n.getTime()));
         return open.length ? `${here ? tr('Danas') : tr('Sutra')}: ${open.slice(0, 5).map(r => (r.time ? tr`${r.title} u ${r.time}` : r.title)).join(', ')}.` : agendaLine([], here ? 'dan' : 'vece', n.getTime());
       }
+      // Troškovi ne idu AI-ju: `own` izostavlja ovaj odgovor iz razgovora koji on dobija.
+      case 'trosak': {
+        d.own.current = true; let s: Omit<Spend, 'id'> | null = null;
+        await change<Spend[]>(SPENDS, [], l => { s = parseSpend(a.text, n, l.at(-1)?.cur); return s ? addSpend(l, { ...s, id: `${Date.now()}` }) : l; });
+        const got = s as Omit<Spend, 'id'> | null; return got ? tr`Upisan trošak: ${got.title}, ${money(got.amount, got.cur)}.` : tr('Reci šta i koliko, na primer: potrošio sam 500 dinara na gorivo.');
+      }
+      case 'troskovi': d.own.current = true; return spendAnswer(await loadStored<Spend[]>(SPENDS, []), d.settings.limit, n, a.today ? 'danas' : 'mesec');
       case 'zdravlje': d.own.current = true; return healthAnswer(d.health, d.settings.steps, a.what);
       case 'vesti': d.news(); return tr('Otvaram vesti.');
       case 'kalkulator': if (!alarmSupported) return tr('iPhone ne dozvoljava aplikacijama da otvore kalkulator.'); await openCalculator(); return tr('Otvaram kalkulator.');
