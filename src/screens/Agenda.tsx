@@ -11,6 +11,7 @@ import { Bills, Dates, Habits, Shop } from './Lists';
 import { AddBar, Card, Chip, Heading, Item, s, TaskActions } from '../ui';
 import { UI } from '../glyphs';
 import { Icon } from '../icons';
+import { Rise } from '../motion';
 import { low, tr } from '../i18n';
 import { repeating, repeatLabel } from '../repeat';
 
@@ -32,7 +33,7 @@ export function Agenda({ now, events, tasks, add, connect, toggle, remove, edit,
       {view === 'navike' && <Habits list={habits} now={now} set={setHabits} />}
       {view === 'racuni' && <Bills list={bills} now={now} set={setBills} edit={editBill} paid={paid} />}
       {view === 'datumi' && <Dates list={dates} now={now} add={addDate} edit={editDate} />}
-      {view === 'obaveze' && <><AddBar onAdd={add} photo={photo} />
+      {view === 'obaveze' && <><Rise><AddBar onAdd={add} photo={photo} /></Rise>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[x.bleed, { marginTop: 12, marginBottom: 2 }]} contentContainerStyle={x.chips} keyboardShouldPersistTaps="handled">{PRO.map(([k, l, i]) => <Pressable key={k} onPress={() => pro(k)} style={x.pro} accessibilityRole="button"><Icon name={i} size={18} color={C.accent} /><Text style={x.proText}>{tr(l)}</Text>{!plus && <View style={x.tag}><Text style={x.tagText}>Pro</Text></View>}</Pressable>)}</ScrollView>
       {connect && <Pressable onPress={connect} accessibilityRole="button"><Text style={s.warn}>{tr('Poveži kalendar telefona')}</Text></Pressable>}
       <AiTip name="plan" id={`${today} ${slotFor(now)}`} title={tr('Predlog plana')} auto={aiAuto} act={act} ask="Kako da rasporedim ostatak dana i sutra prema obavezama, vremenu i onome što znaš o meni?" />

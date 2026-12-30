@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { shortDay } from './brief';
 import { tr } from './i18n';
 import { Icon } from './icons';
+import { Count, Fill } from './motion';
 import { f, Page } from './Page';
 import { Pressable } from './press';
 import type { Settings } from './store';
@@ -16,7 +17,7 @@ import { count, duration, GOAL, goalText, type Health, PHASES, sleepText, stepsT
 const PHASE = { dubok: 'Dubok san', rem: 'REM faza', lagan: 'Lagan san', budan: 'Budno vreme' } as const;
 
 const Bar = ({ part, label }: { part: number; label: string }) => (
-  <View style={x.track} accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(Math.min(1, part) * 100) }}><View style={[x.fill, { width: `${Math.min(1, part) * 100}%` }]} /></View>);
+  <View style={x.track} accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(Math.min(1, part) * 100) }}><Fill style={x.fill} part={Math.min(1, part)} /></View>);
 const Line = ({ icon, title, text, children }: { icon: 'koraci' | 'san'; title: string; text: string; children?: ReactNode }) => (
   <View style={x.line}><View style={x.dot}><Icon name={icon} color={C.ink} size={24} /></View><View style={{ flex: 1 }}><Text style={s.title}>{title}</Text>{children}<Text style={s.text}>{text}</Text></View></View>);
 
@@ -44,10 +45,10 @@ export function HealthCard({ api, goal, open, hide }: { api: HealthApi; goal: nu
 function Week({ days, value, say, goal, note }: { days: string[]; value: (number | null)[]; say: (n: number) => string; goal?: number; note: string }) {
   const [at, pick] = useState(days.length - 1), top = Math.max(goal ?? 0, ...value.map(v => v ?? 0), 1), now = value[at], H = 120;
   return (
-    <Card><Text style={x.big}>{now === null ? tr('Nema podatka') : say(now)}</Text><Text style={s.text}>{at === days.length - 1 ? tr('Danas') : at === days.length - 2 ? tr('Juče') : shortDay(days[at])}</Text>
+    <Card>{now === null ? <Text style={x.big}>{tr('Nema podatka')}</Text> : <Count style={x.big} n={now} say={say} />}<Text style={s.text}>{at === days.length - 1 ? tr('Danas') : at === days.length - 2 ? tr('Juče') : shortDay(days[at])}</Text>
       <View style={x.plot}>{goal !== undefined && <View style={[x.goal, { bottom: 30 + (goal / top) * H }]} />}
         {days.map((d, i) => <Pressable key={d} style={x.col} onPress={() => pick(i)} accessibilityRole="button" accessibilityState={{ selected: i === at }} accessibilityLabel={`${shortDay(d)}: ${value[i] === null ? tr('Nema podatka') : say(value[i])}`}>
-          <View style={[x.bar, { height: value[i] ? Math.max(4, (value[i] / top) * H) : 2 }, i === at ? { backgroundColor: C.accent } : !value[i] && { backgroundColor: C.line }]} /><Text style={[x.day, i === at && { color: C.text }]}>{shortDay(d)}</Text></Pressable>)}</View>
+          <Fill tall={H} part={value[i] ? Math.max(0.03, value[i] / top) : 0.02} style={[x.bar, i === at ? { backgroundColor: C.accent } : !value[i] && { backgroundColor: C.line }]} /><Text style={[x.day, i === at && { color: C.text }]}>{shortDay(d)}</Text></Pressable>)}</View>
       <Text style={s.text}>{note}</Text></Card>);
 }
 

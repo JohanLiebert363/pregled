@@ -6,6 +6,7 @@ import { dayName, shortDay } from './brief';
 import { dayMonth } from './dates';
 import { type History, type Week, weekOf } from './istorija';
 import type { Habit } from './navike';
+import { Count, Fill } from './motion';
 import { f, Page } from './Page';
 import { C, F, sheet, type Slot } from './theme';
 import { Card, Chip, Lime, s } from './ui';
@@ -18,7 +19,7 @@ export const versus = (w: Week): string => { const d = w.done - w.before; return
 function Bars({ w }: { w: Week }) {
   const top = Math.max(1, ...w.days.map(d => d.n));
   return <View style={x.chart} accessible accessibilityLabel={w.days.map(d => `${dayName(d.key)}: ${d.n}`).join(', ')}>{w.days.map(d => (
-    <View key={d.key} style={x.col}><Text style={x.n}>{d.n || ''}</Text><View style={[x.bar, { height: Math.max(3, (d.n / top) * 96) }, !d.n && { backgroundColor: C.line }]} /><Text style={x.day}>{shortDay(d.key)}</Text></View>))}</View>;
+    <View key={d.key} style={x.col}><Text style={x.n}>{d.n || ''}</Text><Fill tall={96} part={Math.max(0.03, d.n / top)} style={[x.bar, !d.n && { backgroundColor: C.line }]} /><Text style={x.day}>{shortDay(d.key)}</Text></View>))}</View>;
 }
 export function IzvestajSheet({ open, first, close, history, habits, now, plus, plans, aiAuto }: { open: boolean; /** Koja se nedelja prvo vidi: 0 ova, 1 prošla. */ first: 0 | 1; close: () => void; history: History; habits: Habit[]; now: Date; plus: boolean; plans: () => void; aiAuto: boolean }) {
   const [ago, setAgo] = useState<number>(first);
@@ -29,13 +30,13 @@ export function IzvestajSheet({ open, first, close, history, habits, now, plus, 
   return (
     <Page open={open} close={close} title={tr('Tvoja nedelja')}>
       <View style={[f.row, { marginTop: 4 }]} accessibilityRole="tablist"><Chip label={tr('Ova nedelja')} on={ago === 0} onPress={() => setAgo(0)} /><Chip label={tr('Prošla nedelja')} on={ago === 1} onPress={() => (plus ? setAgo(1) : plans())} />{plus && <Chip label={tr('Pre dve nedelje')} on={ago === 2} onPress={() => setAgo(2)} />}</View>
-      <Card><Text style={x.big}>{w.done}</Text><Text style={x.what}>{tr('završenih obaveza')}</Text><Text style={s.sub}>{[`${dayMonth(w.from)} – ${dayMonth(w.to)}`, plus && versus(w)].filter(Boolean).join(', ')}</Text>
+      <Card><Count style={x.big} n={w.done} /><Text style={x.what}>{tr('završenih obaveza')}</Text><Text style={s.sub}>{[`${dayMonth(w.from)} – ${dayMonth(w.to)}`, plus && versus(w)].filter(Boolean).join(', ')}</Text>
         <Bars w={w} />{!w.done && <Text style={s.note}>{tr('Kad štikliraš obavezu, ovde se broji.')}</Text>}</Card>
       {plus ? <>
         {facts.length > 0 && <View style={x.facts}>{facts.map(([v, l]) => <View key={l} style={x.fact}><Text style={x.factV} numberOfLines={1} adjustsFontSizeToFit>{v}</Text><Text style={s.sub}>{l}</Text></View>)}</View>}
         {w.slot && <Card><Text style={s.title}>{tr(PART[w.slot])}</Text><Text style={s.text}>{tr('Tada stavi ono što je najteže.')}</Text></Card>}
         {w.habits.length > 0 && <><Text style={f.h}>{tr('Navike')}</Text><Card>{w.habits.map((h, i) => <View key={i} style={x.habit}><View style={{ flex: 1 }}><Text style={s.itemText}>{h.title}</Text>
-          <View style={x.track}><View style={[x.fill, { width: `${Math.min(100, Math.round((h.n / h.goal) * 100))}%` }]} /></View></View><Text style={x.of}>{tr`${h.n} od ${h.goal}`}</Text></View>)}</Card></>}
+          <View style={x.track}><Fill style={x.fill} part={Math.min(1, h.n / h.goal)} /></View></View><Text style={x.of}>{tr`${h.n} od ${h.goal}`}</Text></View>)}</Card></>}
         {w.done > 0 && <AiTip name={`izvestaj${ago}`} id={`${w.from} ${w.open ? w.done : 'kraj'}`} title={tr('Savet za narednu nedelju')} auto={aiAuto && !w.open} ask={ask} />}
       </> : <Card><Text style={s.title}>{tr('Ceo izveštaj je uz Pro')}</Text><Text style={s.text}>{tr('Poređenje sa prošlom nedeljom, tvoj najbolji dan i deo dana, navike i savet AI-ja za narednu nedelju.')}</Text><View style={{ flexDirection: 'row', marginTop: 14 }}><Lime label={tr('Pogledaj planove')} onPress={plans} /></View></Card>}
       <Text style={f.note}>{tr('Izveštaj se pravi na telefonu. Za savet AI dobija brojeve i nazive navika, uz ono što inače zna o tebi.')}</Text>

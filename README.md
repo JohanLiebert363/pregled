@@ -136,6 +136,8 @@ U podešavanjima, pod *Izgled*:
 
 Traka na zaključanom ekranu dobija sličicu vremena, fotografiju i boju. Njenu pozadinu crta telefon, pa ne može da bude pokretna.
 
+**Pokreti.** Kartice i redovi izrone jedan za drugim, nova obaveza se otvori a obrisana skupi, brojevi se odbroje, a linija temperature se povuče. Kad štikliraš poslednju obavezu za danas, a bilo ih je bar tri, padnu papirići. Sve to gasi prekidač *Pokretne pozadine i prelazi*, a i sam telefon kad je u njemu isključeno pomeranje.
+
 ## Jezici
 
 U podešavanjima, pod *Jezik*, ili na prvom ekranu: srpski (latinica i ćirilica), engleski, nemački i mađarski. Jezik važi za aplikaciju, obaveštenja, widgete, traku, glas i AI rezime. I komande i zapisi rade na njemu, na primer „training tomorrow at 18:30“ ili „jeden Montag um 19 Uhr Yoga“. Uz jezik se menja i izvor vesti. Etcode ostaje na engleskom, a imena widgeta u spisku telefona na srpskom.
@@ -453,6 +455,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/commands.ts`, `src/outside.ts` | komande i osvežavanje widgeta, zajedničko za aplikaciju i taj prozor |
 | `src/unos.ts`, `src/TextInput.tsx` | čišćenje teksta koji se upisuje |
 | `src/Glow.tsx`, `src/NavBar.tsx`, `src/Turn.tsx` | sjaj pri dnu svih kartica, donja traka i prelazi |
+| `src/motion.tsx`, `src/redovi.ts` | pokreti: izranjanje kartica, otvaranje i skupljanje redova, trake, brojevi i papirići |
 | `plugins/withWidgetRefresh.js` | dopune za Android widgete pri buildu |
 | `src/etcode/core`, `state`, `components`, `screens` | kod iz Etcode Mobile |
 | `src/account.ts`, `src/AccountSheet.tsx` | nalog, prijava u dva koraka, Google i Apple |

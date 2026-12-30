@@ -239,7 +239,7 @@ def snimi(ime, s, usred=None):
 # Širenje teme od mesta dodira i birač boje. Snimak se posle gleda po sličicama.
 tema('Tamna'); n = find('^Svetla$', tries=2); pokret(4)
 if n is not None: x, y = mid(n); snimi('tema', 9, lambda: shell(f'input tap {x} {y}'))
-pokret(1); tap('^Gotovo$'); tap('^Vreme$', last=True); snimi('nebo', 5); shot('b8_nebo'); pokret(0); tema('Svetla')
+pokret(1); tap('^Gotovo$'); snimi('pokreti', 14, lambda: [tap(f'^{t}$', last=True) for t in ('Obaveze', 'Vesti', 'Pregled')]); tap('^Vreme$', last=True); snimi('nebo', 5); shot('b8_nebo'); pokret(0); tema('Svetla')
 print('Birač boje:', nadji('^Sopstvena boja$')); [shell('input swipe 540 1500 540 1000 400') for _ in range(1)]; time.sleep(1); n = find('^Nijansa$', tries=2); f = find('^Jačina boje$', tries=1)
 if n is not None and f is not None:
     x, y = mid(n); shell(f'input swipe 200 {y} {x + 160} {y} 500'); time.sleep(1); x, y = mid(f); shell(f'input swipe {x} {y} {x + 330} {y - 120} 500'); time.sleep(2)

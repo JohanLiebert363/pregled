@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { Pressable } from '../press';
 import { agendaLine, type Card as Feed, type Day, dayKey, greeting, hourAt, hhmm, iconKey, isNight, longDate, photoKey, type Row, type Task, weatherLine, word } from '../brief';
 import { AiCard } from '../AiCard';
 import type { News } from '../data';
 import { Icon, WxIcon } from '../icons';
+import { Count, Rise } from '../motion';
 import { themedPhoto } from '../look';
 import { Sky } from '../Sky';
 import { PHOTOS } from '../photos';
@@ -13,6 +14,7 @@ import { AddBar, Card, Chip, Heading, Item, Lime, s, Scrim, TaskActions } from '
 import { NewsRow } from './News';
 import { tr } from '../i18n';
 
+const deg = (n: number) => `${n}°`;
 const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'Veče']];
 type Props = TaskActions & {
   name: string; place: string; slot: Slot; pick: (s: Slot) => void; now: Date; isToday: boolean; day?: Day; rows: Row[]; cards: Feed[];
@@ -31,8 +33,8 @@ export function Brief(p: Props) {
   const card = (c: Feed) => {
     switch (c.id) {
       case 'sledece': return (
-        <View key={c.id} style={[x.next]}><View style={x.nextIcon}><Icon name="sat" color={C.glow} size={24} /></View>
-          <View style={{ flex: 1 }}><Text style={x.nextTitle}>{c.title}</Text><Text style={x.nextText}>{c.text}{c.row.sub ? `, ${c.row.sub}` : ''}</Text></View></View>);
+        <Rise key={c.id} style={x.next}><View style={x.nextIcon}><Icon name="sat" color={C.glow} size={24} /></View>
+          <View style={{ flex: 1 }}><Text style={x.nextTitle}>{c.title}</Text><Text style={x.nextText}>{c.text}{c.row.sub ? `, ${c.row.sub}` : ''}</Text></View></Rise>);
       case 'ai': return p.demo ? null : <AiCard key={c.id} id={`${dayKey(p.now)} ${slot}`} evening={!isToday} auto={p.aiAuto} act={p.act} choose={() => p.go('asistent')} />;
       case 'padavine': case 'promena': case 'vazduh': return (
         <Card key={c.id}><View style={x.line}><View style={x.dot}><WxIcon name={c.icon} color={C.ink} size={22} /></View>
@@ -62,32 +64,32 @@ export function Brief(p: Props) {
 
   return (
     <View style={x.page}>
-      <View style={x.top}>
+      <Rise style={x.top}>
         <View style={x.avatar}>{name ? <Text style={x.initial}>{name[0].toUpperCase()}</Text> : <WxIcon name="sunce" color={C.ink} />}</View>
         <View style={{ flex: 1 }}><Text style={x.date}>{longDate(p.now)}</Text><Text style={x.hello} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} accessibilityRole="header">{tr(greeting[slot])}{name ? `, ${name}` : ''}</Text></View>
         <Pressable onPress={p.listen} style={x.round} accessibilityRole="button" accessibilityLabel={p.talking ? tr('Zaustavi čitanje') : tr('Pročitaj mi pregled')}><Icon name={p.talking ? 'stani' : 'zvuk'} /></Pressable>
         {p.alarm && <Pressable onPress={p.alarm} style={x.round} accessibilityRole="button" accessibilityLabel={tr('Alarm')}><Icon name="alarm" /></Pressable>}
         <Pressable onPress={p.settings} style={x.round} accessibilityRole="button" accessibilityLabel={tr('Podešavanja')}><Icon name="podesi" /></Pressable>
-      </View>
-      <AddBar onAdd={p.add} mic={p.mic} photo={p.photo} />
-      <View style={x.chips} accessibilityRole="tablist">{SLOTS.map(([k, l]) => <Chip key={k} label={tr(l)} on={slot === k} onPress={() => p.pick(k)}
-        icon={slot === k ? <WxIcon name={k === 'vece' ? 'mesec' : k === 'dan' ? 'oblak' : 'sunce'} size={18} color={C.ink} /> : undefined} />)}</View>
+      </Rise>
+      <Rise><AddBar onAdd={p.add} mic={p.mic} photo={p.photo} /></Rise>
+      <Rise style={x.chips} accessibilityRole="tablist">{SLOTS.map(([k, l]) => <Chip key={k} label={tr(l)} on={slot === k} onPress={() => p.pick(k)}
+        icon={slot === k ? <WxIcon name={k === 'vece' ? 'mesec' : k === 'dan' ? 'oblak' : 'sunce'} size={18} color={C.ink} /> : undefined} />)}</Rise>
 
       <Heading title={isToday ? tr('Tvoj dan') : tr('Sutra te čeka')} link={tr('Cela prognoza')} onLink={() => p.go('vreme')} />
-      <Pressable onPress={() => p.go('vreme')} style={x.hero} accessibilityRole="button">
+      <Rise><Pressable onPress={() => p.go('vreme')} style={x.hero} accessibilityRole="button">
         <Sky photo={photo} kind={kind} h={340} motion={p.motion} /><Scrim />
         <View style={x.heroTop}><Text style={x.place}>{p.place}</Text>
           {day && h && <View style={x.badge}><WxIcon name={iconKey(code, isNight(day, h.t))} size={20} color={C.photo} /><Text style={x.badgeText}>{word(code)}</Text></View>}</View>
         <View>
-          {day && h && <Text style={x.temp}>{Math.round(isToday ? h.temp : day.max)}°</Text>}
+          {day && h && <Count style={x.temp} n={Math.round(isToday ? h.temp : day.max)} say={deg} />}
           <Text style={x.lead}>{day ? weatherLine(day, isToday ? t : 0, !isToday) : p.weatherFailed ? tr('Prognoza nije učitana.') : tr('Učitavam prognozu.')} {agendaLine(p.rows, slot, t)}</Text>
         </View>
-      </Pressable>
+      </Pressable></Rise>
       {p.demo && <Text style={s.note}>{tr('Ovo je proba sa izmišljenim podacima.')}</Text>}
       {p.weatherFailed && <Pressable onPress={p.reload} accessibilityRole="button"><Text style={s.warn}>{p.stale ? tr`Nema veze, prognoza je od ${hhmm(p.stale)}.` : tr('Proveri internet.')} {tr('Pokušaj ponovo')}</Text></Pressable>}
       {p.first}
       {p.work}
-      {p.cards.filter(c => c.id !== 'vesti').map(card)}
+      <Fragment key={slot}>{p.cards.filter(c => c.id !== 'vesti').map(card)}</Fragment>
       {p.more}
       {p.cards.filter(c => c.id === 'vesti').map(card)}
     </View>);

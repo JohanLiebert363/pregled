@@ -21,6 +21,7 @@ import { Pressable } from '../press';
 import { C, F, sheet } from '../theme';
 import { toast } from '../toast';
 import { CHIPS, type ToolId } from '../ToolSheet';
+import { Rise } from '../motion';
 import { Turn } from '../Turn';
 import { Card, Chip, EDGE, Lime, s } from '../ui';
 
@@ -98,7 +99,7 @@ export function Assistant(p: Props) {
         {p.panel && !shown.length && !busy && <View style={x.ideas}>{tries.map(e => <Chip key={e} raised label={e} on={false} onPress={() => { Keyboard.dismiss(); void send(e, false); }} />)}</View>}
         {!p.panel && !lines.length && !busy && <Turn from={0} y={14} ms={360}>
           <Text style={x.hello}>{tr(greeting[slotFor(p.now)])}{p.name.trim() ? `, ${p.name.trim()}` : ''}</Text><Text style={x.what}>{tr('Šta ti treba?')}</Text>
-          <View style={{ gap: 8, marginTop: 20 }}>{tries.map(e => <Pressable key={e} onPress={() => send(e, false)} style={x.example} accessibilityRole="button"><Text style={[s.itemText, { flex: 1 }]}>{e}</Text><Icon name="strelica" size={18} color={C.soft} /></Pressable>)}</View>
+          <View style={{ gap: 8, marginTop: 20 }}>{tries.map(e => <Rise key={e}><Pressable onPress={() => send(e, false)} style={x.example} accessibilityRole="button"><Text style={[s.itemText, { flex: 1 }]}>{e}</Text><Icon name="strelica" size={18} color={C.soft} /></Pressable></Rise>)}</View>
           {!has && <Card><Text style={s.title}>{tr('Uključi lični AI')}</Text><Text style={s.text}>{tr('Komande rade i bez njega. Sa njim možeš da pitaš bilo šta, a predlozi se prave prema tvom danu. Ne treba ti nikakav ključ.')}</Text>
             {!signedIn && <View style={x.wrap}><Lime label={tr('Prijavi se')} onPress={p.account} /></View>}{phone !== 'none' && <PhoneButton />}</Card>}
           {has && !day && <Card><Text style={s.title}>{tr('Da te bolje upozna')}</Text><Text style={s.text}>{tr('Dozvoli da zna vreme, kalendar i obaveze, i reci mu nešto o sebi.')}</Text><View style={x.wrap}><Lime label={tr('Podesi')} onPress={p.personal} /></View></Card>}

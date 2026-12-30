@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Image, type ImageSourcePropType, Platform, StyleSheet, Switch, Text, View } from 'react-native';
+import { Burst, moves, Rise, Rows } from './motion';
 import { TextInput } from './TextInput';
 import { Pressable } from './press';
 import type { Row } from './brief';
@@ -17,13 +18,20 @@ export const Scrim = ({ top = 0.25, bottom = 0.86 }: { top?: number; bottom?: nu
 export const Photo = ({ source }: { source: ImageSourcePropType }) =>
   <View style={StyleSheet.absoluteFill}><Image source={source} style={{ width: '100%', height: '100%' }} resizeMode="cover" /></View>;
 
-export const Card = ({ children }: { children: ReactNode }) => <View style={s.card}>{children}</View>;
+/** Izroni pri otvaranju, a redovi u njoj se otvaraju i skupljaju. `again` ponavlja pokret. */
+export const Card = ({ children, again }: { children: ReactNode; again?: unknown }) => <Rise style={s.card} again={again}><Rows>{children}</Rows></Rise>;
 export const Heading = ({ title, link, onLink }: { title: string; link?: string; onLink?: () => void }) => (
-  <View style={s.heading}><Text style={s.h} accessibilityRole="header">{title}</Text>
-    {link && <Pressable onPress={onLink} hitSlop={14} accessibilityRole="button"><Text style={s.link}>{link}</Text></Pressable>}</View>);
+  <Rise style={s.heading} y={14}><Text style={s.h} accessibilityRole="header">{title}</Text>
+    {link && <Pressable onPress={onLink} hitSlop={14} accessibilityRole="button"><Text style={s.link}>{link}</Text></Pressable>}</Rise>);
 export const Chip = ({ label, on, onPress, icon, raised }: { label: string; on: boolean; onPress: () => void; icon?: ReactNode; /** Na podignutoj površini. */ raised?: boolean }) => (
-  <Pressable onPress={onPress} style={[s.chip, raised && { backgroundColor: C.high }, on && { backgroundColor: C.lime }]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
-    {icon}<Text style={[s.chipText, on && { color: C.ink }]}>{label}</Text></Pressable>);
+  <Pressable onPress={onPress} style={[s.chip, raised && { backgroundColor: C.high }]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+    <Pill on={on} />{icon}<Text style={[s.chipText, on && { color: C.ink }]}>{label}</Text></Pressable>);
+/** Boja izabranog dugmeta naraste iz sredine. */
+function Pill({ on }: { on: boolean }) {
+  const [v] = useState(() => new Animated.Value(on ? 1 : 0));
+  useEffect(() => { if (!moves()) return v.setValue(on ? 1 : 0); Animated.spring(v, { toValue: on ? 1 : 0, speed: 20, bounciness: on ? 9 : 0, useNativeDriver: true }).start(); }, [on, v]);
+  return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 22, backgroundColor: C.lime, opacity: v.interpolate({ inputRange: [0, 0.6], outputRange: [0, 1], extrapolate: 'clamp' }), transform: [{ scaleX: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }, { scaleY: v.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] }]} />;
+}
 export const Lime = ({ label, onPress, wide }: { label: string; onPress: () => void; wide?: boolean }) => (
   <Pressable onPress={onPress} style={[s.lime, wide && { height: 56, borderRadius: 28 }]} accessibilityRole="button"><Text style={[s.limeText, wide && { fontSize: 17 }]}>{label}</Text></Pressable>);
 
@@ -48,7 +56,7 @@ export function AddBar({ onAdd, mic, photo, label = tr('Nova obaveza'), hint = t
 export function Check({ on }: { on: boolean }) {
   const v = useRef(new Animated.Value(on ? 1 : 0)).current;
   useEffect(() => { Animated.spring(v, { toValue: on ? 1 : 0, speed: 22, bounciness: 14, useNativeDriver: true }).start(); }, [on, v]);
-  return <View style={s.check}><Animated.View style={[s.checkOn, { opacity: v.interpolate({ inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: 'clamp' }), transform: [{ scale: v }] }]}><Icon name="kvaka" size={18} color={C.ink} /></Animated.View></View>;
+  return <View style={s.check}><Burst on={on} /><Animated.View style={[s.checkOn, { opacity: v.interpolate({ inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: 'clamp' }), transform: [{ scale: v }] }]}><Icon name="kvaka" size={18} color={C.ink} /></Animated.View></View>;
 }
 
 export type TaskActions = { toggle: (r: Row) => void; remove: (r: Row) => void; edit: (r: Row) => void };

@@ -5,6 +5,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { AiTip } from '../ai';
 import { slotFor, hourLabel, advice, airWord, type Day, dayKey, hhmm, hourAt, iconKey, isNight, photoKey, shortDay, umbrella, uvWord, type Weather, weatherLine, word } from '../brief';
 import { Icon, WxIcon } from '../icons';
+import { Count, Fill, Reveal, Rise, Waiting } from '../motion';
 import { themedPhoto } from '../look';
 import { Sky } from '../Sky';
 import { PHOTOS } from '../photos';
@@ -12,7 +13,7 @@ import { C, F, sheet } from '../theme';
 import { Card, Chip, Heading, Lime, s, Photo, Scrim } from '../ui';
 import { low, tr } from '../i18n';
 
-const COL = 58, CH = 74;
+const COL = 58, CH = 74, deg = (n: number) => `${n}°`;
 const noon = (d: Day) => d.hours.find(h => new Date(h.t).getHours() === 12) ?? d.hours[0];
 
 export function WeatherScreen({ w, now, place, top, failed, reload, remind, has, cities, add, away, motion, aiAuto }: { motion: boolean; aiAuto: boolean; cities: { id: string; name: string; on: boolean; pick: () => void }[]; add: () => void; /** Prikazan je grad koji nije glavno mesto. */ away: boolean; w: Weather | null; now: Date; place: string; top: number; failed: boolean; reload: () => void; remind: (d: Day, r: { title: string; time: string }) => void; has: (d: Day, r: { title: string; time: string }) => boolean }) {
@@ -23,7 +24,7 @@ export function WeatherScreen({ w, now, place, top, failed, reload, remind, has,
     {cities.map(c => <Chip key={c.id} label={c.name} on={c.on} onPress={() => { setPicked(null); c.pick(); }} />)}
     <Pressable onPress={add} style={x.plus} accessibilityRole="button" accessibilityLabel={tr('Uredi gradove')}><Icon name="plus" /></Pressable></ScrollView>;
   if (!day) return <View style={{ paddingTop: top }}>{bar}<View style={{ paddingHorizontal: 18, paddingTop: 20 }}><Text style={[x.name, { color: C.text }]}>{place}</Text>
-    <Text style={s.note}>{failed ? tr('Prognoza nije učitana. Proveri internet.') : w ? tr('Prognoza je zastarela.') : tr('Učitavam prognozu.')}</Text>{(failed || w) && <Lime label={tr('Pokušaj ponovo')} onPress={reload} />}</View></View>;
+    <Text style={s.note}>{failed ? tr('Prognoza nije učitana. Proveri internet.') : w ? tr('Prognoza je zastarela.') : tr('Učitavam prognozu.')}</Text>{!failed && !w && <Waiting rows={3} style={{ height: 96, borderRadius: 26, backgroundColor: C.raised, marginTop: 12 }} />}{(failed || w) && <Lime label={tr('Pokušaj ponovo')} onPress={reload} />}</View></View>;
 
   const live = day.key === today, h = live ? hourAt(day, t) : noon(day), code = live ? h.code : day.code;
   const hours = live ? days.flatMap(d => d.hours).filter(a => a.t + 3600e3 > t).slice(0, 24) : day.hours;
@@ -49,37 +50,37 @@ export function WeatherScreen({ w, now, place, top, failed, reload, remind, has,
         <View style={{ paddingTop: top }}>{bar}</View>
         <View style={x.heroRow}><View style={{ flex: 1 }}><Text style={x.word}>{live ? (away ? hhmm(t) : tr('Sada')) : shortDay(day.key)}, {low(word(code))}</Text><Text style={x.name}>{place}</Text>
           <Text style={x.word}>{tr`${Math.round(day.min)}° do ${Math.round(day.max)}°`}</Text></View>
-          <Text style={x.temp}>{Math.round(live ? h.temp : day.max)}°</Text></View></View>
+          <Count style={x.temp} n={Math.round(live ? h.temp : day.max)} say={deg} /></View></View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: -58 }} contentContainerStyle={x.days}>
-        {days.map(d => { const on = d.key === day.key; return (
-          <Pressable key={d.key} onPress={() => setPicked(d.key)} style={[x.day, on && { borderColor: C.accent }]} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={tr`${shortDay(d.key)}, ${word(d.code)}, najviše ${Math.round(d.max)} stepeni`}>
+        {days.map((d, i) => { const on = d.key === day.key; return (
+          <Rise key={d.key} x={46} y={0} off={i > 3}><Pressable onPress={() => setPicked(d.key)} style={[x.day, on && { borderColor: C.accent }]} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={tr`${shortDay(d.key)}, ${word(d.code)}, najviše ${Math.round(d.max)} stepeni`}>
             <Photo source={PHOTOS[themedPhoto(photoKey(d.code, d, noon(d).t), C.dark)]} /><Scrim top={0.45} bottom={0.7} />
             <Text style={x.dayName}>{d.key === today ? tr('Danas') : shortDay(d.key)}</Text><Text style={x.dayTemp}>{Math.round(d.max)}°</Text>
-          </Pressable>); })}</ScrollView>
+          </Pressable></Rise>); })}</ScrollView>
 
       <View style={{ paddingHorizontal: 18 }}>
         <View style={x.stats}>{stats.map(([i, v, l]) => (
-          <View key={l} style={x.stat}><View style={x.dot}><Icon name={i} color={C.ink} size={18} /></View><View style={{ flexShrink: 1 }}><Text style={x.statV} numberOfLines={1}>{v}</Text><Text style={x.statL} numberOfLines={1}>{l}</Text></View></View>))}</View>
+          <Rise key={l} style={x.stat} again={day.key}><View style={x.dot}><Icon name={i} color={C.ink} size={18} /></View><View style={{ flexShrink: 1 }}><Text style={x.statV} numberOfLines={1}>{v}</Text><Text style={x.statL} numberOfLines={1}>{l}</Text></View></Rise>))}</View>
 
         <Heading title={live ? tr('Narednih sati') : tr('Po satima')} />
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 12 }} style={{ marginTop: 10 }}>
-        <View style={{ width: hours.length * COL }}>
+        <Rise style={{ width: hours.length * COL }}>
           <View style={{ flexDirection: 'row' }}>{hours.map((a, i) => (
             <View key={a.t} style={x.hour}><Text style={[x.hourT, live && !i && { color: C.accent }]}>{live && !i ? tr('Sada') : hourLabel(a.t)}</Text><WxIcon name={iconKey(a.code, night(a.t))} size={24} /><Text style={x.hourV}>{Math.round(a.temp)}°</Text></View>))}</View>
-          <Svg width={hours.length * COL} height={CH}><Path d={path} stroke={C.accent} strokeWidth={3} fill="none" strokeLinecap="round" /><Circle cx={cx(0)} cy={y(hours[0].temp)} r={6} fill={C.accent} stroke={C.ground} strokeWidth={3} /></Svg>
+          <Reveal w={hours.length * COL} again={day.key}><Svg width={hours.length * COL} height={CH}><Path d={path} stroke={C.accent} strokeWidth={3} fill="none" strokeLinecap="round" /><Circle cx={cx(0)} cy={y(hours[0].temp)} r={6} fill={C.accent} stroke={C.ground} strokeWidth={3} /></Svg></Reveal>
           <View style={{ flexDirection: 'row' }}>{hours.map(a => <View key={a.t} style={{ width: COL, alignItems: 'center' }}><Text style={x.rain}>{Math.round(a.rain)}%</Text></View>)}</View>
-        </View></ScrollView>
+        </Rise></ScrollView>
 
       <View style={{ paddingHorizontal: 18 }}>
         {live && !away && <AiTip name="vreme" id={`${today} ${slotFor(now)} ${place}`} title={tr('Za tebe')} auto={aiAuto} ask="Kako da se obučem i kada da izađem danas, prema vremenu i mojim obavezama?" />}
         <Heading title={live ? tr('Za danas') : tr('Za taj dan')} />
-        <Card><Text style={s.title}>{weatherLine(day, live ? t : 0)}</Text><Text style={s.text}>{tip ? `${tip} ` : ''}{tr`Izlazak sunca je u ${hhmm(day.sunrise)}, a zalazak u ${hhmm(day.sunset)}.`}</Text></Card>
+        <Card again={day.key}><Text style={s.title}>{weatherLine(day, live ? t : 0)}</Text><Text style={s.text}>{tip ? `${tip} ` : ''}{tr`Izlazak sunca je u ${hhmm(day.sunrise)}, a zalazak u ${hhmm(day.sunset)}.`}</Text></Card>
         {air.length > 0 && <><Heading title={tr('Vazduh i sunce')} />
           <Card>{air.map(([label, v, note, share]) => (
             <View key={label} style={x.air} accessible accessibilityLabel={`${label}: ${v}. ${note}`}><View style={x.airRow}><Text style={s.itemText}>{label}</Text><Text style={x.airV}>{v}</Text></View>
-              <View style={x.track}><View style={[x.fill, { width: `${Math.round(Math.min(1, Math.max(0.03, share)) * 100)}%` }]} /></View><Text style={s.sub}>{note}</Text></View>))}</Card></>}
+              <View style={x.track}><Fill style={x.fill} part={Math.min(1, Math.max(0.03, share))} /></View><Text style={s.sub}>{note}</Text></View>))}</Card></>}
         {rem && !away && <View style={{ marginTop: 14 }}>{has(day, rem) ? <Text style={s.note}>{tr`Podsetnik je zakazan za ${rem.time}.`}</Text> : <Lime wide label={tr`Podseti me u ${rem.time}: ${low(rem.title)}`} onPress={() => remind(day, rem)} />}</View>}
       </View>
     </View>);

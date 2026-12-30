@@ -43,6 +43,7 @@ import { NavBar } from './src/NavBar';
 import { commands } from './src/commands';
 import { home, refreshOutside } from './src/outside';
 import { LinearGradient } from 'expo-linear-gradient';
+import { allowMotion, Party } from './src/motion';
 import { Turn } from './src/Turn';
 import { startBackground } from './src/background';
 import { calendarSupported, fetchEvents, fetchNews, fetchWeather, myPlace, News, type Place } from './src/data';
@@ -313,7 +314,11 @@ function Home() {
     {todayHabits.length > 0 && <View><Heading title={tr('Navike')} link={tr('Sve navike')} onLink={() => openList('navike')} /><Card>{todayHabits.slice(0, 5).map(h => <HabitRow key={h.id} h={h} now={now} set={setHabits} />)}</Card></View>}</>;
   const parts = { settings, weather, events: allEvents, tasks, slot, now, day, demo: DEMO, open: () => setWin('sadrzaj'), check: () => setWin('podsetnici') };
   const openList = (v: ListView) => { setList(v); go('obaveze'); };
-  const toggle = (r: Row) => { const t = r.task; if (t) setTasks(ts => toggleTask(ts, t, today)); };
+  const [party, setParty] = useState(0);
+  const toggle = (r: Row) => {
+    const t = r.task; if (!t) return; setTasks(ts => toggleTask(ts, t, today));
+    if (t.done) return; const mine = expand(toggleTask(stored, t, today), new Date()).filter(q => q.date === today || (q.date < today && !q.done)); if (mine.length > 2 && mine.every(q => q.done)) setParty(n => n + 1); // sve za danas je gotovo
+  };
   const drop = (id: string) => setTasks(ts => ts.filter(t => t.id !== id));
   const removeTask = (id: string) => { const t = stored.find(q => q.id === id); drop(id); if (t) toastUndo(tr`Obrisano: ${t.title}`, () => setTasks(ts => [...ts, t])); };
   const remove = (r: Row) => { if (r.task) removeTask(r.task.id); };
@@ -345,6 +350,7 @@ function Home() {
   const later = events === null && calendarSupported ? connect : undefined;
 
   const tabs = TABS.filter(([k]) => k !== 'posao' || business), bar = tab === 'etcode' ? 'asistent' as const : tab, turn = useTurn(bar, settings.look.motion), glow = settings.look.glow === 'naglasak' ? accentOf(settings.look.accent).fill : null;
+  allowMotion(settings.look.motion);
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.ground }} />;
   if (!settings.started) return <><StatusBar style="light" /><Welcome start={start} lang={settings.lang} pick={lang => setSettings(s => ({ ...s, ...withLang(s, lang) }))} /></>;
   return (
@@ -371,7 +377,7 @@ function Home() {
       {tab !== 'asistent' && !typing && !(tab === 'etcode' && path !== '/') && <TabGlow h={navY + 124} accent={glow} motion={settings.look.motion} busy={busy} />}
       {tab !== 'etcode' && (tab !== 'vreme' || below || !weather) && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: inset.top, backgroundColor: C.ground }} />}
       {!(tab === 'etcode' && (typing || path !== '/')) && <NavBar tabs={tabs.map(([id, l]) => ({ id, label: tr(l), icon: ICONS[id] }))} at={bar} go={go} width={width} bottom={navY} />}
-      <Toasts bottom={navY + (tab === 'asistent' ? 206 : 78)} />
+      <Party at={party} /><Toasts bottom={navY + (tab === 'asistent' ? 206 : 78)} />
       <Lazy open={alarmOpen}>{() => <AlarmSheet open={alarmOpen} close={() => setAlarmOpen(false)} last={alarmAt} ring={ring} all={allAlarms} />}</Lazy>
       <Lazy open={!!editing}>{() => <TaskSheet nag={plus ? undefined : () => setWin('planovi')} task={editing} date={editDay} only={(t, date) => setTasks(ts => onlyDay(ts, t.id, date, t, `${Date.now()}`))} skip={dropDay} close={() => setEditing(null)} save={t => setTasks(ts => ts.map(q => (q.id === t.id ? t : q)))} remove={t => removeTask(t.id)} />}</Lazy>
       <Lazy open={!!editDate}>{() => <DateSheet value={editDate} close={() => setEditDate(null)} remove={d => { setDates(l => l.filter(q => q.id !== d.id)); toastUndo(tr`Obrisano: ${d.title}`, () => setDates(l => [...l, d])); }}

@@ -7,14 +7,15 @@ import { News, SourceId, SOURCES } from '../data';
 import { C, F, sheet } from '../theme';
 import { TextInput } from '../TextInput';
 import { Icon } from '../icons';
+import { Rise, Waiting } from '../motion';
 import { Chip, Heading, Lime, s } from '../ui';
 import { plural, tr } from '../i18n';
 
 export const NewsRow = ({ n, open, why }: { n: News; open: (n: News) => void; why?: string }) => (
-  <Pressable style={x.row} accessibilityRole="link" onPress={() => open(n)}>
+  <Rise><Pressable style={x.row} accessibilityRole="link" onPress={() => open(n)}>
     <View style={{ flex: 1 }}><Text style={x.title} numberOfLines={3}>{n.title}</Text>{why ? <Text style={x.why}>{why}</Text> : n.at > 0 && <Text style={s.sub}>{hhmm(n.at)}</Text>}</View>
     {n.image && <Image source={{ uri: n.image }} style={x.thumb} />}
-  </Pressable>);
+  </Pressable></Rise>);
 
 export function NewsScreen({ news, failed, source, setSource, open, auto, words, setWords, hidden }: { /** Vesti sa ovim rečima se ne vide. */ words: string[]; setWords: (f: (l: string[]) => string[]) => void; hidden: number; auto: boolean; news: News[] | null; failed: boolean; source: SourceId; setSource: (s: SourceId) => void; open: (n: News) => void }) {
   const now = new Date(), top = (news ?? []).slice(0, 30);
@@ -28,9 +29,10 @@ export function NewsScreen({ news, failed, source, setSource, open, auto, words,
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 6 }}>
         {(Object.keys(SOURCES) as SourceId[]).map(id => <Chip key={id} label={SOURCES[id].name} on={id === source} onPress={() => setSource(id)} />)}</ScrollView>
       {kept.list.length > 0 && <><Heading title={tr('Za tebe')} />{kept.list.map(p => <NewsRow key={`za${p.n.link}`} n={p.n} why={p.why} open={open} />)}<Heading title={tr('Sve vesti')} /></>}
-      {news?.map(n => <NewsRow key={n.link + n.title} n={n} open={open} />)}
+      {news?.map(n => <NewsRow key={source + n.link + n.title} n={n} open={open} />)}
       {news?.length === 0 && hidden > 0 && <Text style={s.note}>{tr('Sve vesti su sakrivene rečima ispod.')}</Text>}
       <Hide words={words} set={setWords} hidden={hidden} />
+      {!news && !failed && <Waiting rows={4} style={[x.row, { height: 104 }]} />}
       {!news && <Text style={s.note}>{failed ? tr('Vesti nisu učitane. Povuci nadole da pokušaš ponovo.') : tr('Učitavam vesti.')}</Text>}
     </View>);
 }
