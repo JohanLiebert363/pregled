@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { addDays, dayKey, dayName, pad, shortDay, type Task, weekdayName } from './brief';
 import { dayMonth } from './dates';
 import { Icon } from './icons';
+import { pointsOf, USUAL, WORTH } from './poeni';
 import { firstDay, MAX_N, type Rep, repeating, repeatLabel, WEEK } from './repeat';
 import { Mesec } from './Mesec';
 import { C, F, sheet } from './theme';
@@ -70,6 +71,9 @@ export function TaskSheet({ task, date, close, save, remove, only, skip, nag }: 
               {REMIND.map(([m, l]) => { const on = !!t.remind?.includes(m); return <Chip key={m} raised label={tr(l)} on={on} onPress={() => patch({ remind: on ? t.remind!.filter(q => q !== m) : [...(t.remind ?? []), m] })} />; })}</ScrollView>
             <View style={[x.wrap, { marginTop: 8 }]}><Chip raised label={nag && !t.uporno ? tr('Dok ne završim, uz Pro') : tr('Dok ne završim')} on={!!t.uporno} onPress={() => { if (nag && !t.uporno) { close(); nag(); } else patch({ uporno: t.uporno ? undefined : true }); }} /></View>
             {t.uporno && <Text style={[x.note, { marginBottom: 0 }]}>{tr('Podseća ponovo posle 10 i 30 minuta, pa posle 1, 2 i 4 sata, dok ne štikliraš.')}</Text>}</>}
+
+          <Text style={x.label}>{tr('Poeni')}</Text>
+          <View style={x.wrap} accessibilityRole="tablist">{[...new Set([...WORTH, pointsOf(t)])].sort((a, b) => a - b).map(n => <Chip key={n} raised label={`${n}`} on={pointsOf(t) === n} onPress={() => patch({ poeni: n === USUAL ? undefined : n })} />)}</View>
 
           <Trip t={t} patch={patch} />
 

@@ -30,6 +30,8 @@ import { type Journal, JOURNAL } from './src/dnevnik';
 import { FokusCard, FokusSheet, useFokus } from './src/FokusSheet';
 import { dropSpend, LimitSheet, SpendCard, Spends, SpendSheet } from './src/Troskovi';
 import { addSpend, billSpend, homeCur, type Spend, SPENDS } from './src/troskovi';
+import { award, EMPTY, POENI, pointsOn, type Score, streakOf } from './src/poeni';
+import { NizCard, NizSheet } from './src/NizSheet';
 import { type History, record, reportDue, weekOf } from './src/istorija';
 import { FIRST, type Saved, TRIES, worth } from './src/slozi';
 import { useNotes } from './src/useNotes';
@@ -52,7 +54,7 @@ import { NavBar } from './src/NavBar';
 import { commands } from './src/commands';
 import { home, refreshOutside } from './src/outside';
 import { LinearGradient } from 'expo-linear-gradient';
-import { allowMotion, Party } from './src/motion';
+import { allowMotion, allowPoints, Party } from './src/motion';
 import { Turn } from './src/Turn';
 import { startBackground } from './src/background';
 import { calendarSupported, fetchEvents, fetchNews, fetchWeather, myPlace, News, type Place } from './src/data';
@@ -107,7 +109,7 @@ type Tab = (typeof TABS)[number][0] | 'etcode'; // Etcode je deo pretplate, otva
 type Cached<T> = { id: string; at: number; v: T } | null;
 
 /** Kreće dok se ostatak još učitava, pa prvi ekran odmah ima podatke. */
-const saved = preload(['settings', 'tasks', 'weather', 'news', 'alarm', 'razgovor', 'datumi', 'kupovina', 'gradovi', 'ai-rezime', 'navike', 'racuni', 'istorija', 'troskovi', 'dnevnik', 'fokus']);
+const saved = preload(['settings', 'tasks', 'weather', 'news', 'alarm', 'razgovor', 'datumi', 'kupovina', 'gradovi', 'ai-rezime', 'navike', 'racuni', 'istorija', 'troskovi', 'dnevnik', 'fokus', 'poeni']);
 /** Predlog iz poruke postaje obaveza, sa kartice ili iz obaveštenja. */
 async function acceptOffer(id: string) {
   let o: Offer | undefined;
@@ -140,7 +142,8 @@ function Home() {
   const [planned] = useStored<Saved>('slozi', FIRST), [past, setPast, r12] = useStored<History>('istorija', {});
   const [spends, setSpends, r13] = useStored<Spend[]>(SPENDS, []), [journal, setJournal, r14] = useStored<Journal>(JOURNAL, {}), [spend, setSpend] = useState<Spend | null>(null);
   const [source, setSource] = useState<Source | null>(null), photo = useCallback(() => { setSource(q => ({ n: (q?.n ?? 0) + 1 })); setWin('uvoz'); }, []);
-  const ready = r12 && r13 && r14 && r10 && r11 && r1 && r2 && r3 && r4 && r5 && r6 && r7 && r8 && r9;
+  const [score, setScore, r15] = useStored<Score>(POENI, EMPTY);
+  const ready = r15 && r12 && r13 && r14 && r10 && r11 && r1 && r2 && r3 && r4 && r5 && r6 && r7 && r8 && r9;
   const [alarmOpen, setAlarmOpen] = useState(false);
   const [events, setEvents] = useState<CalEvent[] | null>(DEMO ? demoEvents() : null);
   const [now, setNow] = useState(() => new Date());
@@ -291,7 +294,7 @@ function Home() {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (tab !== 'etcode' || !router.back()) go('pregled'); return true; });
     return () => sub.remove();
   }, [tab, go]);
-  useEffect(() => { if (ready && !DEMO) setPast(h => record(h, tasks, new Date())); }, [ready, tasks]);
+  useEffect(() => { if (!ready || DEMO) return; const at = new Date(); setScore(v => award(v, tasks, past, at)); setPast(h => record(h, tasks, at)); }, [ready, tasks]); // poeni pre istorije, jer iz nje kreću
   useEffect(() => { // završene obaveze starije od danas više ne trebaju
     if (r2) setTasks(ts => tidy(ts, today));
     if (r7) setDates(d => tidyDates(d, new Date()));
@@ -338,7 +341,8 @@ function Home() {
   const callBack = (p: Ping) => { const at = new Date(Date.now() + 3600e3); push({ title: tr`Uzvrati poziv: ${p.from}`, date: dayKey(at), time: hhmm(at.getTime()), done: false }); setPings(l => l.filter(q => q.id !== p.id)); toast(tr`Podsetiću te u ${hhmm(at.getTime())}.`); };
   const bare = settings.cards.slozi && (plus || planned.used < TRIES) ? worth(stored, now) : 0, ago = reportDue(now), sum = ago === null || !settings.cards.izvestaj ? null : weekOf(past, habits, now, ago);
   const offer = (title: string, text: string, label: string, w: ProWin) => <Card key={w}><Text style={ui.title}>{title}</Text><Text style={ui.text}>{text}</Text><View style={{ flexDirection: 'row', marginTop: 12 }}><Lime label={label} onPress={() => setWin(w)} /></View></Card>;
-  const extra = <>{fokus.focus.now && <FokusCard r={fokus.focus.now} open={() => setWin('fokus')} />}{settings.cards.dnevnik && now.getHours() >= 17 && !journal[today] && <DnevnikCard set={setJournal} now={now} open={() => setWin('dnevnik')} />}{plus && settings.cards.troskovi && settings.limit.amount > 0 && <SpendCard list={spends} limit={settings.limit} now={now} open={() => openList('troskovi')} />}{isToday && bare > 0 && offer(tr('Složi mi dan'), tr`${plural(bare, 'obaveza', 'obaveze', 'obaveza')} bez vremena. Pregled ih stavlja u slobodno vreme.`, tr('Složi'), 'slozi')}{sum && sum.done > 0 && offer(tr('Tvoja nedelja'), `${reportLine(sum)}.`, tr('Pogledaj'), 'izvestaj')}<PorukeCard offers={freshOffers(offers, now)} pings={freshPings(pings, now.getTime())} take={o => { void acceptOffer(o.id); toast(tr`Dodato u raspored: ${o.title}`); }} skip={o => setOffers(l => l.filter(q => q.id !== o.id))} call={callBack} drop={p => setPings(l => l.filter(q => q.id !== p.id))} />
+  const streak = streakOf(score, now), inRow = streak > 0 || pointsOn(score, today) > 0;
+  const extra = <>{settings.cards.niz && inRow && <NizCard score={score} now={now} open={() => setWin('niz')} />}{fokus.focus.now && <FokusCard r={fokus.focus.now} open={() => setWin('fokus')} />}{settings.cards.dnevnik && now.getHours() >= 17 && !journal[today] && <DnevnikCard set={setJournal} now={now} open={() => setWin('dnevnik')} />}{plus && settings.cards.troskovi && settings.limit.amount > 0 && <SpendCard list={spends} limit={settings.limit} now={now} open={() => openList('troskovi')} />}{isToday && bare > 0 && offer(tr('Složi mi dan'), tr`${plural(bare, 'obaveza', 'obaveze', 'obaveza')} bez vremena. Pregled ih stavlja u slobodno vreme.`, tr('Složi'), 'slozi')}{sum && sum.done > 0 && offer(tr('Tvoja nedelja'), `${reportLine(sum)}.`, tr('Pogledaj'), 'izvestaj')}<PorukeCard offers={freshOffers(offers, now)} pings={freshPings(pings, now.getTime())} take={o => { void acceptOffer(o.id); toast(tr`Dodato u raspored: ${o.title}`); }} skip={o => setOffers(l => l.filter(q => q.id !== o.id))} call={callBack} drop={p => setPings(l => l.filter(q => q.id !== p.id))} />
     {settings.cards.racuni && due.length > 0 && <View><Heading title={tr('Računi ove nedelje')} link={tr('Svi računi')} onLink={() => openList('racuni')} /><Card>{due.slice(0, 4).map(b => <BillRow key={b.id} b={b} now={now} edit={() => setBill(b)} paid={() => paid(b)} />)}</Card></View>}
     {todayHabits.length > 0 && <View><Heading title={tr('Navike')} link={tr('Sve navike')} onLink={() => openList('navike')} /><Card>{todayHabits.slice(0, 5).map(h => <HabitRow key={h.id} h={h} now={now} set={setHabits} />)}</Card></View>}</>;
   const parts = { settings, weather, events: allEvents, tasks, slot, now, day, demo: DEMO, open: () => setWin('sadrzaj'), check: () => setWin('podsetnici') };
@@ -378,7 +382,7 @@ function Home() {
   const later = events === null && calendarSupported ? connect : undefined;
 
   const tabs = TABS.filter(([k]) => k !== 'posao' || business), bar = tab === 'etcode' ? 'asistent' as const : tab, turn = useTurn(bar, settings.look.motion), glow = settings.look.glow === 'naglasak' ? accentOf(settings.look.accent).fill : null;
-  allowMotion(settings.look.motion);
+  allowMotion(settings.look.motion); allowPoints(settings.cards.niz);
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.ground }} />;
   if (!settings.started) return <><StatusBar style="light" /><Welcome start={start} lang={settings.lang} pick={lang => setSettings(s => ({ ...s, ...withLang(s, lang) }))} /></>;
   return (
@@ -412,7 +416,7 @@ function Home() {
         save={d => (d.id ? setDates(l => l.map(q => (q.id === d.id ? d : q))) : addDate(d))} />}</Lazy>
       <Lazy open={!!bill}>{() => <BillSheet value={bill} close={() => setBill(null)} save={b => setBills(l => l.map(q => (q.id === b.id ? b : q)))} remove={b => { setBills(l => l.filter(q => q.id !== b.id)); toastUndo(tr`Obrisano: ${b.title}`, () => setBills(l => [...l, b])); }} />}</Lazy>
       <Lazy open={win === 'uvoz'}>{() => <UvozSheet open={win === 'uvoz'} source={source} close={() => setWin(null)} account={() => setWin('nalog')} add={o => { const at = Date.now(); setTasks(l => [...l, ...o.tasks.map((t, i) => ({ ...t, id: `${at}-u${i}` }))]); setBills(l => [...l, ...o.bills.map((b, i) => ({ ...b, id: `${at}-u${i}` }))].slice(0, 100)); if (o.shop.length) setShop(l => addItems(l, o.shop, at)); toast(tr`Upisano: ${o.tasks.length + o.bills.length + o.shop.length}`); }} />}</Lazy>
-      <Lazy open={win === 'sadrzaj'}>{() => <SadrzajSheet open={win === 'sadrzaj'} close={() => setWin(null)} value={settings} set={setSettings} health={health.state !== 'nema'} show={setWin} facts={{ slot, calendar: events !== null, ...plans(allEvents, tasks, now), dates: dates.length, bills: bills.length, due: dueSoon(bills, now).length, habits: habits.length, weather: !!weather, warned: warnings(weather, now).length > 0, trip: !!findTrip(allEvents, tasks, now), health: settings.health, bare: worth(stored, now), report: !!sum?.done, limit: plus && settings.limit.amount > 0, noted: !!journal[today] }} />}</Lazy>
+      <Lazy open={win === 'sadrzaj'}>{() => <SadrzajSheet open={win === 'sadrzaj'} close={() => setWin(null)} value={settings} set={setSettings} health={health.state !== 'nema'} show={setWin} facts={{ slot, calendar: events !== null, ...plans(allEvents, tasks, now), dates: dates.length, bills: bills.length, due: dueSoon(bills, now).length, habits: habits.length, weather: !!weather, warned: warnings(weather, now).length > 0, trip: !!findTrip(allEvents, tasks, now), health: settings.health, bare: worth(stored, now), report: !!sum?.done, limit: plus && settings.limit.amount > 0, noted: !!journal[today], streak: inRow }} />}</Lazy>
       <Lazy open={win === 'podsetnici'}>{() => <PodsetniciSheet open={win === 'podsetnici'} close={() => setWin(null)} value={settings} set={setSettings} again={() => setRedo(n => n + 1)} />}</Lazy>
       <Lazy open={win === 'glas'}>{() => <GlasSheet open={win === 'glas'} close={() => setWin(null)} value={settings.glas} set={glas => setSettings(s => ({ ...s, glas }))} />}</Lazy>
       <Lazy open={win === 'posta' && member}>{() => <PostaSheet open={win === 'posta' && member} close={() => setWin(null)} now={now} reply={business} />}</Lazy>
@@ -430,6 +434,7 @@ function Home() {
       <Lazy open={win === 'limit'}>{() => <LimitSheet open={win === 'limit'} close={() => setWin(null)} value={settings} set={setSettings} cur={spends.at(-1)?.cur ?? homeCur()} />}</Lazy>
       <Lazy open={win === 'fokus'}>{() => <FokusSheet open={win === 'fokus'} close={() => setWin(null)} api={fokus} tasks={tasks} now={now} plus={plus} plans={() => setWin('planovi')} finish={t => { const mine = tasks.find(q => q.id === t.id && q.date === t.date); if (mine && !mine.done) { setTasks(ts => toggleTask(ts, mine, today)); toast(tr('Završeno')); } }} />}</Lazy>
       <Lazy open={win === 'dnevnik'}>{() => <DnevnikSheet open={win === 'dnevnik'} close={() => setWin(null)} journal={journal} set={setJournal} history={past} habits={habits} focus={fokus.focus} now={now} plus={plus} plans={() => setWin('planovi')} />}</Lazy>
+      <Lazy open={win === 'niz'}>{() => <NizSheet open={win === 'niz'} close={() => setWin(null)} score={score} now={now} />}</Lazy>
       <Lazy open={win === 'planovi'}>{() => <PlansSheet open={win === 'planovi'} close={() => setWin(null)} account={() => setWin('nalog')} />}</Lazy>
       <Lazy open={win === 'privatnost'}>{() => <PrivacySheet open={win === 'privatnost'} close={() => { setWin(back.current ? 'nalog' : null); back.current = false; }} />}</Lazy>
       <Lazy open={win === 'zdravlje'}>{() => <HealthSheet open={win === 'zdravlje'} close={() => setWin(null)} api={health} value={settings} set={setSettings} />}</Lazy>

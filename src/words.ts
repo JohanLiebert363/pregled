@@ -1379,10 +1379,25 @@ Odličan|Great|Super|Kiváló
 Troškovi, fokus od 25 minuta i dnevnik|Spending, a 25-minute focus timer and a diary|Ausgaben, 25 Minuten Fokus und ein Tagebuch|Kiadások, 25 perces fókusz és napló
 Troškovi: mesečni limit, na šta ti ide novac i plaćanja karticom koja se sama upišu|Spending: a monthly limit, where your money goes, and card payments that add themselves|Ausgaben: Monatslimit, wofür dein Geld draufgeht und Kartenzahlungen, die sich selbst eintragen|Kiadások: havi limit, mire megy el a pénzed, és kártyás fizetések, amelyek maguktól bekerülnek
 Fokus do 90 minuta, sa pauzama i satima po nedelji|Focus for up to 90 minutes, with breaks and weekly hours|Fokus bis zu 90 Minuten, mit Pausen und Wochenstunden|Fókusz akár 90 percig, szünetekkel és heti óraszámmal
-Dnevnik: mesec u bojama i šta ti prija|Diary: your month in colors and what does you good|Tagebuch: dein Monat in Farben und was dir guttut|Napló: a hónapod színekben, és ami jót tesz neked`;
+Dnevnik: mesec u bojama i šta ti prija|Diary: your month in colors and what does you good|Tagebuch: dein Monat in Farben und was dir guttut|Napló: a hónapod színekben, és ami jót tesz neked
+Niz i poeni|Streak and points|Serie und Punkte|Sorozat és pontok
+Dani zaredom i poeni za završene obaveze|Days in a row and points for finished to-dos|Tage in Folge und Punkte für erledigte Aufgaben|Egymást követő napok és pontok a kész teendőkért
+Poeni|Points|Punkte|Pontok
+Pojavi se kad završiš prvu obavezu.|Shows up once you finish your first to-do.|Erscheint, sobald du deine erste Aufgabe erledigt hast.|Akkor jelenik meg, ha kész az első teendőd.
+Danas: {0}|Today: {0}|Heute: {0}|Ma: {0}
+Završi jednu obavezu danas da nastaviš niz.|Finish one to-do today to keep your streak.|Erledige heute eine Aufgabe, um deine Serie fortzusetzen.|Végezz el ma egy teendőt, hogy folytasd a sorozatot.
+Današnji dan je u nizu.|Today counts toward your streak.|Der heutige Tag zählt zu deiner Serie.|A mai nap már beleszámít a sorozatba.
+Završi jednu obavezu i počni niz.|Finish one to-do to start a streak.|Erledige eine Aufgabe und starte eine Serie.|Végezz el egy teendőt, és kezdj sorozatot.
+ove nedelje|this week|diese Woche|ezen a héten
+ukupno|in total|insgesamt|összesen
+najduži niz|longest streak|längste Serie|leghosszabb sorozat
+Kako radi|How it works|So funktioniert es|Hogyan működik
+Dan se računa u niz kad završiš bar jednu obavezu. Dok današnji dan traje, niz se ne prekida.|A day counts toward your streak when you finish at least one to-do. Your streak doesn't break while today is still going.|Ein Tag zählt zur Serie, wenn du mindestens eine Aufgabe erledigst. Solange der heutige Tag läuft, reißt die Serie nicht ab.|Egy nap akkor számít a sorozatba, ha legalább egy teendőt elvégzel. Amíg a mai nap tart, a sorozat nem szakad meg.
+Obaveza donosi {0}. Dodirni je u spisku i sam izaberi koliko vredi.|A to-do earns {0}. Tap it in the list to choose what it's worth.|Eine Aufgabe bringt {0}. Tippe sie in der Liste an und wähle selbst, was sie wert ist.|Egy teendő {0}. Koppints rá a listában, és válaszd ki, mennyit érjen.
+Niz i zbir poena ostaju na ovom telefonu i ulaze u rezervnu kopiju.|Your streak and total points stay on this phone and are included in your backup.|Deine Serie und dein Punktestand bleiben auf diesem Handy und sind in der Sicherung enthalten.|A sorozatod és a pontjaid ezen a telefonon maradnak, és bekerülnek a biztonsági mentésbe.`;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
   korak: [['step', 'steps'], ['Schritt', 'Schritte'], ['lépés', 'lépés']], obaveza: [['to-do', 'to-dos'], ['Aufgabe', 'Aufgaben'], ['teendő', 'teendő']], stavka: [['item', 'items'], ['Eintrag', 'Einträge'], ['tétel', 'tétel']], dan: [['day', 'days'], ['Tag', 'Tagen'], ['nap', 'nap']],
   godinu: [['', ''], ['', ''], ['', '']], godina: [['year', 'years'], ['Jahr', 'Jahre'], ['év', 'év']], događaj: [['event', 'events'], ['Termin', 'Termine'], ['esemény', 'esemény']], mesec: [['month', 'months'], ['Monat', 'Monaten'], ['hónap', 'hónap']], nedelju: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], nedelja: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], vest: [['story', 'stories'], ['Nachricht', 'Nachrichten'], ['hír', 'hír']], razgovor: [['chat', 'chats'], ['Chat', 'Chats'], ['beszélgetés', 'beszélgetés']],
-  minut: [['minute', 'minutes'], ['Minute', 'Minuten'], ['perc', 'perc']], put: [['use', 'uses'], ['Mal', 'Mal'], ['alkalom', 'alkalom']], 'obaveza završena': [['to-do done', 'to-dos done'], ['Aufgabe erledigt', 'Aufgaben erledigt'], ['teendő kész', 'teendő kész']],
+  'dan zaredom': [['day in a row', 'days in a row'], ['Tag in Folge', 'Tage in Folge'], ['nap egymás után', 'nap egymás után']], poen: [['point', 'points'], ['Punkt', 'Punkte'], ['pont', 'pont']], minut: [['minute', 'minutes'], ['Minute', 'Minuten'], ['perc', 'perc']], put: [['use', 'uses'], ['Mal', 'Mal'], ['alkalom', 'alkalom']], 'obaveza završena': [['to-do done', 'to-dos done'], ['Aufgabe erledigt', 'Aufgaben erledigt'], ['teendő kész', 'teendő kész']],
 };
