@@ -57,7 +57,7 @@ type SetHabits = (f: (l: Habit[]) => Habit[]) => void;
 export function Habits({ list, now, set }: { list: Habit[]; now: Date; set: SetHabits }) {
   return (
     <View>
-      <AddBar label={tr('Nova navika')} hint={tr('Dodaj: čitanje 20 minuta')} onAdd={t => { const title = t.trim().slice(0, 60); if (!title || list.length >= 30) return false; set(l => [...l, { id: `${Date.now()}`, title: title[0].toUpperCase() + title.slice(1), days: [] }]); return true; }} />
+      <AddBar label={tr('Nova navika')} hint={tr('Dodaj: čitanje 20 minuta')} tip={tr('Možeš da imaš najviše 30 navika.')} onAdd={t => { const title = t.trim().slice(0, 60); if (!title || list.length >= 30) return false; set(l => [...l, { id: `${Date.now()}`, title: title[0].toUpperCase() + title.slice(1), days: [] }]); return true; }} />
       <Card>{list.map(h => <HabitRow key={h.id} h={h} now={now} set={set} drop={() => { set(l => l.filter(q => q.id !== h.id)); toastUndo(tr`Obrisano: ${h.title}`, () => set(l => [...l, h])); }} />)}
         {!list.length && <Text style={s.note}>{tr('Dodaj nešto što želiš da radiš svaki dan. Kvačica svakog dana produžava niz.')}</Text>}</Card>
     </View>);
@@ -76,7 +76,7 @@ export function Bills({ list, now, set, edit, paid }: { list: Bill[]; now: Date;
   const rows = sortBills(list), sum = monthly(list), cur = list.at(-1)?.cur ?? (lang() === 'de' ? 'EUR' : lang() === 'hu' ? 'HUF' : 'RSD');
   return (
     <View>
-      <AddBar label={tr('Novi račun')} hint={tr('Dodaj: struja 4500 din 15.')} onAdd={t => { const b = parseBill(t, now, cur); if (!b || list.length >= 100) return false; set(l => [...l, { ...b, id: `${Date.now()}` }]); return true; }} />
+      <AddBar label={tr('Novi račun')} hint={tr('Dodaj: struja 4500 din 15.')} tip={list.length >= 100 ? tr('Spisak je pun. Obriši nešto staro.') : tr('Dodaj i iznos, na primer: struja 4500.')} onAdd={t => { const b = parseBill(t, now, cur); if (!b || list.length >= 100) return false; set(l => [...l, { ...b, id: `${Date.now()}` }]); return true; }} />
       {sum.length > 0 && <Card><Text style={s.sub}>{tr('Mesečno')}</Text><Text style={x.sum}>{sum.join(' + ')}</Text></Card>}
       <Card>{rows.map(b => <BillRow key={b.id} b={b} now={now} edit={() => edit(b)} paid={() => paid(b)} />)}
         {!rows.length && <Text style={s.note}>{tr('Dodaj račun ili pretplatu sa iznosom i danom u mesecu, pa stiže podsetnik pred rok.')}</Text>}</Card>

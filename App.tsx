@@ -31,6 +31,8 @@ import { type Journal, JOURNAL } from './src/dnevnik';
 import { FokusCard, FokusSheet, useFokus } from './src/FokusSheet';
 import { dropSpend, LimitSheet, SpendCard, Spends, SpendSheet } from './src/Troskovi';
 import { addSpend, billSpend, homeCur, type Spend, SPENDS } from './src/troskovi';
+import { award, broken, EMPTY, POENI, pointsOn, revive, type Score, streakOf, toCelebrate } from './src/poeni';
+import { NizCard, NizSheet, Proslava } from './src/NizSheet';
 import { type History, record, reportDue, weekOf } from './src/istorija';
 import { FIRST, type Saved, TRIES, worth } from './src/slozi';
 import { useNotes } from './src/useNotes';
@@ -50,10 +52,10 @@ import { accentOf, isDark } from './src/look';
 import { useRoomDark } from './src/light';
 import { TabGlow } from './src/Glow';
 import { NavBar } from './src/NavBar';
-import { commands } from './src/commands';
+import { commands, noted } from './src/commands';
 import { home, refreshOutside } from './src/outside';
 import { LinearGradient } from 'expo-linear-gradient';
-import { allowMotion, Party } from './src/motion';
+import { allowMotion, allowPoints, Party } from './src/motion';
 import { Turn } from './src/Turn';
 import { startBackground } from './src/background';
 import { calendarSupported, fetchEvents, fetchNews, fetchWeather, myPlace, News, type Place } from './src/data';
@@ -86,6 +88,7 @@ import { Agenda, type ListView, type ProWin } from './src/screens/Agenda';
 import { type Ask, Assistant, type Line } from './src/screens/Assistant';
 import { Brief } from './src/screens/Brief';
 import { Posao, PosaoCard } from './src/screens/Posao';
+import { Smoke } from './src/PosaoIzgled';
 import { NewsScreen } from './src/screens/News';
 import { WeatherScreen } from './src/screens/Weather';
 import { Welcome } from './src/screens/Welcome';
@@ -108,7 +111,7 @@ type Tab = (typeof TABS)[number][0] | 'etcode'; // Etcode je deo pretplate, otva
 type Cached<T> = { id: string; at: number; v: T } | null;
 
 /** Kreće dok se ostatak još učitava, pa prvi ekran odmah ima podatke. */
-const saved = preload(['settings', 'tasks', 'weather', 'news', 'alarm', 'razgovor', 'datumi', 'kupovina', 'gradovi', 'ai-rezime', 'navike', 'racuni', 'istorija', 'troskovi', 'dnevnik', 'fokus']);
+const saved = preload(['settings', 'tasks', 'weather', 'news', 'alarm', 'razgovor', 'datumi', 'kupovina', 'gradovi', 'ai-rezime', 'navike', 'racuni', 'istorija', 'troskovi', 'dnevnik', 'fokus', 'poeni']);
 /** Predlog iz poruke postaje obaveza, sa kartice ili iz obaveštenja. */
 async function acceptOffer(id: string) {
   let o: Offer | undefined;
@@ -141,7 +144,8 @@ function Home() {
   const [planned] = useStored<Saved>('slozi', FIRST), [past, setPast, r12] = useStored<History>('istorija', {});
   const [spends, setSpends, r13] = useStored<Spend[]>(SPENDS, []), [journal, setJournal, r14] = useStored<Journal>(JOURNAL, {}), [spend, setSpend] = useState<Spend | null>(null);
   const [source, setSource] = useState<Source | null>(null), photo = useCallback(() => { setSource(q => ({ n: (q?.n ?? 0) + 1 })); setWin('uvoz'); }, []);
-  const ready = r12 && r13 && r14 && r10 && r11 && r1 && r2 && r3 && r4 && r5 && r6 && r7 && r8 && r9;
+  const [score, setScore, r15] = useStored<Score>(POENI, EMPTY);
+  const ready = r15 && r12 && r13 && r14 && r10 && r11 && r1 && r2 && r3 && r4 && r5 && r6 && r7 && r8 && r9;
   const [alarmOpen, setAlarmOpen] = useState(false);
   const [events, setEvents] = useState<CalEvent[] | null>(DEMO ? demoEvents() : null);
   const [now, setNow] = useState(() => new Date());
@@ -293,7 +297,7 @@ function Home() {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (tab !== 'etcode' || !router.back()) go('pregled'); return true; });
     return () => sub.remove();
   }, [tab, go]);
-  useEffect(() => { if (ready && !DEMO) setPast(h => record(h, tasks, new Date())); }, [ready, tasks]);
+  useEffect(() => { if (!ready || DEMO) return; const at = new Date(); setScore(v => award(v, tasks, past, at)); setPast(h => record(h, tasks, at)); }, [ready, tasks]); // poeni pre istorije, jer iz nje kreću
   useEffect(() => { // završene obaveze starije od danas više ne trebaju
     if (r2) setTasks(ts => tidy(ts, today));
     if (r7) setDates(d => tidyDates(d, new Date()));
@@ -304,7 +308,7 @@ function Home() {
       refreshOutside(settings, weather, allEvents, tasks, dates, bills, habits);
     }, 800);
     return () => clearTimeout(id);
-  }, [ready, settings, wx, allEvents, tasks, dates, bills, habits, redo, me.uid]);
+  }, [ready, settings, wx, allEvents, tasks, dates, bills, habits, redo, me.uid, score]);
   useNewNotes(ready && !DEMO && me.ready, settings.poruke, settings.banka && plus);
   const [people] = useStored<Person[]>(PEOPLE, []);
   useSinhro(calm && me.ready, me.stage === 'prijavljen' ? me.uid : '', [stored, dates, shop, habits, bills, people]);
@@ -325,6 +329,9 @@ function Home() {
 
   useEffect(() => { if (ready) setPerson(person(settings.name, settings.place.name, weather, events, tasks, now, dateEvents(dates, now))); }, [ready, settings.lang, settings.name, settings.place.name, wx, events, dates, tasks, now]);
 
+  // Prva završena obaveza dana slavi niz, ali tek kad se zatvori prozor u kom je štiklirana.
+  const [cheer, setCheer] = useState(false), cheers = ready && !DEMO && settings.started && settings.cards.niz && !win && !editing && toCelebrate(score, now);
+  useEffect(() => { if (!cheers) { setCheer(false); return; } const t = setTimeout(() => setCheer(true), 900); return () => clearTimeout(t); }, [cheers]);
   const [party, setParty] = useState(0), fokus = useFokus(r => { if (!r.pause) setParty(n => n + 1); toast(r.pause ? tr('Pauza je gotova') : tr('Fokus je gotov')); });
   const auto = slotFor(now), slot = picked ?? auto;
   const target = targetDate(slot, now), key = dayKey(target), isToday = key === today;
@@ -333,14 +340,17 @@ function Home() {
   const cards = feed(slot, now, weather, allEvents, tasks, alarmSupported ? settings.cards : { ...settings.cards, alarm: false }, { lead: settings.lead, last: alarmAt }, dates);
 
   const push = (t: Omit<Task, 'id'>) => setTasks(ts => [...ts, { ...t, id: `${Date.now()}` }]);
-  const add = (text: string) => { if (isSpecial(text)) { const d = parseSpecial(text, new Date()); if (d) { addDate(d); return true; } } const t = parseTask(text, new Date(), tab === 'obaveze' ? today : key); if (t) push(t); return !!t; };
+  const add = (text: string) => { if (isSpecial(text)) { const d = parseSpecial(text, new Date()); if (d) { addDate(d); return true; } } const t = parseTask(text, new Date(), tab === 'obaveze' ? today : key); if (t) { const id = `${Date.now()}`; setTasks(ts => [...ts, { ...t, id }]); toastUndo(noted(t, new Date()), () => drop(id)); } return !!t; };
   const addDate = (d: Omit<Special, 'id'>) => { setDates(l => [...l, { ...d, id: `${Date.now()}` }]); toast(tr`Dodato u datume: ${d.title}`); };
   const paid = (b: Bill) => { const cost = billSpend(spends, b, new Date(), `${Date.now()}`); setBills(l => pay(l, b.id)); if (cost) setSpends(l => addSpend(l, cost)); toastUndo(tr`Plaćeno: ${b.title}`, () => { if (cost) setSpends(l => l.filter(q => q.id !== cost.id)); setBills(l => (l.some(q => q.id === b.id) ? l.map(q => (q.id === b.id ? b : q)) : [...l, b])); }); };
   const due = dueSoon(bills, now), todayHabits = settings.cards.navike ? habits : [];
   const callBack = (p: Ping) => { const at = new Date(Date.now() + 3600e3); push({ title: tr`Uzvrati poziv: ${p.from}`, date: dayKey(at), time: hhmm(at.getTime()), done: false }); setPings(l => l.filter(q => q.id !== p.id)); toast(tr`Podsetiću te u ${hhmm(at.getTime())}.`); };
   const bare = settings.cards.slozi && (plus || planned.used < TRIES) ? worth(stored, now) : 0, ago = reportDue(now), sum = ago === null || !settings.cards.izvestaj ? null : weekOf(past, habits, now, ago);
   const offer = (title: string, text: string, label: string, w: ProWin) => <Card key={w}><Text style={ui.title}>{title}</Text><Text style={ui.text}>{text}</Text><View style={{ flexDirection: 'row', marginTop: 12 }}><Lime label={label} onPress={() => setWin(w)} /></View></Card>;
-  const extra = <>{fokus.focus.now && <FokusCard r={fokus.focus.now} open={() => setWin('fokus')} />}{settings.cards.dnevnik && now.getHours() >= 17 && !journal[today] && <DnevnikCard set={setJournal} now={now} open={() => setWin('dnevnik')} />}{plus && settings.cards.troskovi && settings.limit.amount > 0 && <SpendCard list={spends} limit={settings.limit} now={now} open={() => openList('troskovi')} />}{isToday && bare > 0 && offer(tr('Složi mi dan'), tr`${plural(bare, 'obaveza', 'obaveze', 'obaveza')} bez vremena. Pregled ih stavlja u slobodno vreme.`, tr('Složi'), 'slozi')}{sum && sum.done > 0 && offer(tr('Tvoja nedelja'), `${reportLine(sum)}.`, tr('Pogledaj'), 'izvestaj')}<PorukeCard offers={freshOffers(offers, now)} pings={freshPings(pings, now.getTime())} take={o => { void acceptOffer(o.id); toast(tr`Dodato u raspored: ${o.title}`); }} skip={o => setOffers(l => l.filter(q => q.id !== o.id))} call={callBack} drop={p => setPings(l => l.filter(q => q.id !== p.id))} />
+  const streak = streakOf(score, now), inRow = streak > 0 || pointsOn(score, today) > 0 || !!broken(score, now);
+  const saveStreak = () => { const next = revive(score, plus, new Date()); if (next === score) return; setScore(next); setParty(n => n + 1); toast(tr('Niz je oživljen')); };
+  const niz = { score, now, plus, save: saveStreak, plans: () => setWin('planovi'), skip: () => { const b = broken(score, new Date()); if (b) setScore(v => ({ ...v, no: b.days[0] })); } };
+  const extra = <>{settings.cards.niz && inRow && <NizCard {...niz} open={() => setWin('niz')} />}{fokus.focus.now && <FokusCard r={fokus.focus.now} open={() => setWin('fokus')} />}{settings.cards.dnevnik && now.getHours() >= 17 && !journal[today] && <DnevnikCard set={setJournal} now={now} open={() => setWin('dnevnik')} />}{plus && settings.cards.troskovi && settings.limit.amount > 0 && <SpendCard list={spends} limit={settings.limit} now={now} open={() => openList('troskovi')} />}{isToday && bare > 0 && offer(tr('Složi mi dan'), tr`${plural(bare, 'obaveza', 'obaveze', 'obaveza')} bez vremena. Pregled ih stavlja u slobodno vreme.`, tr('Složi'), 'slozi')}{sum && sum.done > 0 && offer(tr('Tvoja nedelja'), `${reportLine(sum)}.`, tr('Pogledaj'), 'izvestaj')}<PorukeCard offers={freshOffers(offers, now)} pings={freshPings(pings, now.getTime())} take={o => { void acceptOffer(o.id); toast(tr`Dodato u raspored: ${o.title}`); }} skip={o => setOffers(l => l.filter(q => q.id !== o.id))} call={callBack} drop={p => setPings(l => l.filter(q => q.id !== p.id))} />
     {settings.cards.racuni && due.length > 0 && <View><Heading title={tr('Računi ove nedelje')} link={tr('Svi računi')} onLink={() => openList('racuni')} /><Card>{due.slice(0, 4).map(b => <BillRow key={b.id} b={b} now={now} edit={() => setBill(b)} paid={() => paid(b)} />)}</Card></View>}
     {todayHabits.length > 0 && <View><Heading title={tr('Navike')} link={tr('Sve navike')} onLink={() => openList('navike')} /><Card>{todayHabits.slice(0, 5).map(h => <HabitRow key={h.id} h={h} now={now} set={setHabits} />)}</Card></View>}</>;
   const parts = { settings, weather, events: allEvents, tasks, slot, now, day, demo: DEMO, open: () => setWin('sadrzaj'), check: () => setWin('podsetnici') };
@@ -380,7 +390,7 @@ function Home() {
   const later = events === null && calendarSupported ? connect : undefined;
 
   const tabs = TABS.filter(([k]) => k !== 'posao' || business), bar = tab === 'etcode' ? 'asistent' as const : tab, turn = useTurn(bar, settings.look.motion), glow = settings.look.glow === 'naglasak' ? accentOf(settings.look.accent).fill : null;
-  allowMotion(settings.look.motion);
+  allowMotion(settings.look.motion); allowPoints(settings.cards.niz);
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.ground }} />;
   if (!settings.started) return <><StatusBar style="light" /><Welcome start={start} lang={settings.lang} pick={lang => setSettings(s => ({ ...s, ...withLang(s, lang) }))} /></>;
   return (
@@ -390,19 +400,19 @@ function Home() {
       : tab === 'asistent' ? <Turn key="asistent" from={turn} style={{ flex: 1 }}><Assistant lines={lines} push={(me, text) => setLines(l => [...l.slice(-99), { id: (l.at(-1)?.id ?? 0) + 1, me, text, ...(!me && own.current && { own: true }) }])} cut={id => setLines(l => l.filter(q => q.id < id))} clear={() => { const had = lines; setLines([]); toastUndo(tr('Razgovor je obrisan.'), () => setLines(l => (l.length ? l : had))); }} run={command} act={doIt} ideas={ideas}
           name={settings.name} now={now} motion={settings.look.motion} glow={glow} ask={ask} asked={() => setAsk(null)} top={inset.top + 14} navSpace={navY + 78} typing={typing}
           signedIn={me.stage === 'prijavljen'} plus={plus} left={messagesLeft(me)} tool={t => (t === 'cilj' ? setWin('cilj') : me.plan === 'free' ? setWin('planovi') : setTool(t))} account={() => setWin('nalog')} personal={() => setWin('licno')} etcode={() => (plus ? go('etcode') : setWin('planovi'))} /></Turn>
-      : <ScrollView ref={scroll} onScroll={e => { const b = e.nativeEvent.contentOffset.y > 390; if (b !== below) setBelow(b); }} scrollEventThrottle={64} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingTop: tab === 'vreme' ? 0 : inset.top + 14, paddingBottom: navY + 100 }}
+      : <>{tab === 'posao' && business && <Smoke />}<ScrollView ref={scroll} onScroll={e => { const b = e.nativeEvent.contentOffset.y > 390; if (b !== below) setBelow(b); }} scrollEventThrottle={64} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingTop: tab === 'vreme' ? 0 : inset.top + 14, paddingBottom: navY + 100 }}
         refreshControl={<RefreshControl refreshing={Platform.OS === 'ios' ? pulled : busy} tintColor={C.accent} onRefresh={() => { setPulled(true); const all = [load(), health.refresh(), ...(tab === 'posao' ? [loadWork(), checkMail()] : []), ...(tab === 'vreme' && away ? [loadCity(away, true)] : [])]; void Promise.allSettled(all).then(() => setPulled(false)); }} colors={[C.ink]} progressBackgroundColor={C.lime} progressViewOffset={inset.top} />}>
         <Turn key={tab} from={turn}>
         {tab === 'pregled' && <Brief name={settings.name} place={settings.place.name} slot={slot} pick={k => setPicked(k === auto ? null : k)} now={now} isToday={isToday} day={day} rows={rows} cards={cards}
-          news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={() => { void load(); }} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={alarmSupported ? () => setAlarmOpen(true) : undefined} mic={speechSupported ? () => talkTo({ mic: true }) : undefined} photo={photo} act={doIt} aiAuto={settings.aiAuto} listen={() => { void listen(); }} talking={talking} first={<Vazno {...parts} />} more={<Dodaci {...parts} />} work={<>{extra}{business && <PosaoCard work={work} box={inbox} now={now} open={() => go('posao')} />}{member && !business && inbox.uid === me.uid && <MailCard box={inbox} now={now} open={() => setWin('posta')} />}{settings.cards.zdravlje && <HealthCard api={health} goal={settings.steps} open={() => setWin('zdravlje')} hide={() => setSettings(s => ({ ...s, cards: { ...s.cards, zdravlje: false } }))} />}</>} ring={at => { ring(at).then(toast); }} go={k => (k === 'datumi' ? openList('datumi') : go(k))} connect={later} demo={DEMO} motion={settings.look.motion} toggle={toggle} remove={remove} edit={edit} />}
+          news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={() => { void load(); }} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={alarmSupported ? () => setAlarmOpen(true) : undefined} mic={speechSupported ? () => talkTo({ mic: true }) : undefined} photo={photo} act={doIt} aiAuto={settings.aiAuto} account={() => setWin('nalog')} listen={() => { void listen(); }} talking={talking} first={<Vazno {...parts} />} more={<Dodaci {...parts} />} work={<>{extra}{business && <PosaoCard work={work} box={inbox} now={now} open={() => go('posao')} />}{member && !business && inbox.uid === me.uid && <MailCard box={inbox} now={now} open={() => setWin('posta')} />}{settings.cards.zdravlje && <HealthCard api={health} goal={settings.steps} open={() => setWin('zdravlje')} hide={() => setSettings(s => ({ ...s, cards: { ...s.cards, zdravlje: false } }))} />}</>} ring={at => { ring(at).then(toast); }} go={k => (k === 'datumi' ? openList('datumi') : go(k))} connect={later} demo={DEMO} motion={settings.look.motion} toggle={toggle} remove={remove} edit={edit} />}
         {tab === 'vreme' && <WeatherScreen aiAuto={settings.aiAuto} motion={settings.look.motion} key={away ? city : 'glavno'} w={away ? (shown!.w.days.length ? shown!.w : null) : weather} now={shown?.now ?? now} away={!!away} place={away?.name ?? settings.place.name} top={inset.top + 14} failed={away ? cityFailed : failed.weather} reload={() => (away ? loadCity(away, true) : load())}
           cities={[settings.place, ...settings.places].map(p => ({ id: placeKey(p), name: p.name, on: placeKey(p) === (away ? city : placeId), pick: () => { setCity(placeKey(p)); setCityFailed(false); if (placeKey(p) !== placeId) loadCity(p); } }))} add={() => setCities(true)}
           has={(d, r) => tasks.some(t => t.date === d.key && t.title === r.title)} remind={(d, r) => push({ ...r, date: d.key, done: false })} />}
-        {tab === 'posao' && business && <Posao now={now} />}
+        {tab === 'posao' && business && <Posao now={now} name={settings.name} />}
         {tab === 'obaveze' && <Agenda pro={setWin} plus={plus} photo={photo} act={doIt} aiAuto={settings.aiAuto} now={now} events={allEvents} tasks={tasks} add={add} shop={shop} setShop={setShop} dates={dates} addDate={addDate} editDate={setEditDate} habits={habits} setHabits={setHabits} bills={bills} setBills={setBills} editBill={setBill} paid={paid} spends={<Spends list={spends} set={setSpends} now={now} limit={settings.limit} plus={plus} plans={() => setWin('planovi')} edit={setSpend} setup={() => setWin('limit')} />} view={list} setView={setList} connect={later} toggle={toggle} remove={remove} edit={edit} />}
         {tab === 'vesti' && <NewsScreen words={settings.bez} setWords={f => setSettings(s => ({ ...s, bez: f(s.bez) }))} hidden={(allNews?.length ?? 0) - (news?.length ?? 0)} auto={settings.aiAuto} news={news} failed={failed.news} source={settings.source} setSource={source => setSettings(s => ({ ...s, source }))} open={openNews} />}
         </Turn>
-      </ScrollView>}
+      </ScrollView></>}
       {tab !== 'etcode' && tab !== 'asistent' && <LinearGradient pointerEvents="none" colors={[`${C.ground}00`, `${C.ground}E6`, C.ground]} locations={[0, 0.6, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: navY + 92 }} />}
       {tab !== 'asistent' && !typing && !(tab === 'etcode' && path !== '/') && <TabGlow h={navY + 124} accent={glow} motion={settings.look.motion} busy={busy} />}
       {tab !== 'etcode' && (tab !== 'vreme' || below || !weather) && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: inset.top, backgroundColor: C.ground }} />}
@@ -414,7 +424,7 @@ function Home() {
         save={d => (d.id ? setDates(l => l.map(q => (q.id === d.id ? d : q))) : addDate(d))} />}</Lazy>
       <Lazy open={!!bill}>{() => <BillSheet value={bill} close={() => setBill(null)} save={b => setBills(l => l.map(q => (q.id === b.id ? b : q)))} remove={b => { setBills(l => l.filter(q => q.id !== b.id)); toastUndo(tr`Obrisano: ${b.title}`, () => setBills(l => [...l, b])); }} />}</Lazy>
       <Lazy open={win === 'uvoz'}>{() => <UvozSheet open={win === 'uvoz'} source={source} close={() => setWin(null)} account={() => setWin('nalog')} add={o => { const at = Date.now(); setTasks(l => [...l, ...o.tasks.map((t, i) => ({ ...t, id: `${at}-u${i}` }))]); setBills(l => [...l, ...o.bills.map((b, i) => ({ ...b, id: `${at}-u${i}` }))].slice(0, 100)); if (o.shop.length) setShop(l => addItems(l, o.shop, at)); toast(tr`Upisano: ${o.tasks.length + o.bills.length + o.shop.length}`); }} />}</Lazy>
-      <Lazy open={win === 'sadrzaj'}>{() => <SadrzajSheet open={win === 'sadrzaj'} close={() => setWin(null)} value={settings} set={setSettings} health={health.state !== 'nema'} show={setWin} facts={{ slot, calendar: events !== null, ...plans(allEvents, tasks, now), dates: dates.length, bills: bills.length, due: dueSoon(bills, now).length, habits: habits.length, weather: !!weather, warned: warnings(weather, now).length > 0, trip: !!findTrip(allEvents, tasks, now), health: settings.health, bare: worth(stored, now), report: !!sum?.done, limit: plus && settings.limit.amount > 0, noted: !!journal[today] }} />}</Lazy>
+      <Lazy open={win === 'sadrzaj'}>{() => <SadrzajSheet open={win === 'sadrzaj'} close={() => setWin(null)} value={settings} set={setSettings} health={health.state !== 'nema'} show={setWin} facts={{ slot, calendar: events !== null, ...plans(allEvents, tasks, now), dates: dates.length, bills: bills.length, due: dueSoon(bills, now).length, habits: habits.length, weather: !!weather, warned: warnings(weather, now).length > 0, trip: !!findTrip(allEvents, tasks, now), health: settings.health, bare: worth(stored, now), report: !!sum?.done, limit: plus && settings.limit.amount > 0, noted: !!journal[today], streak: inRow }} />}</Lazy>
       <Lazy open={win === 'podsetnici'}>{() => <PodsetniciSheet open={win === 'podsetnici'} close={() => setWin(null)} value={settings} set={setSettings} again={() => setRedo(n => n + 1)} />}</Lazy>
       <Lazy open={win === 'glas'}>{() => <GlasSheet open={win === 'glas'} close={() => setWin(null)} value={settings.glas} set={glas => setSettings(s => ({ ...s, glas }))} />}</Lazy>
       <Lazy open={win === 'posta' && member}>{() => <PostaSheet open={win === 'posta' && member} close={() => setWin(null)} now={now} reply={business} />}</Lazy>
@@ -432,6 +442,8 @@ function Home() {
       <Lazy open={win === 'limit'}>{() => <LimitSheet open={win === 'limit'} close={() => setWin(null)} value={settings} set={setSettings} cur={spends.at(-1)?.cur ?? homeCur()} />}</Lazy>
       <Lazy open={win === 'fokus'}>{() => <FokusSheet open={win === 'fokus'} close={() => setWin(null)} api={fokus} tasks={tasks} now={now} plus={plus} plans={() => setWin('planovi')} finish={t => { const mine = tasks.find(q => q.id === t.id && q.date === t.date); if (mine && !mine.done) { setTasks(ts => toggleTask(ts, mine, today)); toast(tr('Završeno')); } }} />}</Lazy>
       <Lazy open={win === 'dnevnik'}>{() => <DnevnikSheet open={win === 'dnevnik'} close={() => setWin(null)} journal={journal} set={setJournal} history={past} habits={habits} focus={fokus.focus} now={now} plus={plus} plans={() => setWin('planovi')} />}</Lazy>
+      <Lazy open={win === 'niz'}>{() => <NizSheet open={win === 'niz'} close={() => setWin(null)} {...niz} />}</Lazy>
+      <Lazy open={cheer}>{() => <Proslava open={cheer} close={() => setScore(v => ({ ...v, saw: today }))} score={score} now={now} />}</Lazy>
       <Lazy open={win === 'planovi'}>{() => <PlansSheet open={win === 'planovi'} close={() => setWin(null)} account={() => setWin('nalog')} />}</Lazy>
       <Lazy open={win === 'privatnost'}>{() => <PrivacySheet open={win === 'privatnost'} close={() => { setWin(back.current ? 'nalog' : null); back.current = false; }} />}</Lazy>
       <Lazy open={win === 'zdravlje'}>{() => <HealthSheet open={win === 'zdravlje'} close={() => setWin(null)} api={health} value={settings} set={setSettings} />}</Lazy>

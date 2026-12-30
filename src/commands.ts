@@ -1,13 +1,13 @@
 // Šta asistent ume da uradi. Isto važi u aplikaciji i u prozoru koji otvara widget.
 import { Linking } from 'react-native';
 import { aboutUser, commandRule, knowsHealth, mayShareDay } from './ai';
-import { type Action, clock, understand } from './assistant';
-import { addDays, agenda, agendaLine, type CalEvent, dayKey, dayName, type Task, type Weather, weatherLine } from './brief';
+import { type Action, clock, plain, understand } from './assistant';
+import { addDays, longDate, agenda, agendaLine, type CalEvent, dayKey, dayName, greeting, slotFor, wetSpell, type Task, type Weather, weatherLine } from './brief';
 import { dayMonth, inDays, type Special, upcoming } from './dates';
 import { MAX_MEMORY, toRemember } from './etcode/core/personal';
 import type { Message } from './etcode/core/types';
 import { askOnce, describe, getState, load as loadAI, updateSettings } from './etcode/state/store';
-import { inLanguage, low, tr } from './i18n';
+import { inLanguage, low, speechCode, tr } from './i18n';
 import { alarmSupported, askModel, openCalculator } from './phone';
 import { repeating, repeatLabel } from './repeat';
 import type { Line } from './screens/Assistant';
@@ -22,9 +22,18 @@ type Deps = {
   push: (t: Omit<Task, 'id'>) => void; addDate: (d: Omit<Special, 'id'>) => void; setShop: (f: (l: Buy[]) => Buy[]) => void; ring: (at: number) => Promise<string>; /** Rečeno je „alarm" bez vremena. */ pickAlarm: () => string; news: () => void;
 };
 
+const CAN = 'Mogu, na primer: „kakvo je vreme sutra”, „zubar u petak u 10”, „kupi hleb i jaja”, „šta imam danas” ili „probudi me u 7”.';
+/** Kad ništa ne odgovara, a AI nije uključen. Ne ide AI-ju, da ga ne bi ponavljao. */
+const unknown = () => tr`To još ne umem. ${tr(CAN)} Za sva druga pitanja se prijavi, pa odgovara AI.`;
+/** „Zapisano: Zubar, u petak u 10:00.” Isto se vidi i kad se obaveza upiše u polje. */
+export function noted(t: Omit<Task, 'id'>, n: Date): string {
+  const on = t.date, at = t.time ? tr` u ${t.time}` : '';
+  if (repeating(t)) return tr`Zapisano: ${t.title}, ${low(repeatLabel(t))}${at}.`;
+  return tr`Zapisano: ${t.title}, ${on === dayKey(n) ? tr('danas') : on === dayKey(addDays(n, 1)) ? tr('sutra') : on === dayKey(addDays(n, 2)) ? tr('prekosutra') : on > dayKey(addDays(n, 7)) ? dayMonth(on) : low(dayName(on))}${at}.`;
+}
 export function commands(d: Deps) {
   const act = async (a: Action): Promise<string> => {
-    const n = new Date(), target = 'tomorrow' in a && a.tomorrow ? addDays(n, 1) : n, k = dayKey(target), here = k === dayKey(n);
+    const n = new Date(), k = 'day' in a && a.day ? a.day : dayKey('tomorrow' in a && a.tomorrow ? addDays(n, 1) : n), here = k === dayKey(n), next = k === dayKey(addDays(n, 1));
     switch (a.id) {
       case 'alarm':
         if (!alarmSupported) return tr('iPhone ne dozvoljava aplikacijama da naviju alarm. Navij ga u aplikaciji Sat.');
@@ -33,9 +42,7 @@ export function commands(d: Deps) {
         return d.ring(a.at);
       case 'zapisi': {
         if (!a.task) return tr('Reci i šta da zapišem, na primer: dodaj sutra u 18h trening.');
-        d.push(a.task); const on = a.task.date;
-        if (repeating(a.task)) return tr`Zapisano: ${a.task.title}, ${low(repeatLabel(a.task))}${a.task.time ? tr` u ${a.task.time}` : ''}.`;
-        return tr`Zapisano: ${a.task.title}, ${on === dayKey(n) ? tr('danas') : on === dayKey(addDays(n, 1)) ? tr('sutra') : on === dayKey(addDays(n, 2)) ? tr('prekosutra') : on > dayKey(addDays(n, 7)) ? dayMonth(on) : low(dayName(on))}${a.task.time ? tr` u ${a.task.time}` : ''}.`;
+        d.push(a.task); return noted(a.task, n);
       }
       case 'kupi':
         if (!a.items.length) return tr('Reci šta da dodam, na primer: dodaj mleko i hleb na spisak.');
@@ -46,11 +53,19 @@ export function commands(d: Deps) {
         d.addDate(a.date); const [next] = upcoming([{ ...a.date, id: '' }], n); return next ? tr`Zapisano: ${a.date.title}, ${dayMonth(next.key)}, ${inDays(next.days)}.` : tr('Taj datum je prošao.');
       }
       case 'datumi': { const next = upcoming(d.dates, n).slice(0, 3); return next.length ? `${next.map(q => `${q.s.title} ${inDays(q.days)}`).join(', ')}.` : tr('Još nema upisanih datuma.'); }
+      case 'pomoc': return `${tr(greeting[slotFor(n)])}! ${tr(CAN)}`;
+      case 'hvala': return tr('Nema na čemu!');
+      case 'dan': return tr`Danas je ${low(longDate(n))}.`;
+      case 'racun': return `${a.n.toLocaleString(speechCode(), { maximumFractionDigits: 6 })}`;
+      case 'brisanje': return tr('Brisanje ne radim ja, da se ništa ne obriše greškom. Dodirni stavku na spisku, pa Obriši.');
       case 'sat': return tr`Sada je ${clock(n.getTime())}.`;
-      case 'vreme': { const day = d.weather?.days.find(x => x.key === k); return day ? weatherLine(day, here ? n.getTime() : 0, !here) : tr('Prognoza još nije učitana.'); }
+      case 'vreme': { const day = d.weather?.days.find(x => x.key === k); if (!day) return d.weather ? tr('Prognozu imam samo za narednih nekoliko dana.') : tr('Prognoza još nije učitana.');
+        const line = weatherLine(day, here ? n.getTime() : 0, next), dry = a.rain && !wetSpell(day, here ? n.getTime() : 0), said = `${dry ? `${tr('Kiša se ne očekuje.')} ` : ''}${here || next ? line : `${dayName(k)}: ${low(line)}`}`;
+        const home = d.settings.place.name; // „u Nišu” i „Niš”, „u Novom Sadu” i „Novi Sad”
+        return a.where && plain(a.where).slice(0, 3) !== plain(home).slice(0, 3) ? tr`Ovde znam samo prognozu za mesto ${home}: ${low(said)} Druga mesta dodaj u kartici Vreme.` : said; }
       case 'obaveze': {
         const open = agenda(d.allEvents, d.tasks, k, here).filter(r => !r.task?.done && (!r.time || !here || r.at > n.getTime()));
-        return open.length ? `${here ? tr('Danas') : tr('Sutra')}: ${open.slice(0, 5).map(r => (r.time ? tr`${r.title} u ${r.time}` : r.title)).join(', ')}.` : agendaLine([], here ? 'dan' : 'vece', n.getTime());
+        return open.length ? `${here ? tr('Danas') : next ? tr('Sutra') : dayName(k)}: ${open.slice(0, 5).map(r => (r.time ? tr`${r.title} u ${r.time}` : r.title)).join(', ')}.` : here || next ? agendaLine([], here ? 'dan' : 'vece', n.getTime()) : tr`${dayName(k)}: ništa nije upisano.`;
       }
       // Troškovi ne idu AI-ju: `own` izostavlja ovaj odgovor iz razgovora koji on dobija.
       case 'trosak': {
@@ -75,13 +90,13 @@ export function commands(d: Deps) {
     const ai = getState();
     if (ai.keys[ai.settings.provider]) { // O danu zna samo ako je to dozvoljeno.
       d.own.current = knowsHealth(); // Odgovori sa podacima o zdravlju, i pitanja ispred njih, ne idu AI-ju na internetu.
-      const open = d.own.current ? d.lines : d.lines.filter((l, i) => !l.own && !d.lines[i + 1]?.own);
+      const open = d.own.current ? d.lines : d.lines.filter((l, i) => !l.own && !d.lines[i + 1]?.own && ![l.text, d.lines[i + 1]?.text].some(t => t === unknown()));
       const before = open.slice(-8).map((l): Message => (l.me ? { role: 'user', text: l.text, display: l.text } : { role: 'assistant', text: l.text, toolCalls: [], provider: ai.settings.provider, model: '' }));
       while (before.length && before[0].role !== 'user') before.shift();
       try { return await askOnce([`Ti si lični asistent u aplikaciji Pregled. Odgovori kratko, najviše četiri rečenice, ${inLanguage()}, bez oblikovanja teksta. Prilagodi odgovor onome što znaš o korisniku.`, commandRule(), aboutUser(mayShareDay())].filter(Boolean).join('\n\n'), text, before, false, onText, stop); }
       catch (e) { if (stop?.aborted) return ''; if (!d.settings.ollama.trim()) return tr`AI nije odgovorio. ${describe(e)}`; }
     }
-    if (!d.settings.ollama.trim()) return tr('Tu komandu ne znam. Mogu alarm, vreme, obaveze, spisak za kupovinu, datume, vesti, kalkulator, YouTube, Gmail, GitHub i berzu. Za ostala pitanja uključi lični AI.');
+    if (!d.settings.ollama.trim()) return unknown();
     try { const m = await askModel(d.settings.ollama, text); return m.action ? await act(m.action) : m.answer || tr('Tu komandu ne znam.'); }
     catch (e) { if (e instanceof Error && e.message === 'adresa') return tr('Adresa računara u podešavanjima nije ispravna. Treba adresa iz tvoje mreže, na primer 192.168.1.5.'); return tr('Model na računaru se ne javlja. Proveri da li je Ollama uključena i da li ste na istoj mreži.'); }
   };

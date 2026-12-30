@@ -60,7 +60,7 @@ export function readPayment(m: Message): Omit<Spend, 'id'> | null {
   if (NOT.test(low) || (!wallet && (!PAID.test(low) || FRIEND.test(plain(text))))) return null;
   // Poruka banke nosi i stanje na računu, pa se uzima prvi iznos ispred kog ne piše da je to stanje.
   const hit = moneyIn(text).find(a => !REST.test(plain(text.slice(Math.max(0, a.at - 28), a.at)))); if (!hit) return null;
-  const after = text.slice(hit.end).match(/^\s*[,;]\s*(\p{L}[^,;\n]{2,40})[,;]/u)?.[1] ?? '', shop = wallet ? nice(from) : nice(text.match(SHOP)?.[1] ?? (/kartic|card|karte|stanj|raspoloz/.test(plain(after)) ? '' : after)), title = /\p{L}{2}/u.test(shop) ? shop : tr('Plaćanje karticom');
+  const after = text.slice(hit.end).match(/^\s*[,;]\s*(\p{L}[^,;\n]{2,40})[,;]/u)?.[1] ?? /* "RSD MAXI BEOGRAD.", samo velikim slovima */ text.slice(hit.end).match(/^\s+(\p{Lu}[\p{Lu}&'-]+(?:\s+[\p{Lu}\d&'-]+){0,3})(?=[\s.,;]|$)/u)?.[1] ?? '', shop = wallet ? nice(from) : nice(text.match(SHOP)?.[1] ?? (/kartic|card|karte|stanj|raspoloz/.test(plain(after)) ? '' : after)), title = /\p{L}{2}/u.test(shop) ? shop : tr('Plaćanje karticom');
   return { title, amount: hit.amount, cur: hit.cur, date: dayKey(new Date(m.at)), cat: catOf(shop), at: m.at, auto: true };
 }
 const near = (a: Spend | Omit<Spend, 'id'>, b: Spend | Omit<Spend, 'id'>) => a.amount === b.amount && a.cur === b.cur && ((a.bill || b.bill) ? a.date === b.date : !!a.auto && !!b.auto && Math.abs((a.at ?? 0) - (b.at ?? 0)) < 10 * 60e3);

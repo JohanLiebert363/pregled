@@ -3,7 +3,7 @@ name: Emulator
 on:
   workflow_dispatch:
     inputs:
-      samo: { description: 'Samo jedan deo probe, na primer pokreti', required: false, default: '' }
+      samo: { description: 'Samo jedan deo probe, na primer pokreti ili nalog', required: false, default: '' }
   push:
     branches: ['claude/**']
 permissions:
@@ -21,7 +21,7 @@ jobs:
       - run: npm ci
       # Lozinka probnog naloga postoji samo na ovoj mašini. Njen bcrypt otisak stoji u nacrtu izdanja, koji vide samo saradnici, da nalog može da se napravi u bazi. Nacrt se na kraju briše.
       - name: Lozinka za probni nalog
-        if: ${{ !inputs.samo }}
+        if: ${{ !inputs.samo || inputs.samo == 'nalog' }}
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           pip install --quiet --break-system-packages bcrypt==4.2.0 pillow

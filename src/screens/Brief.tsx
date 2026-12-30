@@ -20,7 +20,7 @@ const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'V
 type Props = TaskActions & {
   name: string; place: string; slot: Slot; pick: (s: Slot) => void; now: Date; isToday: boolean; day?: Day; rows: Row[]; cards: Feed[];
   news: News[] | null; newsFailed: boolean; weatherFailed: boolean; stale?: number; reload: () => void; openNews: (n: News) => void;
-  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm?: () => void; /** Pročitaj pregled naglas, ili stani. */ listen: () => void; talking: boolean; mic?: () => void; photo: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'datumi') => void; act: (command: string) => Promise<string>; aiAuto: boolean; connect?: () => void; demo: boolean; motion: boolean; /** Kartice plana Business i zdravlja. */ work?: ReactNode; /** Upozorenja i put, iznad svega. */ first?: ReactNode; /** Ostali delovi, ispod obaveza i pre vesti. */ more?: ReactNode;
+  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm?: () => void; /** Pročitaj pregled naglas, ili stani. */ listen: () => void; talking: boolean; mic?: () => void; photo: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'datumi') => void; /** Prijava, iz kartice Uključi AI. */ account: () => void; act: (command: string) => Promise<string>; aiAuto: boolean; connect?: () => void; demo: boolean; motion: boolean; /** Kartice plana Business i zdravlja. */ work?: ReactNode; /** Upozorenja i put, iznad svega. */ first?: ReactNode; /** Ostali delovi, ispod obaveza i pre vesti. */ more?: ReactNode;
 };
 
 export function Brief(p: Props) {
@@ -36,7 +36,7 @@ export function Brief(p: Props) {
       case 'sledece': return (
         <Rise key={c.id} style={x.next}><View style={x.nextIcon}><Icon name="sat" color={C.glow} size={24} /></View>
           <View style={{ flex: 1 }}><Text style={x.nextTitle}>{c.title}</Text><Text style={x.nextText}>{c.text}{c.row.sub ? `, ${c.row.sub}` : ''}</Text></View></Rise>);
-      case 'ai': return p.demo ? null : <AiCard key={c.id} id={summaryId(p.now, slot)} evening={!isToday} auto={p.aiAuto} act={p.act} choose={() => p.go('asistent')} />;
+      case 'ai': return p.demo ? null : <AiCard key={c.id} id={summaryId(p.now, slot)} evening={!isToday} auto={p.aiAuto} act={p.act} choose={p.account} />;
       case 'padavine': case 'promena': case 'vazduh': return (
         <Card key={c.id}><View style={x.line}><View style={x.dot}><WxIcon name={c.icon} color={C.ink} size={22} /></View>
           <View style={{ flex: 1 }}><Text style={s.title}>{c.title}</Text><Text style={s.text}>{c.text}</Text></View></View></Card>);
@@ -67,7 +67,7 @@ export function Brief(p: Props) {
     <View style={x.page}>
       <Rise style={x.top}>
         <View style={x.avatar}>{name ? <Text style={x.initial}>{name[0].toUpperCase()}</Text> : <WxIcon name="sunce" color={C.ink} />}</View>
-        <View style={{ flex: 1 }}><Text style={x.date}>{longDate(p.now)}</Text><Text style={x.hello} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} accessibilityRole="header">{tr(greeting[slot])}{name ? `, ${name}` : ''}</Text></View>
+        <View style={{ flex: 1 }}><Text style={x.date} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{longDate(p.now)}</Text><Text style={x.hello} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} accessibilityRole="header">{tr(greeting[slot])}{name ? `, ${name}` : ''}</Text></View>
         <Pressable onPress={p.listen} style={x.round} accessibilityRole="button" accessibilityLabel={p.talking ? tr('Zaustavi čitanje') : tr('Pročitaj mi pregled')}><Icon name={p.talking ? 'stani' : 'zvuk'} /></Pressable>
         {p.alarm && <Pressable onPress={p.alarm} style={x.round} accessibilityRole="button" accessibilityLabel={tr('Alarm')}><Icon name="alarm" /></Pressable>}
         <Pressable onPress={p.settings} style={x.round} accessibilityRole="button" accessibilityLabel={tr('Podešavanja')}><Icon name="podesi" /></Pressable>

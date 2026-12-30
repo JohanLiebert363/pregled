@@ -12,7 +12,7 @@ export const setLang = (l: Lang) => { now = LANGS.some(([k]) => k === l) ? l : '
 
 const CYR: Record<string, string> = { a: 'а', b: 'б', c: 'ц', č: 'ч', ć: 'ћ', d: 'д', dž: 'џ', đ: 'ђ', e: 'е', f: 'ф', g: 'г', h: 'х', i: 'и', j: 'ј', k: 'к', l: 'л', lj: 'љ', m: 'м', n: 'н', nj: 'њ', o: 'о', p: 'п', r: 'р', s: 'с', š: 'ш', t: 'т', u: 'у', v: 'в', z: 'з', ž: 'ж' };
 // Imena i skraćenice ostaju latinicom.
-const KEEP = /Health Connect|Samsung Health|\bREM\b|\bPlay\b|\bAndroid|Etcode|Pregled AI|Business|Free|\bPro\b|Apple|Google|Viber|WhatsApp|Microsoft|Outlook|Hotmail|IMAP|imap\.\S+|Google Authenticator|About you|Google Drive|GitHub(?: token)?|YouTube|Gmail|Ollam\w*|Now Bar|Samsung|One UI|Developer options|Live notifications for all apps|Expo Go|GPS|UV|AI|Widgets|\bmin\b|\d+h|\{\d\}h|\{\d\}/g;
+const KEEP = /Health Connect|Samsung Health|\bREM\b|\bPlay\b|\bAndroid|Etcode|Pregled AI|Business|Free|\bPro\b|Apple|Google|Viber|WhatsApp|Microsoft|Outlook|Hotmail|IMAP|imap\.\S+|Google Authenticator|About you|Google Drive|GitHub(?: token)?|YouTube|Gmail|Ollam\w*|Now Bar|Samsung|One UI|Developer options|Live notifications for all apps|Expo Go|GPS|UV|AI|Widgets|\bmin\b|\d+h|\{\d\}h|\{\d\}|\{[a-z]+\}/g;
 const letters = (s: string) => s.replace(/dž|lj|nj|[a-zčćžšđ]/gi, c => { const l = CYR[c.toLowerCase()]; return !l ? c : c[0] === c[0].toLowerCase() ? l : l.toUpperCase(); });
 export function cyrillic(s: string): string {
   let out = '', from = 0;

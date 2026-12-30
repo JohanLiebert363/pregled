@@ -12,7 +12,8 @@ import { addNote, dropRow, getWork, history, saveRow, setStage, useWork } from '
 import { checkMail, connectBox, dropMail, type MailItem } from './posta';
 import { Pressable } from './press';
 import { C } from './theme';
-import { AddBar, Card, Chip, Lime, s } from './ui';
+import { AskBar, Chip, Ghost, Smoke, tone, White } from './PosaoIzgled';
+import { Card, Lime, s } from './ui';
 import { tr } from './i18n';
 
 /** Jedan posao odjednom, sa porukom ispod dugmeta. */
@@ -20,7 +21,7 @@ export function useJob(open: unknown) {
   const [busy, setBusy] = useState(false), [bad, setBad] = useState(''), on = useRef(false);
   useEffect(() => { setBad(''); }, [open]);
   const run = async (job: () => Promise<unknown>) => { if (on.current) return; on.current = true; setBusy(true); setBad(''); try { await job(); } catch (e) { setBad(e instanceof Error && e.constructor === Error && e.message ? e.message : explain(e)); } on.current = false; setBusy(false); };
-  return { run, setBad, note: <>{busy && <ActivityIndicator color={C.accent} style={{ marginTop: 16, alignSelf: 'flex-start' }} />}{!!bad && <Text style={f.bad} accessibilityLiveRegion="polite">{bad}</Text>}</> };
+  return { run, setBad, note: <>{busy && <ActivityIndicator color={tone().blue} style={{ marginTop: 16, alignSelf: 'flex-start' }} />}{!!bad && <Text style={f.bad} accessibilityLiveRegion="polite">{bad}</Text>}</> };
 }
 const clean = (v: string) => v.trim() || null;
 const goodMail = (v: string) => !v.trim() || /^[^\s@,?&]+@[^\s@,?&]+\.[^\s@,?&]+$/.test(v.trim());
@@ -29,27 +30,28 @@ const openUrl = (url: string, fail: (m: string) => void) => { Linking.openURL(ur
 /** Brisanje traži još jedan dodir. */
 function Remove({ label, warn, go }: { label: string; warn: string; go: () => void }) {
   const [sure, setSure] = useState(false);
-  return sure ? <><Text style={f.note}>{warn}</Text><View style={f.row}><Btn red label={tr('Obriši zauvek')} onPress={go} /><Btn label={tr('Odustani')} onPress={() => setSure(false)} /></View></>
+  return sure ? <><Text style={f.note}>{warn}</Text><View style={f.row}><Ghost filled red label={tr('Obriši zauvek')} onPress={go} /><Ghost filled label={tr('Odustani')} onPress={() => setSure(false)} /></View></>
     : <Pressable style={f.link} accessibilityRole="button" onPress={() => setSure(true)}><Text style={[f.btnText, { color: C.red }]}>{label}</Text></Pressable>;
 }
 /** Dugmad za javljanje klijentu. */
 function Reach({ c, bad, mail }: { c: Pick<Client, 'telefon' | 'mejl'>; bad: (m: string) => void; mail?: string }) {
   if (!c.telefon && !c.mejl) return null;
-  return <View style={f.row}>{!!c.telefon && <><Lime label={tr('Pozovi')} onPress={() => openUrl(callUrl(c.telefon!), bad)} /><Btn label="Viber" onPress={() => openUrl(chatUrl('viber', c.telefon!), bad)} /><Btn label="WhatsApp" onPress={() => openUrl(chatUrl('whatsapp', c.telefon!), bad)} /></>}{!!c.mejl && <Btn label={tr('Mejl')} onPress={() => openUrl(mailUrl(c.mejl!, mail), bad)} />}</View>;
+  return <View style={f.row}>{!!c.telefon && <><White label={tr('Pozovi')} onPress={() => openUrl(callUrl(c.telefon!), bad)} /><Ghost filled label="Viber" onPress={() => openUrl(chatUrl('viber', c.telefon!), bad)} /><Ghost filled label="WhatsApp" onPress={() => openUrl(chatUrl('whatsapp', c.telefon!), bad)} /></>}{!!c.mejl && <Ghost filled label={tr('Mejl')} onPress={() => openUrl(mailUrl(c.mejl!, mail), bad)} />}</View>;
 }
 
 export function FirmSheet({ value, close, saved }: { value: Partial<Firm> | null; close: () => void; saved: (f: Firm) => void }) {
   const [v, setV] = useState<Partial<Firm>>({}), job = useJob(value), put = (p: Partial<Firm>) => setV(o => ({ ...o, ...p }));
   useEffect(() => { if (value) setV(value); }, [value]);
   const save = () => { if (!v.naziv?.trim()) return job.setBad(tr('Upiši naziv firme.')); if (!goodMail(v.mejl ?? '')) return job.setBad(tr('Proveri mejl adresu.'));
-    void job.run(async () => { saved(await saveRow('firme', { id: v.id, naziv: v.naziv!.trim(), mejl: clean(v.mejl ?? ''), telefon: clean(v.telefon ?? ''), valuta: v.valuta ?? 'RSD' })); close(); }); };
+    void job.run(async () => { saved(await saveRow('firme', { id: v.id, naziv: v.naziv!.trim(), mejl: clean(v.mejl ?? ''), telefon: clean(v.telefon ?? ''), valuta: v.valuta ?? 'RSD', ...(v.automatika !== undefined && { adresa: clean(v.adresa ?? ''), pib: clean(v.pib ?? ''), ziro: clean(v.ziro ?? '') }) })); close(); }); };
   return (
-    <Page open={!!value} close={close} title={v.id ? tr('Firma') : tr('Nova firma')}>
+    <Page form open={!!value} close={close} back={<Smoke />} title={v.id ? tr('Firma') : tr('Nova firma')}>
       <Field label={tr('Naziv firme')} value={v.naziv ?? ''} onChangeText={naziv => put({ naziv })} maxLength={120} />
       <Field label={tr('Telefon')} value={v.telefon ?? ''} onChangeText={telefon => put({ telefon })} maxLength={40} keyboardType="phone-pad" />
       <Field label={tr('Mejl')} value={v.mejl ?? ''} onChangeText={mejl => put({ mejl })} maxLength={254} keyboardType="email-address" autoCapitalize="none" />
+      {v.automatika !== undefined && <><Field label={tr('Adresa')} value={v.adresa ?? ''} onChangeText={adresa => put({ adresa })} maxLength={300} /><Field label={tr('PIB')} value={v.pib ?? ''} onChangeText={pib => put({ pib })} maxLength={40} /><Field label={tr('Broj računa za uplatu')} value={v.ziro ?? ''} onChangeText={ziro => put({ ziro })} maxLength={60} /></>}
       <Text style={f.label}>{tr('Valuta')}</Text><View style={[f.row, { marginTop: 0 }]} accessibilityRole="tablist">{CURRENCIES.map(c => <Chip key={c} label={c} on={(v.valuta ?? 'RSD') === c} onPress={() => put({ valuta: c })} />)}</View>
-      <View style={f.row}><Lime wide label={tr('Sačuvaj')} onPress={save} /></View>{job.note}
+      <View style={f.row}><White wide label={tr('Sačuvaj')} onPress={save} /></View>{job.note}
       {!!v.id && <Remove key={v.id} label={tr('Obriši firmu')} warn={tr('Sa firmom se brišu svi njeni klijenti i upiti.')} go={() => { void job.run(async () => { await dropRow('firme', v.id!); close(); }); }} />}
     </Page>);
 }
@@ -62,23 +64,25 @@ export function ClientSheet({ value, close, lead }: { value: ClientDraft | null;
   const save = () => { if (!v.ime?.trim()) return job.setBad(tr('Upiši ime klijenta.')); if (!goodMail(v.mejl ?? '')) return job.setBad(tr('Proveri mejl adresu.'));
     void job.run(async () => { await saveRow('klijenti', { id: v.id, firma_id: v.firma_id, ime: v.ime!.trim(), mejl: clean((v.mejl ?? '').toLowerCase()), telefon: clean(v.telefon ?? ''), adresa: clean(v.adresa ?? ''), beleska: clean(v.beleska ?? '') }); close(); }); };
   return (
-    <Page open={!!value} close={close} title={v.id ? tr('Klijent') : tr('Novi klijent')}>
+    <Page form open={!!value} close={close} back={<Smoke />} title={v.id ? tr('Klijent') : tr('Novi klijent')}>
       {!!v.id && <Reach c={{ telefon: v.telefon ?? null, mejl: v.mejl ?? null }} bad={job.setBad} />}
       <Field label={tr('Ime klijenta')} value={v.ime ?? ''} onChangeText={ime => put({ ime })} maxLength={120} />
       <Field label={tr('Telefon')} value={v.telefon ?? ''} onChangeText={telefon => put({ telefon })} maxLength={40} keyboardType="phone-pad" />
       <Field label={tr('Mejl')} value={v.mejl ?? ''} onChangeText={mejl => put({ mejl })} maxLength={254} keyboardType="email-address" autoCapitalize="none" />
       <Field label={tr('Adresa')} value={v.adresa ?? ''} onChangeText={adresa => put({ adresa })} maxLength={300} />
       <Field label={tr('Beleška')} tall value={v.beleska ?? ''} onChangeText={beleska => put({ beleska })} maxLength={2000} />
-      <View style={f.row}><Lime wide label={tr('Sačuvaj')} onPress={save} />{!!v.id && <Btn label={tr('Novi upit')} onPress={() => { close(); lead({ firma_id: v.firma_id, client: v }); }} />}</View>{job.note}
+      <View style={f.row}><White wide label={tr('Sačuvaj')} onPress={save} />{!!v.id && <Ghost filled label={tr('Novi upit')} onPress={() => { close(); lead({ firma_id: v.firma_id, client: v }); }} />}</View>{job.note}
       {own.length > 0 && <><Text style={f.h}>{tr('Upiti')}</Text>{own.map(l => <Pressable key={l.id} style={f.between} accessibilityRole="button" onPress={() => { close(); lead(l); }}><Text style={f.text}>{l.posao}</Text><Text style={s.sub}>{stageName(l.faza)}</Text></Pressable>)}</>}
       {!!v.id && <Remove key={v.id} label={tr('Obriši klijenta')} warn={tr('Sa klijentom se brišu i svi njegovi upiti.')} go={() => { void job.run(async () => { await dropRow('klijenti', v.id!); close(); }); }} />}
     </Page>);
 }
 
 export type LeadDraft = { firma_id: string; client?: Partial<Client>; posao?: string; poruka?: string; izvor?: Source };
-export function LeadSheet({ value, close }: { value: Lead | LeadDraft | null; close: () => void }) {
+/** Sledeći korak posle upita. */
+type Next = { job: (l: Lead) => void; quote: (l: Lead) => void };
+export function LeadSheet({ value, close, next }: { value: Lead | LeadDraft | null; close: () => void; next?: Next }) {
   const old = value && 'id' in value ? value : null;
-  return <Page open={!!value} close={close} title={old ? tr('Upit') : tr('Novi upit')}>{old ? <LeadView key={old.id} id={old.id} close={close} /> : value && <NewLead draft={value as LeadDraft} close={close} />}</Page>;
+  return <Page form={!old} open={!!value} close={close} back={<Smoke />} title={old ? tr('Upit') : tr('Novi upit')}>{old ? <LeadView key={old.id} id={old.id} close={close} next={next} /> : value && <NewLead draft={value as LeadDraft} close={close} />}</Page>;
 }
 function NewLead({ draft, close }: { draft: LeadDraft; close: () => void }) {
   const firm = getWork().firms.find(q => q.id === draft.firma_id), job = useJob(0);
@@ -102,9 +106,9 @@ function NewLead({ draft, close }: { draft: LeadDraft; close: () => void }) {
     <Field label={tr`Iznos, ${firm?.valuta ?? 'RSD'}`} value={iznos} onChangeText={setIznos} maxLength={20} keyboardType="numeric" placeholder={tr('Može i kasnije')} />
     <Text style={f.label}>{tr('Odakle je stigao')}</Text><View style={[f.row, { marginTop: 0 }]} accessibilityRole="tablist">{SOURCES.map(q => <Chip key={q} label={sourceName(q)} on={izvor === q} onPress={() => setIzvor(q)} />)}</View>
     <Field label={tr('Poruka klijenta')} tall value={poruka} onChangeText={setPoruka} maxLength={4000} />
-    <View style={f.row}><Lime wide label={tr('Sačuvaj')} onPress={save} /></View>{job.note}</>;
+    <View style={f.row}><White wide label={tr('Sačuvaj')} onPress={save} /></View>{job.note}</>;
 }
-function LeadView({ id, close }: { id: string; close: () => void }) {
+function LeadView({ id, close, next }: { id: string; close: () => void; next?: Next }) {
   const work = useWork(), l = work.leads.find(q => q.id === id), c = work.clients.find(q => q.id === l?.klijent_id), firm = work.firms.find(q => q.id === l?.firma_id), job = useJob(0);
   const [log, setLog] = useState<Event[] | null>(null), [why, setWhy] = useState<string | null>(null), [iznos, setIznos] = useState(l?.vrednost ? `${l.vrednost}`.replace('.', ',') : ''), [sta, setSta] = useState(l?.podseti_sta ?? '');
   const again = () => { history(id).then(setLog).catch(() => {}); };
@@ -118,17 +122,18 @@ function LeadView({ id, close }: { id: string; close: () => void }) {
     <Text style={[f.text, { fontFamily: s.title.fontFamily }]}>{l.posao}</Text>
     <Text style={[f.note, { marginTop: 2 }]}>{[c?.ime, firm?.naziv, sourceName(l.izvor), dayMonth(dayKey(new Date(l.napravljeno)))].filter(Boolean).join(', ')}</Text>
     {c && <Reach c={c} bad={job.setBad} mail={l.posao} />}
+    {next && l.faza !== 'izgubljen' && <View style={f.row}><Ghost filled label={tr('Napravi ponudu')} onPress={() => { close(); next.quote(l); }} /><Ghost filled label={tr('Zakaži posao')} onPress={() => { close(); next.job(l); }} /></View>}
     {!!l.poruka && <Card><Text style={f.text} selectable>{l.poruka}</Text></Card>}
     <Text style={f.label}>{tr('Dokle je stiglo')}</Text><View style={[f.row, { marginTop: 0 }]} accessibilityRole="tablist">{STAGES.map(q => <Chip key={q} label={stageName(q)} on={(why === null ? l.faza : 'izgubljen') === q} onPress={() => stage(q)} />)}</View>
-    {why !== null && <><Field label={tr('Zašto je izgubljen')} value={why} onChangeText={setWhy} maxLength={300} placeholder={tr('Na primer: preskupo')} /><View style={f.row}><Lime label={tr('Sačuvaj')} onPress={() => { void job.run(async () => { await setStage(l, 'izgubljen', why.trim()); setWhy(null); }); }} /><Btn label={tr('Odustani')} onPress={() => setWhy(null)} /></View></>}
+    {why !== null && <><Field label={tr('Zašto je izgubljen')} value={why} onChangeText={setWhy} maxLength={300} placeholder={tr('Na primer: preskupo')} /><View style={f.row}><White label={tr('Sačuvaj')} onPress={() => { void job.run(async () => { await setStage(l, 'izgubljen', why.trim()); setWhy(null); }); }} /><Ghost filled label={tr('Odustani')} onPress={() => setWhy(null)} /></View></>}
     {!!l.razlog && <Text style={f.note}>{l.razlog}</Text>}
     {job.note}
     <Field label={tr`Iznos, ${firm?.valuta ?? 'RSD'}`} value={iznos} onChangeText={setIznos} onEndEditing={price} maxLength={20} keyboardType="numeric" />
     {isOpen(l) && <><Text style={f.h}>{tr('Podsetnik')}</Text>
       <Text style={f.note}>{l.podseti ? tr`Zakazano za ${dayMonth(l.podseti)}.` : tr('Tog dana upit izlazi na vrh spiska za danas.')}</Text>
       <Field label={tr('Šta treba')} value={sta} onChangeText={setSta} onEndEditing={() => { if (l.podseti && clean(sta) !== l.podseti_sta) remind(l.podseti); }} maxLength={200} placeholder={tr('Na primer: pitaj da li je odlučio')} />
-      <View style={f.row}>{days.map(([n, t]) => { const k = dayKey(addDays(today, n)); return <Chip key={n} label={t} on={l.podseti === k} onPress={() => remind(k)} />; })}{!!l.podseti && <Btn label={tr('Skloni')} onPress={() => remind(null)} />}</View></>}
-    <Text style={f.h}>{tr('Beleške')}</Text><View style={{ marginTop: 12 }}><AddBar label={tr('Nova beleška')} hint={tr('Na primer: traži ponudu do petka')} onAdd={t => { const text = t.trim().slice(0, 2000); if (text) void job.run(async () => { await addNote(id, text); again(); }); return !!text; }} /></View>
+      <View style={f.row}>{days.map(([n, t]) => { const k = dayKey(addDays(today, n)); return <Chip key={n} label={t} on={l.podseti === k} onPress={() => remind(k)} />; })}{!!l.podseti && <Ghost filled label={tr('Skloni')} onPress={() => remind(null)} />}</View></>}
+    <Text style={f.h}>{tr('Beleške')}</Text><View style={{ marginTop: 12 }}><AskBar label={tr('Nova beleška')} hint={tr('Na primer: traži ponudu do petka')} onAdd={t => { const text = t.trim().slice(0, 2000); if (text) void job.run(async () => { await addNote(id, text); again(); }); return !!text; }} /></View>
     {log?.map(e => <View key={e.id} style={{ marginTop: 14 }}><Text style={f.text} selectable>{e.vrsta === 'faza' ? stageName(e.tekst as Stage) : e.tekst}</Text><Text style={s.sub}>{dayMonth(dayKey(new Date(e.napravljeno)))}</Text></View>)}
     <Remove label={tr('Obriši upit')} warn={tr('Brišu se i beleške uz njega.')} go={() => { void job.run(async () => { await dropRow('upiti', id); close(); }); }} /></>;
 }

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Text, View } from 'react-native';
 import { TextInput } from './TextInput';
 import { SvgXml } from 'react-native-svg';
-import { checkCode, deleteAccount, type Enroll, explain, finishFactor, forgot, newPassword, removeFactor, signIn, signInWith, signOut, signUp, startFactor, useAccount } from './account';
+import { checkCode, deleteAccount, type Enroll, explain, finishFactor, forgot, newPassword, removeFactor, signIn, signInWith, signOut, signUp, socials, startFactor, useAccount } from './account';
 import { Icon } from './icons';
 import { LookSettings } from './LookSettings';
 import { manage } from './kupovina';
@@ -20,9 +20,9 @@ import { turnSync, useSyncProblem, useSyncState, wipeSync } from './useSinhro';
 import { LANGS, tr } from './i18n';
 
 const MIN = 8;
-/** Koraci prijave. Posle prve prijave, ili bez naloga, slede jezik i izgled. `kod`, `nova` i `nalog` određuje stanje naloga. */
+/** Koraci prijave. Posle prve prijave, ili bez naloga, sledi izgled. Jezik se bira već na prvom ekranu. `kod`, `nova` i `nalog` određuje stanje naloga. */
 type Step = 'pocetak' | 'mejl' | 'lozinka' | 'poslato' | 'jezik' | 'izgled' | 'kod' | 'nova' | 'nalog';
-const AT: Partial<Record<Step, number>> = { pocetak: 1, mejl: 2, lozinka: 3, poslato: 3, kod: 3, nova: 3, jezik: 4, izgled: 5 };
+const AT: Partial<Record<Step, number>> = { pocetak: 1, mejl: 2, lozinka: 3, poslato: 3, kod: 3, nova: 3, jezik: 4, izgled: 4 };
 type Props = { open: boolean; close: () => void; plans: () => void; privacy: () => void; /** Poruka sa linka iz mejla. */ note: string; /** Prvo otvaranje aplikacije. */ first: boolean; value: Settings; set: (f: (s: Settings) => Settings) => void };
 const BACK_TO: Partial<Record<Step, Step>> = { mejl: 'pocetak', lozinka: 'mejl', poslato: 'lozinka', jezik: 'pocetak', izgled: 'jezik' };
 const TITLE: Record<Step, (fresh: boolean) => string> = {
@@ -35,8 +35,10 @@ export function AccountSheet({ open, close, plans, privacy, note, first, value, 
   const [busy, setBusy] = useState(false), [bad, setBad] = useState(''), [good, setGood] = useState('');
   const [factor, setFactor] = useState<Enroll | null>(null), [sure, setSure] = useState<'nalog' | 'kod' | null>(null);
   useEffect(() => { if (!open) { setPass(''); setCode(''); setBad(''); setGood(''); setFactor(null); setSure(null); } }, [open]);
+  const [see, setSee] = useState(false), [by, setBy] = useState({ google: true, apple: false });
+  useEffect(() => { if (open) { setSee(false); socials().then(setBy).catch(() => {}); } }, [open]);
   const [at, setAt] = useState<Step>('pocetak');
-  useLayoutEffect(() => { setCode(''); setPass(''); setSure(null); setAt(me.stage === 'prijavljen' && first ? 'jezik' : 'pocetak'); }, [me.stage]); // pre crtanja, da se strana naloga ne vidi na tren
+  useLayoutEffect(() => { setCode(''); setPass(''); setSure(null); setAt(me.stage === 'prijavljen' && first ? 'izgled' : 'pocetak'); }, [me.stage]); // pre crtanja, da se strana naloga ne vidi na tren
   const look = at === 'jezik' || at === 'izgled', step: Step = me.stage === 'kod' ? 'kod' : me.stage === 'lozinka' ? 'nova' : me.stage === 'prijavljen' && !look ? 'nalog' : at;
   const to = (s: Step) => { setBad(''); setGood(''); setAt(s); }, leave = () => { setAt('pocetak'); close(); };
   const run = async (job: () => Promise<string | void>) => {
@@ -60,28 +62,29 @@ export function AccountSheet({ open, close, plans, privacy, note, first, value, 
     {label && <View style={f.row}><Lime wide label={label} onPress={() => { if (code.length === 6) go(); else setBad(tr('Upiši svih 6 cifara.')); }} /></View>}</>;
   const sendCode = () => { if (code.length === 6) void run(() => checkCode(code)); else setBad(tr('Upiši svih 6 cifara.')); };
   const password = (label: string, done: () => void) => <><Text style={f.label}>{label}</Text>
-    <TextInput style={f.input} value={pass} onChangeText={setPass} secureTextEntry autoFocus returnKeyType="go" autoCapitalize="none" autoComplete={fresh || me.stage === 'lozinka' ? 'new-password' : 'current-password'} onSubmitEditing={done} accessibilityLabel={label} /></>;
+    <TextInput style={f.input} value={pass} onChangeText={setPass} raw secureTextEntry={!see} autoCorrect={false} autoFocus returnKeyType="go" autoCapitalize="none" autoComplete={fresh || me.stage === 'lozinka' ? 'new-password' : 'current-password'} onSubmitEditing={done} accessibilityLabel={label} />
+    {link(see ? tr('Sakrij lozinku') : tr('Prikaži lozinku'), () => setSee(v => !v))}</>;
   const out = <Pressable style={f.link} accessibilityRole="button" onPress={() => run(signOut)}><Text style={f.btnText}>{tr('Odjavi se')}</Text></Pressable>;
   const messages = <>{busy && <ActivityIndicator color={C.accent} style={{ marginTop: 16, alignSelf: 'flex-start' }} />}{!!(bad || note) && <Text style={f.bad} accessibilityLiveRegion="polite">{bad || note}</Text>}{!!good && <Text style={f.note} accessibilityLiveRegion="polite">{good}</Text>}</>;
 
-  const finish = () => (first || me.stage === 'prijavljen' ? leave() : to('pocetak')), prev = step === 'jezik' && me.stage === 'prijavljen' ? undefined : BACK_TO[step];
+  const finish = () => (first || me.stage === 'prijavljen' ? leave() : to('pocetak')), prev = look && me.stage === 'prijavljen' && (first || step === 'jezik') ? undefined : first && look ? 'pocetak' : BACK_TO[step];
   const next: Partial<Record<Step, { label: string; go: () => void }>> = {
     mejl: { label: tr('Dalje'), go: toPass }, lozinka: { label: fresh ? tr('Napravi nalog') : tr('Prijavi se'), go: enter }, jezik: { label: tr('Dalje'), go: () => to('izgled') }, izgled: { label: tr('Gotovo'), go: finish },
     poslato: { label: tr('Mejl je potvrđen'), go: () => { setFresh(false); if (pass) void run(() => signIn(email, pass)); else to('lozinka'); } }, kod: { label: tr('Potvrdi'), go: sendCode }, nova: { label: tr('Sačuvaj lozinku'), go: saveNew },
   };
   const steps = step === 'nalog' ? undefined : {
-    at: look && !first ? AT[step]! - 3 : AT[step]!, of: first ? 5 : look ? 2 : 3, back: prev && (() => to(prev)), next: next[step], busy,
-    out: !first ? { label: tr('Zatvori'), go: leave } : look || me.stage !== 'odjavljen' ? undefined : { label: tr('Nastavi bez naloga'), go: () => to('jezik') },
+    at: look && (!first || me.stage === 'odjavljen') ? (step === 'jezik' ? 1 : 2) : AT[step]!, of: look && (!first || me.stage === 'odjavljen') ? 2 : first ? 4 : 3, back: prev && (() => to(prev)), next: next[step], busy,
+    out: !first ? { label: tr('Zatvori'), go: leave } : look || me.stage !== 'odjavljen' ? undefined : { label: tr('Nastavi bez naloga'), go: () => to('izgled') },
   };
   return (
     <Page open={open} close={leave} title={TITLE[step](fresh)} steps={steps}>
       {step === 'pocetak' && <>
         <Text style={f.text}>{tr('Uz nalog dobijaš Pregled AI, bez ikakvog ključa, i beleške koje su samo tvoje. Obaveze, datumi i razgovori ostaju na ovom telefonu.')}</Text>
         <View style={f.stack}>
-          <Lime wide label={tr('Prijavi se mejlom')} onPress={() => { setFresh(false); to('mejl'); }} />
-          <Btn wide label={tr('Napravi novi nalog')} onPress={() => { setFresh(true); to('mejl'); }} />
-          <Btn wide label={tr('Nastavi uz Google')} onPress={() => run(() => signInWith('google'))} />
-          <Btn wide label={tr('Nastavi uz Apple')} onPress={() => run(() => signInWith('apple'))} />
+          {first ? <><Lime wide label={tr('Napravi novi nalog')} onPress={() => { setFresh(true); to('mejl'); }} /><Btn wide label={tr('Već imam nalog')} onPress={() => { setFresh(false); to('mejl'); }} /></>
+            : <><Lime wide label={tr('Prijavi se mejlom')} onPress={() => { setFresh(false); to('mejl'); }} /><Btn wide label={tr('Napravi novi nalog')} onPress={() => { setFresh(true); to('mejl'); }} /></>}
+          {by.google && <Btn wide label={tr('Nastavi uz Google')} onPress={() => run(() => signInWith('google'))} />}
+          {by.apple && <Btn wide label={tr('Nastavi uz Apple')} onPress={() => run(() => signInWith('apple'))} />}
         </View>
         {messages}
         <View style={{ marginTop: 14 }}>{!first && link(tr('Jezik i izgled'), () => to('jezik'))}

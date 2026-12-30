@@ -8,11 +8,10 @@
   <uses-permission android:name="android.permission.health.READ_STEPS" />
   <uses-permission android:name="android.permission.health.READ_SLEEP" />
   <uses-permission android:name="android.permission.WAKE_LOCK" />
-  <!-- Delovi pregleda koje korisnik sam uključuje: vreme uz ekran, baterije slušalica i sata, fotografije na današnji dan i tačno mesto gde je parkirao. -->
+  <!-- Delovi pregleda koje korisnik sam uključuje: vreme uz ekran, baterije slušalica i sata i tačno mesto gde je parkirao. -->
   <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
   <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
   <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
-  <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
   <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
   <queries>

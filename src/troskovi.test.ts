@@ -39,6 +39,7 @@ test('plaćanje iz poruke banke', () => {
   assert.deepEqual(pay('Placeno karticom *1234: 1.250,00 RSD, MAXI 123 BEOGRAD, 30.12.2026 14:05. Raspolozivo 45.000,00 RSD'), ['Maxi', 1250, 'RSD', 'hrana']);
   assert.deepEqual(pay('Kupovina 2.340,50 RSD kod LIDL 0123 NOVI SAD, kartica *1234. Stanje: 10.000,00 RSD'), ['Lidl', 2340.5, 'RSD', 'hrana']);
   assert.deepEqual(pay('Raspolozivo stanje 45.000,00 RSD. Transakcija karticom: 890,00 RSD, mesto: OMV Zemun, 30.12.'), ['OMV Zemun', 890, 'RSD', 'prevoz']);
+  assert.deepEqual(pay('Placanje karticom 1.250,00 RSD MAXI BEOGRAD. Raspolozivo 20.000,00 RSD'), ['Maxi Beograd', 1250, 'RSD', 'hrana']); assert.deepEqual(pay('PLACANJE KARTICOM 300,00 RSD STANJE 5.000,00 RSD'), ['Plaćanje karticom', 300, 'RSD', 'ostalo']);
   assert.deepEqual(pay('Placanje karticom 100,00 RSD. Hvala'), ['Plaćanje karticom', 100, 'RSD', 'ostalo']);
   assert.deepEqual(pay('You paid €4.50 at Costa Coffee with card 1234'), ['Costa Coffee', 4.5, 'EUR', 'kafa']);
   assert.deepEqual(pay('Kartenzahlung 23,90 EUR bei REWE am 30.12. Verfügbar 500,00 EUR', 'Sparkasse'), ['Rewe', 23.9, 'EUR', 'hrana']);

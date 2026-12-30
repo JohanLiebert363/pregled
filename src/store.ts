@@ -26,7 +26,7 @@ export type Settings = {
   jutroGlas: boolean;
   times: Record<Slot, string>; on: Record<Slot, boolean>;
   /** O čemu još stižu obaveštenja. */
-  tell: { racuni: boolean; datumi: boolean };
+  tell: { racuni: boolean; datumi: boolean; niz: boolean };
   /** Vesti sa ovim rečima u naslovu se ne prikazuju. */
   bez: string[];
   /** Glas kojim asistent čita. */
@@ -35,8 +35,8 @@ export type Settings = {
 export const DEFAULTS: Settings = {
   lang: 'sr', name: '', place: { name: 'Beograd', lat: 44.804, lon: 20.465 }, prati: true, source: 'n1', places: [], notify: false, started: false, lead: 90, ollama: '', bar: true, look: DEFAULT_LOOK, widget: DEFAULT_WIDGET,
   aiAuto: true, health: false, steps: GOAL.start, poruke: false, banka: false, limit: { amount: 0, cur: 'RSD' }, jutroGlas: false,
-  cards: { ai: true, alarm: true, sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, datum: true, navike: true, racuni: true, troskovi: true, dnevnik: true, slozi: true, izvestaj: true, vesti: true, zdravlje: true, upozorenje: true, put: true, saobracaj: true, parking: true, ljudi: true, ekran: false, baterije: false, secanja: false, muzika: true, video: true, ideja: true, kuca: false },
-  times: { jutro: '07:00', dan: '13:00', vece: '20:00' }, on: { jutro: true, dan: true, vece: true }, tell: { racuni: true, datumi: true }, bez: [], glas: { id: '', rate: 1 },
+  cards: { ai: true, alarm: true, sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, datum: true, navike: true, racuni: true, troskovi: true, dnevnik: true, niz: true, slozi: true, izvestaj: true, vesti: true, zdravlje: true, upozorenje: true, put: true, saobracaj: true, parking: true, ljudi: true, ekran: false, baterije: false, muzika: true, video: true, ideja: true, kuca: false },
+  times: { jutro: '07:00', dan: '13:00', vece: '20:00' }, on: { jutro: true, dan: true, vece: true }, tell: { racuni: true, datumi: true, niz: true }, bez: [], glas: { id: '', rate: 1 },
 };
 
 /** Uz nov jezik ide i njegov izvor vesti, osim ako trenutni već nije na tom jeziku ili za sve. */
@@ -46,9 +46,10 @@ export function withLang(s: Settings, lang: Lang): Pick<Settings, 'lang' | 'sour
 }
 
 export async function loadStored<T>(key: string, initial: T): Promise<T> { return parseStored(await AsyncStorage.getItem(key), initial); }
-const early = new Map<string, { v: string | null; at: number }>();
+/** `early` je pročitano unapred. `moved` su vrednosti koje je obrada poruka u međuvremenu promenila, pa ono pročitano unapred više ne važi. */
+const early = new Map<string, { v: string | null; at: number }>(), moved = new Set<string>();
 /** Čita odjednom sve što treba prvom ekranu, pa on krene popunjen umesto da se puni deo po deo. */
-export const preload = (keys: string[]): Promise<void> => AsyncStorage.multiGet(keys).then(rows => { for (const [k, v] of rows) early.set(k, { v, at: Date.now() }); }).catch(() => {});
+export const preload = (keys: string[]): Promise<void> => AsyncStorage.multiGet(keys).then(rows => { for (const [k, v] of rows) if (!moved.has(k)) early.set(k, { v, at: Date.now() }); }).catch(() => {});
 
 /** Jedna vrednost u memoriji za sve koji je koriste: aplikaciju i prozor sa widgeta, koji umeju da rade u isto vreme. */
 type Cell = { now: { v: unknown; ready: boolean }; /** Čitanje nije uspelo, pa se ništa ne upisuje preko onoga što je na telefonu. */ closed?: boolean; seen: Set<() => void>; asked: boolean };
@@ -101,6 +102,8 @@ export async function change<T>(key: string, initial: T, f: (old: T) => T): Prom
     const v = f(c.now.v as T); if (v !== c.now.v) { tell(c, { ...c.now, v }); await AsyncStorage.setItem(key, JSON.stringify(v)); }
     return v;
   }
-  const old = await loadStored(key, initial), v = f(old); if (v !== old) await AsyncStorage.setItem(key, JSON.stringify(v));
+  moved.add(key); early.delete(key); // poruka probudi aplikaciju, a ekran napravljen odmah posle mora da vidi i ovu izmenu
+  const old = await loadStored(key, initial); if (cells.has(key)) return change(key, initial, f); // ekran je otvoren dok se čitalo
+  const v = f(old); if (v !== old) await AsyncStorage.setItem(key, JSON.stringify(v));
   return v;
 }

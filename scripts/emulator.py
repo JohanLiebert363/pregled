@@ -7,7 +7,7 @@ def sh(*a, **k): return subprocess.run(['adb', *a], capture_output=True, timeout
 def shell(c): return sh('shell', c).decode(errors='replace')
 def shot(n): open(f'proba/{n}.png', 'wb').write(sh('exec-out', 'screencap', '-p')); print('slika', n, flush=True)
 def nodes():
-    shell('uiautomator dump /sdcard/u.xml')
+    shell('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml') # stara slika ekrana ne sme da ostane kad nova ne uspe
     # predlozi na tastaturi liče na dugmad, zato je preskačemo
     try: return [n for n in ET.fromstring(sh('exec-out', 'cat', '/sdcard/u.xml')).iter('node') if 'inputmethod' not in (n.get('package') or '')]
     except ET.ParseError: return []
@@ -31,6 +31,12 @@ def nadji(rx, last=True):
         shell('input swipe 540 1500 540 950 400'); time.sleep(1)
     return tap(rx, last=last, tries=2)
 
+# Prva štiklirana obaveza dana otvori proslavu niza preko celog ekrana. Dok se ne zatvori, pokriva sve ostalo.
+def proslava():
+    n = find('^Dalje$|^Next$', tries=3); print('Proslava niza, prikazana:', n is not None, flush=True)
+    if n is None: return
+    shot('q0_proslava'); x, y = mid(n); shell(f'input tap {x} {y}'); time.sleep(2); print('Proslava niza, zatvorena:', find('^Dalje$|^Next$', tries=1) is None, flush=True)
+
 def pokret(k): [shell(f'settings put global {n}_scale {k}') for n in ('animator_duration', 'transition_animation')]; time.sleep(2)
 def snimi(ime, s, usred=None):
     film = subprocess.Popen(['adb', 'shell', f'screenrecord --time-limit {s} /sdcard/{ime}.mp4']); time.sleep(2)
@@ -49,7 +55,7 @@ def pokreti():
     tap('^Obaveze$', last=True); tap('^Obaveze$', tries=1); shell('input swipe 540 700 540 1900 200'); time.sleep(1)
     for t in ('Zalij%scvece', 'Vrati%sknjigu', 'Pozovi%smamu'): tap('^Nova obaveza$|^Dodaj: sutra'); shell(f"input text '{t}'"); shell('input keyevent ENTER'); time.sleep(2)
     if 'mInputShown=true' in shell('dumpsys input_method'): shell('input keyevent BACK'); time.sleep(2)
-    kvadratici = red(); dodirni(kvadratici, 1); time.sleep(3); shot('q1_sve_gotovo'); obrisi = [mid(n) for n in nodes() if (n.get('content-desc') or '').startswith('Obriši: ')]; dodirni(kvadratici, 1); time.sleep(1); shot('q2_nista')
+    kvadratici = red(); dodirni(kvadratici[:1], 2); proslava(); dodirni(kvadratici[:1], 1); dodirni(kvadratici, 1); time.sleep(3); shot('q1_sve_gotovo'); obrisi = [mid(n) for n in nodes() if (n.get('content-desc') or '').startswith('Obriši: ')]; dodirni(kvadratici, 1); time.sleep(1); shot('q2_nista')
     print('Pokreti, obaveza:', len(kvadratici), '| brisanje:', len(obrisi), flush=True); pokret(1)
     snimi('spisak', 18, lambda: (dodirni(kvadratici, 1.2), time.sleep(3), dodirni(obrisi[:1], 2))); shot('q3_obrisano'); pokret(0); time.sleep(1); print('Pokreti, posle brisanja:', len(red()), flush=True)
     n = find('^Tvoja nedelja$', last=True)
@@ -117,7 +123,7 @@ shell('cmd alarm set-timezone Europe/Belgrade')
 shell('settings put global hide_error_dialogs 1')  # početni ekran emulatora ume da zapne pa mu prozor prekrije aplikaciju
 open('proba/mreza.txt', 'w').write(shell('ping -c 2 pmiavaszqutzktwzsaez.supabase.co 2>&1; ping -c 2 n1info.rs 2>&1; dumpsys connectivity | grep -i validated | head -5'))
 shell('logcat -c'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12)
-tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^No thanks$', tries=3); time.sleep(25); shot('1b_prijava'); print('Prijava posle uvoda:', tap('^Nastavi bez naloga$')); shot('1c_jezik'); tap('^Dalje$'); shot('1d_izgled'); print('Koraci posle uvoda:', tap('^Gotovo$')); time.sleep(2); shot('2_pregled')
+tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^No thanks$', tries=3); time.sleep(25); shot('1b_prijava'); print('Prijava posle uvoda:', tap('^Nastavi bez naloga$')); shot('1d_izgled'); print('Koraci posle uvoda:', tap('^Gotovo$')); time.sleep(2); shot('2_pregled')
 def sakrij():
     if 'mInputShown=true' in shell('dumpsys input_method'): shell('input keyevent 111')
     time.sleep(2)
@@ -128,23 +134,31 @@ def spusti(): # Escape bi zatvorio i prozor za prijavu, a Nazad prvo spusti samo
 # Troškovi, fokus i dnevnik. Probna verzija ima sve iz plana Pro. Plaćanje stiže kao pravi SMS i kao obaveštenje neke druge aplikacije, i kad Pregled nije u memoriji.
 def otvori(sta): shell(f'am start -a android.intent.action.VIEW -d pregled://{sta} {PKG}'); time.sleep(4)
 def tekstovi(rx): return [t for n in nodes() for t in {n.get('text') or '', n.get('content-desc') or ''} if t and re.search(rx, t)][:14]
-def obavestenja(): return shell(f"dumpsys notification --noredact | grep -A60 'pkg={PKG}' | grep -E 'android.title=|android.text='")[:500]
+def obavestenja(): return shell(f"dumpsys notification --noredact | grep -A60 'pkg={PKG}' | grep -E 'android.(title|text)=.*(limit|Limit|Potro|Fokus|Pauza)'").strip()[:500]
+def ugasi(): # uključeno čitanje obaveštenja drži proces, pa `am kill` ne uspe
+    p = shell(f'pidof {PKG}').strip(); shell(f'kill -9 {p}') if p else None; time.sleep(1); print('Ugašen proces:', p, '-> sada:', shell(f'pidof {PKG}').strip() or 'nema', flush=True)
+def objavi(ko, oznaka, tekst): # `adb root` je uključen, a obaveštenje sme da objavi samo korisnik `shell`
+    return shell(f'''su 2000 cmd notification post -t '{ko}' {oznaka} '{tekst}' 2>&1''').strip()
 def troskovi():
+    # krug fokusa se menja svake sekunde, pa taj ekran uiautomator ne ume da pročita: vidi se sa slika
+    sh('root'); time.sleep(5); sh('wait-for-device')
     print('Troškovi, dozvola:', shell(f'cmd notification allow_listener {PKG}/rs.mrrobot.telefon.PorukeSlusalac').strip() or 'ok'); otvori('troskovi'); upisi('^Novi trošak$|^Dodaj: kafa', 'gorivo%s4000'); print('Trošak upisan:', tekstovi('RSD|Gorivo'), flush=True); shot('t1_troskovi')
-    nadji('^Limit i plaćanja sa kartice$'); time.sleep(1); tap('^Mesečni limit$|^Na primer'); shell("input text '6000'"); time.sleep(1); spusti(); tap('^Sačuvaj limit$'); time.sleep(2); nadji('^Upisuj plaćanja sama$'); time.sleep(3); shot('t2_limit'); print('Plaćanja, prekidač:', [(n.get('content-desc') or n.get('text'), n.get('checked')) for n in nodes() if n.get('checkable') == 'true'], flush=True)
+    nadji('^Postavi mesečni limit$|^Limit i plaćanja sa kartice$'); time.sleep(1); tap('^Mesečni limit$', last=True); shell("input text '6000'"); time.sleep(1); spusti(); tap('^Sačuvaj limit$'); time.sleep(2); print('Limit sačuvan:', tekstovi('^Ostalo je'), flush=True); nadji('^Limit i plaćanja sa kartice$'); time.sleep(1); nadji('^Upisuj plaćanja sama$'); time.sleep(3); shot('t2_limit'); print('Plaćanja, prekidač:', [(n.get('content-desc') or n.get('text'), n.get('checked')) for n in nodes() if n.get('checkable') == 'true'], flush=True)
     tap('^Gotovo$'); time.sleep(1); shell('input keyevent HOME'); time.sleep(2)
     print('SMS:', sh('emu', 'sms', 'send', '0641234567', 'Placanje karticom 1.250,00 RSD MAXI BEOGRAD. Raspolozivo 20.000,00 RSD').decode().strip()); time.sleep(15); print('Obaveštenje o limitu, 80%:', obavestenja(), flush=True)
-    shell(f'am kill {PKG}'); time.sleep(3); ziva = shell(f'pidof {PKG}').strip(); shell("cmd notification post -t 'Banka' proba 'Uspesno placanje 990,00 RSD na prodajnom mestu LIDL'"); time.sleep(20); print('Drugo plaćanje, posle gašenja (pid pre:', ziva or 'ugašena', '):', obavestenja(), flush=True)
-    shell("cmd notification post -t 'Prodavnica' reklama 'Akcija! Plati karticom i ustedi 500 RSD'"); time.sleep(6)
+    ugasi(); time.sleep(3); ziva = shell(f'pidof {PKG}').strip(); print('Banka:', objavi('Banka', 'proba', 'Uspesno placanje 990,00 RSD na prodajnom mestu LIDL')); time.sleep(20); print('Drugo plaćanje, posle gašenja (pid pre:', ziva or 'ugašena', '):', obavestenja(), flush=True)
+    objavi('Prodavnica', 'reklama', 'Akcija! Plati karticom i ustedi 500 RSD'); time.sleep(6)
     otvori('troskovi'); shell('input swipe 540 1700 540 900 400'); time.sleep(1); print('Troškovi posle plaćanja:', tekstovi('RSD|Maxi|MAXI|Lidl|LIDL|iz poruke'), flush=True); shot('t3_placanja'); shell('input swipe 540 700 540 1900 200'); time.sleep(1); shot('t4_vrh'); tap('^Pregled$', last=True); nadji('^Svi troškovi$'); time.sleep(1); print('Kartica na pregledu vodi u Troškove:', find('^Ovaj mesec$', tries=2) is not None, flush=True)
-    otvori('fokus'); shot('f1_fokus'); nadji('^15 min$'); nadji('^Počni$'); time.sleep(4); shot('f2_ide'); print('Fokus ide:', tekstovi(r'^\d+:\d\d$|^Još \d'), '| zakazan kraj:', len(re.findall(r'\*walarm\*:.*notif', shell(f'dumpsys alarm | grep -i -A3 {PKG}'))), flush=True)
-    shell(f'am kill {PKG}'); shell('input keyevent HOME'); time.sleep(20); shell(f'am kill {PKG}'); otvori('fokus'); time.sleep(3); print('Fokus posle gašenja:', tekstovi(r'^\d+:\d\d$|^Još \d'), flush=True); nadji('^Prekini$'); time.sleep(1); print('Fokus prekinut:', find('^Počni$', tries=2) is not None); tap('^Gotovo$')
-    otvori('dnevnik'); tap('^Dobar$'); time.sleep(1); tap('^Rečenica o danu$'); shell("input text 'lep%sdan'"); time.sleep(1); spusti(); shot('d1_dnevnik'); tap('^Gotovo$'); time.sleep(1); shell(f'am kill {PKG}'); otvori('dnevnik'); print('Dnevnik sačuvan:', find('lep dan', tries=2) is not None, tekstovi('Prosek|Upiši još|zaredom'), flush=True); shell('input swipe 540 1700 540 900 400'); time.sleep(1); shot('d2_dnevnik'); tap('^Gotovo$')
+    otvori('fokus'); shot('f1_fokus'); nadji('^15 min$'); nadji('^Počni$'); time.sleep(4); shot('f2_ide'); print('Fokus, zakazan kraj:', len(re.findall(r'\*walarm\*:.*notif', shell(f'dumpsys alarm | grep -i -A3 {PKG}'))), flush=True)
+    shell('input keyevent HOME'); time.sleep(3); ugasi(); time.sleep(20); ugasi(); otvori('fokus'); time.sleep(3); shot('f3_posle_gasenja'); shell('input tap 153 1278'); time.sleep(1); print('Fokus prekinut:', find('^Počni$', tries=2) is not None); tap('^Gotovo$')
+    otvori('dnevnik'); tap('^Dobar$'); time.sleep(1); tap('^Rečenica o danu$', last=True); shell("input text 'lep%sdan'"); time.sleep(1); spusti(); shot('d1_dnevnik'); tap('^Gotovo$'); time.sleep(1); ugasi(); otvori('dnevnik'); print('Dnevnik sačuvan:', find('lep dan', tries=2) is not None, tekstovi('Prosek|Upiši još|lep'), flush=True); shell('input swipe 540 1700 540 900 400'); time.sleep(1); shot('d2_dnevnik'); tap('^Gotovo$')
 
 if os.environ.get('SAMO') == 'troskovi': # kratka proba troškova, fokusa i dnevnika
     troskovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
 if os.environ.get('SAMO') == 'rezime': # kratka proba widgeta Rezime dana i glasa
     glas(); print('Dodat:', dodaj(5, 'Rezime dana')); rezime(); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
+if os.environ.get('SAMO') == 'nalog': # podsetnici, dogovori iz poruka i ceo nalog, bez widgeta i tema: isti kod kao u celoj probi, samo pre ostalog
+    ovo = open(os.path.abspath(__file__), encoding='utf-8').read(); exec(ovo[ovo.rindex('\n# Dogovori iz poruka: pravi'):ovo.rindex('\nfor _ in range(2): tap(')], globals()); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
 if os.environ.get('SAMO') == 'pokreti': # kratka proba, samo snimci pokreta
     pokreti(); open('proba/log.txt', 'w').write(shell('logcat -d')); sys.exit()
 shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
@@ -225,9 +239,9 @@ def poruke():
     shell(f'am start -a android.intent.action.VIEW -d pregled://navike {PKG}'); time.sleep(3); upisi('^Nova navika$|^Dodaj: čit', 'voda'); shot('p7_navike'); shell(f'am start -a android.intent.action.VIEW -d pregled://racuni {PKG}'); time.sleep(3); upisi('^Novi račun$|^Dodaj: struja', 'struja%s4500%sdin%s15.'); shot('p8_racuni'); print('Račun upisan:', find('4\\.500', tries=2) is not None)
 # Sadržaj pregleda: vreme uz ekran, baterije i parking, sa dozvolama datim preko adb-a.
 def sadrzaj():
-    shell(f'appops set {PKG} GET_USAGE_STATS allow'); [shell(f'pm grant {PKG} android.permission.{p}') for p in ('BLUETOOTH_CONNECT', 'READ_MEDIA_IMAGES', 'ACCESS_FINE_LOCATION')]; sh('emu', 'geo', 'fix', '20.4651', '44.8040')
+    shell(f'appops set {PKG} GET_USAGE_STATS allow'); [shell(f'pm grant {PKG} android.permission.{p}') for p in ('BLUETOOTH_CONNECT', 'ACCESS_FINE_LOCATION')]; sh('emu', 'geo', 'fix', '20.4651', '44.8040')
     tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); nadji('^Sadržaj pregleda$'); time.sleep(2); shot('s1_sadrzaj')
-    for ime in ('Vreme uz ekran', 'Ovde sam parkirao', 'Baterije slušalica i sata', 'Sećanja iz galerije'):
+    for ime in ('Vreme uz ekran', 'Ovde sam parkirao', 'Baterije slušalica i sata'):
         print('Sadržaj,', ime + ':', nadji(f'^{ime}$')); time.sleep(1)
         if 'parkirao' in ime: tap('^Turn on$', tries=3) # Google pita za tačniju lokaciju
         shot('s2_' + ime.split()[0].lower())
@@ -272,7 +286,7 @@ def pro(): # Složi mi dan, podsetnik dok ne završim, nedelja i cilj, sve uz pl
     ima('raspored upisan', '^Raspored je upisan'); shot('r3_slozeno'); alarma = lambda: len(re.findall(r'\*walarm\*:.*notif', shell(f'dumpsys alarm | grep -i -A3 {PKG}'))); pre = alarma()
     nadji('^(Operi|operi) auto$', last=False); time.sleep(1); nadji('^Dok ne završim'); shot('r4_dok_ne_zavrsim'); ima('podsetnik se ponavlja', '^Podseća ponovo posle'); nadji('^Sačuvaj$'); time.sleep(4); print('Nalog, zakazanih podsetnika:', pre, '->', alarma(), flush=True)
     n = [q for q in nodes() if q.get('checkable') == 'true' and re.search('kupi hleb', q.get('content-desc') or '', re.I)]
-    if n: x, y = mid(n[0]); shell(f'input tap {x} {y}'); time.sleep(2)
+    if n: x, y = mid(n[0]); shell(f'input tap {x} {y}'); time.sleep(2); proslava()
     print('Nalog, štiklirano:', bool(n), flush=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Tvoja nedelja$', last=True); time.sleep(2); ima('izveštaj', '^završenih obaveza$'); shot('r5_nedelja'); tap('^Gotovo$')
     tap('^Cilj u plan$', last=True); polje('Tvoj cilj', 'da%sistrcim%s5%skm'); shot('r6_cilj'); nadji('^Napravi plan$'); time.sleep(15); ima('koraci', r'^Upiši \(\d+\)$', tries=8); shot('r7_koraci'); nadji(r'^Upiši \(\d+\)$'); time.sleep(3); shot('r8_upisano'); tap('^Gotovo$', tries=1)
 def na_lozinku():

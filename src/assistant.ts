@@ -1,9 +1,9 @@
 // Razume komande, isto kao naš glasovni agent za računar (agent.py): prvo po ključnim rečima, a tek onda pita model.
 // Čista logika bez mreže i React-a, pa se lako testira.
-import { shopCommand } from './shop.ts';
+import { shopCommand, splitItems } from './shop.ts';
 import { toSerbian } from './govor.ts';
 import { inLanguage } from './i18n.ts';
-import { pad, parseTask, type Task } from './brief.ts';
+import { addDays, dayKey, pad, parseTask, type Task } from './brief.ts';
 import { isSpecial, parseSpecial, type Special } from './dates.ts';
 import { isPrivateHost } from './etcode/core/providers/ollama.ts';
 
@@ -11,7 +11,8 @@ export type Action =
   | { id: 'alarm'; at: number | null; late?: boolean }
   | { id: 'zapisi'; task: Omit<Task, 'id'> | null }
   | { id: 'kupi'; items: string[] } | { id: 'spisak' } | { id: 'datum'; date: Omit<Special, 'id'> | null } | { id: 'datumi' } | { id: 'trosak'; text: string } | { id: 'troskovi'; today: boolean }
-  | { id: 'sat' } | { id: 'vreme'; tomorrow: boolean } | { id: 'obaveze'; tomorrow: boolean } | { id: 'vesti' } | { id: 'zdravlje'; what: 'koraci' | 'san' }
+  /** `day` je dan u nedelji ili prekosutra, `rain` pitanje „hoće li kiša", a `where` pomenuto mesto. */
+  | { id: 'sat' } | { id: 'vreme'; tomorrow: boolean; day?: string; rain?: true; where?: string } | { id: 'obaveze'; tomorrow: boolean; day?: string } | { id: 'pomoc' } | { id: 'hvala' } | { id: 'dan' } | { id: 'brisanje' } | { id: 'racun'; n: number } | { id: 'vesti' } | { id: 'zdravlje'; what: 'koraci' | 'san' }
   | { id: 'otvori'; name: string; url: string } | { id: 'kalkulator' };
 
 const CYR: Record<string, string> = Object.fromEntries([...'абвгдђежзијклљмнњопрстћуфхцчџш'].map((c, i) => [c, 'a b v g d đ e ž z i j k l lj m n nj o p r s t ć u f h c č dž š'.split(' ')[i]]));
@@ -72,16 +73,48 @@ export function alarmTime(text: string, now: Date): { at: number | null; late?: 
   return { at };
 }
 
+/** „5+5”, „20 posto od 500”, „100 podeljeno sa 4”. Sam računa, bez izvršavanja teksta. null ako to nije račun. */
+export function count(text: string): number | null {
+  const q = plain(text).replace(/[?=\s]+$/, '').match(/^(?:(koliko (?:je|iznosi)|izracunaj|what(?:'s| is)|calculate|how much is|(?:wie ?viel|was) ist|mennyi)\s+)?(.+)$/);
+  if (!q) return null;
+  const say: [RegExp, string][] = [[/(\d)\s*(?:%|posto|procenata|percent|prozent|szazaleka?)\s*(?:od|of|von|a)?\s*(?=\d)/g, '$1/100*'], [/\b(?:puta|times|mal|szor)\b|(?<=[\d)\s])[x×](?=[\s\d(])/g, '*'], [/\b(?:podeljeno sa?|kroz|divided by|geteilt durch)\b|[:÷]/g, '/'], [/\bplus\b/g, '+'], [/\bminus\b/g, '-'], [/(\d),(\d)/g, '$1.$2'], [/\s+/g, '']];
+  const s = say.reduce((v, [re, to]) => v.replace(re, to), q[2]);
+  if (!/^[\d.+*/()-]+$/.test(s) || !/\d\)*[+*/-]\(*-?\d/.test(s) || (!q[1] && !/[+*]/.test(s))) return null;
+  let i = 0;
+  const unit = (): number => { if (s[i] === '-') { i++; return -unit(); } if (s[i] === '(') { i++; const v = sum(); return s[i++] === ')' ? v : NaN; } const m = /^\d+(?:\.\d+)?/.exec(s.slice(i)); if (!m) return NaN; i += m[0].length; return +m[0]; };
+  const product = (): number => { let v = unit(); while (s[i] === '*' || s[i] === '/') v = s[i++] === '*' ? v * unit() : v / unit(); return v; };
+  const sum = (): number => { let v = product(); while (s[i] === '+' || s[i] === '-') v = s[i++] === '+' ? v + product() : v - product(); return v; };
+  const v = sum(); return i === s.length && Number.isFinite(v) ? Math.round(v * 1e6) / 1e6 : null;
+}
+const HELLO = /^(?:zdravo|cao|hej|pozdrav|dobar dan|dobro (?:jutro|vece)|hi|hello|hey|hallo|guten (?:tag|morgen|abend)|szia|hello|jo napot|pomoc|pomozi(?: mi)?|help(?: me)?|hilfe|segitseg|(?:sta|sto) (?:sve )?(?:umes|mozes|znas)(?: da (?:radis|uradis))?|what can (?:you|i) do|was kannst du(?: alles)?|mit tudsz)$/;
+const ASKS = /^(?:k(?:ad|ak|oj|oli|o |uda)|sta |sto |gde|zasto|cij|da li|hoce|mogu|mozes|jesam|ima[ms]? li|preporuc|predloz|ispric|reci|objasn|napis|nadji|pronadj|pokaz|what|when|where|who|why|how|which|is |are |do |does |did |can |could |should |will |tell|show|find|write|explain|recommend|suggest|was |wann|wo |wer|warum|wie |welch|ist |kann|soll|habe|zeig|sag|erzahl|empfiehl|mi |mikor|hol |ki |miert|hogy|melyik|van |mutas|mondd|ajanl)|\?|\bli\b|\bjuce\b|yesterday|gestern|tegnap/;
+const BUY = /^(?:molim te\s+)?(?:(?:(?:ja\s+)?(?:treba|trebalo bi|moram|hoću|hocu)\s+)?(?:da\s+)?kup(?:im|i|iti)|(?:i\s+)?(?:(?:need|have|want)\s+to\s+)?buy|kaufe?|vegy[eé]l|vegyek)\s+(.+?)[.!]*$/i;
+/** Dan iz pitanja „šta imam u petak”. null: danas ili sutra. */
+function askedDay(s: string, now: Date): string | null {
+  if (/\bprekosutra\b/.test(s)) return dayKey(addDays(now, 2));
+  const i = ['nedelju(?! dana)', 'ponedeljak', 'utorak', 'sred[ua]', 'cetvrtak', 'petak', 'subot[ua]'].findIndex(d => new RegExp(`\\b${d}\\b`).test(s));
+  return i < 0 ? null : dayKey(addDays(now, (i - now.getDay() + 7) % 7));
+}
+/** Mesto iz „kakvo je vreme u Nišu”. Reči kao „u petak” i „u toku dana” nisu mesta. */
+const WHERE = /(?:^|\s)(?:u|in)\s+(?!(?:tok|podne|ponoc|ponedelj|utor|sred|cetvrt|pet|subot|nedelj|narednih|sledec|grad|moj|mom|okolin|januar|februar|mart|april|maj|jun|jul|avgust|septemb|oktob|novemb|decemb|the |der |den |dem |meine|a |an |\d))(\p{L}{3,}(?:\s+\p{Lu}\p{L}+)?)/iu;
+
 export function understand(input: string, now: Date, today: string): Action | null {
   const text = toSerbian(latin(input).trim(), true), words: string[] = plain(text).match(/[a-z0-9]+/g) ?? [];
   const has = (...p: string[]) => words.some(w => p.some(x => w.startsWith(x)));
-  const tomorrow = words.includes('sutra');
+  const tomorrow = words.includes('sutra'), asked = askedDay(plain(text), now), day = asked === today ? null : asked;
   if (has('alarm', 'budilnik', 'probud', 'navij')) return { id: 'alarm', ...alarmTime(text, now) };
-  const raw = plain(input).trim();
+  const raw = plain(input).trim(), bare = raw.replace(/[!?.,\s]+$/, '');
+  if (HELLO.test(bare)) return { id: 'pomoc' };
+  if (/^(?:hvala|thanks|thank you|danke|koszonom|koszi)\b/.test(bare) && bare.length < 32) return { id: 'hvala' };
+  if (/\bkoji (?:je |smo )?(?:danas )?(?:je )?(?:dan|datum)\b|\bwhat(?:'s| is)? (?:the |today's )?(?:date|day)\b(?! after)|\bwelche[rs] (?:tag|datum)\b|\bmilyen nap\b|\bhanyadika\b/.test(raw)) return { id: 'dan' };
+  const n = count(input); if (n !== null) return { id: 'racun', n };
+  if (/^(?:obrisi|izbrisi|ukloni|delete|remove|losch|torold)/.test(raw)) return { id: 'brisanje' };
   if (/\b(?:koliko|sta)\b.*\bpotrosi(?:o|la)\b|\bmoji troskovi\b|\bhow much\b.*\b(?:spen[dt])\b|\bwie ?viel\b.*\bausgegeben\b|\bmennyit\b.*\bkoltottem\b/.test(raw)) return { id: 'troskovi', today: /\b(?:danas|today|heute|ma)\b/.test(raw) };
   if (/\d/.test(raw) && /^(?:(?:dodaj|upisi|zapisi)\s+)?(?:trosak|potrosi(?:o|la)|(?:ja\s+)?(?:sam\s+)?plati(?:o|la)|i spent|i paid|spent|paid|elkoltottem|fizettem)\b|^ich habe\b.*\b(?:ausgegeben|bezahlt)\b/.test(raw)) return { id: 'trosak', text: input.replace(/^\s*(?:dodaj|upiši|upisi|zapiši|zapisi)\s+/i, '') };
   const items = shopCommand(text);
   if (items) return { id: 'kupi', items };
+  const buy = latin(input).trim().match(BUY);
+  if (buy && !raw.includes('?')) { const t = parseTask(latin(input), now, today); return t?.time || (t && t.date !== today) ? { id: 'zapisi', task: t } : { id: 'kupi', items: splitItems(buy[1]) }; }
   const note = text.match(/^(?:dodaj|zapiši|zapisi|upiši|upisi|podseti(?:\s+me)?)(?:\s+(?:obavezu|podsetnik))?(?:\s+|$)(.*)$/i);
   if (isSpecial(note ? note[1] : text) && (note || /\d/.test(text) || /^odbroj/i.test(text))) return { id: 'datum', date: parseSpecial(note ? note[1] : text, now) };
   if (note) {
@@ -94,8 +127,13 @@ export function understand(input: string, now: Date, today: string): Action | nu
   if (/\bspava(o|la)\b|\bkoliko\b.*\bsna\b|\bkakav\b.*\bsan\b/.test(plain(text))) return { id: 'zdravlje', what: 'san' };
   if (has('spisak', 'spisk', 'kupovin') || /\bsta (treba|imam) da kupim\b/.test(plain(text))) return { id: 'spisak' };
   if (has('rodjendan', 'rodendan', 'godisnjic')) return { id: 'datumi' };
-  if (has('vreme', 'vrijeme', 'prognoz', 'napolju', 'kis', 'sneg', 'temperatur')) return { id: 'vreme', tomorrow };
-  if (has('obavez', 'raspored', 'kalendar', 'sastan') || /\bsta (imam|me ceka)\b/.test(plain(text))) return { id: 'obaveze', tomorrow };
+  if (has('vreme', 'vrijeme', 'prognoz', 'napolju', 'kis', 'sneg', 'temperatur')) {
+    const where = latin(input).match(WHERE)?.[1];
+    return { id: 'vreme', tomorrow: tomorrow && !day, ...(day && { day }), ...(/\bkis\w*\b|\bpada(?:ti)?\b|\brain|\bregn|\besik\b|\beso\b/.test(raw) && { rain: true as const }), ...(where && { where }) };
+  }
+  // „zubar u petak u 10” bez reči „dodaj” je obaveza, a ne pitanje.
+  if (!ASKS.test(raw) && words.length < 12 && !has('raspored', 'obavez', 'otvori', 'vest')) { const t = parseTask(latin(input), now, today); if (t?.time) return { id: 'zapisi', task: t }; }
+  if (has('obavez', 'raspored', 'kalendar', 'sastan') || /\bsta (imam|me ceka)\b/.test(plain(text))) return { id: 'obaveze', tomorrow: tomorrow && !day, ...(day && { day }) };
   if (has('vest', 'vijest')) return { id: 'vesti' };
   if (has('kalkulator', 'digitron')) return { id: 'kalkulator' };
   for (const l of Object.values(LINKS)) if (has(...l.words)) return { id: 'otvori', name: l.name, url: l.url };

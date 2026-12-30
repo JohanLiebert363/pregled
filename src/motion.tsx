@@ -3,7 +3,7 @@
 import { Children, createContext, isValidElement, type ReactElement, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, type StyleProp, StyleSheet, Text, type TextProps, useWindowDimensions, View, type ViewProps, type ViewStyle } from 'react-native';
 import { merge, type Red } from './redovi';
-import { C } from './theme';
+import { C, F } from './theme';
 
 let calm = false, wanted = true;
 AccessibilityInfo.isReduceMotionEnabled().then(v => { calm = v; }).catch(() => {});
@@ -98,6 +98,17 @@ export function Burst({ on }: { on: boolean }) {
   return <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
     <Animated.View style={{ position: 'absolute', width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: C.accent, opacity: to(0.8, 0), transform: [{ scale: to(0.8, 1.9) }] }} />
     {RAYS.map(a => <Animated.View key={a} style={[dot, { opacity: fade, transform: [{ translateX: to(Math.cos(a) * 8, Math.cos(a) * 25) }, { translateY: to(Math.sin(a) * 8, Math.sin(a) * 25) }, { scale: to(1.2, 0.4) }] }]} />)}</View>;
+}
+
+let counted = true;
+/** Isključeno zajedno sa karticom „Niz i poeni”. */
+export const allowPoints = (on: boolean) => { counted = on; };
+/** „+10” koje odleti uvis kad se obaveza upravo štiklira. */
+export function Gain({ on, n }: { on: boolean; n: number }) {
+  const [v] = useState(() => new Animated.Value(1)), was = useRef(on), [seen, setSeen] = useState(false);
+  useEffect(() => { const now = on && !was.current; was.current = on; if (!now || !counted || !moves()) return setSeen(false); v.setValue(0); setSeen(true); const go = Animated.timing(v, { toValue: 1, duration: 950, easing: Easing.out(Easing.quad), useNativeDriver: true }); go.start(({ finished }) => { if (finished) setSeen(false); }); return () => go.stop(); }, [on]);
+  if (!seen) return null;
+  return <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', right: 40, top: 10, borderRadius: 14, paddingHorizontal: 10, height: 28, justifyContent: 'center', backgroundColor: C.lime, opacity: v.interpolate({ inputRange: [0, 0.12, 0.7, 1], outputRange: [0, 1, 1, 0] }), transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [8, -14] }) }] }}><Text style={{ color: C.ink, fontFamily: F.head, fontSize: 15 }}>+{n}</Text></Animated.View>;
 }
 
 const BITS = Array.from({ length: 34 }, (_, i) => ({ x: (i * 0.618) % 1, late: ((i * 7) % 10) / 28, turn: 240 + ((i * 53) % 480), sway: ((i % 5) - 2) * 22, w: 7 + (i % 3) * 3 }));

@@ -37,6 +37,7 @@ export function PodsetniciSheet({ open, close, value, set, again }: { /** Zakazu
       {value.notify && <><Text style={f.h}>{tr('Javi mi i za')}</Text>
         <View style={f.between}><Text style={f.text}>{tr('Račune i pretplate')}</Text><Toggle label={tr('Račune i pretplate')} value={value.tell.racuni} onChange={v => tell('racuni', v)} /></View>
         <View style={f.between}><Text style={f.text}>{tr('Rođendane i datume')}</Text><Toggle label={tr('Rođendane i datume')} value={value.tell.datumi} onChange={v => tell('datumi', v)} /></View>
+        {value.cards.niz && <View style={f.between}><Text style={f.text}>{tr('Niz koji ističe')}</Text><Toggle label={tr('Niz koji ističe')} value={value.tell.niz} onChange={v => tell('niz', v)} /></View>}
         <View style={f.between}><Text style={f.text}>{tr('Opasno vreme')}</Text><Toggle label={tr('Opasno vreme')} value={value.cards.upozorenje} onChange={v => set(s => ({ ...s, cards: { ...s.cards, upozorenje: v } }))} /></View>
         <Text style={f.note}>{tr('Kad se više podsetnika poklopi, stižu kao jedno obaveštenje.')}</Text></>}
     </Page>);

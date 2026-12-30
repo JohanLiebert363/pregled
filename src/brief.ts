@@ -9,7 +9,7 @@ import type { Slot } from './theme';
 export type Hour = { t: number; temp: number; feels: number; rain: number; code: number; wind?: number; /** Udari vetra, km/h. */ gust?: number; /** Padavine u milimetrima i sneg u centimetrima. */ mm?: number; snow?: number; hum?: number; aqi?: number };
 export type Day = { key: string; min: number; max: number; code: number; rain: number; sunrise: number; sunset: number; hours: Hour[]; uv?: number; pollen?: { name: string; n: number } };
 export type Weather = { fetched: number; days: Day[]; /** Razlika od UTC u sekundama. */ offset?: number };
-export type Task = { id: string; title: string; date: string; time?: string; done: boolean; /** Dani u nedelji (0 je nedelja) kad se ponavlja. */ every?: number[]; /** Na više nedelja, meseci ili dana. */ rep?: Rep; /** Dani koji su sklonjeni iz ponavljanja. */ skip?: string[]; /** Dani kad je ponavljana završena. */ doneOn?: string[]; /** Mesto, za podsetnik kad da se krene. */ place?: string; /** Odakle je stigla, na primer „Ana, WhatsApp”. */ note?: string; /** Podsetnici, u minutima ranije. Uz njih uvek ide i onaj u zakazano vreme. */ remind?: number[]; /** Minuti puta do mesta i kako se ide. */ go?: number; mode?: Mode; /** Koliko traje, u minutima. */ len?: number; /** Vreme je upisalo „Složi mi dan”, pa sme i da ga pomeri. */ slozeno?: boolean; /** Podseća dok se ne štiklira. */ uporno?: boolean };
+export type Task = { id: string; title: string; date: string; time?: string; done: boolean; /** Dani u nedelji (0 je nedelja) kad se ponavlja. */ every?: number[]; /** Na više nedelja, meseci ili dana. */ rep?: Rep; /** Dani koji su sklonjeni iz ponavljanja. */ skip?: string[]; /** Dani kad je ponavljana završena. */ doneOn?: string[]; /** Mesto, za podsetnik kad da se krene. */ place?: string; /** Odakle je stigla, na primer „Ana, WhatsApp”. */ note?: string; /** Podsetnici, u minutima ranije. Uz njih uvek ide i onaj u zakazano vreme. */ remind?: number[]; /** Minuti puta do mesta i kako se ide. */ go?: number; mode?: Mode; /** Koliko traje, u minutima. */ len?: number; /** Vreme je upisalo „Složi mi dan”, pa sme i da ga pomeri. */ slozeno?: boolean; /** Podseća dok se ne štiklira. */ uporno?: boolean; /** Koliko poena donosi. Bez ovoga, uobičajeno. */ poeni?: number };
 export type CalEvent = { id: string; title: string; start: number; end: number; allDay: boolean; place?: string };
 export type Row = { id: string; title: string; time?: string; allDay?: boolean; sub?: string; at: number; task?: Task };
 
@@ -129,18 +129,52 @@ function repeats(s: string): { every: number[]; rep?: Rep; /** Dan u mesecu. */ 
   return { every: [...new Set((m[0].match(new RegExp(DAY_RE, 'gi')) ?? []).map(weekday))], rest: s.replace(m[0], ' ') };
 }
 
+const HOUR: Record<string, number> = { jedan: 1, dva: 2, tri: 3, četiri: 4, cetiri: 4, pet: 5, šest: 6, sest: 6, sedam: 7, osam: 8, devet: 9, deset: 10, jedanaest: 11, dvanaest: 12 };
+const LATE = '(?:uve[čc]er?|ve[čc]eras|popodne|po\\s*podne|posle\\s+podne)', EARLY = '(?:ujutr[uo]|jutros|pre\\s*podne)';
+/** Šta sme da stoji iza golog sata usred rečenice: „sastanak u 9 sa Anom”, ali ne „karte u 2 reda”. */
+const AFTER = '(?=\\s*[,.]?\\s*$|\\s*,|\\s+(?:kod|sa?|na|u|da|do|ispred|ispod|preko|zbog|zajedno|svak\\S+|radnim|vikendom)\\s)';
+const COUNTED = '(?!\\s+(?:smen|grad|prodavni|mest|del|dan|nedelj|mesec|godin|minut|krug|rat[aeiu]|red|navrat|koraka|sob|puta|primer))';
+/** Vreme iz rečenice: „u 18:30”, „18h”, „u 10”, „u pola 8”, „u 9 uveče”, „u podne”, „za 20 minuta”. `soft`: rečen je samo sat, pa „večera u 8” može da bude i uveče. */
+function findTime(s: string, dated: boolean, now: Date): { h: number; m: number; soft?: boolean; at?: Date; rest: string } | null {
+  const take = (re: string) => s.match(new RegExp(re, 'i')), cut = (m: RegExpMatchArray, by = ' ') => s.replace(m[0], by);
+  let m = take(`\\sza\\s+(?:(pola\\s+sata)|(sat)(?:\\s+vremena)?|(\\d{1,3})\\s*(min(?:ut[ae]?)?|h|sat[ai]?))${END}`);
+  if (m) { const n = m[1] ? 30 : m[2] ? 60 : +m[3] * (/^min/i.test(m[4]) ? 1 : 60), at = new Date(now.getTime() + n * 60e3); if (n > 0) return { h: at.getHours(), m: at.getMinutes(), at, rest: cut(m) }; }
+  m = take(`\\su\\s+podne${END}`); if (m) return { h: 12, m: 0, rest: cut(m) };
+  const names = Object.keys(HOUR).join('|'), hour = (x: string) => HOUR[x.toLowerCase()] ?? +x, half = (h: number) => (h + 23) % 24;
+  m = take(`\\s(?:u\\s+)?pola\\s+(1[0-2]|[1-9]|${names})${END}`); if (m) return { h: half(hour(m[1])), m: 30, soft: true, rest: cut(m) };
+  m = take(`\\sod\\s+([01]?\\d|2[0-3])(?::([0-5]\\d))?\\s?h?\\s+do\\s+(([01]?\\d|2[0-4])(?::[0-5]\\d)?)(?:\\s?h)?${END}`); // kraj ostaje u nazivu
+  if (m) return { h: +m[1], m: +(m[2] ?? 0), rest: cut(m, ` do ${m[3]}${m[3].includes(':') ? '' : 'h'} `) };
+  m = take(`\\s(?:u\\s+)?([01]?\\d|2[0-3])(?::([0-5]\\d)|\\s?h)${END}`); if (m) return { h: +m[1], m: +(m[2] ?? 0), rest: cut(m) };
+  m = take(`\\su\\s+([01]?\\d|2[0-3])(?:\\.([0-5]\\d)|\\s+i\\s+([0-5]?\\d))(?:\\s+minuta)?${END}`); if (m) return { h: +m[1], m: +(m[2] ?? m[3]), rest: cut(m) };
+  m = take(`\\su\\s+([01]?\\d|2[0-3])\\s+(?:sat[ai]?|[čc]aso?v?a)${END}`); if (m) return { h: +m[1], m: 0, soft: true, rest: cut(m) };
+  m = take(`\\su\\s+([01]?\\d|2[0-3]|${names})(?=\\s+(?:${LATE}|${EARLY})[\\s,.])`) ?? take(`${dated ? '' : '^'}\\su\\s+([01]?\\d|2[0-3])${COUNTED}(?=[\\s,])`) ?? take(`\\su\\s+([01]?\\d|2[0-3])${AFTER}`);
+  return m && { h: hour(m[1]), m: 0, soft: true, rest: cut(m) };
+}
+
 /** "sutra u 18:30 trening", "u petak zubar", "12. marta zubar", "svaki dan u 8 h vitamini" → naslov, datum, vreme i ponavljanje. */
 export function parseTask(input: string, now: Date, fallbackKey: string): Omit<Task, 'id'> | null {
   let s = ` ${toSerbian(input.trim())} `, date = fallbackKey, time: string | undefined;
   const word = (re: RegExp, n: number) => { if (re.test(s)) { date = dayKey(addDays(now, n)); s = s.replace(re, ' '); } };
   const rep = repeats(s); if (rep) s = rep.rest;
-  word(/\sprekosutra(?=\s)/i, 2); word(/\ssutra(?=\s)/i, 1); word(/\sdanas(?=\s)/i, 0);
-  const once = rep?.rep && rep.rep.u !== 'n' && !rep.day && !rep.rep.last, on = rep && !once ? null : s.match(new RegExp(`\\su\\s+(ponedeljak|utorak|sredu|[čc]etvrtak|petak|subotu|nedelju)${END}`, 'i'));
-  if (on) { date = dayKey(addDays(now, (weekday(on[1]) - now.getDay() + 7) % 7 || 7)); s = s.replace(on[0], ' '); }
+  const before = s; word(/\sprekosutra(?=[\s,.])/i, 2); word(/\ssutra(?=[\s,.])/i, 1); word(/\sdanas(?=[\s,.])/i, 0);
+  let dated = !!rep || s !== before; // dan je rečen
+  if (/\s(?:ve[čc]eras|jutros)(?=[\s,.])/i.test(s)) { date = dayKey(now); dated = true; }
+  const far = s.match(/\sza\s+(?:(\d{1,3})\s+dana?|(nedelju)\s+dana)(?=[\s,.])/i); if (far && !dated) { date = dayKey(addDays(now, far[2] ? 7 : +far[1])); dated = true; s = s.replace(far[0], ' '); }
+  const once = rep?.rep && rep.rep.u !== 'n' && !rep.day && !rep.rep.last, on = rep && !once ? null : s.match(new RegExp(`\\s(?:u\\s+)?(?:slede[ćc]|naredn|idu[ćc]|ov)(?:i|u|e|a|og|eg)\\s+(${DAY_RE})${END}`, 'i')) ?? s.match(new RegExp(`\\su\\s+(ponedeljak|utorak|sredu|[čc]etvrtak|petak|subotu|nedelju)${END}`, 'i'))
+    ?? (dated ? null : s.match(/^\s+(ponedeljak|utorak|sred[au]|[čc]etvrtak|petak|subot[au])(?=[\s,.])/i) ?? s.match(/\s(ponedeljak|utorak|sred[au]|[čc]etvrtak|petak|subot[au])\s*$/i)); // „petak zubar”
+  if (on) { dated = true; date = dayKey(addDays(now, (weekday(on[1]) - now.getDay() + 7) % 7 || 7)); s = s.replace(on[0], ' '); }
   const f = (rep && !once) || on ? null : findDate(s);
-  if (f) { date = f.year ? dayKey(new Date(f.year, f.m - 1, f.d)) : nextKey(`${pad(f.m)}-${pad(f.d)}`, now); s = f.rest; }
-  const m = s.match(/\s(?:u\s+)?([01]?\d|2[0-3])(?::([0-5]\d)|\s?h)(?=[\s,.])/i);
-  if (m) { time = `${pad(+m[1])}:${m[2] ?? '00'}`; s = s.replace(m[0], ' '); }
+  if (f) { date = f.year ? dayKey(new Date(f.year, f.m - 1, f.d)) : nextKey(`${pad(f.m)}-${pad(f.d)}`, now); s = f.rest; dated = true; }
+  const m = findTime(s, dated, now);
+  if (m) {
+    s = m.rest; let h = m.h; const part = s.match(new RegExp(`\\s(?:(${LATE})|${EARLY})${END}`, 'i')); if (part) { s = s.replace(part[0], ' '); if (part[1] && h < 12) h += 12; }
+    const past = (x: number) => atTime(date, `${pad(x)}:${pad(m.m)}`) <= now.getTime();
+    if (m.at) date = dayKey(m.at);
+    else if (date === dayKey(now) && !rep && past(h)) { // „večera u 8” u pet popodne je večeras, a „trening u 7” uveče je sutra
+      if (m.soft && !part && h > 0 && h < 12 && !past(h + 12)) h += 12; else if (!dated) date = dayKey(addDays(now, 1));
+    }
+    time = `${pad(h)}:${pad(m.m)}`;
+  }
   const title = s.replace(/\s+/g, ' ').replace(/^[\s,.]+|[\s,]+$/g, '');
   if (rep?.rep?.u === 'n' && !rep.every.length) rep.every = [atDay(date).getDay()];
   if (rep?.every.length) date = firstDay(rep.every, time, now);
@@ -178,9 +212,9 @@ export const airWord = (aqi: number) => tr(['dobar', 'prihvatljiv', 'umeren', 'l
 export const uvWord = (uv: number) => tr(uv < 3 ? 'slabo' : uv < 6 ? 'umereno' : uv < 8 ? 'jako' : uv < 11 ? 'veoma jako' : 'ekstremno');
 
 /** Kartice pregleda. Kartica postoji samo kada ima šta da kaže, a redosled zavisi od doba dana. */
-export type CardId = 'ai' | 'alarm' | 'sledece' | 'vreme' | 'rezime' | 'obaveze' | 'nedelja' | 'datum' | 'vesti' | 'zdravlje' | 'navike' | 'racuni' | 'troskovi' | 'dnevnik' | 'slozi' | 'izvestaj' | ExtraId;
+export type CardId = 'ai' | 'alarm' | 'sledece' | 'vreme' | 'rezime' | 'obaveze' | 'nedelja' | 'datum' | 'vesti' | 'zdravlje' | 'navike' | 'racuni' | 'troskovi' | 'dnevnik' | 'niz' | 'slozi' | 'izvestaj' | ExtraId;
 /** Delovi po uzoru na Now Brief, u src/Dodaci.tsx. */
-export type ExtraId = 'upozorenje' | 'put' | 'saobracaj' | 'parking' | 'ljudi' | 'ekran' | 'baterije' | 'secanja' | 'muzika' | 'video' | 'ideja' | 'kuca';
+export type ExtraId = 'upozorenje' | 'put' | 'saobracaj' | 'parking' | 'ljudi' | 'ekran' | 'baterije' | 'muzika' | 'video' | 'ideja' | 'kuca';
 export type Card =
   | { id: 'sledece'; row: Row; title: string; text: string }
   | { id: 'ai' }

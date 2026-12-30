@@ -20,15 +20,15 @@ type Part = [CardId, keyof typeof UI, string, string];
 /** Nazivi i opisi. Redosled i grupe prate Now Brief. */
 const GROUPS: [string, Part[]][] = [
   ['Događaji i zadaci', [['sledece', 'sat', 'Sledeća obaveza', 'Šta je sledeće i za koliko'], ['obaveze', 'obaveze', 'Obaveze za dan', 'Obaveze i kalendar'], ['troskovi', 'novac', 'Troškovi', 'Koliko je ostalo od mesečnog limita'], ['slozi', 'sat', 'Složi mi dan', 'Kad ima više obaveza bez vremena'], ['nedelja', 'datum', 'Narednih dana', 'Šta te čeka ove nedelje'], ['datum', 'datum', 'Važni datumi', 'Rođendani i odbrojavanja'], ['racuni', 'kopiraj', 'Računi i pretplate', 'Šta uskoro treba da platiš']]],
-  ['Rutina', [['navike', 'kvaka', 'Navike', 'Koliko dana zaredom ih držiš'], ['alarm', 'alarm', 'Predlog alarma uveče', 'Prema prvoj obavezi sutra'], ['rezime', 'obaveze', 'Večernji rezime dana', 'Šta je završeno, a šta ostaje'], ['dnevnik', 'knjiga', 'Dnevnik', 'Uveče pita kakav je bio dan'], ['izvestaj', 'kvaka', 'Nedeljni izveštaj', 'Nedeljom uveče i ponedeljkom'], ['ai', 'iskra', 'Rezime uz AI', 'Tvoj dan u par rečenica']]],
+  ['Rutina', [['niz', 'vatra', 'Niz i poeni', 'Dani zaredom i poeni za završene obaveze'], ['navike', 'kvaka', 'Navike', 'Koliko dana zaredom ih držiš'], ['alarm', 'alarm', 'Predlog alarma uveče', 'Prema prvoj obavezi sutra'], ['rezime', 'obaveze', 'Večernji rezime dana', 'Šta je završeno, a šta ostaje'], ['dnevnik', 'knjiga', 'Dnevnik', 'Uveče pita kakav je bio dan'], ['izvestaj', 'kvaka', 'Nedeljni izveštaj', 'Nedeljom uveče i ponedeljkom'], ['ai', 'iskra', 'Rezime uz AI', 'Tvoj dan u par rečenica']]],
   ['Zdravlje i dobrobit', [['zdravlje', 'koraci', 'Koraci i san', 'Iz Samsung Health-a, preko Health Connect-a'], ['ekran', 'ekran', 'Vreme uz ekran', 'Koliko danas koristiš telefon i koje aplikacije']]],
   ['Vremenske prilike', [['vreme', 'vreme', 'Promene vremena', 'Kiša, zahlađenje i kvalitet vazduha'], ['upozorenje', 'opasnost', 'Upozorenja na opasno vreme', 'Oluja, grmljavina, sneg, led, vrućina i mraz']]],
   ['Putovanje i saobraćaj', [['put', 'avion', 'Putovanja', 'Let, voz ili hotel iz kalendara: prognoza i šta poneti'], ['saobracaj', 'auto', 'Gužva do posla i kuće', 'Otvara put u Google mapama'], ['parking', 'auto', 'Gde je auto parkiran', 'Zapamti mesto i vodi te nazad']]],
   ['Komunikacija', [['ljudi', 'telefon', 'Ljudi sa kojima želiš da se čuješ', 'Podseti te kad se dugo niste čuli']]],
   ['Uređaji', [['baterije', 'baterija', 'Baterije slušalica i sata', 'Povezani Bluetooth uređaji i telefon'], ['kuca', 'kuca', 'Pametan dom', 'Prečica do SmartThings-a']]],
-  ['Zabava', [['vesti', 'vesti', 'Vesti', 'Iz izvora koji izabereš'], ['secanja', 'slika', 'Sećanja iz galerije', 'Fotografije na današnji dan ranijih godina'], ['muzika', 'muzika', 'Muzika', 'Predlozi za Spotify prema danu i vremenu'], ['video', 'video', 'YouTube', 'Novi snimci kanala koje izabereš'], ['ideja', 'slika', 'Ideja za sliku', 'Svaki dan opis za Gemini (Nano Banana)']]],
+  ['Zabava', [['vesti', 'vesti', 'Vesti', 'Iz izvora koji izabereš'], ['muzika', 'muzika', 'Muzika', 'Predlozi za Spotify prema danu i vremenu'], ['video', 'video', 'YouTube', 'Novi snimci kanala koje izabereš'], ['ideja', 'slika', 'Ideja za sliku', 'Svaki dan opis za Gemini (Nano Banana)']]],
 ];
-const NATIVE: CardId[] = ['ekran', 'baterije', 'secanja'];
+const NATIVE: CardId[] = ['ekran', 'baterije'];
 
 export function SadrzajSheet({ open, close, value, set, health, show, facts }: { facts: Omit<Why, 'places' | 'people' | 'silent' | 'channels'>; open: boolean; close: () => void; value: Settings; set: (f: (s: Settings) => Settings) => void; health: boolean; show: (w: 'poruke' | 'zdravlje') => void }) {
   const [asked, setAsked] = useState(false), want = useRef(false), [note, setNote] = useState<Partial<Record<CardId, string>>>({});
@@ -37,14 +37,13 @@ export function SadrzajSheet({ open, close, value, set, health, show, facts }: {
   const put = (k: CardId, on: boolean) => set(v => ({ ...v, cards: { ...v.cards, [k]: on } }));
   useEffect(() => { if (!open) return; const look = () => { if (want.current && usageAllowed()) { want.current = false; setAsked(false); put('ekran', true); } }; const sub = AppState.addEventListener('change', st => { if (st === 'active') look(); }); return () => sub.remove(); }, [open]);
   const ask = async (k: CardId, permission: string, since: number): Promise<boolean> => {
-    if (+Platform.Version < since) { if (k === 'secanja') setNote(n => ({ ...n, [k]: tr('Za ovo treba Android 13 ili noviji.') })); return k !== 'secanja'; }
+    if (+Platform.Version < since) return true;
     const ok = (await PermissionsAndroid.request(permission as Parameters<typeof PermissionsAndroid.request>[0])) === 'granted';
     setNote(n => ({ ...n, [k]: ok ? '' : tr('Dozvola nije data. Možeš da je uključiš u podešavanjima telefona, pod Aplikacije, Pregled, Dozvole.') })); return ok;
   };
   const turn = async (k: CardId, on: boolean) => {
     if (on && k === 'ekran' && !usageAllowed()) { want.current = true; setAsked(true); usageSettings(); return; }
     if (on && k === 'baterije' && !(await ask(k, 'android.permission.BLUETOOTH_CONNECT', 31))) return;
-    if (on && k === 'secanja' && !(await ask(k, 'android.permission.READ_MEDIA_IMAGES', 33))) return;
     put(k, on);
     if (on && k === 'zdravlje' && !value.health) show('zdravlje');
   };

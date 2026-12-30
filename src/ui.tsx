@@ -1,14 +1,16 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Image, type ImageSourcePropType, Platform, StyleSheet, Switch, Text, View } from 'react-native';
-import { Burst, moves, Rise, Rows } from './motion';
+import { Burst, Gain, moves, Rise, Rows } from './motion';
 import { TextInput } from './TextInput';
 import { Pressable } from './press';
 import type { Row } from './brief';
 import { Icon } from './icons';
+import { pointsOf } from './poeni';
 import { repeating } from './repeat';
 import { C, F, sheet } from './theme';
-import { tr } from './i18n';
+import { plural, tr } from './i18n';
+import { toast } from './toast';
 
 /** Tamni preliv preko fotografije, da beli tekst ostane čitljiv i na snegu. */
 export const Scrim = ({ top = 0.25, bottom = 0.86 }: { top?: number; bottom?: number }) =>
@@ -40,9 +42,9 @@ export const Toggle = ({ label, value, onChange }: { label: string; value: boole
   <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: C.lime, false: C.line }}
     {...(Platform.OS === 'ios' ? { ios_backgroundColor: C.line } : { thumbColor: value ? C.text : C.soft })} {...(Platform.OS === 'web' ? { activeThumbColor: C.text } : {})} />);
 
-export function AddBar({ onAdd, mic, photo, label = tr('Nova obaveza'), hint = tr('Dodaj: sutra u 18h trening') }: { onAdd: (text: string) => boolean; mic?: () => void; /** Lista ili račun sa slike. */ photo?: () => void; label?: string; hint?: string }) {
+export function AddBar({ onAdd, mic, photo, label = tr('Nova obaveza'), hint = tr('Dodaj: sutra u 18h trening'), tip }: { /** Kad se upisano ne razume. */ tip?: string; onAdd: (text: string) => boolean; mic?: () => void; /** Lista ili račun sa slike. */ photo?: () => void; label?: string; hint?: string }) {
   const [draft, setDraft] = useState('');
-  const add = () => { if (onAdd(draft)) setDraft(''); };
+  const add = () => { if (onAdd(draft)) setDraft(''); else toast(draft.trim() && tip ? tip : tr`Napiši šta da dodam. ${hint}`); };
   return (
     <View style={s.add}>
       <TextInput style={s.input} value={draft} onChangeText={setDraft} onSubmitEditing={add} returnKeyType="done" submitBehavior="submit" placeholder={hint} placeholderTextColor={C.soft} accessibilityLabel={label} />
@@ -67,11 +69,12 @@ export function Item({ r, past, lead, toggle, remove, edit }: { r: Row; past?: b
       <Text style={[s.time, dim && { color: C.soft }]}>{lead ?? r.time ?? (r.allDay ? tr('Ceo dan') : '')}</Text>
       <Pressable style={{ flex: 1, minHeight: 48, justifyContent: 'center' }} disabled={!t} onPress={() => edit(r)} accessibilityRole={t ? 'button' : undefined} accessibilityHint={t ? tr('Otvara izmenu') : undefined}>
         <Text style={[s.itemText, dim && { color: C.soft }, t?.done && { textDecorationLine: 'line-through' }]}>{r.title}</Text>
-        {(r.sub || (lead && r.time)) && <Text style={s.sub} numberOfLines={1}>{[lead && r.time, r.sub].filter(Boolean).join(', ')}</Text>}
+        {(r.sub || (lead && r.time) || t?.poeni) && <Text style={s.sub} numberOfLines={1}>{[lead && r.time, r.sub, t?.poeni && plural(t.poeni, 'poen', 'poena', 'poena')].filter(Boolean).join(', ')}</Text>}
       </Pressable>
       {t?.done && !repeating(t) && <Pressable onPress={() => remove(r)} style={s.hit} accessibilityRole="button" accessibilityLabel={tr`Obriši: ${r.title}`}><Text style={s.sub}>{tr('Obriši')}</Text></Pressable>}
       {t && <Pressable onPress={() => toggle(r)} style={s.hit} accessibilityRole="checkbox" accessibilityState={{ checked: t.done }} accessibilityLabel={r.title}>
         <Check on={t.done} /></Pressable>}
+      {t && <Gain on={t.done} n={pointsOf(t)} />}
     </View>);
 }
 
