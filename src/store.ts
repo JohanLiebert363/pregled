@@ -8,7 +8,7 @@ import { GOAL } from './zdravlje';
 import { type Place, type SourceId, SOURCES } from './data';
 
 export type Settings = {
-  lang: Lang; name: string; place: Place; source: SourceId; notify: boolean; cards: Shown; started: boolean; places: Place[]; lead: number; ollama: string; bar: boolean; look: Look; widget: WidgetSettings;
+  lang: Lang; name: string; place: Place; /** Glavno mesto se menja samo kad korisnik ode u drugi grad. */ prati: boolean; source: SourceId; notify: boolean; cards: Shown; started: boolean; places: Place[]; lead: number; ollama: string; bar: boolean; look: Look; widget: WidgetSettings;
   /** AI predlozi se prave sami, bez dodira. */
   aiAuto: boolean;
   /** Korisnik je povezao korake i san. Android oduzetu dozvolu primeni tek kad se aplikacija ugasi, pa se čita samo dok je ovo uključeno. */
@@ -24,7 +24,7 @@ export type Settings = {
   bez: string[];
 };
 export const DEFAULTS: Settings = {
-  lang: 'sr', name: '', place: { name: 'Beograd', lat: 44.804, lon: 20.465 }, source: 'n1', places: [], notify: false, started: false, lead: 90, ollama: '', bar: true, look: DEFAULT_LOOK, widget: DEFAULT_WIDGET,
+  lang: 'sr', name: '', place: { name: 'Beograd', lat: 44.804, lon: 20.465 }, prati: true, source: 'n1', places: [], notify: false, started: false, lead: 90, ollama: '', bar: true, look: DEFAULT_LOOK, widget: DEFAULT_WIDGET,
   aiAuto: true, health: false, steps: GOAL.start, poruke: false, jutroGlas: false,
   cards: { ai: true, alarm: true, sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, datum: true, navike: true, racuni: true, slozi: true, izvestaj: true, vesti: true, zdravlje: true, upozorenje: true, put: true, saobracaj: true, parking: true, ljudi: true, ekran: false, baterije: false, secanja: false, muzika: true, video: true, ideja: true, kuca: false },
   times: { jutro: '07:00', dan: '13:00', vece: '20:00' }, on: { jutro: true, dan: true, vece: true }, tell: { racuni: true, datumi: true }, bez: [],

@@ -60,7 +60,7 @@ print(sh('install', '-r', 'android/app/build/outputs/apk/release/app-release.apk
 for p in ['ACCESS_COARSE_LOCATION', 'READ_CALENDAR', 'WRITE_CALENDAR', 'POST_NOTIFICATIONS', 'RECORD_AUDIO']: shell(f'pm grant {PKG} android.permission.{p}')
 shell('cmd alarm set-timezone Europe/Belgrade')
 shell('settings put global hide_error_dialogs 1')  # početni ekran emulatora ume da zapne pa mu prozor prekrije aplikaciju
-open('proba/mreza.txt', 'w').write(shell('ping -c 2 api.open-meteo.com 2>&1; ping -c 2 n1info.rs 2>&1; dumpsys connectivity | grep -i validated | head -5'))
+open('proba/mreza.txt', 'w').write(shell('ping -c 2 pmiavaszqutzktwzsaez.supabase.co 2>&1; ping -c 2 n1info.rs 2>&1; dumpsys connectivity | grep -i validated | head -5'))
 shell('logcat -c'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12)
 tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^No thanks$', tries=3); time.sleep(25); shot('1b_prijava'); print('Prijava posle uvoda:', tap('^Nastavi bez naloga$')); shot('1c_jezik'); tap('^Dalje$'); shot('1d_izgled'); print('Koraci posle uvoda:', tap('^Gotovo$')); time.sleep(2); shot('2_pregled')
 if os.environ.get('SAMO') == 'pokreti': # kratka proba, samo snimci pokreta

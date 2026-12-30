@@ -1,6 +1,8 @@
 // Prevodi. Svaki red: srpski | engleski | nemački | mađarski. {0} je mesto za podatak. Posle # stoji objašnjenje za reč sa dva značenja.
 export const WORDS = `
 Pregled|Pregled|Pregled|Pregled
+Sam prati grad u kom sam|Follow the city I am in|Der Stadt folgen, in der ich bin|Kövesse a várost, ahol vagyok
+Podaci|Data|Daten|Adatok
 Vreme|Weather|Wetter|Időjárás
 Vreme#sat|Time|Uhrzeit|Időpont
 Obaveze|To-dos|Aufgaben|Teendők

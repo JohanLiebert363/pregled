@@ -25,7 +25,7 @@ const TASK = 'pregled-osvezi', EVERY = 'pozadina', LAST = 'pozadina.vreme';
 // Mora biti van komponenti: sistem ovo pokreće i kada aplikacija nije otvorena.
 TaskManager.defineTask(TASK, async () => {
   try {
-    // Sa poslovnom poštom posao se budi na 15 minuta. Prognoza se i tada osvežava jednom na sat, da ne troši bateriju.
+    // Sa poslovnom poštom posao se budi na 15 minuta. Ostalo se i tada osvežava jednom na sat, da ne troši bateriju.
     setLang((await loadStored<Settings>('settings', DEFAULTS)).lang);
     const mail = (await AsyncStorage.getItem(EVERY)) !== '15' ? undefined : refresh().then(() => (getAccount().plan === 'business' ? checkMail() : undefined)).catch(e => console.warn('Pošta u pozadini', e instanceof Error ? e.message : e));
     if (Date.now() - Number((await AsyncStorage.getItem(LAST)) ?? 0) < 50 * 60e3) { await mail; return BackgroundTask.BackgroundTaskResult.Success; }
@@ -35,8 +35,10 @@ TaskManager.defineTask(TASK, async () => {
     const id = `${s.place.lat},${s.place.lon}`;
     setLang(s.lang);
     let w: Weather | null = null, ok = true;
-    try { w = await fetchWeather(s.place); await AsyncStorage.setItem('weather', JSON.stringify({ id, at: Date.now(), v: w })); }
-    catch { ok = false; const c = await loadStored<{ id: string; v: Weather } | null>('weather', null); if (c?.id === id) w = c.v; }
+    // Prognoza pokriva sedam dana, a model se menja na šest sati. Zato je u pozadini dovoljna na tri sata, a widgeti se crtaju svakog sata.
+    const c = await loadStored<{ id: string; at: number; v: Weather } | null>('weather', null), old = c?.id === id ? c : null;
+    if (old && Date.now() - old.at < 170 * 60e3) w = old.v;
+    else try { w = await fetchWeather(s.place); await AsyncStorage.setItem('weather', JSON.stringify({ id, at: Date.now(), v: w })); } catch { ok = false; w = old?.v ?? null; }
     let ev: CalEvent[];
     try { ev = (await fetchEvents(false)) ?? []; } catch { ev = await loadStored<CalEvent[]>('events', []); }
     const now = new Date(), dates = await loadStored<Special[]>('datumi', []);

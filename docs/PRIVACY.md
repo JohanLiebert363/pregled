@@ -80,7 +80,7 @@ Screen time, Bluetooth device batteries, photos from this day, parking, people, 
 
 Screen time and batteries are read while the app is open and are not stored. Your precise location is read only when you tap “I parked here”; the forecast uses the approximate one. For people you add, only the last time they wrote or called you is remembered.
 
-The name of a destination from your calendar or to-dos goes to Open-Meteo, to return the forecast for the trip. The buttons for maps, Spotify, YouTube and Gemini open those apps with a place or a search. Your phone gets the list of new videos directly from YouTube.
+The name of a destination from your calendar or to-dos goes to our server, to return the forecast for the trip. The buttons for maps, Spotify, YouTube and Gemini open those apps with a place or a search. Your phone gets the list of new videos directly from YouTube.
 
 ### AI
 
@@ -108,7 +108,7 @@ If you enter clients or connect your email, you decide why their data is used an
 
 ### Other services
 
-Our server or Open-Meteo receives an approximate location or a city, to return the forecast. The server rounds it to about 10 km and does not remember who asked. The news sites you read see a request from your phone, as when you open their website.
+Our server receives a location rounded to about 10 km or a city name, to return the forecast, and does not remember who asked. It takes the forecast from the Norwegian Meteorological Institute and the public Open-Meteo database, which receive nothing about you. The news sites you read see a request from your phone, as when you open their website.
 
 When you add a place to a to-do and ask for a travel estimate, the location service on your phone, usually Google’s, receives that place. The map button opens Google Maps with that place.
 
@@ -216,7 +216,7 @@ Vreme uz ekran, baterije Bluetooth uređaja, fotografije na današnji dan, parki
 
 Vreme uz ekran i baterije se čitaju dok je aplikacija otvorena i ne čuvaju se. Tačna lokacija se čita samo kad dodirneš „Ovde sam parkirao”, a za prognozu se koristi približna. Za ljude koje dodaš pamti se samo kad su ti poslednji put pisali ili zvali.
 
-Ime odredišta iz kalendara ili obaveze ide servisu Open-Meteo, da vrati prognozu za put. Dugmad za mape, Spotify, YouTube i Gemini otvaraju te aplikacije sa mestom ili pretragom. Spisak novih snimaka tvoj telefon uzima pravo sa YouTube-a.
+Ime odredišta iz kalendara ili obaveze ide našem serveru, da vrati prognozu za put. Dugmad za mape, Spotify, YouTube i Gemini otvaraju te aplikacije sa mestom ili pretragom. Spisak novih snimaka tvoj telefon uzima pravo sa YouTube-a.
 
 ### AI
 
@@ -244,7 +244,7 @@ Ako upisuješ klijente ili povežeš poštu, ti odlučuješ zašto se njihovi po
 
 ### Druge usluge
 
-Naš server ili Open-Meteo dobija približnu lokaciju ili grad, da vrati prognozu. Server je zaokruži na oko 10 km i ne pamti ko je pitao. Portali čije vesti čitaš vide zahtev sa tvog telefona, kao kad otvoriš njihov sajt.
+Naš server dobija lokaciju zaokruženu na oko 10 km ili ime grada, da vrati prognozu, i ne pamti ko je pitao. Prognozu uzima od norveškog meteorološkog zavoda i iz javne baze Open-Meteo, koji ne dobijaju ništa o tebi. Portali čije vesti čitaš vide zahtev sa tvog telefona, kao kad otvoriš njihov sajt.
 
 Kad uz obavezu upišeš mesto i tražiš procenu puta, servis za lokaciju na tvom telefonu, najčešće Google-ov, dobija to mesto. Dugme za mapu otvara Google mape sa tim mestom.
 

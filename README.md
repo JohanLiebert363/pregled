@@ -164,7 +164,7 @@ Posle prvog ekrana ide prijava korak po korak: način prijave, mejl, lozinka, pa
 
 | Dozvola | Zašto |
 |---|---|
-| Približna lokacija | Prognoza za mesto gde si. Umesto toga možeš ručno da izabereš grad. |
+| Približna lokacija | Prognoza za mesto gde si. Kad odeš u drugi grad, prognoza sama pređe na njega čim otvoriš aplikaciju (isključuje se u podešavanjima). Umesto toga možeš ručno da izabereš grad. |
 | Kalendar | Događaji u pregledu. Android ovde daje čitanje i pisanje zajedno, ali aplikacija samo čita. |
 | Obaveštenja | Pregled ujutru, po danu i uveče, i podsetnici za obaveze sa vremenom. Podsetnici iz istog minuta stižu kao jedno obaveštenje. |
 | Alarmi i podsetnici | Da podsetnik stigne tačno u minut. Od Androida 14 je uključuješ sam, a bez nje podsetnik može da kasni. |
@@ -331,7 +331,7 @@ Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Android ne 
 
 | Kome | Šta |
 |---|---|
-| naš server ili Open-Meteo | koordinate mesta i sačuvanih gradova, zaokružene na oko 100 m, i pretraga grada, za prognozu i kvalitet vazduha |
+| naš server | koordinate mesta i sačuvanih gradova, zaokružene na oko 10 km, i pretraga grada, za prognozu i kvalitet vazduha |
 | N1, Danas ili Hacker News | samo zahtev za vesti i slike |
 | prepoznavanje govora na telefonu (obično Google) | glas, samo dok je mikrofon uključen |
 | Supabase | mejl i lozinka pri prijavi, beleške, klijenti i upiti, i pitanja za Pregled AI. Pitanja server prosleđuje kompaniji čiji AI odgovara (Claude, Gemini, Mistral ili OpenRouter) i ne čuva |
@@ -512,7 +512,7 @@ Probni planovi tada odmah prestaju da važe, a sa `true` se vraćaju. Plaćeni o
 
 OpenRouter ima i modele sa oznakom `:free`, ali oni zajedno dozvoljavaju 50 pitanja dnevno za celu aplikaciju, ili 1.000 kad se jednom uplati bar 10 dolara. Server traži samo ponuđače koji ne prikupljaju pitanja (`data_collection: deny`), pa besplatan model možda neće imati ko da pokrene. Na OpenRouter-u uplati kredit bez automatske dopune: kad se potroši, odgovara sledeća kompanija.
 
-**Račun ima granicu.** Mesečni budžet je 30 dolara i menja se u *SQL Editor*-u:
+**Račun ima granicu.** Mesečni budžet je 5 dolara, oko 12.000 pitanja, i menja se u *SQL Editor*-u:
 
 ```sql
 update public.ai_stanje set mesecno_dolara = 200;
@@ -524,9 +524,11 @@ Ostatak budžeta deli se na preostale dane u mesecu. Kad se potroši 60% za taj 
 select dan, pitanja, round(mikro / 1e6, 2) as dolara from public.ai_potrosnja order by dan desc;
 ```
 
-**Prognoza.** Sa tajnom `OPEN_METEO_KEY` (plaćeni plan) funkcija `vreme` čuva jednu prognozu na sat za sve u krugu od oko 10 km, najviše 33.000 poziva dnevno (`VREME_DNEVNO`). Bez nje svaki telefon sam pita Open-Meteo.
+**Prognoza je besplatna i bez ključa.** Funkcija `vreme` uzima sat po sat od [MET Norway](https://api.met.no/doc/License), koji izričito dozvoljava i aplikacije koje se plaćaju. Verovatnoću padavina, udare vetra, UV, vazduh, polen, juče i dane posle trećeg čita iz [javne baze Open-Meteo na AWS-u](https://registry.opendata.aws/open-meteo/). Obe su pod licencom CC BY 4.0, pa izvori moraju da pišu na ekranu Vreme. Ako jedna ne radi, prognoza se pravi od druge. Jedna prognoza na sat važi za sve u krugu od oko 10 km, uz najviše 100.000 poziva dnevno (`VREME_DNEVNO`). MET Norway traži da zna ko pita: kad aplikacija dobije sajt ili adresu za podršku, upiši je kao tajnu `VREME_KONTAKT`.
 
-**Server.** Besplatan Supabase dozvoljava 50.000 aktivnih korisnika i 500.000 poziva funkcija mesečno, a posle nedelju dana mirovanja se pauzira. Pre objavljivanja pređi na Pro ($25 mesečno). Uz svoj servis za mejl Supabase šalje 30 mejlova na sat dok ne povećaš broj u *Authentication > Rate Limits*.
+**Pretraga grada** ide kroz tabele `mesta` i `mesta_imena`, sa mestima od bar 500 stanovnika iz baze [GeoNames](https://www.geonames.org/) (CC BY 4.0). Podaci su u fajlu `mesta.tsv` na grani `podaci`, a u bazu se unose skriptom `supabase/mesta.sql`.
+
+**Server.** Besplatan Supabase dozvoljava 50.000 aktivnih korisnika i 500.000 poziva funkcija mesečno, a posle nedelju dana mirovanja se pauzira. Dok ima korisnika, baza ne miruje, pa je za početak dovoljan. Besplatan plan nema rezervne kopije, a poziva funkcija ima za oko hiljadu ljudi dnevno. Na Pro ($25 mesečno) pređi kad pretplate to pokriju, a najkasnije kad prvi Business korisnici upišu klijente. Uz svoj servis za mejl Supabase šalje 30 mejlova na sat dok ne povećaš broj u *Authentication > Rate Limits*.
 
 ### Plaćanje
 
@@ -557,7 +559,7 @@ Kupovinu proverava funkcija `placanje`, a stanje je u tabeli `kupovine`. Oznake 
 | Ollama se ne javlja | Telefon i računar moraju biti na istoj mreži, a Ollama otvorena za mrežu. |
 | Projekta nema u Etcode-u | GitHub token ne obuhvata taj projekat. |
 
-Prognozu daje Open-Meteo. Besplatan pristup je za nekomercijalnu upotrebu, pa za aplikaciju sa pretplatom treba njihov plaćeni plan i tajna `OPEN_METEO_KEY`.
+Prognoza: MET Norway i javna baza Open-Meteo (ECMWF, CAMS). Mesta: GeoNames. Sve pod licencom [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Fotografije
 
