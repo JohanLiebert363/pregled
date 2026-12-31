@@ -4,7 +4,8 @@ import * as Location from 'expo-location';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Image, Linking, PermissionsAndroid, Platform, Text, View } from 'react-native';
 import { type CalEvent, type Day, dayKey, type ExtraId, type Task, type Weather, word } from './brief';
-import { fetchWeather, get, searchPlace } from './data';
+import { get, searchPlace, tripWeather } from './data';
+import { cache } from '../supabase/functions/vreme/kes';
 import { daysTo, inDays } from './dates';
 import { Icon } from './icons';
 import { Fill } from './motion';
@@ -36,6 +37,8 @@ export async function findChannel(input: string): Promise<Channel | null> {
   return { id, feed: id, name: (feed?.name || c.name).slice(0, 60) };
 }
 const FEED = (id: string) => `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(id)}`;
+/** YouTube daje samo kanal po kanal. Zapamćeni se ne traže ponovo kad se doda nov kanal ili ponovo otvori ekran. */
+const feedsKept = cache<Video[]>(12), feedOf = (id: string) => feedsKept(id, async () => ({ value: parseVideos(await get(FEED(id))).list, ms: 25 * 60e3 }));
 
 /** Pamti gde je auto. Tačna lokacija se traži samo ovde i ostaje na telefonu. */
 export async function park(): Promise<boolean> {
@@ -87,7 +90,7 @@ function Cutanje({ check }: { check: () => void }) {
 }
 function Put({ trip, now }: { trip: Travel; now: Date }) {
   const [day, setDay] = useState<Day | null>(null), [name, setName] = useState(trip.to);
-  useEffect(() => { let on = true; void (async () => { try { const [p] = await searchPlace(trip.to); if (!p) return; const w = await fetchWeather(p); if (on) { setName(p.name); setDay(w.days.find(d => d.key === trip.date) ?? null); } } catch { /* bez prognoze kartica i dalje vredi */ } })(); return () => { on = false; }; }, [trip.to, trip.date]);
+  useEffect(() => { let on = true; void (async () => { try { const [p] = await searchPlace(trip.to); if (!p) return; const w = await tripWeather(p, dayKey(new Date())); if (on) { setName(p.name); setDay(w.days.find(d => d.key === trip.date) ?? null); } } catch { /* bez prognoze kartica i dalje vredi */ } })(); return () => { on = false; }; }, [trip.to, trip.date]);
   return <Row icon="avion" title={`${name}, ${low(inDays(daysTo(trip.date, now)))}`} text={[trip.title, day ? `${word(day.code)}, ${Math.round(day.min)} / ${Math.round(day.max)}°` : '', day ? tr`Ponesi: ${pack(day).join(', ')}.` : ''].filter(Boolean).join('\n')}><Lime label={tr('Otvori mapu')} onPress={() => openMap(mapsUrl(trip.to, 'kola'))} /></Row>;
 }
 
@@ -97,7 +100,7 @@ export function Dodaci({ settings, weather, slot, now, day, demo, open }: Props)
   const [people, setPeople] = useStored<Person[]>(PEOPLE, []), [channels] = useStored<Channel[]>(CHANNELS, []), [places] = useStored<Places>(PLACES, NONE);
   const use = usePull<Usage | null>(mine && on.ekran, 5, screenUse, null), power = usePull<Battery[]>(mine && on.baterije, 2, batteries, []);
   const feeds = channels.flatMap(c => c.feed ?? []).join(' ');
-  const pullVideos = useCallback(async () => (await Promise.all(feeds.split(' ').filter(Boolean).slice(0, 12).map(id => get(FEED(id)).then(t => parseVideos(t).list, () => [] as Video[])))).flat().sort((a, b) => b.at - a.at).slice(0, 4), [feeds]);
+  const pullVideos = useCallback(async () => (await Promise.all(feeds.split(' ').filter(Boolean).slice(0, 12).map(id => feedOf(id).catch(() => [] as Video[])))).flat().sort((a, b) => b.at - a.at).slice(0, 4), [feeds]);
   const videos = usePull<Video[]>(on.video && !!feeds && !demo, 30, pullVideos, []);
   const names = people.map(p => p.name).join('\n');
   useEffect(() => { if (!notesSupported || !names) return; const look = () => { const seen = notesPeople(names.split('\n')); setPeople(l => { const n = heardFrom(l, seen); return n.some((p, i) => p.last !== l[i].last) ? n : l; }); }; look(); const sub = AppState.addEventListener('change', st => { if (st === 'active') look(); }); return () => sub.remove(); }, [names]);

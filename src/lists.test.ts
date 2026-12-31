@@ -57,9 +57,11 @@ test('mesno vreme grada', () => {
   const at = (lat: number, lon: number) => ({ name: '', lat, lon }), bg = at(44.804, 20.465); assert.ok(apart(bg, at(44.846, 20.401)) < MOVED); assert.equal(Math.round(apart(bg, at(45.252, 19.837)) / 10), 7); assert.ok(apart(at(0, 179.99), at(0, -179.99)) < 3);
 });
 test('rezervna kopija', async () => {
-  const mem = (o: Record<string, string>) => ({ o, get: async (k: string) => o[k] ?? null, set: async (k: string, v: string) => { o[k] = v; } });
+  const mem = (o: Record<string, string>) => ({ o, reads: 0, async read(keys: string[]) { this.reads++; return keys.map(k => o[k] ?? null); }, write: async (rows: [string, string][]) => { for (const [k, v] of rows) o[k] = v; } });
   const app = mem({ tasks: '[{"id":"1","title":"Hleb"}]', settings: '{"name":"Ana"}', weather: '{"x":1}' }), et = mem({ chats: '[{"id":"a","updatedAt":5,"title":"Čao"}]', 'chat:a': '{"id":"a","m":"staro"}', settings: '{"provider":"phone"}' });
   const text = await makeBackup(app, et, 7), b = readBackup(text)!; assert.deepEqual(summary(b), { tasks: 1, chats: 1 }); assert.ok(!text.includes('"x"'));
+  const many = mem({ chats: JSON.stringify(Array.from({ length: 50 }, (_, i) => ({ id: `${i}`, updatedAt: i }))), ...Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`chat:${i}`, `{"m":${i}}`])) });
+  assert.equal(readBackup(await makeBackup(mem({}), many, 7))!.etcode.chats.length, 50); assert.equal(many.reads, 2); // broj čitanja ne raste sa brojem razgovora
   const app2 = mem({ tasks: '[]' }), et2 = mem({ chats: '[{"id":"z","updatedAt":9},{"id":"a","updatedAt":8}]', 'chat:z': '{}', 'chat:a': '{"m":"novije"}' });
   await restoreBackup(b, app2, et2); assert.equal(JSON.parse(app2.o.tasks)[0].title, 'Hleb'); assert.equal(et2.o['chat:a'], '{"m":"novije"}'); assert.deepEqual(JSON.parse(et2.o.chats).map((c: any) => c.id), ['z', 'a']);
   const et3 = mem({}); await restoreBackup(b, mem({}), et3); assert.equal(JSON.parse(et3.o['chat:a']).m, 'staro');

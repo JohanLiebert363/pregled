@@ -19,6 +19,7 @@ import { type Known, subCache } from './pretplata';
 import { lang, tr } from './i18n';
 import { BASE, KEY } from './server';
 import { cleanBody } from './unos';
+import { cache } from '../supabase/functions/vreme/kes';
 
 export const BACK = 'pregled://prijava';
 
@@ -98,17 +99,19 @@ export async function checkPurchase(token?: string): Promise<{ state: Checked; d
   if (status !== 200 || !body.stanje) throw new AppError(body.error === 'kod' ? tr('Prvo upiši kod za prijavu u dva koraka.') : status === 401 ? tr('Prijavi se ponovo.') : tr('Provera kupovine trenutno ne radi. Plan će se pojaviti sam čim proradi.'));
   return { state: body.stanje, done: body.potvrdjeno === true };
 }
+// Isto za sve korisnike i menja ga samo vlasnik, pa se ne pita svaki put kad se otvori prozor. Server i dalje sam proverava šta ko sme.
+const MIN = 60e3, limits = cache<Record<Plan, Limits>>(1), testing = cache<boolean>(1), logins = cache<Record<string, unknown> | null>(1);
 /** Dnevni brojevi po planu, sa servera. */
-export async function fetchLimits(): Promise<Record<Plan, Limits>> {
+export const fetchLimits = (): Promise<Record<Plan, Limits>> => limits('', async () => {
   const r = await fetch(`${BASE}/rest/v1/planovi?select=kod,poruke,predlozi,alati,posta,slike`, { headers: { apikey: KEY } });
-  return r.ok ? readLimits(await r.json()) : LIMITS;
-}
+  return r.ok ? { value: readLimits(await r.json()), ms: 10 * MIN } : { value: LIMITS, ms: 0 };
+});
 
 /** Dok je na serveru uključen probni režim, korisnik sam bira plan. */
-export async function planTesting(): Promise<boolean> {
+export const planTesting = (): Promise<boolean> => testing('', async () => {
   const r = await fetch(`${BASE}/rest/v1/rezim?select=probni`, { headers: { apikey: KEY } });
-  return r.ok && (await r.json())?.[0]?.probni === true;
-}
+  return { value: r.ok && (await r.json())?.[0]?.probni === true, ms: r.ok ? 5 * MIN : 0 };
+});
 export async function switchPlan(plan: Plan): Promise<void> { await rest('rpc/promeni_plan', 'POST', { p_plan: plan }); set({ left: null }); await refresh(); }
 
 /** `force` pita server za plan i ako je malopre pitan. Bez njega pozivi jedan za drugim, kakvih je pri otvaranju nekoliko, budu jedan upit. */
@@ -161,16 +164,16 @@ export async function signOut(): Promise<void> {
 
 export type Social = 'google' | 'apple';
 const SOCIAL: Record<Social, string> = { google: 'Google', apple: 'Apple' };
+const external = () => logins('', async () => { const r = await fetch(`${BASE}/auth/v1/settings`, { headers: { apikey: KEY } }); return { value: r.ok ? (await r.json()).external ?? null : null, ms: r.ok ? 10 * MIN : 0 }; });
 /** Koje prijave je vlasnik uključio na serveru. Dugme koje ne radi se ne prikazuje. */
 export async function socials(): Promise<Record<Social, boolean>> {
-  const r = await fetch(`${BASE}/auth/v1/settings`, { headers: { apikey: KEY } }), on = r.ok ? (await r.json()).external : null;
+  const on = await external();
   return { google: on ? !!on.google : true, apple: !!on?.apple };
 }
 /** Otvara prijavu u pregledaču. Vraća se linkom pregled://prijava, koji završava `openLink`. */
 export async function signInWith(provider: Social): Promise<void> {
   // Bez ove provere bi se, dok vlasnik ne uključi Google ili Apple, otvorila stranica sa greškom.
-  const r = await fetch(`${BASE}/auth/v1/settings`, { headers: { apikey: KEY } });
-  if (r.ok && !(await r.json()).external?.[provider]) throw new AppError(tr`Prijava preko ${SOCIAL[provider]} još nije uključena. Za sada koristi mejl.`);
+  const on = await external(); if (on && !on[provider]) throw new AppError(tr`Prijava preko ${SOCIAL[provider]} još nije uključena. Za sada koristi mejl.`);
   const { url } = ok(await client().signInWithOAuth({ provider, options: { redirectTo: BACK, skipBrowserRedirect: true, ...(provider === 'google' ? { queryParams: { prompt: 'select_account' } } : {}) } }));
   if (!url?.startsWith(`${BASE}/auth/v1/authorize`)) return;
   if (Platform.OS !== 'ios') { await WebBrowser.openBrowserAsync(url); return; }
