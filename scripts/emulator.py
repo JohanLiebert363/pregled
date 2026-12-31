@@ -439,9 +439,12 @@ def asistent():
     # Pitanje iz widgeta: na vrhu mora da bude prozorčić, a ne aplikacija. Jezik je u ovom trenutku engleski.
     shell(f'am kill {PKG}'); time.sleep(3); vrh = lambda: (re.findall(r'topResumedActivity=.*?/(\S+)', shell('dumpsys activity activities')) or ['?'])[0]
     a = okvir('Asistent') or a; shell(f'input tap {(a[0] + a[2]) // 2} {a[3] - 60}'); time.sleep(9); shot('e4a_prozor'); print('Prozor sa widgeta:', vrh())
-    tap('^Ask anything$|^Command$|^Or type', tries=3); shell('input text what%sdo%si%shave%stoday'); time.sleep(1); shot('e4b_upis')
+    # Kad dodir na widget pogodi primer, prozorčić odmah odgovori i tastatura se ne otvori, pa se prvo dodirne polje na dnu.
+    if 'mInputShown=true' not in shell('dumpsys input_method'): shell('input tap 480 2040'); time.sleep(3)
+    shell('input text what%sdo%si%shave%stoday'); time.sleep(1); shot('e4b_upis')
     # Sjaj u prozorčiću se stalno kreće, pa `uiautomator` tu ne pročita ništa. Dugme se zato traži po boji naglaska na slici, a pitanje se posle proverava u aplikaciji, jer je razgovor zajednički.
     im = Image.open('proba/e4b_upis.png').convert('RGB'); zuto = [(x, y) for y in range(900, 1700, 4) for x in range(860, 1040, 4) if (lambda r, g, b: r > 190 and g > 220 and b < 90)(*im.getpixel((x, y)))]
+    zuto = [q for q in zuto if q[1] > max(k[1] for k in zuto) - 100] # najniže žuto je dugme, a iznad mogu da budu oblačić i „Prijavi se“
     if zuto: x, y = (sum(q[i] for q in zuto) // len(zuto) for i in (0, 1)); shell(f'input tap {x} {y}'); print('dodir na Pošalji u prozorčiću', x, y, flush=True)
     else: propust('Prozor sa widgeta: dugme za slanje nije na slici')
     time.sleep(4); shot('e4c_odgovor')
