@@ -131,6 +131,8 @@ async function acceptOffer(id: string) {
   if (o) { const t = taskOf(o); await change<Task[]>('tasks', [], ts => [...ts, t]); }
 }
 
+/** Android pamti poslednji link i posle „Pokušaj ponovo”, pa bi ekran koji je zbog njega pao padao iznova. */
+let opened = false;
 export default function App() {
   const [ok, err] = useFonts(FONTS), [read, setRead] = useState(false);
   useEffect(() => { home.on = true; return () => { home.on = false; }; }, []);
@@ -298,7 +300,7 @@ function Home() {
   }, [ready, load]);
   useEffect(() => { // widget sa vremenom otvara pregled://vreme
     const route = (u?: string | null) => { if (process.env.EXPO_PUBLIC_PROBA && u?.startsWith('pregled://proba-greska')) { setBoom(true); return; } if (u?.startsWith(BACK)) { setLinkNote(''); setWin('nalog'); openLink(u).catch(e => setLinkNote(explain(e))); } else if (u?.startsWith('pregled://privatnost')) setWin('privatnost'); else if (/^pregled:\/\/(fokus|dnevnik|voda|trazi|kraj|sabloni)/.test(u ?? '')) { go('pregled'); setWin(u!.slice(10).match(/^[a-z]+/)![0] as 'fokus'); } else if (u?.startsWith('pregled://posta')) { go('pregled'); setWin('posta'); } else if (u?.startsWith('pregled://deljeno')) { const k = /[?&]k=([\w-]{36})/.exec(u)?.[1], got = k ? takeShared(k) : null; if (k && !got) return; setSource(q => ({ n: (q?.n ?? 0) + 1, ...got, failed: !got })); setWin('uvoz'); } else if (u?.startsWith('pregled://jutro')) { go('pregled'); void AsyncStorage.setItem('jutro-glas', dayKey(new Date())); setWantTalk(true); } else if (/^pregled:\/\/(kupovina|beleske|navike|racuni|datumi|troskovi)/.test(u ?? '')) { setList(u!.slice(10).match(/^[a-z]+/)![0] as ListView); go('obaveze'); } else if (u?.startsWith('pregled://asistent?')) { const q = (k: string) => { try { return decodeURIComponent(new RegExp(`[?&]${k}=([^&#]*)`).exec(u)?.[1] ?? '').slice(0, 200); } catch { return ''; } }; talkTo({ text: cleanText(q('upit')) }); } else if (u?.startsWith('pregled:')) go(([...TABS.map(([k]) => k), 'etcode'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); };
-    Linking.getInitialURL().then(route).catch(() => {});
+    if (!opened) { opened = true; Linking.getInitialURL().then(route).catch(() => {}); }
     const sub = Linking.addEventListener('url', e => route(e.url));
     if (Platform.OS === 'web') return () => sub.remove();
     // Dodir na obaveštenje: pošta, dogovor iz poruke, račun, jutarnji pregled ili put u mapama.
