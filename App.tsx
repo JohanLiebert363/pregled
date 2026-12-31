@@ -40,7 +40,7 @@ import { loadWork, openWork, useWork } from './src/posaoData';
 import { checkMail, openInbox, useInbox } from './src/posta';
 import { AlarmSheet } from './src/AlarmSheet';
 import { clock } from './src/assistant';
-import { addDays, agenda, CalEvent, dayKey, dayName, feed, hhmm, parseTask, Row, slotFor, targetDate, Task, Weather, word } from './src/brief';
+import { addDays, agenda, CalEvent, dayKey, dayName, feed, hhmm, parseTask, Row, sameDay, slotFor, targetDate, Task, Weather, word } from './src/brief';
 import { apart, MOVED, cityTime, makeMain, placeKey } from './src/city';
 import { type Special, dateEvents, isSpecial, parseSpecial, tidyDates } from './src/dates';
 import { DateSheet } from './src/DateSheet';
@@ -185,20 +185,27 @@ function Home() {
   const away = city === placeId ? undefined : settings.places.find(p => placeKey(p) === city);
   const loadCity = useCallback(async (p: Place, force = false) => {
     const id = placeKey(p), have = cityWx[id];
-    if (DEMO || (!force && have && Date.now() - have.at < 20 * 60e3)) return;
+    if (DEMO || (!force && have && sameDay(have.at))) return;
     setCityFailed(false);
     const save = (v: Weather) => setCityWx(c => ({ ...c, [id]: { id, at: Date.now(), v } }));
     try { save(await fetchWeather(p)); } catch { if (process.env.EXPO_PUBLIC_PROBA) save(demoWeather()); else setCityFailed(true); }
   }, [cityWx]);
-  const other = useRef(() => {}); other.current = () => { if (away && tab === 'vreme') void loadCity(away, true); };
+  const other = useRef(() => {}); other.current = () => { if (away && tab === 'vreme') void loadCity(away); };
   const shown = away ? cityTime(DEMO ? demoWeather() : cityWx[placeKey(away)]?.v ?? { fetched: 0, days: [] }, now) : null;
   const allEvents = useMemo(() => [...(events ?? []), ...dateEvents(dates, new Date()), ...billEvents(bills, new Date())], [events, dates, bills, today, settings.lang]);
   const allNews = DEMO ? demoNews() : nw?.id === settings.source ? nw.v : null, news = useMemo(() => allNews && wanted(allNews, settings.bez), [nw, settings.source, settings.bez, settings.lang]);
   const run = useRef(0), tries = useRef(0);
 
   const have = useRef({ wx, nw }); have.current = { wx, nw };
-  /** Svaki deo se prikaže čim stigne. Bez `force` se ono što je sveže ne traži ponovo. `old` je koliko minuta prognoza važi kao sveža. */
-  const load = useCallback(async (force = true, old = 1) => {
+  const asking = useRef<{ id: string; v: Promise<Weather> } | null>(null);
+  /** Povratak u aplikaciju novog dana traži prognozu sa dva mesta u kodu, pa oba čekaju isti odgovor. */
+  const forecast = (force: boolean) => {
+    if (!force && asking.current?.id === placeId) return asking.current.v;
+    const q = asking.current = { id: placeId, v: fetchWeather(settings.place) }, done = () => { if (asking.current === q) asking.current = null; };
+    q.v.then(done, done); return q.v;
+  };
+  /** Svaki deo se prikaže čim stigne. Bez `force` se ono što je sveže ne traži ponovo. */
+  const load = useCallback(async (force = true) => {
     if (DEMO) return;
     const id = ++run.current, live = () => id === run.current, { wx, nw } = have.current, mineW = wx?.id === placeId ? wx : null, mineN = nw?.id === settings.source ? nw : null;
     const fresh = (c: Cached<unknown>, min: number) => !force && !!c && Math.abs(Date.now() - c.at) < min * 60e3;
@@ -207,8 +214,8 @@ function Home() {
     const missed = (what: 'weather' | 'news', e: unknown) => { console.warn('Nije učitano:', e instanceof Error ? e.message : String(e)); if (live()) setFailed(f => ({ ...f, [what]: true })); };
     const got = (what: 'weather' | 'news') => { if (live()) setFailed(f => (f[what] ? { ...f, [what]: false } : f)); };
     await Promise.all([
-      // Prognoza se traži pri svakom otvaranju. Minut je samo da isto otvaranje ne pita dva puta.
-      fresh(mineW, old) ? null : fetchWeather(settings.place).then(v => { put(v); got('weather'); }).catch(e => {
+      // Prognoza se sama traži novog dana i kad se promeni mesto. Povlačenje nadole pita odmah.
+      !force && mineW && sameDay(mineW.at) ? null : forecast(force).then(v => { put(v); got('weather'); }).catch(e => {
         // Kad server ne odgovori, proba na emulatoru koristi izmišljenu prognozu.
         if (process.env.EXPO_PUBLIC_PROBA) put(demoWeather()); missed('weather', e); }),
       fresh(mineN, 5) ? null : fetchNews(settings.source).then(v => { if (live()) setNw({ id: settings.source, at: Date.now(), v }); got('news'); }).catch(e => missed('news', e)),
@@ -217,7 +224,7 @@ function Home() {
     if (live()) setBusy(false);
   }, [placeId, settings.source]);
 
-  useEffect(() => { if (ready) { SplashScreen.hideAsync().catch(() => {}); void load(false); } }, [ready, load]);
+  useEffect(() => { if (ready) { SplashScreen.hideAsync().catch(() => {}); void load(false); } }, [ready, load, today]); // i u ponoć, ako je aplikacija otvorena
   const [calm, setCalm] = useState(false); // prvi ekran je nacrtan, pa može i ostalo
   useEffect(() => { if (!ready || DEMO) return; const t = setTimeout(() => setCalm(true), 50); return () => clearTimeout(t); }, [ready]);
   const mine = useRef(settings.place); mine.current = settings.place;
@@ -259,7 +266,7 @@ function Home() {
   useEffect(() => { // posle neuspeha probaj ponovo sam, dok je aplikacija otvorena
     if (busy) return;
     if (!failed.weather && !failed.news) { tries.current = 0; return; }
-    const t = setTimeout(() => { if (AppState.currentState === 'active') void load(false, failed.weather ? 1 : 45); else setFailed(f => ({ ...f })); }, tries.current++ < 2 ? 5e3 : 60e3);
+    const t = setTimeout(() => { if (AppState.currentState === 'active') void load(false); else setFailed(f => ({ ...f })); }, tries.current++ < 2 ? 5e3 : 60e3);
     return () => clearTimeout(t);
   }, [failed, busy, load]);
   useEffect(() => { if (events && !DEMO) AsyncStorage.setItem('events', JSON.stringify(events)).catch(() => {}); }, [events]);

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advice, agenda, agendaLine, atTime, type Day, feed, iconKey, notPast, parseTask, photoKey, slotFor, targetDate, umbrella, type Weather, weatherLine } from './brief.ts';
+import { advice, agenda, agendaLine, atTime, type Day, feed, iconKey, notPast, parseTask, photoKey, sameDay, slotFor, targetDate, umbrella, type Weather, weatherLine } from './brief.ts';
 import { plural } from './i18n.ts';
 import { weatherWidget } from './widgetWeather.ts';
 const now = new Date(2026, 11, 28, 17, 24), K = '2026-12-28';
@@ -81,4 +81,9 @@ test('podaci za widgete sa vremenom', () => {
   const p = weatherWidget({ fetched: 0, days: [day(() => 2), { ...day(() => 2), key: '2026-12-29', hours: day(() => 0).hours.map(h => ({ ...h, t: h.t + 864e5 })) }] }, 'Beograd', now);
   assert.equal(p.hours[0].h, '17h'); assert.equal(p.hours.length, 31); assert.equal(p.days[0].n, 'Pon');
   assert.equal(p.hours[0].hi, 8); assert.deepEqual(weatherWidget(null, 'Beograd', now), { place: 'Beograd', hours: [], days: [], look: undefined });
+});
+test('prognoza je sveža do ponoći na telefonu, a ne određen broj sati', () => {
+  const t = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m).getTime();
+  assert.equal(sameDay(t(30, 0, 1), t(30, 23, 59)), true); assert.equal(sameDay(t(30, 23, 59), t(31, 0, 0)), false);
+  assert.equal(sameDay(t(31, 8), t(30, 8)), false); assert.equal(sameDay(0, t(30, 8)), false);
 });

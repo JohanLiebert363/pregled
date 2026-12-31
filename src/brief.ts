@@ -14,6 +14,8 @@ export type CalEvent = { id: string; title: string; start: number; end: number; 
 export type Row = { id: string; title: string; time?: string; allDay?: boolean; sub?: string; at: number; task?: Task };
 
 export const pad = (n: number) => String(n).padStart(2, '0');
+/** Da li je učitano danas, po danu na telefonu. Prognoza se sama traži samo novog dana ili za novo mesto. */
+export const sameDay = (at: number, now = Date.now()) => dayKey(new Date(at)) === dayKey(new Date(now));
 export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, d.getHours(), d.getMinutes());
 export const hhmm = (ms: number) => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
