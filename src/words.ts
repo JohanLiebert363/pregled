@@ -412,8 +412,7 @@ Vazduh i sunce|Air and sun|Luft und Sonne|Levegő és nap
 Podsetnik je zakazan za {0}.|The reminder is set for {0}.|Die Erinnerung ist für {0} gestellt.|Az emlékeztető ideje: {0}.
 Podseti me u {0}: {1}|Remind me at {0}: {1}|Erinnere mich um {0}: {1}|Emlékeztess {0}: {1}
 Ceo dan u jednom pogledu|Your whole day at a glance|Dein ganzer Tag auf einen Blick|Az egész napod egy pillantásra
-Vreme, obaveze i vesti, ujutru, popodne i uveče. Telefon će te pitati za lokaciju, kalendar i obaveštenja.|Weather, to-dos and news in the morning, afternoon and evening. The phone will ask for your location, calendar and notifications.|Wetter, Aufgaben und Nachrichten am Morgen, Nachmittag und Abend. Das Telefon fragt nach Standort, Kalender und Benachrichtigungen.|Időjárás, teendők és hírek reggel, délután és este. A telefon engedélyt kér a helyhez, a naptárhoz és az értesítésekhez.
-Pripremam pregled|Preparing your brief|Überblick wird vorbereitet|Áttekintés előkészítése
+Vreme, obaveze i vesti, ujutru, popodne i uveče. Radi odmah, bez naloga i bez podešavanja.|Weather, to-dos and news in the morning, afternoon and evening. Works right away, with no account and no setup.|Wetter, Aufgaben und Nachrichten am Morgen, Nachmittag und Abend. Funktioniert sofort, ohne Konto und ohne Einrichtung.|Időjárás, teendők és hírek reggel, délután és este. Azonnal működik, fiók és beállítás nélkül.
 Kreni|Start|Los|Kezdés
 Oblačno|Cloudy|Bewölkt|Felhős
 Šta je važno za sutra?|What matters tomorrow?|Was ist morgen wichtig?|Mi a fontos holnap?
@@ -437,7 +436,6 @@ Upiši lozinku|Enter your password|Gib dein Passwort ein|Írd be a jelszavad
 Potvrdi mejl|Confirm your email|Bestätige deine E-Mail|Erősítsd meg az e-mailt
 Izaberi jezik|Choose a language|Wähle eine Sprache|Válassz nyelvet
 Izaberi izgled|Choose a look|Wähle ein Aussehen|Válassz megjelenést
-Prijavi se mejlom|Sign in with email|Mit E-Mail anmelden|Bejelentkezés e-maillel
 Napravi novi nalog|Create a new account|Neues Konto erstellen|Új fiók létrehozása
 Na njega stiže link za potvrdu.|We send a confirmation link to it.|Dorthin schicken wir einen Bestätigungslink.|Ide küldjük a megerősítő linket.
 Mejl sa kojim je nalog napravljen.|The email you created the account with.|Die E-Mail, mit der du das Konto erstellt hast.|Az e-mail-cím, amellyel a fiókot létrehoztad.
@@ -571,9 +569,21 @@ Uz nalog dobijaš Pregled AI, bez ikakvog ključa, i beleške koje su samo tvoje
 Nastavi uz Google|Continue with Google|Weiter mit Google|Folytatás Google-lal
 Nastavi uz Apple|Continue with Apple|Weiter mit Apple|Folytatás Apple-lel
 Nalog je za starije od 18 godina. Ako ga napraviš, prihvataš politiku privatnosti.|The account is for people over 18. By creating it you accept the privacy policy.|Das Konto ist für Personen über 18. Mit dem Anlegen akzeptierst du die Datenschutzerklärung.|A fiók 18 éven felülieknek szól. A létrehozásával elfogadod az adatvédelmi szabályzatot.
-Nastavi bez naloga|Continue without an account|Ohne Konto weiter|Folytatás fiók nélkül
 Jezik i izgled|Language and look|Sprache und Aussehen|Nyelv és megjelenés
 Politika privatnosti|Privacy policy|Datenschutzerklärung|Adatvédelmi szabályzat
+Prognoza je za: {0}|The forecast is for: {0}|Die Vorhersage gilt für: {0}|Az előrejelzés helye: {0}
+Ako si negde drugde, Pregled može sam da nađe tvoj grad ili da ga izabereš.|If you are somewhere else, Pregled can find your city, or you can pick it.|Wenn du woanders bist, kann Pregled deine Stadt finden, oder du wählst sie aus.|Ha máshol vagy, a Pregled megkeresi a városodat, vagy te is kiválaszthatod.
+Izaberi grad|Pick a city|Stadt wählen|Város választása
+Tu sam|I am here|Ich bin hier|Itt vagyok
+Bez obaveštenja podsetnici ne stižu. Uključi ih kad hoćeš u podešavanjima.|Without notifications, reminders do not arrive. Turn them on any time in the settings.|Ohne Benachrichtigungen kommen keine Erinnerungen an. Du kannst sie jederzeit in den Einstellungen einschalten.|Értesítések nélkül nem érkeznek emlékeztetők. A beállításokban bármikor bekapcsolhatod őket.
+Nešto je puklo|Something broke|Etwas ist schiefgelaufen|Valami elromlott
+Ovaj ekran nije mogao da se prikaže. Obaveze i ostalo što si upisao su i dalje na telefonu.|This screen could not be shown. Your to-dos and everything else you entered are still on the phone.|Dieser Bildschirm konnte nicht angezeigt werden. Deine Aufgaben und alles andere, was du eingetragen hast, sind weiterhin auf dem Handy.|Ezt a képernyőt nem sikerült megjeleníteni. A teendőid és minden más, amit beírtál, továbbra is a telefonon van.
+Šalji prijave grešaka|Send error reports|Fehlerberichte senden|Hibajelentések küldése
+Samo opis greške, verzija aplikacije i model telefona. Bez tvojih podataka.|Only the error description, the app version and the phone model. None of your data.|Nur die Fehlerbeschreibung, die App-Version und das Handymodell. Keine deiner Daten.|Csak a hiba leírása, az alkalmazás verziója és a telefon típusa. Az adataid nélkül.
+Uslovi korišćenja|Terms of use|Nutzungsbedingungen|Felhasználási feltételek
+Nalog je za starije od 18 godina. Ako ga napraviš, prihvataš uslove korišćenja i politiku privatnosti.|The account is for people over 18. By creating it you accept the terms of use and the privacy policy.|Das Konto ist für Personen über 18. Mit dem Anlegen akzeptierst du die Nutzungsbedingungen und die Datenschutzerklärung.|A fiók 18 éven felülieknek szól. A létrehozásával elfogadod a felhasználási feltételeket és az adatvédelmi szabályzatot.
+Iznos mora da bude veći od nule, bez minusa.|The amount must be above zero, without a minus.|Der Betrag muss über null sein, ohne Minus.|Az összeg nullánál nagyobb legyen, mínusz nélkül.
+Taj datum ne postoji. Proveri dan i mesec.|That date does not exist. Check the day and month.|Dieses Datum gibt es nicht. Prüfe Tag und Monat.|Ilyen dátum nincs. Ellenőrizd a napot és a hónapot.
 Planovi|Plans|Tarife|Csomagok
 Nalog, beleške o tebi, klijenti, plan i usklađeni spiskovi se brišu sa servera zauvek. Obaveze i datumi na telefonu ostaju.|Your account, notes about you, clients, plan and synced lists are deleted from the server forever. To-dos and dates on your phone stay.|Dein Konto, Notizen über dich, Kunden, Tarif und abgeglichene Listen werden für immer vom Server gelöscht. Aufgaben und Termine auf dem Handy bleiben.|A fiókod, a rólad szóló jegyzetek, az ügyfelek, a csomag és a szinkronizált listák végleg törlődnek a szerverről. A telefonon lévő teendők és dátumok megmaradnak.
 Isto na svim telefonima|The same on all your phones|Auf allen Handys gleich|Ugyanaz minden telefonodon

@@ -19,6 +19,8 @@ export function findDate(s: string): { d: number; m: number; year?: number; rest
   const d = +hit[1], m = a ? MONTHS.findIndex(x => a[2].toLowerCase().startsWith(x.slice(0, 3))) + 1 : +hit[2], year = hit[3] ? +hit[3] : undefined;
   return real(d, m, year) ? { d, m, year, rest: s.replace(hit[0], ' ') } : null;
 }
+/** Piše datum koji ne postoji, na primer 30. februar ili 31.4. */
+export const wrongDate = (s: string) => (FULL.test(s) || SHORT.test(s)) && !findDate(s);
 const keyOf = (y: number, md: string) => { const [m, d] = md.split('-').map(Number); return dayKey(new Date(y, m - 1, Math.min(d, new Date(y, m, 0).getDate()))); };
 /** Prvi takav dan od danas. */
 export const nextKey = (md: string, now: Date) => { const k = keyOf(now.getFullYear(), md); return k >= dayKey(now) ? k : keyOf(now.getFullYear() + 1, md); };

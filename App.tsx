@@ -13,6 +13,8 @@ import { setHealthFacts, setMailFacts } from './src/ai';
 import { HealthCard, HealthSheet } from './src/Health';
 import { useHealth } from './src/useHealth';
 import { healthFacts } from './src/zdravlje';
+import { sendNotes } from './src/dojave';
+import { Greska } from './src/Greska';
 import { GlasSheet } from './src/GlasSheet';
 import { MailCard, PostaSheet } from './src/Posta';
 import { mailFacts } from './src/rezime';
@@ -21,7 +23,8 @@ import { PersonalSheet } from './src/PersonalSheet';
 import { PlansSheet } from './src/PlansSheet';
 import { watchPurchases } from './src/kupovina';
 import { watchInvite } from './src/pozivnica';
-import { PrivacySheet } from './src/PrivacySheet';
+import { MestoCard, useAskNotify } from './src/PrviDan';
+import { PrivacySheet, UsloviSheet } from './src/PrivacySheet';
 import { ToolSheet, type ToolId } from './src/ToolSheet';
 import { CiljSheet } from './src/CiljSheet';
 import { IzvestajSheet, reportLine } from './src/IzvestajSheet';
@@ -40,7 +43,7 @@ import { loadWork, openWork, useWork } from './src/posaoData';
 import { checkMail, openInbox, useInbox } from './src/posta';
 import { AlarmSheet } from './src/AlarmSheet';
 import { clock } from './src/assistant';
-import { addDays, agenda, CalEvent, dayKey, dayName, feed, hhmm, parseTask, Row, sameDay, slotFor, targetDate, Task, Weather, word } from './src/brief';
+import { addDays, agenda, atTime, CalEvent, dayKey, dayName, feed, hhmm, parseTask, Row, sameDay, slotFor, targetDate, Task, Weather, word } from './src/brief';
 import { apart, MOVED, cityTime, makeMain, placeKey } from './src/city';
 import { type Special, dateEvents, isSpecial, parseSpecial, tidyDates } from './src/dates';
 import { DateSheet } from './src/DateSheet';
@@ -73,7 +76,6 @@ import { load as loadAI, setPerson } from './src/etcode/state/store';
 import { FONTS } from './src/fonts';
 import { Lazy } from './src/Lazy';
 import { person } from './src/osoba';
-import { askNotify } from './src/notify';
 import { alarmSupported, hush, say, setAlarm, setVoice, showAlarms } from './src/phone';
 import { spoken } from './src/jutro';
 import type { Habit } from './src/navike';
@@ -123,7 +125,7 @@ export default function App() {
   useEffect(() => { home.on = true; return () => { home.on = false; }; }, []);
   useEffect(() => { void saved.then(() => setRead(true)); }, []);
   if (!read || (!ok && !err)) return null;
-  return <SafeAreaProvider style={{ backgroundColor: C.ground }}><Home /></SafeAreaProvider>;
+  return <SafeAreaProvider style={{ backgroundColor: C.ground }}><Greska><Home /></Greska></SafeAreaProvider>;
 }
 
 function Home() {
@@ -152,7 +154,7 @@ function Home() {
   const [busy, setBusy] = useState(false), [pulled, setPulled] = useState(false), [failed, setFailed] = useState({ weather: false, news: false });
   const [open, setOpen] = useState(false), [tab, setTab] = useState<Tab>('pregled');
   const [editDate, setEditDate] = useState<Special | null>(null), [list, setList] = useState<ListView>('obaveze');
-  const [city, setCity] = useState<string | null>(null), [cityFailed, setCityFailed] = useState(false), [cities, setCities] = useState(false);
+  const [city, setCity] = useState<string | null>(null), [cityFailed, setCityFailed] = useState(false), [cities, setCities] = useState<boolean | 'glavno'>(false); // glavno: bira se mesto za prognozu, sa kartice pri prvom otvaranju
   const [editing, setEditing] = useState<Task | null>(null), [editDay, setEditDay] = useState<string>();
   const today = dayKey(now), tasks = useMemo(() => expand(stored, new Date()), [stored, today]);
   const [redo, setRedo] = useState(0), path = usePath(), typing = useKeyboard();
@@ -160,7 +162,8 @@ function Home() {
   const me = useAccount(), plus = me.plan !== 'free' || !!process.env.EXPO_PUBLIC_PROBA, business = me.plan === 'business', member = me.plan !== 'free';
   const work = useWork(), inbox = useInbox(), [tool, setTool] = useState<ToolId | null>(null);
   const [ask, setAsk] = useState<Ask>(null), talkTo = useCallback((a: { mic?: boolean; text?: string }) => { go('asistent'); setAsk(q => ({ n: (q?.n ?? 0) + 1, ...a })); }, []);
-  const [win, setWin] = useState<'nalog' | 'planovi' | 'licno' | 'privatnost' | 'zdravlje' | 'poruke' | 'uvoz' | 'sadrzaj' | 'podsetnici' | 'glas' | 'posta' | 'limit' | ProWin | null>(null), [linkNote, setLinkNote] = useState(''), [first, setFirst] = useState(false), back = useRef(false); // politika otvorena sa stranice za prijavu vraća na nju
+  const [win, setWin] = useState<'nalog' | 'planovi' | 'licno' | 'privatnost' | 'uslovi' | 'zdravlje' | 'poruke' | 'uvoz' | 'sadrzaj' | 'podsetnici' | 'glas' | 'posta' | 'limit' | ProWin | null>(null), [linkNote, setLinkNote] = useState(''), [boom, setBoom] = useState(false), back = useRef<'nalog' | 'planovi' | 'privatnost' | null>(null); // politika i uslovi se vraćaju na prozor iz kog su otvoreni
+  const read = (w: 'privatnost' | 'uslovi', from: 'nalog' | 'planovi' | 'privatnost') => { back.current = from; setWin(w); }, unread = () => { setWin(back.current); back.current = null; };
   const go = useCallback((t: Tab) => { Keyboard.dismiss(); setTab(t); scroll.current?.scrollTo({ y: 0, animated: false }); }, []);
 
   const health = useHealth(ready, settings.health, on => setSettings(s => ({ ...s, health: on, cards: on ? { ...s.cards, zdravlje: true } : s.cards }))), own = useRef(false); // own: poslednji odgovor sadrži podatke o zdravlju
@@ -234,6 +237,7 @@ function Home() {
     const look = async () => {
       if (Math.abs(Date.now() - at) < 60e3) return; at = Date.now();
       const from = mine.current, p = await myPlace(true).catch(() => null);
+      if (on && p) setSettings(s => (s.pitaj.mesto ? { ...s, pitaj: { ...s.pitaj, mesto: false } } : s)); // lokacija je već dozvoljena, pa nema šta da se pita
       if (on && p && apart(p, from) > MOVED) setSettings(s => (s.prati && s.place === from ? { ...s, place: p, places: s.places.filter(q => apart(q, p) > MOVED) } : s));
     };
     void look(); const sub = AppState.addEventListener('change', s => { if (s === 'active') void look(); });
@@ -242,6 +246,7 @@ function Home() {
   const often = member && !!inbox.email && inbox.uid === me.uid;
   useEffect(() => { if (calm && me.ready) startBackground(often); }, [calm, me.ready, often]);
   useEffect(() => { if (calm) { void loadAI(); startAccount(); } }, [calm]);
+  useEffect(() => { if (calm) void sendNotes(settings.greske); }, [calm, settings.greske]);
   useEffect(() => (calm && me.uid ? watchPurchases() : undefined), [calm, me.uid]);
   useEffect(() => (calm && me.uid ? watchInvite() : undefined), [calm, me.uid]);
   useEffect(() => { if (tab === 'etcode' && !plus) { go('asistent'); setWin('planovi'); } if (tab === 'posao' && me.ready && !business) go('pregled'); }, [tab, plus, business, me.ready, go]);
@@ -280,7 +285,7 @@ function Home() {
     return () => { clearInterval(t); sub.remove(); };
   }, [ready, load]);
   useEffect(() => { // widget sa vremenom otvara pregled://vreme
-    const route = (u?: string | null) => { if (u?.startsWith(BACK)) { setLinkNote(''); setWin('nalog'); openLink(u).catch(e => setLinkNote(explain(e))); } else if (u?.startsWith('pregled://privatnost')) setWin('privatnost'); else if (/^pregled:\/\/(fokus|dnevnik)/.test(u ?? '')) { go('pregled'); setWin(u!.startsWith('pregled://fokus') ? 'fokus' : 'dnevnik'); } else if (u?.startsWith('pregled://posta')) { go('pregled'); setWin('posta'); } else if (u?.startsWith('pregled://deljeno')) { const k = /[?&]k=([\w-]{36})/.exec(u)?.[1], got = k ? takeShared(k) : null; if (k && !got) return; setSource(q => ({ n: (q?.n ?? 0) + 1, ...got, failed: !got })); setWin('uvoz'); } else if (u?.startsWith('pregled://jutro')) { go('pregled'); void AsyncStorage.setItem('jutro-glas', dayKey(new Date())); setWantTalk(true); } else if (/^pregled:\/\/(kupovina|navike|racuni|datumi|troskovi)/.test(u ?? '')) { setList(u!.slice(10).match(/^[a-z]+/)![0] as ListView); go('obaveze'); } else if (u?.startsWith('pregled://asistent?')) { const q = (k: string) => { try { return decodeURIComponent(new RegExp(`[?&]${k}=([^&#]*)`).exec(u)?.[1] ?? '').slice(0, 200); } catch { return ''; } }; talkTo({ text: cleanText(q('upit')) }); } else if (u?.startsWith('pregled:')) go(([...TABS.map(([k]) => k), 'etcode'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); };
+    const route = (u?: string | null) => { if (process.env.EXPO_PUBLIC_PROBA && u?.startsWith('pregled://proba-greska')) { setBoom(true); return; } if (u?.startsWith(BACK)) { setLinkNote(''); setWin('nalog'); openLink(u).catch(e => setLinkNote(explain(e))); } else if (u?.startsWith('pregled://privatnost')) setWin('privatnost'); else if (/^pregled:\/\/(fokus|dnevnik)/.test(u ?? '')) { go('pregled'); setWin(u!.startsWith('pregled://fokus') ? 'fokus' : 'dnevnik'); } else if (u?.startsWith('pregled://posta')) { go('pregled'); setWin('posta'); } else if (u?.startsWith('pregled://deljeno')) { const k = /[?&]k=([\w-]{36})/.exec(u)?.[1], got = k ? takeShared(k) : null; if (k && !got) return; setSource(q => ({ n: (q?.n ?? 0) + 1, ...got, failed: !got })); setWin('uvoz'); } else if (u?.startsWith('pregled://jutro')) { go('pregled'); void AsyncStorage.setItem('jutro-glas', dayKey(new Date())); setWantTalk(true); } else if (/^pregled:\/\/(kupovina|navike|racuni|datumi|troskovi)/.test(u ?? '')) { setList(u!.slice(10).match(/^[a-z]+/)![0] as ListView); go('obaveze'); } else if (u?.startsWith('pregled://asistent?')) { const q = (k: string) => { try { return decodeURIComponent(new RegExp(`[?&]${k}=([^&#]*)`).exec(u)?.[1] ?? '').slice(0, 200); } catch { return ''; } }; talkTo({ text: cleanText(q('upit')) }); } else if (u?.startsWith('pregled:')) go(([...TABS.map(([k]) => k), 'etcode'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); };
     Linking.getInitialURL().then(route).catch(() => {});
     const sub = Linking.addEventListener('url', e => route(e.url));
     if (Platform.OS === 'web') return () => sub.remove();
@@ -336,6 +341,8 @@ function Home() {
 
   useEffect(() => { if (ready) setPerson(person(settings.name, settings.place.name, weather, events, tasks, now, dateEvents(dates, now))); }, [ready, settings.lang, settings.name, settings.place.name, wx, events, dates, tasks, now]);
 
+  const upcoming = ready && !DEMO && settings.started && (tasks.some(t => !t.done && !!t.time && atTime(t.date, t.time) > now.getTime()) || dates.length > 0 || bills.length > 0);
+  useAskNotify(settings, setSettings, upcoming, !win && !open && !editing && !editDate && !bill && !cities && !alarmOpen && !typing);
   // Prva završena obaveza dana slavi niz, ali tek kad se zatvori prozor u kom je štiklirana.
   const [cheer, setCheer] = useState(false), cheers = ready && !DEMO && settings.started && settings.cards.niz && !win && !editing && toCelebrate(score, now);
   useEffect(() => { if (!cheers) { setCheer(false); return; } const t = setTimeout(() => setCheer(true), 900); return () => clearTimeout(t); }, [cheers]);
@@ -374,15 +381,8 @@ function Home() {
   const move = (list: Task[]) => { const next = dayKey(addDays(new Date(), 1)), ids = new Set(list.map(t => t.id)); setTasks(ts => ts.map(t => (ids.has(t.id) ? { ...t, date: next } : t))); };
   const connect = async () => { try { setEvents(await fetchEvents(true)); } catch { setEvents(null); } };
   const openNews = (n: News) => { WebBrowser.openBrowserAsync(n.link, { toolbarColor: C.ground }).catch(() => {}); };
-  const start = async () => {
-    // Ekran se menja odmah, a pitanja stižu preko njega. Tako „Kreni” radi i kad telefon dugo traži lokaciju ili ne odgovori.
-    setSettings(s => ({ ...s, started: true })); if (DEMO) return;
-    if (me.stage === 'odjavljen') { setFirst(true); setWin('nalog'); }
-    // Svaka dozvola je opciona: ako je odbijena, taj deo ostaje isključen i može da se uključi u podešavanjima.
-    const place = await myPlace().catch(() => null); if (place) setSettings(s => ({ ...s, place }));
-    await connect();
-    if (await askNotify().catch(() => false)) setSettings(s => ({ ...s, notify: true }));
-  };
+  /** Aplikacija se odmah otvara. Ništa se ne pita unapred: mesto je na kartici, kalendar je uz obaveze, obaveštenja uz prvi podsetnik, a nalog uz AI. */
+  const start = () => setSettings(s => ({ ...s, started: true, pitaj: { mesto: true, obavestenja: true } }));
   /** Obaveze i vreme za sedam dana, za plan nedelje. */
   const week = () => Array.from({ length: 7 }, (_, i) => { const d = addDays(new Date(), i), k = dayKey(d), w = weather?.days.find(x => x.key === k), rows = agenda(allEvents, tasks, k, i === 0).filter(r => !r.task?.done); return `${dayName(k)} ${k}: ${w ? `${word(w.code).toLowerCase()}, ${Math.round(w.min)} do ${Math.round(w.max)}°, padavine ${w.rain}%. ` : ''}${rows.length ? rows.slice(0, 12).map(r => `${r.time ? `${r.time} ` : ''}${r.title}`).join('; ') : 'nema obaveza'}`; }).join('\n');
   const ring = async (at: number): Promise<string> => {
@@ -394,10 +394,12 @@ function Home() {
   const { command, doIt } = commands({ settings, lines, weather, allEvents, tasks, shop, dates, health: health.data, own, push, addDate, setShop, ring, pickAlarm: () => { setAlarmOpen(true); return tr('Izaberi vreme za alarm.'); }, news: () => go('vesti') });
   const nextUp = agenda(allEvents, tasks, today, true).find(r => !r.task?.done && r.time && r.at > now.getTime());
   const ideas = [...(nextUp ? [tr`Kako da se spremim za: ${nextUp.title}?`] : []), slot === 'vece' ? tr('Šta je važno za sutra?') : tr('Šta mi je danas najvažnije?'), tr('Predloži mi plan za slobodno vreme')];
+  const asksPlace = settings.pitaj.mesto && !DEMO;
   const later = events === null && calendarSupported ? connect : undefined;
 
   const tabs = TABS.filter(([k]) => k !== 'posao' || business), bar = tab === 'etcode' ? 'asistent' as const : tab, turn = useTurn(bar, settings.look.motion), glow = settings.look.glow === 'naglasak' ? accentOf(settings.look.accent).fill : null;
   allowMotion(settings.look.motion); allowPoints(settings.cards.niz);
+  if (boom) throw new TypeError('Proba greške: "Zubar kod Ane"');
   if (!ready) return <View style={{ flex: 1, backgroundColor: C.ground }} />;
   if (!settings.started) return <><StatusBar style="light" /><Welcome start={start} lang={settings.lang} pick={lang => setSettings(s => ({ ...s, ...withLang(s, lang) }))} /></>;
   return (
@@ -411,7 +413,7 @@ function Home() {
         refreshControl={<RefreshControl refreshing={Platform.OS === 'ios' ? pulled : busy} tintColor={C.accent} onRefresh={() => { setPulled(true); const all = [load(), health.refresh(), ...(tab === 'posao' ? [loadWork(), checkMail()] : []), ...(tab === 'vreme' && away ? [loadCity(away, true)] : [])]; void Promise.allSettled(all).then(() => setPulled(false)); }} colors={[C.ink]} progressBackgroundColor={C.lime} progressViewOffset={inset.top} />}>
         <Turn key={tab} from={turn}>
         {tab === 'pregled' && <Brief name={settings.name} place={settings.place.name} slot={slot} pick={k => setPicked(k === auto ? null : k)} now={now} isToday={isToday} day={day} rows={rows} cards={cards}
-          news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={() => { void load(); }} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={alarmSupported ? () => setAlarmOpen(true) : undefined} mic={speechSupported ? () => talkTo({ mic: true }) : undefined} photo={photo} act={doIt} aiAuto={settings.aiAuto} account={() => setWin('nalog')} listen={() => { void listen(); }} talking={talking} first={<Vazno {...parts} />} more={<Dodaci {...parts} />} work={<>{extra}{business && <PosaoCard work={work} box={inbox} now={now} open={() => go('posao')} />}{member && !business && inbox.uid === me.uid && <MailCard box={inbox} now={now} open={() => setWin('posta')} />}{settings.cards.zdravlje && <HealthCard api={health} goal={settings.steps} open={() => setWin('zdravlje')} hide={() => setSettings(s => ({ ...s, cards: { ...s.cards, zdravlje: false } }))} />}</>} ring={at => { ring(at).then(toast); }} go={k => (k === 'datumi' ? openList('datumi') : go(k))} connect={later} demo={DEMO} motion={settings.look.motion} toggle={toggle} remove={remove} edit={edit} />}
+          news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={() => { void load(); }} openNews={openNews} add={add} move={move} settings={() => setOpen(true)} alarm={alarmSupported ? () => setAlarmOpen(true) : undefined} mic={speechSupported ? () => talkTo({ mic: true }) : undefined} photo={photo} act={doIt} aiAuto={settings.aiAuto} account={() => setWin('nalog')} listen={() => { void listen(); }} talking={talking} first={<>{asksPlace && <MestoCard place={settings.place.name} found={p => setSettings(s => ({ ...s, place: p, prati: true, pitaj: { ...s.pitaj, mesto: false } }))} choose={() => setCities('glavno')} keep={() => setSettings(s => ({ ...s, pitaj: { ...s.pitaj, mesto: false } }))} />}<Vazno {...parts} /></>} more={<Dodaci {...parts} />} work={<>{extra}{business && <PosaoCard work={work} box={inbox} now={now} open={() => go('posao')} />}{member && !business && inbox.uid === me.uid && <MailCard box={inbox} now={now} open={() => setWin('posta')} />}{settings.cards.zdravlje && <HealthCard api={health} goal={settings.steps} open={() => setWin('zdravlje')} hide={() => setSettings(s => ({ ...s, cards: { ...s.cards, zdravlje: false } }))} />}</>} ring={at => { ring(at).then(toast); }} go={k => (k === 'datumi' ? openList('datumi') : go(k))} connect={later} demo={DEMO} motion={settings.look.motion} toggle={toggle} remove={remove} edit={edit} />}
         {tab === 'vreme' && <WeatherScreen aiAuto={settings.aiAuto} motion={settings.look.motion} key={away ? city : 'glavno'} w={away ? (shown!.w.days.length ? shown!.w : null) : weather} now={shown?.now ?? now} away={!!away} place={away?.name ?? settings.place.name} top={inset.top + 14} failed={away ? cityFailed : failed.weather} reload={() => (away ? loadCity(away, true) : load())}
           cities={[settings.place, ...settings.places].map(p => ({ id: placeKey(p), name: p.name, on: placeKey(p) === (away ? city : placeId), pick: () => { setCity(placeKey(p)); setCityFailed(false); if (placeKey(p) !== placeId) loadCity(p); } }))} add={() => setCities(true)}
           has={(d, r) => tasks.some(t => t.date === d.key && t.title === r.title)} remind={(d, r) => push({ ...r, date: d.key, done: false })} />}
@@ -436,12 +438,12 @@ function Home() {
       <Lazy open={win === 'glas'}>{() => <GlasSheet open={win === 'glas'} close={() => setWin(null)} value={settings.glas} set={glas => setSettings(s => ({ ...s, glas }))} />}</Lazy>
       <Lazy open={win === 'posta' && member}>{() => <PostaSheet open={win === 'posta' && member} close={() => setWin(null)} now={now} reply={business} />}</Lazy>
       <Lazy open={win === 'poruke'}>{() => <PorukeSheet open={win === 'poruke'} close={() => setWin(null)} value={settings} set={setSettings} />}</Lazy>
-      <Lazy open={cities}>{() => <PlaceSheet open={cities} close={() => setCities(false)} main={settings.place} saved={settings.places}
-        add={p => { if (placeKey(p) !== placeId) setSettings(s => ({ ...s, places: [...s.places.filter(q => placeKey(q) !== placeKey(p)), p] })); setCity(placeKey(p)); if (placeKey(p) !== placeId) loadCity(p); }}
+      <Lazy open={!!cities}>{() => <PlaceSheet open={!!cities} close={() => setCities(false)} main={settings.place} saved={settings.places}
+        add={p => { if (cities === 'glavno') return setSettings(s => ({ ...s, place: p, prati: false, pitaj: { ...s.pitaj, mesto: false } })); if (placeKey(p) !== placeId) setSettings(s => ({ ...s, places: [...s.places.filter(q => placeKey(q) !== placeKey(p)), p] })); setCity(placeKey(p)); if (placeKey(p) !== placeId) loadCity(p); }}
         remove={p => { setSettings(s => ({ ...s, places: s.places.filter(q => placeKey(q) !== placeKey(p)) })); setCityWx(({ [placeKey(p)]: _, ...c }) => c); }}
-        setMain={p => { setSettings(s => ({ ...s, prati: false, ...makeMain(p, s.place, s.places) })); setCity(null); }} />}</Lazy>
+        setMain={p => { setSettings(s => ({ ...s, prati: false, pitaj: { ...s.pitaj, mesto: false }, ...makeMain(p, s.place, s.places) })); setCity(null); }} />}</Lazy>
       <Lazy open={open}>{() => <SettingsSheet open={open} close={() => setOpen(false)} value={settings} set={setSettings} calendarOn={events !== null} connectCalendar={connect} email={me.stage === 'prijavljen' ? me.email : ''} show={w => { setOpen(false); setWin(w); }} health={health.state !== 'nema'} />}</Lazy>
-      <Lazy open={win === 'nalog'}>{() => <AccountSheet open={win === 'nalog'} close={() => { setWin(null); setLinkNote(''); setFirst(false); }} plans={() => setWin('planovi')} privacy={() => { back.current = true; setWin('privatnost'); }} note={linkNote} first={first} value={settings} set={setSettings} />}</Lazy>
+      <Lazy open={win === 'nalog'}>{() => <AccountSheet open={win === 'nalog'} close={() => { setWin(null); setLinkNote(''); }} plans={() => setWin('planovi')} privacy={() => read('privatnost', 'nalog')} terms={() => read('uslovi', 'nalog')} note={linkNote} value={settings} set={setSettings} />}</Lazy>
       <Lazy open={win === 'slozi'}>{() => <SloziSheet open={win === 'slozi'} close={() => setWin(null)} now={now} events={allEvents} tasks={stored} plus={plus} plans={() => setWin('planovi')} save={(f, n) => { const was = stored; setTasks(f); toastUndo(tr`Raspored je upisan: ${n}`, () => setTasks(ts => ts.map(t => (t.slozeno ? was.find(q => q.id === t.id) ?? t : t)))); }} />}</Lazy>
       <Lazy open={win === 'cilj'}>{() => <CiljSheet open={win === 'cilj'} close={() => setWin(null)} plus={plus} plans={() => setWin('planovi')} account={() => setWin('nalog')} busyDays={() => Array.from({ length: 14 }, (_, i) => dayKey(addDays(new Date(), i))).map(k => [k, agenda(allEvents, tasks, k, false).length] as const).filter(([, n]) => n > 1).map(([k, n]) => `${k}: ${n}`).join(', ')} add={l => { const at = Date.now(), ids = new Set(l.map((_, i) => `${at}-c${i}`)); setTasks(ts => [...ts, ...l.map((t, i) => ({ ...t, id: `${at}-c${i}` }))]); toastUndo(tr`Upisano: ${l.length}`, () => setTasks(ts => ts.filter(t => !ids.has(t.id)))); }} />}</Lazy>
       <Lazy open={win === 'izvestaj'}>{() => <IzvestajSheet open={win === 'izvestaj'} first={ago ?? 0} close={() => setWin(null)} history={past} habits={habits} now={now} plus={plus} plans={() => setWin('planovi')} aiAuto={settings.aiAuto} focus={fokus.focus} />}</Lazy>
@@ -451,8 +453,9 @@ function Home() {
       <Lazy open={win === 'dnevnik'}>{() => <DnevnikSheet open={win === 'dnevnik'} close={() => setWin(null)} journal={journal} set={setJournal} history={past} habits={habits} focus={fokus.focus} now={now} plus={plus} plans={() => setWin('planovi')} />}</Lazy>
       <Lazy open={win === 'niz'}>{() => <NizSheet open={win === 'niz'} close={() => setWin(null)} {...niz} />}</Lazy>
       <Lazy open={cheer}>{() => <Proslava open={cheer} close={() => setScore(v => ({ ...v, saw: today }))} score={score} now={now} />}</Lazy>
-      <Lazy open={win === 'planovi'}>{() => <PlansSheet open={win === 'planovi'} close={() => setWin(null)} account={() => setWin('nalog')} />}</Lazy>
-      <Lazy open={win === 'privatnost'}>{() => <PrivacySheet open={win === 'privatnost'} close={() => { setWin(back.current ? 'nalog' : null); back.current = false; }} />}</Lazy>
+      <Lazy open={win === 'planovi'}>{() => <PlansSheet open={win === 'planovi'} close={() => setWin(null)} account={() => setWin('nalog')} terms={() => read('uslovi', 'planovi')} />}</Lazy>
+      <Lazy open={win === 'privatnost'}>{() => <PrivacySheet open={win === 'privatnost'} close={unread} value={settings} set={setSettings} terms={() => read('uslovi', 'privatnost')} />}</Lazy>
+      <Lazy open={win === 'uslovi'}>{() => <UsloviSheet open={win === 'uslovi'} close={unread} />}</Lazy>
       <Lazy open={win === 'zdravlje'}>{() => <HealthSheet open={win === 'zdravlje'} close={() => setWin(null)} api={health} value={settings} set={setSettings} />}</Lazy>
       <Lazy open={!!tool}>{() => <ToolSheet tool={tool} pick={setTool} close={() => setTool(null)} week={week} />}</Lazy>
       <Lazy open={win === 'licno'}>{() => <PersonalSheet open={win === 'licno'} close={() => setWin(null)} value={settings} set={setSettings} account={() => setWin('nalog')} signedIn={me.stage === 'prijavljen'} />}</Lazy>

@@ -132,7 +132,7 @@ shell('cmd alarm set-timezone Europe/Belgrade')
 shell('settings put global hide_error_dialogs 1')  # početni ekran emulatora ume da zapne pa mu prozor prekrije aplikaciju
 open('proba/mreza.txt', 'w').write(shell('ping -c 2 pmiavaszqutzktwzsaez.supabase.co 2>&1; ping -c 2 n1info.rs 2>&1; dumpsys connectivity | grep -i validated | head -5'))
 shell('logcat -c'); shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(12)
-tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^No thanks$', tries=3); time.sleep(25); shot('1b_prijava'); print('Prijava posle uvoda:', tap('^Nastavi bez naloga$')); shot('1d_izgled'); print('Koraci posle uvoda:', tap('^Gotovo$')); time.sleep(2); shot('2_pregled')
+tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^No thanks$', tries=3); time.sleep(15); shot('2_pregled'); print('Prvo otvaranje bez pitanja:', find('^Napravi novi nalog$', tries=1) is None and find('^Tvoj dan$|^Sutra te čeka$', tries=3) is not None, flush=True)
 def sakrij():
     if 'mInputShown=true' in shell('dumpsys input_method'): shell('input keyevent 111')
     time.sleep(2)
@@ -314,7 +314,7 @@ def pro(): # Složi mi dan, podsetnik dok ne završim, nedelja i cilj, sve uz pl
     print('Nalog, štiklirano:', bool(n), flush=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); red = find('^Složi mi dan$', last=True); desno('^Tvoja nedelja$', mid(red)[1] if red is not None else 690); time.sleep(2); ima('izveštaj', '^završenih obaveza$'); shot('r5_nedelja'); tap('^Gotovo$')
     tap('^Cilj u plan$', last=True); polje('Tvoj cilj', 'da%sistrcim%s5%skm'); shot('r6_cilj'); nadji('^Napravi plan$'); time.sleep(15); ima('koraci', '^Koraci$', tries=8); shot('r7_koraci'); nadji(r'^Upiši \(\d+\)$'); time.sleep(3); shot('r8_upisano'); tap('^Gotovo$', tries=1)
 def na_lozinku():
-    tap('^Prijavi se mejlom$'); polje('Mejl', MEJL); shot('n2_mejl'); tap('^Dalje$')
+    tap('^Već imam nalog$'); polje('Mejl', MEJL); shot('n2_mejl'); tap('^Dalje$')
 ima_nalog = False
 def nalog():
     tap('^Asistent$', last=True); shot('n1_asistent'); tap('^AI alati$', last=True); shot('n1b_alati'); tap('^Napiši$', last=True); time.sleep(1); ima('planovi', '^Pro$'); shot('n2_planovi'); tap('^Gotovo$'); time.sleep(1); shell('input swipe 540 700 540 1900 300'); time.sleep(1)
@@ -459,6 +459,14 @@ try: asistent()
 except Exception as e: propust(f'Asistent widget, greška: {type(e).__name__} {e}')
 try: rezime()
 except Exception as e: propust(f'Rezime dana, greška: {type(e).__name__} {e}')
+# Ekran za greške: namerno bačena greška ne sme da ugasi aplikaciju, a u prijavi ne sme da ostane tekst pod navodnicima.
+def greska():
+    shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(6); otvori('proba-greska'); ekran = find('^Nešto je puklo$|^Something broke$', tries=4) is not None; shot('x1_greska')
+    baza = shell(f"strings /data/data/{PKG}/databases/RKStorage* | grep -a 'proba-greska\\|Proba greške' | head -3"); print('Prijava greške sačuvana:', 'Proba greške' in baza, '| bez upisanog teksta:', 'Zubar kod Ane' not in baza, baza[:400], flush=True)
+    nazad = tap('^Pokušaj ponovo$|^Try again$', last=True); time.sleep(4); shot('x2_posle_greske'); radi = find('^Podešavanja$|^Settings$', tries=4) is not None; print('Ekran za greške:', ekran, '| posle ponovnog pokušaja radi:', bool(nazad) and radi, flush=True)
+    if not (ekran and radi): propust('Ekran za greške ne radi')
+try: greska()
+except Exception as e: propust(f'Ekran za greške, greška: {type(e).__name__} {e}')
 log = shell('logcat -d'); open('proba/log.txt', 'w').write('\n'.join(l for l in log.splitlines() if re.search(r'ReactNativeJS|AndroidRuntime|Glance|ExpoWidgets|expo\.modules|pregled', l)))
 open('proba/widgeti.txt', 'w').write(shell('dumpsys appwidget | grep -A12 mrrobot'))
 print(f'Dodato widgeta: {added}/8')

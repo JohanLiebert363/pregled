@@ -16,9 +16,10 @@ import { loadInvites } from './pozivnica';
 import { C, F, sheet } from './theme';
 import { toast } from './toast';
 import { Lime } from './ui';
+import { TERMS_READY } from './uslovi';
 import { tr } from './i18n';
 
-export function PlansSheet({ open, close, account }: { open: boolean; close: () => void; account: () => void }) {
+export function PlansSheet({ open, close, account, terms }: { open: boolean; close: () => void; account: () => void; terms: () => void }) {
   const me = useAccount(), inside = me.stage === 'prijavljen', [limits, setLimits] = useState(LIMITS);
   const [testing, setTesting] = useState(false), [busy, setBusy] = useState<Plan | null>(null), [error, setError] = useState('');
   const [prices, setPrices] = useState<Price[]>([]), sub = inside ? me.sub : null, [good, setGood] = useState(''), [invites, setInvites] = useState<Invites | null>(null);
@@ -59,6 +60,7 @@ export function PlansSheet({ open, close, account }: { open: boolean; close: () 
       {prices.length > 0 ? <Text style={f.note}>{tr('Pretplata se sama obnavlja dok je ne otkažeš. Otkazuješ je kad hoćeš u Google Play-u, a plan važi do kraja plaćenog perioda. Plaćanje i kartica su kod Google-a, Pregled ih ne vidi.')}</Text>
         : !testing && !paid && <Text style={f.note}>{Platform.OS === 'ios' ? tr('Na iPhone-u se plan još ne može kupiti. Plan kupljen na Android telefonu važi i ovde, uz isti nalog.') : tr('Kupovina još nije otvorena. Kad bude, plan će važiti za tvoj nalog.')}</Text>}
       {inside && canBuy && prices.length > 0 && !paid && <View style={f.row}><Btn label={tr('Vrati kupovinu')} onPress={() => run('free', restore)} /></View>}
+      {TERMS_READY && <View style={f.row}><Btn label={tr('Uslovi korišćenja')} onPress={terms} /></View>}
       {!inside && <View style={f.row}><Lime wide label={tr('Prijavi se')} onPress={account} /></View>}
     </Page>);
 }

@@ -166,7 +166,7 @@ Izdanja `proba-…` su slike sa automatske probe, nisu za instaliranje.
 
 ## Prvo pokretanje
 
-Posle prvog ekrana ide prijava korak po korak: način prijave, mejl, lozinka, pa izgled. Jezik se bira već na prvom ekranu. Možeš i *Nastavi bez naloga*. Aplikacija traži prve tri dozvole. Svaku možeš da odbiješ i kasnije uključiš u podešavanjima.
+Na prvom ekranu biraš jezik i dodirneš *Kreni*. Aplikacija se odmah otvori i ništa ne traži unapred: mesto za prognozu nudi kartica na pregledu, kalendar link uz obaveze, a dozvola za obaveštenja stiže kad upišeš prvu obavezu sa vremenom, datum ili račun. Nalog praviš tek ako hoćeš AI. Svaku dozvolu možeš da odbiješ i kasnije uključiš u podešavanjima.
 
 | Dozvola | Zašto |
 |---|---|
@@ -334,7 +334,7 @@ Za Ollamu na računaru: instaliraj model koji ume da koristi alate (na primer `o
 
 ## Gde su tvoji podaci
 
-Pregled nema reklame ni praćenje. Cela [politika privatnosti](docs/PRIVACY.md) je i u aplikaciji, u podešavanjima pod *Privatnost*. Ako napraviš nalog, na serveru (Supabase, Frankfurt) su mejl, zaštićena lozinka, podaci za prijavu u dva koraka, plan, broj AI pitanja po danu i beleške o tebi, a uz Business i firme, klijenti i upiti. Ništa se ne briše kad zatvoriš aplikaciju ili ugasiš telefon.
+Pregled nema reklame ni praćenje. Kad nešto pukne, šalje opis greške bez tvojih podataka, a to se gasi pod *Privatnost*. Cela [politika privatnosti](docs/PRIVACY.md) je i u aplikaciji, u podešavanjima pod *Privatnost*. Ako napraviš nalog, na serveru (Supabase, Frankfurt) su mejl, zaštićena lozinka, podaci za prijavu u dva koraka, plan, broj AI pitanja po danu i beleške o tebi, a uz Business i firme, klijenti i upiti. Ništa se ne briše kad zatvoriš aplikaciju ili ugasiš telefon.
 
 | Podatak | Gde je | Kad nestaje |
 |---|---|---|
@@ -491,11 +491,13 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/poslovi.ts`, `src/PosaoRad.tsx`, `src/PosaoIzgled.tsx`, `src/screens/PosaoDelovi.tsx`, `src/pdf.ts` | raspored, prilike, ponude i računi, automatika, upravnik i izgled te kartice |
 | `src/imap.ts`, `src/mejl.ts`, `src/posta.ts`, `src/Posta.tsx`, `VezaModule.kt` | čitanje i prikaz mejla |
 | `src/zdravlje.ts`, `src/useHealth.ts`, `src/Health.tsx` | koraci i san iz Health Connect-a (`ZdravljeModule.kt`); `scripts/proba/` služi samo za probu na emulatoru |
-| `src/privatnost.ts` | politika privatnosti; posle izmene pokreni `npm run privatnost` |
+| `src/privatnost.ts`, `src/uslovi.ts` | politika privatnosti i nacrt uslova korišćenja; posle izmene pokreni `npm run privatnost`. Uslovi se u aplikaciji vide tek kad se u `OWNER` upišu ime i adresa |
+| `src/PrviDan.tsx` | šta se i kad pita novog korisnika |
+| `src/Greska.tsx`, `src/greske.ts`, `src/dojave.ts` | ekran za greške i njihova prijava. Mesto u kodu čita `npx metro-symbolicate Pregled.map`, uz `Pregled.map` iz istog izdanja |
 | `src/ai.tsx`, `src/predlozi.ts`, `src/PersonalSheet.tsx` | lični AI: predlozi, dugmad za radnje i šta zna o tebi |
 | `src/press.tsx` | dugme koje se utisne pod prstom |
 | `metro.config.js`, `src/Lazy.tsx` | delovi aplikacije i prozori učitavaju se tek kad zatrebaju, zbog bržeg otvaranja |
-| `supabase/` | baza i serverske funkcije `ai`, `nalog`, `placanje` i `vreme` |
+| `supabase/` | baza i serverske funkcije `ai`, `greske`, `nalog`, `placanje` i `vreme` |
 | `src/osoba.ts` | šta Etcode sme da zna o danu |
 | `src/etcode/Etcode.tsx`, `router.ts` | veza Etcode-a sa ostatkom aplikacije |
 | `src/glyphs.ts` | sličice; posle izmene pokreni `scripts/slike.mjs`, a za birač widgeta `scripts/widgeti.mjs` |

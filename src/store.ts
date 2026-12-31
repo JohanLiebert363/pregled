@@ -29,6 +29,10 @@ export type Settings = {
   tell: { racuni: boolean; datumi: boolean; niz: boolean };
   /** Vesti sa ovim rečima u naslovu se ne prikazuju. */
   bez: string[];
+  /** Šta nov korisnik još nije pitan. Kod onih koji su aplikaciju podesili ranije sve je netačno. */
+  pitaj: { mesto: boolean; obavestenja: boolean };
+  /** Prijava grešaka u aplikaciji, bez podataka o korisniku. */
+  greske: boolean;
   /** Glas kojim asistent čita. */
   glas: VoiceChoice;
 };
@@ -36,7 +40,7 @@ export const DEFAULTS: Settings = {
   lang: 'sr', name: '', place: { name: 'Beograd', lat: 44.804, lon: 20.465 }, prati: true, source: 'n1', places: [], notify: false, started: false, lead: 90, ollama: '', bar: true, look: DEFAULT_LOOK, widget: DEFAULT_WIDGET,
   aiAuto: true, health: false, steps: GOAL.start, poruke: false, banka: false, limit: { amount: 0, cur: 'RSD' }, jutroGlas: false,
   cards: { ai: true, alarm: true, sledece: true, vreme: true, rezime: true, obaveze: true, nedelja: true, datum: true, navike: true, racuni: true, troskovi: true, dnevnik: true, niz: true, slozi: true, izvestaj: true, vesti: true, zdravlje: true, upozorenje: true, put: true, saobracaj: true, parking: true, ljudi: true, ekran: false, baterije: false, muzika: true, video: true, ideja: true, kuca: false },
-  times: { jutro: '07:00', dan: '13:00', vece: '20:00' }, on: { jutro: true, dan: true, vece: true }, tell: { racuni: true, datumi: true, niz: true }, bez: [], glas: { id: '', rate: 1 },
+  times: { jutro: '07:00', dan: '13:00', vece: '20:00' }, on: { jutro: true, dan: true, vece: true }, tell: { racuni: true, datumi: true, niz: true }, bez: [], pitaj: { mesto: false, obavestenja: false }, greske: true, glas: { id: '', rate: 1 },
 };
 
 /** Uz nov jezik ide i njegov izvor vesti, osim ako trenutni već nije na tom jeziku ili za sve. */

@@ -1,6 +1,6 @@
 // Računi i pretplate: iznos, rok i koliko to iznosi mesečno. Plaćen račun prelazi na sledeći rok.
 import { addDays, atTime, type CalEvent, dayKey, pad } from './brief.ts';
-import { dayMonth, daysTo, findDate, inDays, nextKey } from './dates.ts';
+import { dayMonth, daysTo, findDate, inDays, nextKey, wrongDate } from './dates.ts';
 import { toSerbian } from './govor.ts';
 import { tr } from './i18n.ts';
 
@@ -31,8 +31,16 @@ export function takeMoney(s: string, cur: Currency): { amount: number; cur: Curr
 const inMonth = (y: number, m: number, day: number) => { const d = new Date(y, m, 1), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(Math.min(day, last))}`; };
 export const nextDue = (day: number, now: Date) => { const k = inMonth(now.getFullYear(), now.getMonth(), day); return k >= dayKey(now) ? k : inMonth(now.getFullYear(), now.getMonth() + 1, day); };
 
+/** Minus odmah ispred cifre. Crtica sa razmakom, kao u „Struja - 4500”, samo odvaja reči. */
+const MINUS = /(?:^|\s)[-−]\d/;
+/** Zašto se račun ne prima iako je nešto upisano. */
+export function billFault(input: string): 'iznos' | 'datum' | null {
+  const s = ` ${input.trim()} `, m = s.match(new RegExp(`${NUM}\\s?${CUR}`, 'iu')) ?? s.match(new RegExp(`${CUR}\\s?${NUM}`, 'iu'));
+  return MINUS.test(s) ? 'iznos' : wrongDate(` ${toSerbian((m ? s.replace(m[0], ' ') : s).trim())} `) ? 'datum' : null;
+}
 /** "Struja 4500 din 15. u mesecu", "Netflix 9,99 eur 5.", "Osiguranje 120 € 12. marta godišnje". */
 export function parseBill(input: string, now: Date, cur: Currency = 'RSD'): Omit<Bill, 'id'> | null {
+  if (billFault(input)) return null;
   let s = ` ${input.trim()} `, amount: number | undefined, money = cur;
   const m = s.match(new RegExp(`${NUM}\\s?${CUR}`, 'iu')) ?? s.match(new RegExp(`${CUR}\\s?${NUM}`, 'iu'));
   if (m) { const [a, b] = /^\d/.test(m[1]) ? [m[1], m[2]] : [m[2], m[1]]; amount = readAmount(a); money = WORD.find(([re]) => re.test(b))?.[1] ?? cur; s = s.replace(m[0], ' '); }

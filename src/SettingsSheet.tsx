@@ -42,7 +42,7 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
   useEffect(() => { if (!open) return; setBar(barState()); const sub = AppState.addEventListener('change', st => { if (st === 'active') setBar(barState()); }); return () => sub.remove(); }, [open]);
   const patch = (p: Partial<Settings>) => set(s => ({ ...s, ...p }));
   const run = async (f: () => Promise<void>, fail: string) => { setBusy(true); setMsg(''); try { await f(); } catch { setMsg(fail); } setBusy(false); };
-  const pick = (p: Place, prati = false) => { set(s => ({ ...s, prati, ...makeMain({ name: p.name, lat: p.lat, lon: p.lon }, s.place, s.places), places: s.places.filter(q => `${q.lat},${q.lon}` !== `${p.lat},${p.lon}`) })); city.reset(); };
+  const pick = (p: Place, prati = false) => { set(s => ({ ...s, prati, pitaj: { ...s.pitaj, mesto: false }, ...makeMain({ name: p.name, lat: p.lat, lon: p.lon }, s.place, s.places), places: s.places.filter(q => `${q.lat},${q.lon}` !== `${p.lat},${p.lon}`) })); city.reset(); };
   const sw = (v: boolean, f: (v: boolean) => void, label: string) => <Toggle label={label} value={v} onChange={f} />;
 
   return (

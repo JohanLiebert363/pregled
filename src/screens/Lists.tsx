@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { dayKey, weekdayName } from '../brief';
 import { lang, tr } from '../i18n';
 import { doneOn, type Habit, lastSeven, mark, progress } from '../navike';
-import { type Bill, billSub, dueText, monthly, parseBill, sortBills } from '../racuni';
+import { type Bill, billFault, billSub, dueText, monthly, parseBill, sortBills } from '../racuni';
 
 export function Shop({ list, set }: { list: Buy[]; set: (f: (l: Buy[]) => Buy[]) => void }) {
   const left = list.filter(b => !b.done), done = list.filter(b => b.done);
@@ -76,7 +76,7 @@ export function Bills({ list, now, set, edit, paid }: { list: Bill[]; now: Date;
   const rows = sortBills(list), sum = monthly(list), cur = list.at(-1)?.cur ?? (lang() === 'de' ? 'EUR' : lang() === 'hu' ? 'HUF' : 'RSD');
   return (
     <View>
-      <AddBar label={tr('Novi račun')} hint={tr('Dodaj: struja 4500 din 15.')} tip={list.length >= 100 ? tr('Spisak je pun. Obriši nešto staro.') : tr('Dodaj i iznos, na primer: struja 4500.')} onAdd={t => { const b = parseBill(t, now, cur); if (!b || list.length >= 100) return false; set(l => [...l, { ...b, id: `${Date.now()}` }]); return true; }} />
+      <AddBar label={tr('Novi račun')} hint={tr('Dodaj: struja 4500 din 15.')} tip={t => { const why = billFault(t); return list.length >= 100 ? tr('Spisak je pun. Obriši nešto staro.') : why === 'iznos' ? tr('Iznos mora da bude veći od nule, bez minusa.') : why === 'datum' ? tr('Taj datum ne postoji. Proveri dan i mesec.') : tr('Dodaj i iznos, na primer: struja 4500.'); }} onAdd={t => { const b = parseBill(t, now, cur); if (!b || list.length >= 100) return false; set(l => [...l, { ...b, id: `${Date.now()}` }]); return true; }} />
       {sum.length > 0 && <Card><Text style={s.sub}>{tr('Mesečno')}</Text><Text style={x.sum}>{sum.join(' + ')}</Text></Card>}
       <Card>{rows.map(b => <BillRow key={b.id} b={b} now={now} edit={() => edit(b)} paid={() => paid(b)} />)}
         {!rows.length && <Text style={s.note}>{tr('Dodaj račun ili pretplatu sa iznosom i danom u mesecu, pa stiže podsetnik pred rok.')}</Text>}</Card>

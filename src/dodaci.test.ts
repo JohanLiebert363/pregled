@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { dayNumber, doneOn, type Habit, lastSeven, mark, progress, streak } from './navike.ts';
-import { type Bill, billEvents, dueSoon, money, monthly, nextDue, parseBill, pay, readAmount } from './racuni.ts';
+import { type Bill, billEvents, billFault, dueSoon, money, monthly, nextDue, parseBill, pay, readAmount } from './racuni.ts';
 import { distance, mapsUrl, tripMinutes } from './put.ts';
 import { spoken } from './jutro.ts';
 import { gather, plan } from './notify.ts';
@@ -24,6 +24,15 @@ test('računi: iznos, valuta i rok', () => {
   assert.deepEqual(b('Kirija 300 evra'), ['Kirija', 300, 'EUR', '2026-12-29', 'mesec']);
   assert.deepEqual(b('Internet 2500'), ['Internet', 2500, 'RSD', '2026-12-29', 'mesec']);
   assert.equal(b('500 din'), null);
+});
+test('računi: minus i datum koji ne postoji se ne upisuju kao nešto drugo', () => {
+  const b = (s: string) => { const r = parseBill(s, now); return r && [r.title, r.amount, r.due]; };
+  for (const s of ['Struja -4500 din 15.', 'Struja −4500', '-50 € Netflix']) assert.deepEqual([b(s), billFault(s)], [null, 'iznos'], s);
+  for (const s of ['Osiguranje 120 € 30. februara', 'Osiguranje 120 € 31.4.', 'Osiguranje 120 € 29.2.2027.', 'Porez 5000 din 15.13.']) assert.deepEqual([b(s), billFault(s)], [null, 'datum'], s);
+  // Ovo je i dalje ispravno.
+  assert.deepEqual(b('Struja - 4500 din 15.'), ['Struja', 4500, '2027-01-15']); assert.deepEqual(b('Osiguranje 120 € 28. februara'), ['Osiguranje', 120, '2027-02-28']);
+  assert.deepEqual(b('E-račun 700 din 30.'), ['E-račun', 700, '2026-12-30']); assert.deepEqual(b('Kirija 300 evra 31.'), ['Kirija', 300, '2026-12-31']);
+  for (const s of ['struja 4500', 'Netflix 9.99 eur 5.', 'Telefon 12,50 € 1.3.', '']) assert.equal(billFault(s), null, s);
 });
 test('računi: plaćen prelazi na sledeći rok, a 31. ostaje 31.', () => {
   const one: Bill = { id: '1', title: 'Kirija', amount: 300, cur: 'EUR', due: '2027-01-31', day: 31, every: 'mesec' };
