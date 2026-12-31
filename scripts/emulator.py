@@ -187,6 +187,15 @@ def dodatno():
     vrh = shell('dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity"').strip()[:300]; print('Deljenje izveštaja:', vrh, flush=True); 'hooser' in vrh or 'esolver' in vrh or propust('Izveštaj u PDF-u nije otvorio deljenje'); shell('input keyevent BACK')
     otvori('dnevnik'); nadji('^Godina u bojama$'); shell('input swipe 540 1600 540 800 400'); time.sleep(1); shot('k8_godina')
 
+# Ekran za greške: namerno bačena greška ne sme da ugasi aplikaciju, a u prijavi ne sme da ostane tekst pod navodnicima.
+def greska():
+    shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(6); otvori('proba-greska'); ekran = find('^Nešto je puklo$|^Something broke$', tries=4) is not None; shot('x1_greska')
+    baza = shell(f"cat /data/data/{PKG}/databases/* 2>/dev/null | grep -a -o 'TypeError: Proba gre.\\{{0,300\\}}' | head -2"); dobro = '[tekst]' in baza and 'Zubar kod Ane' not in baza; print('Prijava greške sačuvana, bez upisanog teksta:', dobro, baza[:400], flush=True)
+    if not dobro: propust('Prijava greške nije sačuvana kako treba')
+    nazad = tap('^Pokušaj ponovo$|^Try again$', last=True); time.sleep(4); shot('x2_posle_greske'); radi = find('^Podešavanja$|^Settings$', tries=4) is not None; print('Ekran za greške:', ekran, '| posle ponovnog pokušaja radi:', bool(nazad) and radi, flush=True)
+    if not (ekran and radi): propust('Ekran za greške ne radi')
+if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
+    greska(); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'dodatno': # kratka proba za kraj dana, šablone, statistiku i izveštaj
     dodatno(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'novo': # kratka proba beleški, koraka, pretrage i vode
@@ -488,12 +497,6 @@ try: asistent()
 except Exception as e: propust(f'Asistent widget, greška: {type(e).__name__} {e}')
 try: rezime()
 except Exception as e: propust(f'Rezime dana, greška: {type(e).__name__} {e}')
-# Ekran za greške: namerno bačena greška ne sme da ugasi aplikaciju, a u prijavi ne sme da ostane tekst pod navodnicima.
-def greska():
-    shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(6); otvori('proba-greska'); ekran = find('^Nešto je puklo$|^Something broke$', tries=4) is not None; shot('x1_greska')
-    baza = shell(f"strings /data/data/{PKG}/databases/RKStorage* | grep -a 'proba-greska\\|Proba greške' | head -3"); print('Prijava greške sačuvana:', 'Proba greške' in baza, '| bez upisanog teksta:', 'Zubar kod Ane' not in baza, baza[:400], flush=True)
-    nazad = tap('^Pokušaj ponovo$|^Try again$', last=True); time.sleep(4); shot('x2_posle_greske'); radi = find('^Podešavanja$|^Settings$', tries=4) is not None; print('Ekran za greške:', ekran, '| posle ponovnog pokušaja radi:', bool(nazad) and radi, flush=True)
-    if not (ekran and radi): propust('Ekran za greške ne radi')
 try: greska()
 except Exception as e: propust(f'Ekran za greške, greška: {type(e).__name__} {e}')
 log = shell('logcat -d'); open('proba/log.txt', 'w').write('\n'.join(l for l in log.splitlines() if re.search(r'ReactNativeJS|AndroidRuntime|Glance|ExpoWidgets|expo\.modules|pregled', l)))
