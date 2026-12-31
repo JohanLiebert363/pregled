@@ -1,17 +1,20 @@
 // Ovde se zovu kompanije za AI. Svaka vraća isti oblik: prvi deo teksta čim stigne, pa ostatak, pa koliko je potrošeno.
 import Anthropic from 'npm:@anthropic-ai/sdk@1.25.0';
-import { Down, guess, type Name, ORDER, type Used } from './lanac.ts';
+import { Down, type Free, guess, type Name, ORDER, type Used } from './lanac.ts';
 import type { Ask } from './pitanje.ts';
-import { sse } from './tok.ts';
+import { sse, unthought } from './tok.ts';
 
 const env = (n: string) => Deno.env.get(n)?.trim() || '';
-const KEYS: Record<Name, string> = { claude: 'ANTHROPIC_API_KEY', gemini: 'GEMINI_API_KEY', 'gemini-jaci': 'GEMINI_API_KEY', mistral: 'MISTRAL_API_KEY', openrouter: 'OPENROUTER_API_KEY' };
+const GEMINI = 'GEMINI_API_KEY', GROQ = 'GROQ_API_KEY', CF = 'CLOUDFLARE_API_TOKEN', OR = 'OPENROUTER_API_KEY';
+const KEYS: Record<Name, string> = { claude: 'ANTHROPIC_API_KEY', gemini: GEMINI, 'gemini-jaci': GEMINI, 'gemini-stariji': GEMINI, mistral: 'MISTRAL_API_KEY', openrouter: OR, 'or-besplatni': OR, 'cf-gemma': CF, 'cf-oss': CF, 'groq-oss': GROQ, 'groq-oss-mali': GROQ, 'groq-qwen': GROQ };
+const ready = (n: Name) => !!env(KEYS[n]) && (KEYS[n] !== CF || /^[0-9a-f]{32}$/i.test(env('CLOUDFLARE_ACCOUNT_ID')));
 /** Kompanije sa ključem, za plan. AI_REDOSLED menja redosled za Pro i Business, na primer "gemini-jaci,claude,gemini". Besplatan plan nikad ne dobija Claude. */
 export const have = (free: boolean): Name[] => {
   const want = (free ? '' : env('AI_REDOSLED')).split(',').map((s) => s.trim()).filter((n): n is Name => Object.hasOwn(KEYS, n));
-  return (want.length ? [...new Set(want)] : ORDER[free ? 'free' : 'paid']).filter((n) => env(KEYS[n]));
+  return (want.length ? [...new Set(want)] : ORDER[free ? 'free' : 'paid']).filter(ready);
 };
-const LITE = 'gemini-3.5-flash-lite', STRONG = () => env('GEMINI_MODEL_JACI') || 'gemini-3.6-flash';
+/** Kad je jedan model preopterećen (503), drugi iste kompanije obično radi. */
+const MODEL = (name: Name) => (name === 'gemini-jaci' ? env('GEMINI_MODEL_JACI') || 'gemini-3.6-flash' : name === 'gemini-stariji' ? 'gemini-3.1-flash-lite' : 'gemini-3.5-flash-lite');
 
 /** Odgovor koji je počeo da stiže. `used` važi i kad je prekinut. */
 export type Open = { text: string; rest: AsyncIterator<string>; stop: () => void; used: () => Used };
@@ -37,11 +40,13 @@ async function* claude(a: Ask, out: number, signal: AbortSignal): AsyncGenerator
 async function post(name: Name, url: string, headers: Record<string, string>, body: unknown, signal: AbortSignal): Promise<ReadableStream<Uint8Array>> {
   const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body), signal });
   if (r.ok && r.body) return r.body;
-  await r.body?.cancel(); throw new Down(name, r.status);
+  // Greška se ne upisuje, samo se gleda da li je potrošeno ceo dan ili samo ovaj minut.
+  const why = r.status === 429 ? (await r.text().catch(() => '')).slice(0, 2000) : (await r.body?.cancel(), '');
+  throw new Down(name, r.status, /daily|per.?day/i.test(why) ? 3600 : Number(r.headers.get('retry-after')) || undefined);
 }
 async function* gemini(name: Name, a: Ask, out: number, signal: AbortSignal): AsyncGenerator<Piece> {
   const strong = name === 'gemini-jaci';
-  const body = await post(name, `https://generativelanguage.googleapis.com/v1beta/models/${strong ? STRONG() : LITE}:streamGenerateContent?alt=sse`, { 'x-goog-api-key': env('GEMINI_API_KEY') }, {
+  const body = await post(name, `https://generativelanguage.googleapis.com/v1beta/models/${MODEL(name)}:streamGenerateContent?alt=sse`, { 'x-goog-api-key': env('GEMINI_API_KEY') }, {
     systemInstruction: { parts: [{ text: a.system }] }, contents: a.turns.map((t, i) => ({ role: t.role === 'user' ? 'user' : 'model', parts: [...(a.image && !i ? [{ inlineData: { mimeType: 'image/jpeg', data: a.image } }] : []), { text: t.text }] })),
     // Jači model i na najnižem nivou ume malo da razmišlja, a i to se broji u izlaz.
     generationConfig: { maxOutputTokens: out + (strong ? 3000 : 0), ...(strong ? { thinkingConfig: { thinkingLevel: 'minimal' } } : {}), ...(a.json ? { responseMimeType: 'application/json' } : {}) },
@@ -52,16 +57,26 @@ async function* gemini(name: Name, a: Ask, out: number, signal: AbortSignal): As
     yield { text: (v.candidates?.[0]?.content?.parts ?? []).map((p: { thought?: boolean; text?: string }) => (p.thought ? '' : p.text ?? '')).join(''), ...(u ? { in: u.promptTokenCount, out: (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0) } : {}) };
   }
 }
-/** Mistral i OpenRouter imaju isti oblik pitanja i odgovora. */
-const CHAT = {
+/** Svi osim Claude-a i Gemini-ja imaju isti oblik pitanja i odgovora. `think` je dodatak za modele koji prvo razmišljaju, jer se i to broji u izlaz. */
+type Chat = { url: string; think?: number; body: Record<string, unknown> };
+const cf = (model: string, rest: Chat['body'], think?: number): Chat => ({ url: `https://api.cloudflare.com/client/v4/accounts/${env('CLOUDFLARE_ACCOUNT_ID')}/ai/v1/chat/completions`, think, body: { model, ...rest } });
+const groq = (model: string, rest: Chat['body'], think?: number): Chat => ({ url: 'https://api.groq.com/openai/v1/chat/completions', think, body: { model, ...rest } });
+const CHAT: Record<'mistral' | 'openrouter' | Free, () => Chat> = {
+  'cf-gemma': () => cf('@cf/google/gemma-4-26b-a4b-it', { chat_template_kwargs: { enable_thinking: false } }),
+  'cf-oss': () => cf('@cf/openai/gpt-oss-20b', {}, 1500),
+  'groq-oss': () => groq('openai/gpt-oss-120b', { reasoning_effort: 'low', include_reasoning: false }, 800),
+  'groq-oss-mali': () => groq('openai/gpt-oss-20b', { reasoning_effort: 'low', include_reasoning: false }, 800),
+  'groq-qwen': () => groq('qwen/qwen3.8-27b', { reasoning_effort: 'none' }),
+  // Besplatni modeli se često menjaju, pa se spisak menja tajnom, bez nove verzije. Samo „:free”, da se ništa ne naplati.
+  'or-besplatni': () => ({ url: 'https://openrouter.ai/api/v1/chat/completions', think: 1500, body: { models: (env('OPENROUTER_BESPLATNI') || 'prime-intellect/intellect-4:free,recursive/flint-v1.1:free').split(',').map((m) => m.trim()).filter((m) => m.endsWith(':free')), reasoning: { exclude: true }, provider: { data_collection: 'deny' } } }),
   mistral: () => ({ url: 'https://api.mistral.ai/v1/chat/completions', body: { model: 'mistral-small-latest' } }),
   // Samo serveri koji ne čuvaju pitanja za obuku i nisu skuplji od ovoga (dolara za milion tokena), i kad se cene promene.
   openrouter: () => ({ url: 'https://openrouter.ai/api/v1/chat/completions', body: { model: env('OPENROUTER_MODEL') || 'google/gemma-4-26b-a4b-it', reasoning: { enabled: false }, provider: { data_collection: 'deny', max_price: { prompt: 0.1, completion: 0.4 } } } }),
 };
-async function* chat(name: 'mistral' | 'openrouter', a: Ask, out: number, signal: AbortSignal): AsyncGenerator<Piece> {
+async function* chat(name: keyof typeof CHAT, a: Ask, out: number, signal: AbortSignal): AsyncGenerator<Piece> {
   const to = CHAT[name]();
   const body = await post(name, to.url, { authorization: `Bearer ${env(KEYS[name])}` }, {
-    ...to.body, max_tokens: out, stream: true,
+    ...to.body, max_tokens: out + (to.think ?? 0), stream: true,
     messages: [{ role: 'system', content: a.system }, ...a.turns.map((t, i) => ({ role: t.role, content: a.image && !i ? [{ type: 'image_url', image_url: name === 'mistral' ? `data:image/jpeg;base64,${a.image}` : { url: `data:image/jpeg;base64,${a.image}` } }, { type: 'text', text: t.text }] : t.text }))],
   }, signal);
   for await (const v of sse(body)) {
@@ -77,7 +92,7 @@ export async function ask(name: Name, a: Ask, out: number, off: AbortSignal): Pr
   const signal = AbortSignal.any([ctl.signal, off]), used: Partial<Used> = {};
   let chars = 0, refused = false;
   const text = (async function* () {
-    const list = name === 'claude' ? claude(a, out, signal) : name === 'mistral' || name === 'openrouter' ? chat(name, a, out, signal) : gemini(name, a, out, signal);
+    const list = name === 'claude' ? claude(a, out, signal) : name in CHAT ? unthought(chat(name as keyof typeof CHAT, a, out, signal)) : gemini(name, a, out, signal);
     for await (const p of list) {
       if (p.in) used.in = p.in; if (p.out) used.out = p.out; if (p.refused) refused = true;
       if (p.text) { chars += p.text.length; yield p.text; }
