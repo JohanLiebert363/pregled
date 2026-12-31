@@ -1,5 +1,5 @@
 """Proba na emulatoru: slike ekrana i widgeta idu u folder proba/."""
-import os, re, subprocess, sys, time
+import os, re, sqlite3, subprocess, sys, time
 import xml.etree.ElementTree as ET
 PKG = 'rs.mrrobot.pregled'
 os.makedirs('proba', exist_ok=True)
@@ -187,11 +187,21 @@ def dodatno():
     vrh = shell('dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity"').strip()[:300]; print('Deljenje izveštaja:', vrh, flush=True); 'hooser' in vrh or 'esolver' in vrh or propust('Izveštaj u PDF-u nije otvorio deljenje'); shell('input keyevent BACK')
     otvori('dnevnik'); nadji('^Godina u bojama$'); shell('input swipe 540 1600 540 800 400'); time.sleep(1); shot('k8_godina')
 
+# Baza se prekopira i pročita ovde, jer `grep` na telefonu ne prihvata svaki obrazac, a greška mu se ne vidi.
+def prijave():
+    os.makedirs('/tmp/baza', exist_ok=True); put = f'/data/data/{PKG}/databases'; print('Baza na telefonu:', shell(f'id -u; ls -l {put} 2>&1').split(), flush=True)
+    for q in ('RKStorage', 'RKStorage-wal', 'RKStorage-journal'):
+        if os.path.exists(f'/tmp/baza/{q}'): os.remove(f'/tmp/baza/{q}')
+        sh('pull', f'{put}/{q}', f'/tmp/baza/{q}')
+    try: return [r[0] for r in sqlite3.connect('/tmp/baza/RKStorage').execute("select value from catalystLocalStorage where key = 'greske'")]
+    except sqlite3.Error as e: print('Baza nije pročitana:', e, flush=True); return []
+
 # Ekran za greške: namerno bačena greška ne sme da ugasi aplikaciju, a u prijavi ne sme da ostane tekst pod navodnicima.
 def greska():
     sh('root'); time.sleep(5); sh('wait-for-device') # bez ovoga adb ne sme da čita bazu aplikacije
+    pokret(0); shell(f'am force-stop {PKG}') # dok se kiša kreće, uiautomator ne ume da pročita ekran
     shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(6); otvori('proba-greska'); ekran = find('^Nešto je puklo$|^Something broke$', tries=4) is not None; shot('x1_greska')
-    baza = shell(f"cat /data/data/{PKG}/databases/* 2>/dev/null | grep -a -o 'TypeError: Proba gre.\\{{0,300\\}}' | head -2"); dobro = '[tekst]' in baza and 'Zubar kod Ane' not in baza; print('Prijava greške sačuvana, bez upisanog teksta:', dobro, baza[:400], flush=True)
+    baza = prijave(); dobro = any('Proba gre' in q and '[tekst]' in q for q in baza[:1]) and 'Zubar kod Ane' not in baza[0]; print('Prijava greške sačuvana, bez upisanog teksta:', dobro, baza[:1], flush=True)
     if not dobro: propust('Prijava greške nije sačuvana kako treba')
     nazad = tap('^Pokušaj ponovo$|^Try again$', last=True); time.sleep(4); shot('x2_posle_greske'); radi = find('^Podešavanja$|^Settings$', tries=4) is not None; print('Ekran za greške:', ekran, '| posle ponovnog pokušaja radi:', bool(nazad) and radi, flush=True)
     if not (ekran and radi): propust('Ekran za greške ne radi')
