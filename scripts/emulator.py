@@ -182,7 +182,7 @@ def dodatno():
     otvori('kraj'); ima('Završi dan nudi nezavršeno', '^Istezanje$'); ima('Sutra, broj stavki', '^3 stavke'); shot('k3_kraj'); nadji(r'^Potvrdi \(3\)$'); time.sleep(2)
     ugasi(); otvori('kraj'); ima('Sve je prebačeno na sutra', '^Ništa nije ostalo'); shot('k4_gotovo'); tap('^Gotovo$')
     otvori('sabloni'); ima('Šablon posle gašenja', '^Upiši$'); tap('^Gotovo$')
-    otvori('navike'); upisi('^Nova navika$|^Dodaj: ', 'Citanje'); shot('k5_navike'); nadji('^Citanje$'); time.sleep(1); nadji('^Statistika'); ima('Statistika navike', '^Poslednjih 26 nedelja$'); shot('k6_statistika'); tap('^Gotovo$')
+    otvori('navike'); upisi('^Nova navika$|^Dodaj: ', 'Citanje'); shot('k5_navike'); nadji('^Citanje', last=False); time.sleep(1); nadji('^Statistika'); ima('Statistika navike', '^Poslednjih 26 nedelja$'); shot('k6_statistika'); tap('^Gotovo$')
     otvori('troskovi'); upisi('^Novi trošak$|^Dodaj: kafa', 'gorivo%s4000'); nadji('^Izveštaj u PDF-u$'); time.sleep(6); shot('k7_pdf')
     vrh = shell('dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity"').strip()[:300]; print('Deljenje izveštaja:', vrh, flush=True); 'hooser' in vrh or 'esolver' in vrh or propust('Izveštaj u PDF-u nije otvorio deljenje'); shell('input keyevent BACK')
     otvori('dnevnik'); nadji('^Godina u bojama$'); shell('input swipe 540 1600 540 800 400'); time.sleep(1); shot('k8_godina')
