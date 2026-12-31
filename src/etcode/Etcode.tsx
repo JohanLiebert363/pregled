@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useColors } from '@/components/theme';
 import { IconButton, Txt } from '@/components/ui';
@@ -24,10 +23,9 @@ const PAGES = {
 let started = false;
 
 /** The Etcode app, as one tab of Pregled. `navSpace` is the room that the tab bar takes. */
-export function Etcode({ navSpace }: { navSpace: number }) {
+export function Etcode({ top, navSpace }: { top: number; navSpace: number }) {
   const ready = useStore((state) => state.ready);
   const path = usePath();
-  const insets = useSafeAreaInsets();
   const colors = useColors();
   useEffect(() => {
     if (started) return;
@@ -35,10 +33,10 @@ export function Etcode({ navSpace }: { navSpace: number }) {
     void start();
   }, []);
   if (!ready) return <View style={styles.wait}><ActivityIndicator color={colors.accent} accessibilityLabel="Loading" /></View>;
-  if (path === '/') return <ChatScreen navSpace={navSpace} />;
+  if (path === '/') return <ChatScreen top={top} navSpace={navSpace} />;
   const { title, Screen } = PAGES[path];
   return (
-    <View style={[styles.fill, { paddingTop: insets.top }]}>
+    <View style={[styles.fill, { paddingTop: top }]}>
       <View style={styles.head}>
         <IconButton icon="back" label="Back" onPress={() => router.back()} />
         <Txt accessibilityRole="header" style={styles.title}>{title}</Txt>
