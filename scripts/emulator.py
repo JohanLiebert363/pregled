@@ -195,7 +195,7 @@ def greska():
     nazad = tap('^Pokušaj ponovo$|^Try again$', last=True); time.sleep(4); shot('x2_posle_greske'); radi = find('^Podešavanja$|^Settings$', tries=4) is not None; print('Ekran za greške:', ekran, '| posle ponovnog pokušaja radi:', bool(nazad) and radi, flush=True)
     if not (ekran and radi): propust('Ekran za greške ne radi')
 if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
-    greska(); zavrsi()
+    greska(); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'dodatno': # kratka proba za kraj dana, šablone, statistiku i izveštaj
     dodatno(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'novo': # kratka proba beleški, koraka, pretrage i vode
