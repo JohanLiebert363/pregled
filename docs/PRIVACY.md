@@ -6,7 +6,7 @@ Contact / kontakt: https://github.com/JohanLiebert363/pregled/issues
 
 ## English
 
-Last changed: 30 December 2026
+Last changed: 31 December 2026
 
 ### In short
 
@@ -100,9 +100,9 @@ When you ask Pregled AI, your question, the last few messages and the notes abou
 
 When you ask the manager in the Work tab, the names of clients and workers, jobs, inquiries, quotes, invoices and amounts of that business go with your question, without clients’ phone numbers and addresses.
 
-The answer comes from Anthropic (Claude, USA, only for Pro and Business), Google (Gemini, USA), Mistral AI (France) or a model reached through OpenRouter (USA), which passes the question to the server that runs it. We ask OpenRouter to use only servers that do not collect questions. When one is down or slow, the next one gets the same question. We do not send them your email or account. Our server does not store questions or answers, only how many there were.
+The answer comes from Anthropic (Claude, USA, only for Pro and Business), Google (Gemini, USA), Mistral AI (France), Cloudflare (USA), Groq (USA) or a model reached through OpenRouter (USA), which passes the question to the server that runs it. We ask OpenRouter to use only servers that do not collect questions. Questions are shared out among them, and when one is down or slow, the next one gets the same question. We do not send them your email or account. Our server does not store questions or answers, only how many there were.
 
-How those companies handle them: https://www.anthropic.com/legal/privacy, https://ai.google.dev/gemini-api/terms, https://legal.mistral.ai/terms and https://openrouter.ai/privacy.
+How those companies handle them: https://www.anthropic.com/legal/privacy, https://ai.google.dev/gemini-api/terms, https://legal.mistral.ai/terms, https://developers.cloudflare.com/workers-ai/platform/data-usage/, https://console.groq.com/docs/your-data and https://openrouter.ai/privacy.
 
 If you enter your own key for Claude, OpenAI or Gemini, questions go straight to that company. The AI on your phone and Ollama on your computer send nothing to us.
 
@@ -160,7 +160,7 @@ If something important changes, the new policy will be here, with a new date.
 
 ## Srpski
 
-Poslednja izmena: 30. decembar 2026.
+Poslednja izmena: 31. decembar 2026.
 
 ### Ukratko
 
@@ -254,9 +254,9 @@ Kad pitaš Pregled AI, na naš server i dalje do kompanije čiji AI odgovara idu
 
 Kad pitaš upravnika u kartici Posao, uz pitanje idu imena klijenata i radnika, poslovi, upiti, ponude, računi i iznosi te firme, bez telefona i adresa klijenata.
 
-Odgovara Anthropic (Claude, SAD, samo za Pro i Business), Google (Gemini, SAD), Mistral AI (Francuska) ili model preko posrednika OpenRouter (SAD), koji pitanje prosleđuje serveru na kom taj model radi. Od OpenRouter-a tražimo samo servere koji ne prikupljaju pitanja. Kad jedna ne radi ili kasni, isto pitanje dobija sledeća. Ne šaljemo im tvoj mejl ni nalog. Naš server ne čuva pitanja ni odgovore, samo koliko ih je bilo.
+Odgovara Anthropic (Claude, SAD, samo za Pro i Business), Google (Gemini, SAD), Mistral AI (Francuska), Cloudflare (SAD), Groq (SAD) ili model preko posrednika OpenRouter (SAD), koji pitanje prosleđuje serveru na kom taj model radi. Od OpenRouter-a tražimo samo servere koji ne prikupljaju pitanja. Pitanja se dele među njima, a kad jedna ne radi ili kasni, isto pitanje dobija sledeća. Ne šaljemo im tvoj mejl ni nalog. Naš server ne čuva pitanja ni odgovore, samo koliko ih je bilo.
 
-Kako ih te kompanije obrađuju: https://www.anthropic.com/legal/privacy, https://ai.google.dev/gemini-api/terms, https://legal.mistral.ai/terms i https://openrouter.ai/privacy.
+Kako ih te kompanije obrađuju: https://www.anthropic.com/legal/privacy, https://ai.google.dev/gemini-api/terms, https://legal.mistral.ai/terms, https://developers.cloudflare.com/workers-ai/platform/data-usage/, https://console.groq.com/docs/your-data i https://openrouter.ai/privacy.
 
 Ako upišeš svoj ključ za Claude, OpenAI ili Gemini, pitanja idu pravo toj kompaniji. AI na telefonu i Ollama na tvom računaru ne šalju ništa nama.
 

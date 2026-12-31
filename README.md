@@ -354,7 +354,7 @@ Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Android ne 
 | naš server | koordinate mesta i sačuvanih gradova, zaokružene na oko 10 km, i pretraga grada, za prognozu i kvalitet vazduha |
 | N1, Danas ili Hacker News | samo zahtev za vesti i slike |
 | prepoznavanje govora na telefonu (obično Google) | glas, samo dok je mikrofon uključen |
-| Supabase | mejl i lozinka pri prijavi, beleške, klijenti i upiti, i pitanja za Pregled AI. Pitanja server prosleđuje kompaniji čiji AI odgovara (Claude, Gemini, Mistral ili OpenRouter) i ne čuva |
+| Supabase | mejl i lozinka pri prijavi, beleške, klijenti i upiti, i pitanja za Pregled AI. Pitanja server prosleđuje kompaniji čiji AI odgovara (Claude, Gemini, Mistral, Cloudflare, Groq ili OpenRouter) i ne čuva |
 | tvoj server za poštu | mejl i lozinka za aplikacije, šifrovano, samo ako povežeš poštu |
 | ista kompanija preko našeg servera | pošiljalac, naslov i početak teksta novih mejlova, bez priloga. Server ih ne čuva |
 | proizvođač glasa (obično Google) | tekst koji se čita naglas, samo ako izabereš glas kome treba internet ili telefon drugog nema |
@@ -504,7 +504,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 
 Projekat je na Supabase-u. U njegovom panelu treba jednom podesiti:
 
-1. *Edge Functions > Secrets*: bar jedan od `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` i `MISTRAL_API_KEY`. Bez toga Pregled AI ne odgovara. Vidi [Hiljade korisnika](#hiljade-korisnika).
+1. *Edge Functions > Secrets*: bar jedan ključ za AI, a bolje dva ili više. Bez toga Pregled AI ne odgovara. Vidi [Hiljade korisnika](#hiljade-korisnika).
 2. *Authentication > URL Configuration*: `pregled://prijava` kao *Site URL* i *Redirect URL*.
 3. *Authentication > SMTP*: svoj servis za mejl. Bez njega Supabase šalje mejlove samo članovima tima.
 4. *Google AI Studio*: uključi naplatu za Gemini ključ. [Uslovi](https://ai.google.dev/gemini-api/terms) za korisnike u EU, Švajcarskoj i Velikoj Britaniji dozvoljavaju samo plaćeni pristup.
@@ -522,19 +522,27 @@ Probni planovi tada odmah prestaju da važe, a sa `true` se vraćaju. Plaćeni o
 
 **AI ne zavisi od jedne kompanije.** Funkcija `ai` pita redom, i to samo kompanije za koje postoji ključ:
 
-- **Free:** OpenRouter, Gemini, Mistral. Claude nikad.
-- **Pro i Business:** Claude, Gemini, Mistral, OpenRouter.
+- **Free:** besplatni modeli (Cloudflare, Groq, OpenRouter `:free`), pa OpenRouter, Gemini, Mistral. Claude nikad.
+- **Pro i Business:** Claude, Gemini, Mistral, OpenRouter, pa besplatni modeli.
 
- Kad jedna vrati grešku ili ne počne da odgovara za sekundu do dve i po, pita se i sledeća, a korisnik dobija prvi odgovor koji stigne. Kompanija koja ne radi preskače se neko vreme za sve. Redosled za Pro i Business menja `AI_REDOSLED`, na primer `gemini-jaci,claude,gemini`.
+Pitanja se među besplatnim modelima dele slučajno, češće onom koji dnevno prima više. Kad jedna kompanija vrati grešku ili ne počne da odgovara za sekundu do dve i po, pita se i sledeća, a korisnik dobija prvi odgovor koji stigne. Kompanija koja ne radi preskače se neko vreme za sve, a ako je potrošila dnevno ograničenje, sat vremena. Redosled za Pro i Business menja `AI_REDOSLED`, na primer `gemini-jaci,claude,gemini`.
 
 | Tajna | Kompanija i model | Cena za milion tokena (ulaz / izlaz), decembar 2026. |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Claude Haiku 5.5 | $0,10 / $0,50 |
-| `GEMINI_API_KEY` | Gemini 3.5 Flash-Lite, a za Pro i Business i 3.6 Flash (`GEMINI_MODEL_JACI`) | $0,30 / $2,50 i $1,50 / $7,50 |
+| `GEMINI_API_KEY` | Gemini 3.5 Flash-Lite, u rezervi 3.1 Flash-Lite ($0,25 / $1,50), a za Pro i Business i 3.6 Flash (`GEMINI_MODEL_JACI`) | $0,30 / $2,50 i $1,50 / $7,50 |
 | `MISTRAL_API_KEY` | Mistral Small, EU | $0,15 / $0,60 |
 | `OPENROUTER_API_KEY` | Gemma 4 26B (`OPENROUTER_MODEL`) | oko $0,05 / $0,24, najviše $0,10 / $0,40 |
 
-OpenRouter ima i modele sa oznakom `:free`, ali oni zajedno dozvoljavaju 50 pitanja dnevno za celu aplikaciju, ili 1.000 kad se jednom uplati bar 10 dolara. Server traži samo ponuđače koji ne prikupljaju pitanja (`data_collection: deny`), pa besplatan model možda neće imati ko da pokrene. Na OpenRouter-u uplati kredit bez automatske dopune: kad se potroši, odgovara sledeća kompanija.
+Besplatni modeli. Brojevi važe za celu aplikaciju, a pitanja se ne koriste za obuku:
+
+| Tajna | Modeli | Koliko dnevno |
+|---|---|---|
+| `CLOUDFLARE_API_TOKEN` i `CLOUDFLARE_ACCOUNT_ID` | Gemma 4 26B, gpt-oss 20B | [10.000 jedinica](https://developers.cloudflare.com/workers-ai/platform/pricing/), po proceni oko 250 pitanja |
+| `GROQ_API_KEY` | gpt-oss 120B, gpt-oss 20B, Qwen 3.8 27B | [oko 100 po modelu](https://console.groq.com/docs/rate-limits), a predugačka pitanja im se ne šalju |
+| `OPENROUTER_API_KEY` | modeli `:free` iz `OPENROUTER_BESPLATNI`, odvojeni zarezom | [50, ili 1.000](https://openrouter.ai/docs/api/reference/limits) kad se jednom uplati bar 10 dolara |
+
+Nisu dodati Cohere i NVIDIA (besplatno samo za probu, ne za javnu aplikaciju), Cerebras (samo 30 dana) ni besplatan Mistral (koristi pitanja za obuku). Od OpenRouter-a server traži samo ponuđače koji ne prikupljaju pitanja (`data_collection: deny`), pa besplatan model možda neće imati ko da pokrene. Na OpenRouter-u uplati kredit bez automatske dopune: kad se potroši, odgovara sledeća kompanija.
 
 **Račun ima granicu.** Mesečni budžet je 5 dolara, oko 12.000 pitanja, i menja se u *SQL Editor*-u:
 
@@ -542,7 +550,7 @@ OpenRouter ima i modele sa oznakom `:free`, ali oni zajedno dozvoljavaju 50 pita
 update public.ai_stanje set mesecno_dolara = 200;
 ```
 
-Ostatak budžeta deli se na preostale dane u mesecu. Kad se potroši 60% za taj dan (`za_besplatne`), AI dobijaju samo Pro i Business. Komande kao što su vreme, obaveze i spisak rade i tada, jer ih aplikacija razume sama. Potrošnja je procena po cenama iz `supabase/functions/ai/lanac.ts`, a račun je kod kompanije. Zato i kod nje postavi mesečnu granicu. Potrošnja po danu:
+Ostatak budžeta deli se na preostale dane u mesecu. Kad se potroši 60% za taj dan (`za_besplatne`), plaćene modele dobijaju samo Pro i Business. Besplatni i dalje odgovaraju svima, a bez njih Free čeka do sutra. Komande kao što su vreme, obaveze i spisak rade i tada, jer ih aplikacija razume sama. Potrošnja je procena po cenama iz `supabase/functions/ai/lanac.ts`, a račun je kod kompanije. Zato i kod nje postavi mesečnu granicu. Potrošnja po danu:
 
 ```sql
 select dan, pitanja, round(mikro / 1e6, 2) as dolara from public.ai_potrosnja order by dan desc;
@@ -551,6 +559,8 @@ select dan, pitanja, round(mikro / 1e6, 2) as dolara from public.ai_potrosnja or
 **Prognoza je besplatna i bez ključa.** Funkcija `vreme` uzima sat po sat od [MET Norway](https://api.met.no/doc/License), koji izričito dozvoljava i aplikacije koje se plaćaju. Verovatnoću padavina, udare vetra, UV, vazduh, polen, juče i dane posle trećeg čita iz [javne baze Open-Meteo na AWS-u](https://registry.opendata.aws/open-meteo/). Obe su pod licencom CC BY 4.0, pa izvori moraju da pišu na ekranu Vreme. Ako jedna ne radi, prognoza se pravi od druge. Jedna prognoza na sat važi za sve u krugu od oko 10 km, uz najviše 100.000 poziva dnevno (`VREME_DNEVNO`). MET Norway traži da zna ko pita: kad aplikacija dobije sajt ili adresu za podršku, upiši je kao tajnu `VREME_KONTAKT`.
 
 **Pretraga grada** ide kroz tabele `mesta` i `mesta_imena`, sa mestima od bar 500 stanovnika iz baze [GeoNames](https://www.geonames.org/) (CC BY 4.0). Podaci su u fajlu `mesta.tsv` na grani `podaci`, a u bazu se unose skriptom `supabase/mesta.sql`.
+
+**Memorija.** Prognoza za isti kraj (do pet minuta) i pretraga istog grada (dan) odgovaraju iz memorije servera, bez baze (`supabase/functions/vreme/kes.ts`). Odgovori AI-ja se ne pamte: u pitanju su lični podaci, pa se skoro nikad ne ponove, a ne smeju da stignu drugom korisniku.
 
 **Server.** Besplatan Supabase dozvoljava 50.000 aktivnih korisnika i 500.000 poziva funkcija mesečno, a posle nedelju dana mirovanja se pauzira. Dok ima korisnika, baza ne miruje, pa je za početak dovoljan. Besplatan plan nema rezervne kopije, a poziva funkcija ima za oko hiljadu ljudi dnevno. Na Pro ($25 mesečno) pređi kad pretplate to pokriju, a najkasnije kad prvi Business korisnici upišu klijente. Uz svoj servis za mejl Supabase šalje 30 mejlova na sat dok ne povećaš broj u *Authentication > Rate Limits*.
 

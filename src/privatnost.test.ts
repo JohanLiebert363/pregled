@@ -33,9 +33,43 @@ test('kad jedna kompanija za AI ne radi ili kasni, odgovori sledeća', async () 
   const now = Date.now(), names = (...a: Parameters<typeof plan>) => plan(...a).map(s => s.name).join();
   assert.equal(names(['claude', 'gemini-jaci', 'gemini', 'mistral'], false, {}, now), 'claude,gemini,mistral'); // jači model samo uz plan koji se plaća
   assert.equal(names(['claude', 'gemini', 'mistral'], true, { claude: new Date(now + 1e4).toISOString(), gemini: new Date(now - 1e4).toISOString() }, now), 'gemini,mistral,claude');
-  assert.ok(!ORDER.free.includes('claude') && ORDER.free[0] === 'openrouter' && ORDER.paid[0] === 'claude');
+  assert.ok(!ORDER.free.includes('claude') && ORDER.paid[0] === 'claude');
   assert.equal(names(['gemini'], false, {}, now), 'gemini,gemini,gemini'); assert.equal(names([], false, {}, now), '');
   assert.equal(micro('claude', { in: 2000, out: 500 }), 450); assert.equal(pause(400), 0); assert.ok(pause(401) > pause(429) && pause(429) > pause(500));
+});
+test('pitanja se dele među besplatnim modelima, a plaćeni ostaju na svom mestu', async () => {
+  const { FREE, fits, isFree, micro, ORDER, pause, plan, spread } = await import('../supabase/functions/ai/lanac.ts');
+  const pool = ORDER.free.filter(isFree), rest = ORDER.free.filter(n => !isFree(n)), first: Record<string, number> = {};
+  let seed = 7; const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 6200; i++) {
+    const got = spread(ORDER.free, random);
+    if (!i) { assert.deepEqual([...got].sort(), [...ORDER.free].sort()); assert.deepEqual(got.slice(pool.length), rest); }
+    first[got[0]] = (first[got[0]] ?? 0) + 1;
+  }
+  const all = pool.reduce((n, k) => n + FREE[k].day, 0);
+  for (const n of pool) assert.ok(Math.abs(first[n] / 6200 - FREE[n].day / all) < 0.03, `${n} ${first[n]}`);
+  assert.deepEqual(spread(['claude', 'gemini'], random), ['claude', 'gemini']);
+  assert.ok(ORDER.paid.findIndex(isFree) > ORDER.paid.indexOf('openrouter')); // Pro i Business besplatne dobijaju tek na kraju
+  assert.deepEqual([fits('groq-oss', 5000, false), fits('groq-oss', 5001, false), fits('cf-gemma', 100, true), fits('gemini', 90_000, true)], [true, false, false, true]);
+  assert.equal(micro('groq-oss', { in: 5000, out: 2000 }), 0); assert.deepEqual([pause(429, 3600), pause(429, 2), pause(429), pause(404), pause(503, 900)], [3600, 30, 60, 600, 30]);
+  const off = Object.fromEntries(pool.map(n => [n, new Date(Date.now() + 1e4).toISOString()]));
+  assert.equal(plan(ORDER.free, false, off, Date.now())[0].name, 'openrouter');
+});
+test('razmišljanje modela se ne vidi, i kad stigne u delovima', async () => {
+  const { unthought } = await import('../supabase/functions/ai/tok.ts');
+  const run = async (raw: string, by: number) => { let out = ''; for await (const p of unthought((async function* () { for (let i = 0; i < raw.length; i += by) yield { text: raw.slice(i, i + by) }; })())) out += p.text ?? ''; return out; };
+  for (const by of [1, 3, 500]) {
+    assert.equal(await run('<think>Korisnik pita</think>\n\nSutra je sunčano. 1 < 2', by), 'Sutra je sunčano. 1 < 2');
+    assert.equal(await run('Obično <think> u sredini', by), 'Obično <think> u sredini'); assert.equal(await run('<', by), '<'); assert.equal(await run('<think>bez kraja', by), '');
+  }
+});
+test('zajednička memorija: isti posao jednom, greška i prazno se ne pamte, staro ističe', async () => {
+  const { cache } = await import('../supabase/functions/vreme/kes.ts');
+  let now = 0, made = 0; const get = cache<number>(2, () => now), make = (ms: number) => async () => ({ value: ++made, ms });
+  assert.deepEqual(await Promise.all([get('a', make(100)), get('a', make(100))]), [1, 1]); now = 99; assert.equal(await get('a', make(100)), 1); now = 100; assert.equal(await get('a', make(100)), 2);
+  assert.equal(await get('b', make(0)), 3); assert.equal(await get('b', make(100)), 4);
+  await assert.rejects(get('c', async () => { throw new Error('x'); }), /x/); assert.equal(await get('a', make(100)), 2); assert.equal(await get('c', make(100)), 5);
+  assert.equal(await get('a', make(100)), 2); assert.equal(await get('b', make(100)), 6); // „b” najduže nije tražen, pa je izbačen
 });
 test('odgovor AI-ja stiže deo po deo', async () => {
   const { sse } = await import('../supabase/functions/ai/tok.ts'), { sayLive } = await import('./predlozi.ts');
