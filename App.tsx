@@ -65,6 +65,7 @@ import { takeShared } from './src/telefon';
 import { accentOf, isDark } from './src/look';
 import { useRoomDark } from './src/light';
 import { TabGlow } from './src/Glow';
+import { NASLOV, Naslov } from './src/Naslov';
 import { NavBar } from './src/NavBar';
 import { commands, noted } from './src/commands';
 import { home, refreshOutside } from './src/outside';
@@ -142,7 +143,7 @@ export default function App() {
 }
 
 function Home() {
-  const inset = useSafeAreaInsets(), navY = Platform.OS === 'ios' ? Math.max(inset.bottom - 10, 14) : inset.bottom + 16; // traka: na iPhone-u bliže donjoj crti
+  const inset = useSafeAreaInsets(), head = inset.top + NASLOV, navY = Platform.OS === 'ios' ? Math.max(inset.bottom - 10, 14) : inset.bottom + 16; // traka: na iPhone-u bliže donjoj crti
   const [settings, setSettings, r1] = useStored<Settings>('settings', DEFAULTS);
   useEffect(() => { trouble.tell = () => toast(tr('Promena nije sačuvana. Oslobodi prostor na telefonu, pa ponovo otvori aplikaciju.')); return () => { trouble.tell = () => {}; }; }, []);
   setVoice(settings.glas); setLang(settings.lang); // pre crtanja, jer se tekst prevodi dok se crta
@@ -428,16 +429,16 @@ function Home() {
   return (
     <KeyboardAvoidingView behavior="padding" enabled={tab !== 'etcode'} style={{ flex: 1, backgroundColor: C.ground }}>
       <StatusBar style={C.dark || (tab === 'vreme' && !below && !!weather) ? 'light' : 'dark'} />
-      {tab === 'etcode' ? <Etcode navSpace={64 + navY - inset.bottom} />
+      {tab === 'etcode' ? <Etcode top={head} navSpace={64 + navY - inset.bottom} />
       : tab === 'asistent' ? <Turn key="asistent" from={turn} style={{ flex: 1 }}><Assistant lines={lines} push={(me, text) => setLines(l => [...l.slice(-99), { id: (l.at(-1)?.id ?? 0) + 1, me, text, ...(!me && own.current && { own: true }) }])} cut={id => setLines(l => l.filter(q => q.id < id))} clear={() => { const had = lines; setLines([]); toastUndo(tr('Razgovor je obrisan.'), () => setLines(l => (l.length ? l : had))); }} run={command} act={doIt} ideas={ideas}
-          name={settings.name} now={now} motion={settings.look.motion} glow={glow} ask={ask} asked={() => setAsk(null)} top={inset.top + 14} navSpace={navY + 78} typing={typing}
+          name={settings.name} now={now} motion={settings.look.motion} glow={glow} ask={ask} asked={() => setAsk(null)} top={head + 6} navSpace={navY + 78} typing={typing}
           signedIn={me.stage === 'prijavljen'} plus={plus} left={messagesLeft(me)} tool={t => (t === 'cilj' ? setWin('cilj') : me.plan === 'free' ? setWin('planovi') : setTool(t))} account={() => setWin('nalog')} personal={() => setWin('licno')} etcode={() => (plus ? go('etcode') : setWin('planovi'))} /></Turn>
-      : <><ScrollView ref={scroll} onScroll={e => { const b = e.nativeEvent.contentOffset.y > 390; if (b !== below) setBelow(b); }} scrollEventThrottle={64} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingTop: tab === 'vreme' ? 0 : inset.top + 14, paddingBottom: navY + 100 }}
-        refreshControl={<RefreshControl refreshing={Platform.OS === 'ios' ? pulled : busy} tintColor={C.accent} onRefresh={() => { setPulled(true); const all = [load(), health.refresh(), ...(tab === 'posao' ? [loadWork(), checkMail()] : []), ...(tab === 'vreme' && away ? [loadCity(away, true)] : [])]; void Promise.allSettled(all).then(() => setPulled(false)); }} colors={[C.ink]} progressBackgroundColor={C.lime} progressViewOffset={inset.top} />}>
+      : <><ScrollView ref={scroll} onScroll={e => { const b = e.nativeEvent.contentOffset.y > 8; if (b !== below) setBelow(b); }} scrollEventThrottle={64} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingTop: tab === 'vreme' ? 0 : head + 6, paddingBottom: navY + 100 }}
+        refreshControl={<RefreshControl refreshing={Platform.OS === 'ios' ? pulled : busy} tintColor={C.accent} onRefresh={() => { setPulled(true); const all = [load(), health.refresh(), ...(tab === 'posao' ? [loadWork(), checkMail()] : []), ...(tab === 'vreme' && away ? [loadCity(away, true)] : [])]; void Promise.allSettled(all).then(() => setPulled(false)); }} colors={[C.ink]} progressBackgroundColor={C.lime} progressViewOffset={head} />}>
         <Turn key={tab} from={turn}>
         {tab === 'pregled' && <Brief name={settings.name} place={settings.place.name} slot={slot} pick={k => setPicked(k === auto ? null : k)} now={now} isToday={isToday} day={day} rows={rows} cards={cards}
           news={news} newsFailed={failed.news} weatherFailed={failed.weather} stale={weather?.fetched} reload={() => { void load(); }} openNews={openNews} add={add} move={move} wrap={() => setWin('kraj')} settings={() => setOpen(true)} alarm={alarmSupported ? () => setAlarmOpen(true) : undefined} mic={speechSupported ? () => talkTo({ mic: true }) : undefined} photo={photo} act={doIt} aiAuto={settings.aiAuto} account={() => setWin('nalog')} listen={() => { void listen(); }} talking={talking} first={<>{asksPlace && <MestoCard place={settings.place.name} found={p => setSettings(s => ({ ...s, place: p, prati: true, pitaj: { ...s.pitaj, mesto: false } }))} choose={() => setCities('glavno')} keep={() => setSettings(s => ({ ...s, pitaj: { ...s.pitaj, mesto: false } }))} />}<Vazno {...parts} /></>} more={<Dodaci {...parts} />} work={<>{extra}{business && <PosaoCard work={work} box={inbox} now={now} open={() => go('posao')} />}{member && !business && inbox.uid === me.uid && <MailCard box={inbox} now={now} open={() => setWin('posta')} />}{settings.cards.zdravlje && <HealthCard api={health} goal={settings.steps} open={() => setWin('zdravlje')} hide={() => setSettings(s => ({ ...s, cards: { ...s.cards, zdravlje: false } }))} />}</>} ring={at => { ring(at).then(toast); }} go={k => (k === 'datumi' ? openList('datumi') : go(k))} connect={later} demo={DEMO} motion={settings.look.motion} toggle={toggle} remove={remove} edit={edit} step={step} />}
-        {tab === 'vreme' && <WeatherScreen aiAuto={settings.aiAuto} motion={settings.look.motion} key={away ? city : 'glavno'} w={away ? (shown!.w.days.length ? shown!.w : null) : weather} now={shown?.now ?? now} away={!!away} place={away?.name ?? settings.place.name} top={inset.top + 14} failed={away ? cityFailed : failed.weather} reload={() => (away ? loadCity(away, true) : load())}
+        {tab === 'vreme' && <WeatherScreen aiAuto={settings.aiAuto} motion={settings.look.motion} key={away ? city : 'glavno'} w={away ? (shown!.w.days.length ? shown!.w : null) : weather} now={shown?.now ?? now} away={!!away} place={away?.name ?? settings.place.name} top={head + 6} failed={away ? cityFailed : failed.weather} reload={() => (away ? loadCity(away, true) : load())}
           cities={[settings.place, ...settings.places].map(p => ({ id: placeKey(p), name: p.name, on: placeKey(p) === (away ? city : placeId), pick: () => { setCity(placeKey(p)); setCityFailed(false); if (placeKey(p) !== placeId) loadCity(p); } }))} add={() => setCities(true)}
           has={(d, r) => tasks.some(t => t.date === d.key && t.title === r.title)} remind={(d, r) => push({ ...r, date: d.key, done: false })} />}
         {tab === 'posao' && business && <Posao now={now} />}
@@ -447,7 +448,7 @@ function Home() {
       </ScrollView></>}
       {tab !== 'etcode' && tab !== 'asistent' && <LinearGradient pointerEvents="none" colors={[`${C.ground}00`, `${C.ground}E6`, C.ground]} locations={[0, 0.6, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: navY + 92 }} />}
       {tab !== 'asistent' && !typing && !(tab === 'etcode' && path !== '/') && <TabGlow h={navY + 124} accent={glow} motion={settings.look.motion} busy={busy} />}
-      {tab !== 'etcode' && (tab !== 'vreme' || below || !weather) && <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: inset.top, backgroundColor: C.ground }} />}
+      <Naslov top={inset.top} over={tab === 'vreme' && !below && !!weather} />
       {!(tab === 'etcode' && (typing || path !== '/')) && <NavBar tabs={tabs.map(([id, l]) => ({ id, label: tr(l), icon: ICONS[id] }))} at={bar} go={go} width={width} bottom={navY} />}
       <Party at={party} /><Toasts bottom={navY + (tab === 'asistent' ? 206 : 78)} />
       <Lazy open={alarmOpen}>{() => <AlarmSheet open={alarmOpen} close={() => setAlarmOpen(false)} last={alarmAt} ring={ring} all={allAlarms} />}</Lazy>
