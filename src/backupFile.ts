@@ -7,7 +7,7 @@ import { storage } from './etcode/state/storage';
 
 const files = requireOptionalNativeModule<{ choose(title: string | null): Promise<string | null>; write(uri: string, text: string): Promise<void>; read(uri: string): Promise<string> }>('Kopija');
 export const backupSupported = !!files;
-const app: Store = { get: k => AsyncStorage.getItem(k), set: (k, v) => AsyncStorage.setItem(k, v) };
+const app: Store = { read: async keys => { const got = new Map(await AsyncStorage.multiGet(keys)); return keys.map(k => got.get(k) ?? null); }, write: rows => AsyncStorage.multiSet(rows) };
 
 export async function saveBackup(): Promise<boolean> {
   const text = await makeBackup(app, storage, Date.now());

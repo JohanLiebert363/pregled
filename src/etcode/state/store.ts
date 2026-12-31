@@ -394,10 +394,7 @@ export async function deleteEverything(): Promise<void> {
   for (const id of PROVIDER_IDS) if (id !== 'pregled') await removeKey(id);
   await disconnectGitHub();
   await write(async () => {
-    for (const chat of state.chats) await storage.remove(`chat:${chat.id}`);
-    await storage.remove('chats');
-    await storage.remove('settings');
-    await storage.remove('fits');
+    await storage.clear([...state.chats.map((chat) => `chat:${chat.id}`), 'chats', 'settings', 'fits']);
     unread.clear();
   });
   set({ chats: [], fits: {}, error: null, settings: { ...FRESH, provider: apiKeys.pregled ? 'pregled' : FRESH.provider } });

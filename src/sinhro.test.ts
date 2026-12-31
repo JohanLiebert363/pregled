@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { type Base, type Item, merge, pending, print, weight, type Push, type Remote } from './sinhro.ts';
+import { type Base, calmNow, type Item, merge, pending, print, pullFrom, weight, type Push, type Remote } from './sinhro.ts';
 
 type T = Item & { title: string; date: string; done: boolean };
 const t = (id: string, title: string, done = false): T => ({ id, title, date: '2026-12-30', done });
@@ -54,4 +54,26 @@ test('veličina stavke se meri kao u bazi: slova po bajtovima, uz razmake', () =
   assert.equal(weight({ a: 'šđ', b: [1, 2] }), new TextEncoder().encode('{"a": "šđ", "b": [1, 2]}').length);
   assert.equal(weight({ a: '😀' }), new TextEncoder().encode('{"a": "😀"}').length);
   assert.equal(pending([{ id: '1', title: 'š'.repeat(5000) } as any], {}, 'obaveza').rows.length, 0);
+});
+test('miran spisak se ne preuzima ponovo, a red koji kasni ipak stigne', () => {
+  // Server: `t` je vreme upisa, a `seen` kad red postane vidljiv, jer upis ume da traje.
+  const T0 = Date.parse('2026-12-31T10:00:00Z'), iso = (s: number) => new Date(T0 + s * 1000).toISOString(), db: { id: string; t: number; seen: number }[] = [];
+  let since = '', calm = '', first: { since: string; at: number } | null = null; const have = new Set<string>();
+  const poll = (s: number) => {
+    const from = Date.parse(pullFrom(since, calm)), started = s * 1000, next = calmNow(since, calm, first, started);
+    const got = db.filter(r => r.seen <= s && T0 + r.t * 1000 > from).sort((a, b) => a.t - b.t); got.forEach(r => have.add(r.id));
+    const last = got.at(-1); if (last && (!since || T0 + last.t * 1000 > Date.parse(since))) since = iso(last.t); calm = next;
+    if (first?.since !== since) first = { since, at: started }; return got.length;
+  };
+  for (let i = 0; i < 300; i++) db.push({ id: `p${i}`, t: 0, seen: 0 });
+  db.push({ id: 'kasni', t: -30, seen: 70 }); // upisan pre ostalih, a vidljiv tek posle prvog i drugog čitanja
+  assert.equal(poll(1), 300); assert.equal(poll(61), 300); assert.equal(poll(121), 301); assert.ok(have.has('kasni'));
+  assert.equal(poll(181), 0); assert.equal(poll(241), 0); // ranije bi i ovo bilo po 301 red, svakog minuta
+  db.push({ id: 'nov', t: 250, seen: 250 }, { id: 'nov-kasni', t: 249, seen: 310 }); assert.equal(poll(301), 1); assert.equal(poll(361), 2); assert.ok(have.has('nov-kasni'));
+  assert.equal(poll(421), 2); assert.equal(poll(481), 0); assert.equal(have.size, db.length);
+});
+test('odakle se čita: bez sačuvanog vremena sve, i kad je mirno vreme ostalo od ranije', () => {
+  assert.equal(pullFrom('', '2026-12-31T10:00:00Z'), '1970-01-01T00:00:00Z');
+  assert.equal(pullFrom('2026-12-31T10:00:00.123456+00:00', '2026-12-31T10:00:00.123456+00:00'), '2026-12-31T10:00:00.123456+00:00'); // ni deo milisekunde se ne gubi
+  assert.equal(pullFrom('2026-12-31T10:00:00Z', '2026-12-31T09:00:00Z'), '2026-12-31T09:58:00.000Z');
 });

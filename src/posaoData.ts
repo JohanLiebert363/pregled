@@ -3,18 +3,19 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { getAccount, onLeave, rest } from './account';
 import { tr } from './i18n';
+import { changed, type Marks, marksOf, READ, type TableName } from './posaoOtisak';
 import { type Client, type Event, type Firm, isOpen, type Lead, type Stage } from './posao';
 import { type AutoKey, type AutoSet, autoOf, type Doc, type DocState, invoiceFor, nextNumber, type Job, type JobState, type Sent } from './poslovi';
 
-export type Work = { uid: string; firms: Firm[]; clients: Client[]; leads: Lead[]; jobs: Job[]; docs: Doc[]; sent: Sent[]; /** Stigli su i raspored, računi i automatika. */ more: boolean; /** Kad je poslednji put stiglo sa servera. */ at: number; busy: boolean; failed: boolean };
-const EMPTY: Work = { uid: '', firms: [], clients: [], leads: [], jobs: [], docs: [], sent: [], more: false, at: 0, busy: false, failed: false }, key = (uid: string) => `posao.${uid}`;
+export type Work = { uid: string; firms: Firm[]; clients: Client[]; leads: Lead[]; jobs: Job[]; docs: Doc[]; sent: Sent[]; /** Stigli su i raspored, računi i automatika. */ more: boolean; /** Otisci tabela sa servera u trenutku kad su redovi preuzeti. */ marks: Marks; /** Kad je poslednji put stiglo sa servera. */ at: number; busy: boolean; failed: boolean };
+const EMPTY: Work = { uid: '', firms: [], clients: [], leads: [], jobs: [], docs: [], sent: [], more: false, marks: {}, at: 0, busy: false, failed: false }, key = (uid: string) => `posao.${uid}`;
 let now = EMPTY;
 const listeners = new Set<() => void>();
 const set = (p: Partial<Work>) => { now = { ...now, ...p }; listeners.forEach(f => f()); };
 export const useWork = () => useSyncExternalStore(f => { listeners.add(f); return () => { listeners.delete(f); }; }, () => now, () => now);
 export const getWork = () => now;
 let writes = 0; // koliko je puta nešto upisano, da spisak zatražen pre upisa ne skloni novo
-const keep = () => { const { uid, firms, clients, leads, jobs, docs, sent, more, at } = now; if (uid) void AsyncStorage.setItem(key(uid), JSON.stringify({ firms, clients, leads, jobs, docs, sent, more, at })).catch(() => {}); };
+const keep = () => { const { uid, firms, clients, leads, jobs, docs, sent, more, marks, at } = now; if (uid) void AsyncStorage.setItem(key(uid), JSON.stringify({ firms, clients, leads, jobs, docs, sent, more, marks, at })).catch(() => {}); };
 
 /** Server vraća najviše hiljadu redova odjednom. */
 async function all<T>(path: string): Promise<T[]> {
@@ -37,27 +38,17 @@ export async function loadWork(): Promise<void> {
   } catch (e) { console.warn('Posao', e instanceof Error ? e.message : e); if (now.uid === uid) set({ failed: true }); }
   finally { if (now.uid === uid) set({ busy: false }); }
 }
+const CORE = ['firme', 'klijenti', 'upiti'] as const, EXTRA = ['poslovi', 'dokumenti', 'automatika_dnevnik'] as const;
+/** Server prvo kaže otisak svake tabele, pa se preuzimaju samo one koje su se promenile. Otisak se uzima pre redova: ako se nešto promeni usred čitanja, sledeći put se ta tabela uzme ponovo. */
 async function fetchWork(uid: string): Promise<void> {
-    const before = writes, [firms, clients, leads] = await Promise.all([
-      all<Firm>('firme?select=id,naziv,mejl,telefon,valuta&order=napravljeno,id'), all<Client>('klijenti?select=id,firma_id,ime,mejl,telefon,adresa,beleska&order=ime,id'),
-      all<Lead>('upiti?select=id,firma_id,klijent_id,posao,poruka,izvor,faza,vrednost,razlog,podseti,podseti_sta,javljeno,zatvoreno,napravljeno&order=napravljeno.desc,id'),
-    ]);
-    if (now.uid !== uid || writes !== before) return;
-    const own = new Map(now.firms.map(f => [f.id, f]));
-    set({ firms: firms.map(f => ({ ...own.get(f.id), ...f })), clients, leads, at: Date.now(), failed: false }); keep();
-    await loadMore(uid);
-}
-/** Raspored, računi i automatika. Traže se posebno, da klijenti i upiti rade i ako ovo ne stigne. */
-async function loadMore(uid: string): Promise<void> {
-  try {
-    const before = writes, [extra, jobs, docs, sent] = await Promise.all([
-      all<Partial<Firm> & { id: string }>('firme?select=id,adresa,pib,ziro,automatika&order=id'), all<Job>('poslovi?select=id,firma_id,klijent_id,upit_id,naziv,dan,vreme,minuta,adresa,radnik,status,cena,trosak,beleska,poceto,gotovo,napravljeno&order=napravljeno.desc,id'),
-      all<Doc>('dokumenti?select=id,firma_id,klijent_id,upit_id,posao_id,vrsta,broj,stavke,popust,pdv,iznos,status,rok,napomena,poslato,placeno,napravljeno&order=napravljeno.desc,id'), all<Sent>('automatika_dnevnik?select=id,firma_id,kljuc,meta,ishod,napravljeno&order=napravljeno.desc,id'),
-    ]);
-    if (now.uid !== uid || writes !== before) return;
-    const by = new Map(extra.map(f => [f.id, f]));
-    set({ firms: now.firms.map(f => ({ ...f, ...by.get(f.id) })), jobs, docs, sent, more: true }); keep();
-  } catch (e) { console.warn('Posao, raspored', e instanceof Error ? e.message : e); }
+  const before = writes, said = await rest('rpc/posao_otisak', 'POST', {}).catch(e => { if ((e as { baza?: string }).baza === 'PGRST202') return null; throw e; }); // server još nema tu funkciju, pa se uzima sve
+  const marks = marksOf(said), old = now.marks, got: Partial<Record<TableName, unknown[]>> = {};
+  const pull = (names: readonly TableName[]) => Promise.all(names.filter(t => changed(t, old, marks)).map(async t => [t, await all<unknown>(`${t}?${READ[t]}`)] as const));
+  const [core, extra] = await Promise.all([pull(CORE), pull(EXTRA).catch(e => { console.warn('Posao, raspored', e instanceof Error ? e.message : e); return null; })]); // klijenti i upiti rade i ako raspored i računi ne stignu
+  if (now.uid !== uid || writes !== before) return;
+  for (const [t, rows] of [...core, ...(extra ?? [])]) got[t] = rows;
+  const next = { ...old }; for (const t of [...CORE, ...(extra ? EXTRA : [])]) next[t] = marks[t] ?? '';
+  set({ ...Object.fromEntries(Object.entries(got).map(([t, rows]) => [LIST[t as TableName], rows])), marks: next, more: now.more || !!extra, at: Date.now(), failed: false }); keep();
 }
 
 type Table = { firme: Firm; klijenti: Client; upiti: Lead; poslovi: Job; dokumenti: Doc; automatika_dnevnik: Sent };
@@ -98,7 +89,11 @@ export async function told(firma_id: string, kljuc: string, meta: string): Promi
   const l = kljuc === 'hvala' || kljuc === 'prilika-odgovor' ? now.leads.find(q => q.id === meta) : undefined; if (l?.faza === 'nov') await setStage(l, 'kontakt');
 }
 /** Nov termin traži novu potvrdu i nov podsetnik. */
-export async function forgetTerm(job: string): Promise<void> { for (const q of now.sent.filter(r => r.meta === job && (r.kljuc === 'potvrda' || r.kljuc === 'sutra'))) await dropRow('automatika_dnevnik', q.id); }
+export async function forgetTerm(job: string): Promise<void> {
+  const old = (q: Sent) => q.meta === job && (q.kljuc === 'potvrda' || q.kljuc === 'sutra'); if (!now.sent.some(old)) return;
+  const { uid } = now; writes++; await rest(`automatika_dnevnik?meta=eq.${encodeURIComponent(job)}&kljuc=in.(potvrda,sutra)&select=id`, 'DELETE'); writes++;
+  if (now.uid === uid) { set({ sent: now.sent.filter(q => !old(q)) }); keep(); }
+}
 /** Nov dokument. Ako je drugi telefon u međuvremenu uzeo isti broj, uzima se sledeći. */
 export async function newDoc(d: Partial<Doc> & Pick<Doc, 'firma_id' | 'vrsta' | 'broj'>): Promise<Doc> {
   try { return await saveRow('dokumenti', d); } catch (e) {
