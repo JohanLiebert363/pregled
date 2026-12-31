@@ -174,6 +174,21 @@ def novo():
     ugasi(); otvori('trazi'); tap('^Šta tražiš$', last=True); shell("input text 'pasos'"); time.sleep(1); spusti(); ima('Pretraga nalazi korak', '^Spakuj se$'); shot('n6_pretraga'); tap('^Spakuj se$', last=True); ima('Pretraga otvara obavezu', '^Izmeni obavezu$'); shell('input keyevent BACK'); time.sleep(1)
     otvori('beleske'); ima('Beleške posle gašenja', '^Mere za zavese$'); otvori('pregled'); shell('input swipe 540 700 540 1900 200'); nadji('^Dodaj čašu$'); shot('n7_kartica'); ima('Voda na pregledu', '^Čaše: 3 od 8$')
 
+# Završi dan, šabloni, statistika navike i izveštaj u PDF-u. Probna verzija ima sve iz plana Pro.
+def dodatno():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('sabloni'); tap('^Jutarnja rutina'); time.sleep(1); shot('k1_sablon'); nadji('^Sačuvaj$'); ima('Šablon sačuvan', '^Upiši$'); tap('^Upiši$'); time.sleep(2)
+    ugasi(); otvori('obaveze'); tap('^Obaveze$', tries=2); shell('input swipe 540 700 540 1900 200'); time.sleep(1); ima('Obaveze iz šablona posle gašenja', '^Istezanje$'); shot('k2_upisano')
+    otvori('kraj'); ima('Završi dan nudi nezavršeno', '^Istezanje$'); ima('Sutra, broj stavki', '^3 stavke'); shot('k3_kraj'); nadji(r'^Potvrdi \(3\)$'); time.sleep(2)
+    ugasi(); otvori('kraj'); ima('Sve je prebačeno na sutra', '^Ništa nije ostalo'); shot('k4_gotovo'); tap('^Gotovo$')
+    otvori('sabloni'); ima('Šablon posle gašenja', '^Upiši$'); tap('^Gotovo$')
+    otvori('navike'); upisi('^Nova navika$|^Dodaj: ', 'Citanje'); shot('k5_navike'); nadji('^Citanje$'); time.sleep(1); nadji('^Statistika'); ima('Statistika navike', '^Poslednjih 26 nedelja$'); shot('k6_statistika'); tap('^Gotovo$')
+    otvori('troskovi'); upisi('^Novi trošak$|^Dodaj: kafa', 'gorivo%s4000'); nadji('^Izveštaj u PDF-u$'); time.sleep(6); shot('k7_pdf')
+    vrh = shell('dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity"').strip()[:300]; print('Deljenje izveštaja:', vrh, flush=True); 'hooser' in vrh or 'esolver' in vrh or propust('Izveštaj u PDF-u nije otvorio deljenje'); shell('input keyevent BACK')
+    otvori('dnevnik'); nadji('^Godina u bojama$'); shell('input swipe 540 1600 540 800 400'); time.sleep(1); shot('k8_godina')
+
+if os.environ.get('SAMO') == 'dodatno': # kratka proba za kraj dana, šablone, statistiku i izveštaj
+    dodatno(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'novo': # kratka proba beleški, koraka, pretrage i vode
     novo(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'troskovi': # kratka proba troškova, fokusa i dnevnika

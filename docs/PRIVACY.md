@@ -74,7 +74,7 @@ If you later ask the AI about your day, it receives those to-dos too, like all o
 
 ### Spending, focus and diary
 
-Spending, focus minutes and the diary stay on your phone. They do not go to our server, not even with syncing, and they do not go to an AI. A question to the assistant about your spending, and its answer, are left out of the conversation the AI receives. The same goes for the notes you write in To-dos and for glasses of water. Search runs on the phone, and what you search for is not kept.
+Spending, focus minutes and the diary stay on your phone. They do not go to our server, not even with syncing, and they do not go to an AI. A question to the assistant about your spending, and its answer, are left out of the conversation the AI receives. The same goes for the notes you write in To-dos, templates, habit statistics and glasses of water. Search runs on the phone, and what you search for is not kept.
 
 If you turn on “Add payments automatically”, with the Pro or Business plan and notification access, Pregled looks for an amount and a word about payment in notifications from banks, wallets, SMS, Viber and other apps. The text is processed on the phone, without AI and without the internet, and then deleted. The amount, currency, shop and time stay. When you turn the option off, everything waiting to be processed is deleted too.
 
@@ -236,7 +236,7 @@ Ako posle pitaš AI o svom danu, on dobija i te obaveze, kao i sve druge. Kad is
 
 ### Troškovi, fokus i dnevnik
 
-Troškovi, minuti fokusa i dnevnik ostaju na telefonu. Ne idu na naš server, ni uz usklađivanje, i ne idu AI-ju. Pitanje asistentu o troškovima i odgovor na njega se izostavljaju iz razgovora koji AI dobija. Isto važi za beleške koje pišeš u Obavezama i za čaše vode. Pretraga radi na telefonu i ono što tražiš se ne pamti.
+Troškovi, minuti fokusa i dnevnik ostaju na telefonu. Ne idu na naš server, ni uz usklađivanje, i ne idu AI-ju. Pitanje asistentu o troškovima i odgovor na njega se izostavljaju iz razgovora koji AI dobija. Isto važi za beleške koje pišeš u Obavezama, za šablone, za statistiku navika i za čaše vode. Pretraga radi na telefonu i ono što tražiš se ne pamti.
 
 Ako uključiš „Upisuj plaćanja sama”, uz plan Pro ili Business i dozvolu za čitanje obaveštenja, Pregled u obaveštenjima banaka, novčanika, SMS-a, Vibera i drugih aplikacija traži iznos i reč o plaćanju. Tekst se obradi na telefonu, bez AI-ja i bez interneta, pa se briše. Ostaju iznos, valuta, prodavnica i vreme. Kad opciju isključiš, briše se i sve što čeka na obradu.
 

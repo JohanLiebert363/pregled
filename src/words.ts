@@ -1379,7 +1379,6 @@ Onako|Okay|Geht so|Elmegy
 Dobar|Good|Gut|Jó
 Odličan|Great|Super|Kiváló
 Troškovi, fokus od 25 minuta i dnevnik|Spending, a 25-minute focus timer and a diary|Ausgaben, 25 Minuten Fokus und ein Tagebuch|Kiadások, 25 perces fókusz és napló
-Troškovi: mesečni limit, na šta ti ide novac i plaćanja karticom koja se sama upišu|Spending: a monthly limit, where your money goes, and card payments that add themselves|Ausgaben: Monatslimit, wofür dein Geld draufgeht und Kartenzahlungen, die sich selbst eintragen|Kiadások: havi limit, mire megy el a pénzed, és kártyás fizetések, amelyek maguktól bekerülnek
 Fokus do 90 minuta, sa pauzama i satima po nedelji|Focus for up to 90 minutes, with breaks and weekly hours|Fokus bis zu 90 Minuten, mit Pausen und Wochenstunden|Fókusz akár 90 percig, szünetekkel és heti óraszámmal
 Osvojio si {0}% popusta|You earned {0}% off|Du hast {0}% Rabatt bekommen|{0}% kedvezményt szereztél
 Pozovi {0} prijatelja, dobij {1}% popusta|Invite {0} friends, get {1}% off|Lade {0} Freunde ein und erhalte {1}% Rabatt|Hívj meg {0} barátot, és kapsz {1}% kedvezményt
@@ -1398,7 +1397,6 @@ Prvi mesec {0}, pa {1} mesečno|First month {0}, then {1} a month|Erster Monat {
 Koristim Pregled za plan dana. Preuzmi ga ovde: {0}|I plan my day with Pregled. Get it here: {0}|Ich plane meinen Tag mit Pregled. Hier herunterladen: {0}|A Pregleddel tervezem a napomat. Itt töltheted le: {0}
 Popust važi za novu pretplatu, kad nemaš drugu.|The discount works for a new subscription, when you have no other.|Der Rabatt gilt für ein neues Abo, wenn du kein anderes hast.|A kedvezmény új előfizetésre érvényes, ha nincs másik.
 Ovaj popust nije otključan za tvoj nalog. Google vraća novac sam za tri dana.|This discount is not unlocked for your account. Google refunds you automatically within three days.|Dieser Rabatt ist für dein Konto nicht freigeschaltet. Google erstattet das Geld automatisch innerhalb von drei Tagen.|Ez a kedvezmény nincs feloldva a fiókodban. A Google három napon belül magától visszatéríti a pénzt.
-Dnevnik: mesec u bojama i šta ti prija|Diary: your month in colors and what does you good|Tagebuch: dein Monat in Farben und was dir guttut|Napló: a hónapod színekben, és ami jót tesz neked
 Niz i poeni|Streak and points|Serie und Punkte|Sorozat és pontok
 Dani zaredom i poeni za završene obaveze|Days in a row and points for finished to-dos|Tage in Folge und Punkte für erledigte Aufgaben|Egymást követő napok és pontok a kész teendőkért
 Poeni|Points|Punkte|Pontok
@@ -1709,9 +1707,77 @@ Korak {0}|Step {0}|Schritt {0}|{0}. lépés
 Na primer: spakuj punjač|For example: pack the charger|Zum Beispiel: Ladegerät einpacken|Például: töltő bepakolása
 Novi korak|New step|Neuer Schritt|Új lépés
 Dodaj korak|Add step|Schritt hinzufügen|Lépés hozzáadása
+Sređeno: {0}|Sorted: {0}|Geregelt: {0}|Elrendezve: {0}
+Godina u bojama|Your year in colors|Dein Jahr in Farben|Az éved színekben
+U ovoj godini još nema upisa.|No entries this year yet.|In diesem Jahr gibt es noch keine Einträge.|Ebben az évben még nincs bejegyzés.
+Upisanih dana u {0}: {1}|Days logged in {0}: {1}|Eingetragene Tage in {0}: {1}|Bejegyzett napok, {0}: {1}
+Upisanih dana: {0}, prosek {1} od 5|Days logged: {0}, average {1} of 5|Eingetragene Tage: {0}, Durchschnitt {1} von 5|Bejegyzett napok: {0}, átlag {1} az 5-ből
+Ostavi|Leave it|Lassen|Marad
+Završi dan|Wrap up the day|Tag abschließen|Nap lezárása
+Sredi ono što je ostalo, pa sutra kreni ispočetka.|Sort out what is left and start fresh tomorrow.|Regle, was übrig ist, und starte morgen neu.|Rendezd el, ami maradt, és holnap kezdd tiszta lappal.
+Šta sa ovim|What about these|Was ist damit|Mi legyen ezekkel
+Ništa nije ostalo. Dan je gotov.|Nothing is left. The day is done.|Nichts ist übrig. Der Tag ist geschafft.|Nem maradt semmi. A nap kész.
+To je mnogo za jedan dan. Prebaci nešto za kasnije.|That is a lot for one day. Move something to later.|Das ist viel für einen Tag. Verschiebe etwas auf später.|Ez sok egy napra. Tegyél át valamit későbbre.
+Računa se sa kalendarom i onim što prebaciš na sutra.|Includes your calendar and what you move to tomorrow.|Mit deinem Kalender und dem, was du auf morgen verschiebst.|A naptáraddal és azzal együtt, amit holnapra teszel.
+Besplatno sve ide na sutra. Uz Pro za svaku obavezu biraš dan, ostavljaš je ili brišeš.|For free, everything moves to tomorrow. With Pro you pick a day for each to-do, leave it or delete it.|Kostenlos wandert alles auf morgen. Mit Pro wählst du für jede Aufgabe einen Tag, lässt sie stehen oder löschst sie.|Ingyen minden holnapra kerül. Próval minden teendőhöz napot választasz, meghagyod vagy törlöd.
+Upiši kakav je bio dan|Log how the day was|Eintragen, wie der Tag war|Írd be, milyen volt a nap
+Završeno danas: {0}. Bravo.|Done today: {0}. Well done.|Heute erledigt: {0}. Gut gemacht.|Ma kész: {0}. Szép munka.
+Zakazano za {0}|Was planned for {0}|War geplant für {0}|Eredetileg: {0}
+oko {0}|about {0}|etwa {0}|kb. {0}
+Potvrdi ({0})|Confirm ({0})|Bestätigen ({0})|Megerősítés ({0})
+ukupno puta|times in total|Mal insgesamt|alkalom összesen
+od cilja, za 30 dana|of your goal, 30 days|vom Ziel, 30 Tage|a célból, 30 nap
+najčešći dan|most frequent day|häufigster Tag|leggyakoribb nap
+najviše dana zaredom|most days in a row|meiste Tage in Folge|legtöbb nap egymás után
+Poslednjih 26 nedelja|Last 26 weeks|Letzte 26 Wochen|Az elmúlt 26 hét
+Svaka kolona je jedna nedelja, od ponedeljka gore do nedelje dole.|Each column is one week, from Monday at the top to Sunday at the bottom.|Jede Spalte ist eine Woche, von Montag oben bis Sonntag unten.|Minden oszlop egy hét, fent hétfőtől lent vasárnapig.
+Kvačica za 26 nedelja: {0}|Check marks in 26 weeks: {0}|Häkchen in 26 Wochen: {0}|Pipák 26 hét alatt: {0}
+Završi dan i jedan šablon obaveza|Wrap up the day and one to-do template|Tag abschließen und eine Aufgabenvorlage|Nap lezárása és egy teendősablon
+Završi dan: za svaku obavezu biraš dan, i do 30 šablona|Wrap up the day: pick a day for each to-do, and up to 30 templates|Tag abschließen: für jede Aufgabe einen Tag wählen, und bis zu 30 Vorlagen|Nap lezárása: minden teendőhöz napot választasz, és akár 30 sablon
+Statistika navika: najduži niz i 26 nedelja u kvadratićima|Habit statistics: your longest streak and 26 weeks at a glance|Statistik zu Gewohnheiten: längste Serie und 26 Wochen auf einen Blick|Szokásstatisztika: a leghosszabb sorozat és 26 hét egy pillantásra
+Troškovi: limit za mesec i po grupama, izveštaj u PDF-u i plaćanja karticom koja se sama upišu|Spending: limits per month and per group, a PDF report, and card payments that add themselves|Ausgaben: Limits pro Monat und Gruppe, ein PDF-Bericht und Kartenzahlungen, die sich selbst eintragen|Kiadások: havi és csoportos limit, PDF-jelentés és maguktól bekerülő kártyás fizetések
+Dnevnik: mesec i godina u bojama i šta ti prija|Diary: your month and year in colors and what does you good|Tagebuch: Monat und Jahr in Farben und was dir guttut|Napló: a hónapod és az éved színekben, és ami jót tesz neked
+Upiši bar jednu obavezu.|Enter at least one to-do.|Gib mindestens eine Aufgabe ein.|Írj be legalább egy teendőt.
+Izmeni šablon|Edit template|Vorlage bearbeiten|Sablon szerkesztése
+Nov šablon|New template|Neue Vorlage|Új sablon
+Na primer: Pakovanje za put|For example: Packing for a trip|Zum Beispiel: Packen für die Reise|Például: Csomagolás az útra
+Obaveze, svaka u svom redu|To-dos, one per line|Aufgaben, eine pro Zeile|Teendők, soronként egy
+Na primer: 18:00 trening|For example: 18:00 workout|Zum Beispiel: 18:00 Training|Például: 18:00 edzés
+Šabloni|Templates|Vorlagen|Sablonok
+Spisak koji ti stalno treba sačuvaj jednom, pa ga dodirom upiši u dan koji izabereš.|Save a list you keep needing once, then add it to any day with one tap.|Speichere eine Liste, die du oft brauchst, einmal und trage sie mit einem Tippen in einen Tag ein.|Mentsd el egyszer a gyakran kellő listát, aztán egy érintéssel tedd be a választott napra.
+Za koji dan|For which day|Für welchen Tag|Melyik napra
+Upiši#dugme|Add|Eintragen|Beírás
+Kreni od primera|Start from an example|Mit einem Beispiel beginnen|Indulj egy példából
+Šabloni ostaju na telefonu.|Templates stay on your phone.|Vorlagen bleiben auf dem Telefon.|A sablonok a telefonon maradnak.
+Najviše {0}. Vreme na početku reda, na primer 18:00, postaje vreme obaveze.|Up to {0}. A time at the start of a line, such as 18:00, becomes the time of the to-do.|Höchstens {0}. Eine Uhrzeit am Zeilenanfang, zum Beispiel 18:00, wird zur Zeit der Aufgabe.|Legfeljebb {0}. A sor elején álló időpont, például 18:00, a teendő időpontja lesz.
+Besplatno čuvaš {0}. Uz Pro do 30.|You can keep {0} for free. Up to 30 with Pro.|Kostenlos speicherst du {0}. Mit Pro bis zu 30.|Ingyen {0} menthető. Próval akár 30.
+PDF nije napravljen. Probaj ponovo.|The PDF was not created. Try again.|Das PDF wurde nicht erstellt. Versuch es noch einmal.|A PDF nem készült el. Próbáld újra.
+Izveštaj u PDF-u|PDF report|PDF-Bericht|PDF-jelentés
+Limit po grupama|Limit per group|Limit pro Gruppe|Limit csoportonként
+Upiši samo za grupe koje želiš da pratiš. Kad pređeš limit, grupa postane crvena.|Fill in only the groups you want to watch. When you go over the limit, the group turns red.|Fülle nur die Gruppen aus, die du beobachten willst. Über dem Limit wird die Gruppe rot.|Csak a követni kívánt csoportokat töltsd ki. Ha túlléped a limitet, a csoport piros lesz.
+Iznos nije ispravan: {0}|The amount is not valid: {0}|Der Betrag ist ungültig: {0}|Hibás összeg: {0}
+Limit za: {0}|Limit for: {0}|Limit für: {0}|Limit: {0}
+Statistika|Statistics|Statistik|Statisztika
+Statistika: {0}|Statistics: {0}|Statistik: {0}|Statisztika: {0}
+Pakovanje za put|Packing for a trip|Packen für die Reise|Csomagolás az útra
+Pasoš i lična karta|Passport and ID|Reisepass und Ausweis|Útlevél és személyi
+Punjač|Charger|Ladegerät|Töltő
+Lekovi|Medicine|Medikamente|Gyógyszerek
+Garderoba|Clothes|Kleidung|Ruhák
+Zatvori vodu i prozore|Turn off the water and close the windows|Wasser abdrehen und Fenster schließen|Víz elzárása, ablakok becsukása
+Jutarnja rutina|Morning routine|Morgenroutine|Reggeli rutin
+Istezanje|Stretching|Dehnen|Nyújtás
+Doručak|Breakfast|Frühstück|Reggeli
+Pogledaj plan dana|Check the plan for the day|Tagesplan ansehen|A napi terv átnézése
+Čišćenje stana|Cleaning the flat|Wohnung putzen|Lakástakarítás
+Usisaj|Vacuum|Staubsaugen|Porszívózás
+Kupatilo|Bathroom|Badezimmer|Fürdőszoba
+Kuhinja|Kitchen|Küche|Konyha
+Izbaci smeće|Take out the trash|Müll rausbringen|Szemét kivitele
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
+  šablon: [['template', 'templates'], ['Vorlage', 'Vorlagen'], ['sablon', 'sablon']],
   čaša: [['glass', 'glasses'], ['Glas', 'Gläser'], ['pohár', 'pohár']],
   korak: [['step', 'steps'], ['Schritt', 'Schritte'], ['lépés', 'lépés']], obaveza: [['to-do', 'to-dos'], ['Aufgabe', 'Aufgaben'], ['teendő', 'teendő']], stavka: [['item', 'items'], ['Eintrag', 'Einträge'], ['tétel', 'tétel']], dan: [['day', 'days'], ['Tag', 'Tagen'], ['nap', 'nap']],
   godinu: [['', ''], ['', ''], ['', '']], godina: [['year', 'years'], ['Jahr', 'Jahre'], ['év', 'év']], događaj: [['event', 'events'], ['Termin', 'Termine'], ['esemény', 'esemény']], mesec: [['month', 'months'], ['Monat', 'Monaten'], ['hónap', 'hónap']], nedelju: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], nedelja: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], vest: [['story', 'stories'], ['Nachricht', 'Nachrichten'], ['hír', 'hír']], razgovor: [['chat', 'chats'], ['Chat', 'Chats'], ['beszélgetés', 'beszélgetés']],

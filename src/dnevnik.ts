@@ -24,6 +24,9 @@ export function grid(now: Date, ago: number): { y: number; m: number; weeks: (st
   const cells: (string | null)[] = [...Array<null>((a.getDay() + 6) % 7).fill(null), ...Array.from({ length: n }, (_, i) => dayKey(new Date(a.getFullYear(), a.getMonth(), i + 1)))]; while (cells.length % 7) cells.push(null);
   return { y: a.getFullYear(), m: a.getMonth(), weeks: Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7)) };
 }
+/** Godina za prikaz: 31 red, a u njemu 12 meseci. `null` je dan koji ne postoji, na primer 30. februar. */
+export const yearGrid = (y: number): (string | null)[][] => Array.from({ length: 31 }, (_, d) => Array.from({ length: 12 }, (_, m) => (d < new Date(y, m + 1, 0).getDate() ? dayKey(new Date(y, m, d + 1)) : null)));
+export const inYear = (j: Journal, y: number): string[] => Object.keys(j).filter(k => k.startsWith(`${y}-`));
 const mean = (l: number[]) => l.reduce((a, b) => a + b, 0) / l.length;
 export const average = (j: Journal, keys: string[]): number | null => { const l = keys.flatMap(k => (j[k] ? [j[k].m] : [])); return l.length ? Math.round(mean(l) * 10) / 10 : null; };
 /** Dana zaredom, a današnji još može da se upiše. */

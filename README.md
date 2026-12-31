@@ -53,15 +53,17 @@ Obaveza može da se ponavlja: `svaki dan u 8h vitamini`, `radnim danima u 7h aut
 
 Obaveza može da ima i mesto i podsetnike pre početka. Uz mesto možeš da uključiš *Javi mi kad treba da krenem*: put se proceni po pravoj liniji, bez gužve, a procenu možeš da popraviš. Dugme otvara Google mape sa pravom gužvom.
 
-Iznad obaveza su tri dugmeta:
+Iznad obaveza je red sa dugmadima:
 
 - **Složi mi dan** stavlja obaveze bez vremena u slobodno vreme između onoga što je već zakazano. Trajanje menjaš dodirom na minute, a ništa se ne upisuje dok ne potvrdiš. Radi na telefonu, bez interneta.
 - **Cilj u plan** od cilja, na primer `da istrčim 5 km`, napravi male korake sa datumom. Ti izabereš koje da upišeš. Ovo radi AI, uz nalog.
 - **Tvoja nedelja** pokazuje koliko si završio po danima, poređenje sa prošlom nedeljom, najbolji dan, navike i savet za narednu nedelju. Nedeljom uveče i ponedeljkom se sama ponudi na pregledu.
 
+- **Završi dan** pokaže sve što je ostalo nezavršeno i koliko te sutra čeka, sa kalendarom. Besplatno sve ide na sutra, a uz Pro za svaku obavezu biraš sutra, subotu, ponedeljak, ostavi ili obriši. Kad je sutra više od 8 sati posla, upozori te. Otvara se i uveče, iz rezimea dana.
+- **Šabloni** čuvaju spisak koji ti stalno treba, na primer pakovanje za put, i upišu ga jednim dodirom u izabrani dan. Red `18:00 trening` dobija i vreme. Besplatno je jedan, a uz Pro 30.
 - **Fokus** odbrojava za jednu obavezu. Zvuk na kraju stiže i kad je aplikacija zatvorena, a obavezu odmah možeš da štikliraš. Besplatno je 25 minuta, a uz Pro 15 do 90, pauze i sati po nedelji.
 - **Niz i poeni** broji dane zaredom u kojima je završena bar jedna obaveza. Svaka završena obaveza donosi 10 poena, a u izmeni obaveze sam biraš 5, 10, 20 ili 50. Skinuta kvačica vraća poene. Prva završena obaveza dana prikaže proslavu, a u 20:30 stiže podsetnik ako niz ističe. Propušten dan možeš da oživiš: jednom mesečno besplatno, a tri puta uz Pro i Business. Zbir ostaje na telefonu.
-- **Dnevnik** uveče pita kakav je bio dan: jedan dodir i, ako hoćeš, rečenica. Uz Pro vidiš mesec u bojama i koje navike, obaveze i dani idu uz bolje raspoloženje.
+- **Dnevnik** uveče pita kakav je bio dan: jedan dodir i, ako hoćeš, rečenica. Uz Pro vidiš mesec i celu godinu u bojama i koje navike, obaveze i dani idu uz bolje raspoloženje.
 
 Uz obavezu sa vremenom možeš da uključiš *Dok ne završim*: podsetnik se ponavlja posle 10 i 30 minuta, pa posle 1, 2 i 4 sata, dok je ne štikliraš. Završava se i dugmetom u samom obaveštenju.
 
@@ -77,8 +79,8 @@ U kartici *Obaveze* su još šest spiskova:
 - **Beleške**: ono što nije obaveza, na primer šifra kapije. Prvi red je naslov, važne stoje na vrhu, a od beleške jednim dodirom nastaje obaveza. Asistent razume `zapiši belešku šifra kapije 4512`. Ostaju na telefonu i AI ih ne vidi.
 - **Datumi**: `rođendan Ane 12. marta 1998` se ponavlja svake godine, a `odbrojavaj do 15. jula more` broji dane. Podsetnik stiže dan ranije u 18:00 i tog dana u 9:00, ako su obaveštenja uključena. Datumi se vide i na pregledu, u widgetu i na traci.
 
-- **Navike**: dodirom obeležiš dan, a brojač pokazuje koliko dana zaredom držiš naviku. Dodir na naziv otvara cilj: na primer 3 puta nedeljno, pa jedan propušten dan ne ruši niz. Prošlih sedam dana može naknadno da se obeleži. Imaju i svoj widget.
-- **Troškovi**: `kafa 250` ili `gorivo 5000 juče`. Plaćen račun se upiše sam. Uz Pro postavljaš mesečni limit, vidiš na šta ti ide novac, a plaćanja karticom se upišu sama iz poruke banke, Google Wallet-a ili Samsung Wallet-a (samo Android). Asistent razume `potrošio sam 500 dinara na gorivo` i `koliko sam potrošio`. Sve ostaje na telefonu.
+- **Navike**: dodirom obeležiš dan, a brojač pokazuje koliko dana zaredom držiš naviku. Dodir na naziv otvara cilj: na primer 3 puta nedeljno, pa jedan propušten dan ne ruši niz. Prošlih sedam dana može naknadno da se obeleži. Uz Pro *Statistika* pokazuje najduži niz, koliko držiš cilj i poslednjih 26 nedelja. Imaju i svoj widget.
+- **Troškovi**: `kafa 250` ili `gorivo 5000 juče`. Plaćen račun se upiše sam. Uz Pro postavljaš mesečni limit i limit po grupama, praviš izveštaj u PDF-u, vidiš na šta ti ide novac, a plaćanja karticom se upišu sama iz poruke banke, Google Wallet-a ili Samsung Wallet-a (samo Android). Asistent razume `potrošio sam 500 dinara na gorivo` i `koliko sam potrošio`. Sve ostaje na telefonu.
 - **Računi**: `struja 4500 din 15.` ili `netflix 9.99 eur mesečno`. Podsetnik stiže dan ranije i na dan plaćanja u 10:00, a vidiš i koliko ukupno daješ mesečno.
 
 Obaveza može da ima i datum, na primer `zubar 12. marta u 10h`. U kartici *Vreme* dugme plus dodaje još gradova, sa njihovim mesnim vremenom.
@@ -266,17 +268,20 @@ Nalog brišeš u aplikaciji. Sa njim se brišu beleške, klijenti i plan.
 | Složi mi dan | 3 puta za probu | bez ograničenja | bez ograničenja |
 | Podsetnik koji se ponavlja dok ne završiš | | da | da |
 | Nedeljni izveštaj | broj završenih po danima | ceo | ceo |
-| [Troškovi](#obaveze) | upis i zbir za mesec | limit, grupe, poređenje, plaćanja karticom | isto kao Pro |
+| Završi dan | sve na sutra | dan za svaku obavezu | isto kao Pro |
+| Šabloni | 1 | 30 | 30 |
+| Navike | kvačice i niz | i statistika za 26 nedelja | isto kao Pro |
+| [Troškovi](#obaveze) | upis i zbir za mesec | limit za mesec i po grupama, poređenje, PDF, plaćanja karticom | isto kao Pro |
 | Fokus | 25 minuta | 15 do 90 minuta, pauze, nedelja | isto kao Pro |
 | Oživljavanje niza | 1 mesečno | 3 mesečno | isto kao Pro |
-| Dnevnik | upis | mesec u bojama i šta ti prija | isto kao Pro |
+| Dnevnik | upis | mesec i godina u bojama i šta ti prija | isto kao Pro |
 | Jači AI model i duži odgovori | | da | da |
 | Etcode | | da | da |
 | [Posao](#posao): poslovi, klijenti, upiti, ponude i računi | | | da |
 | [Mejl](#mejl) koji AI sam pročita, dnevno | | 20 | 60 |
 | Predlog odgovora i mejl koji postaje upit | | | da |
 
-Brojeve i prava za AI, mejl, Etcode i Posao određuje server, u tabeli `planovi`, i menjaju se bez nove verzije aplikacije. *Složi mi dan*, podsetnik koji se ponavlja, nedeljni izveštaj, troškovi, fokus i dnevnik rade na telefonu, pa ih otključava aplikacija prema planu.
+Brojeve i prava za AI, mejl, Etcode i Posao određuje server, u tabeli `planovi`, i menjaju se bez nove verzije aplikacije. *Složi mi dan*, podsetnik koji se ponavlja, nedeljni izveštaj, *Završi dan*, šabloni, statistika navika, troškovi, fokus i dnevnik rade na telefonu, pa ih otključava aplikacija prema planu.
 
 **Kupovina** ide preko Google Play-a, kao mesečna ili godišnja pretplata. Cenu ispisuje Google, u valuti kupca. Telefon pamti plan, pa se vidi odmah i bez interneta, a proveri ga pri svakom otvaranju, na pet minuta dok je aplikacija otvorena, posle kupovine i po povratku iz Google Play-a. U *Planovi* se plan kupi, promeni, vrati na novom telefonu i otvori u Google Play-u da se otkaže. Dok pretplate ne postoje u Play Console, tamo piše da kupovina još nije otvorena. Na iPhone-u se još ne kupuje, a plan kupljen na Androidu važi i tamo.
 
@@ -459,6 +464,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/brief.ts` | rečenice, saveti, raspored i kartice pregleda (`feed`) |
 | `src/repeat.ts`, `src/TaskSheet.tsx`, `src/Mesec.tsx` | ponavljanje i izmena obaveza |
 | `src/zapisi.ts`, `src/koraci.ts`, `src/voda.ts`, `src/trazi.ts` | beleške, koraci u obavezi, voda i pretraga |
+| `src/kraj.ts`, `src/sabloni.ts`, `src/statistika.ts` | završi dan, šabloni i statistika navika |
 | `src/dates.ts`, `src/shop.ts`, `src/screens/Lists.tsx` | datumi i kupovina |
 | `src/city.ts`, `src/PlaceSheet.tsx` | više gradova |
 | `src/backup.ts`, `src/backupFile.ts` | rezervna kopija |

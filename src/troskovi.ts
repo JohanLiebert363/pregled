@@ -13,6 +13,8 @@ export type Cat = (typeof CATS)[number][0];
 /** `at` je trenutak plaćanja, da se isto plaćanje iz dve poruke ne upiše dva puta. `auto` je iz poruke, a `bill` iz računa. */
 export type Spend = { id: string; title: string; amount: number; cur: Currency; date: string; cat: Cat; at?: number; auto?: boolean; bill?: boolean };
 export type Limit = { amount: number; cur: Currency };
+/** Mesečni limit po grupi, u valuti ukupnog limita. */
+export type Groups = Partial<Record<Cat, number>>;
 export const SPENDS = 'troskovi', MOST = 3000;
 
 const GUESS: [Cat, RegExp][] = [
@@ -90,6 +92,20 @@ export function leftOf(m: Month, l: Limit, now: Date): Left | null {
   if (!(l.amount > 0) || m.cur !== l.cur) return null;
   const left = round(l.amount - m.total), days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
   return { left, part: Math.min(1, m.total / l.amount), days, perDay: left > 0 ? (l.cur === 'RSD' || l.cur === 'HUF' ? Math.floor(left / days / 10) * 10 : Math.floor(left / days)) : 0 };
+}
+export type Group = { cat: Cat; sum: number; /** Deo celog zbira, ili limita grupe kad ga ima. */ part: number; limit?: number; over: boolean };
+/** Grupe za prikaz: sa potrošenim, i one sa limitom u kojima još nema troška. Limit važi samo u svojoj valuti. */
+export function groupsOf(m: Month, g: Groups, cur: Currency): Group[] {
+  const own = m.cur === cur ? g : {}, seen = new Set(m.cats.map(c => c.cat));
+  return [...m.cats, ...CATS.filter(([k]) => (own[k] ?? 0) > 0 && !seen.has(k)).map(([cat]) => ({ cat, sum: 0, part: 0 }))].map(c => { const limit = own[c.cat]; return limit && limit > 0 ? { ...c, limit, part: Math.min(1, c.sum / limit), over: c.sum > limit } : { ...c, over: false }; });
+}
+const esc = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+/** Stranica od koje se pravi PDF sa troškovima meseca. Nazivi stižu i iz poruka banke, pa sve prolazi kroz `esc`. */
+export function reportHtml(list: Spend[], m: Month, title: string, catName: (c: Cat) => string): string {
+  const row = (...c: string[]) => `<tr>${c.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`, mine = list.filter(s => s.date.startsWith(m.key)).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  return `<!doctype html><html><head><meta charset="utf-8"><style>@page{margin:18mm}body{font:14px -apple-system,Roboto,sans-serif;color:#1c1c1e;margin:0}h1{font-size:28px;margin:0}h2{font-size:17px;margin:26px 0 6px}table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px solid #ddd}td:last-child{text-align:right;white-space:nowrap}.sum{font-size:22px;margin:6px 0 0}</style></head><body><h1>${esc(title)}</h1><p class="sum">${esc([money(m.total, m.cur), ...m.others].join(' + '))}</p>
+<h2>${esc(tr('Na šta ide'))}</h2><table>${m.cats.map(c => row(catName(c.cat), `${Math.round(c.part * 100)}%`, money(c.sum, m.cur))).join('')}</table>
+<h2>${esc(tr('Svi troškovi'))}</h2><table>${mine.map(s => row(`${+s.date.slice(8)}. ${+s.date.slice(5, 7)}.`, s.title, catName(s.cat), money(s.amount, s.cur))).join('')}</table></body></html>`;
 }
 /** Prag koji je upravo pređen, da obaveštenje stigne jednom. */
 export function crossed(before: number, after: number, l: Limit): 80 | 100 | null {
