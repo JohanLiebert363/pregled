@@ -58,6 +58,8 @@ export const UI = {
   meta: '<circle cx="12" cy="12" r="8.200"/><circle cx="12" cy="12" r="3.600" fill="C"/>',
   vatra: '<path d="M12.500 3c.3 3 1.800 4.500 3.400 6.200 1.500 1.600 2.600 3.200 2.600 5.300a6.500 6.500 0 0 1-13 0c0-1.900.8-3.300 2-4.500.2 1.500.9 2.500 2.100 2.800-.7-3.500.2-7.200 2.900-9.800z"/>',
   knjiga: '<path d="M6 4h12v16H7.500A1.500 1.500 0 0 1 6 18.500zM6 17h12M9.500 8h5"/>',
+  trazi: '<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/>',
+  igla: '<path d="M9 4h6l-.8 5.500L17 12.500H7l2.800-3z" fill="C"/><path d="M12 12.500V20"/>',
   sat: '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/>',
 };
 export const svg = (body: string, color: string) =>

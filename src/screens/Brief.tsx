@@ -48,11 +48,11 @@ export function Brief(p: Props) {
           {c.left.length > 0 && <View style={{ flexDirection: 'row', marginTop: 12 }}><Lime label={tr('Prebaci na sutra')} onPress={() => p.move(c.left)} /></View>}</Card>);
       case 'obaveze': return (
         <View key={c.id}><Heading title={c.title} link={tr('Sve obaveze')} onLink={() => p.go('obaveze')} />
-          <Card>{c.rows.map(r => <Item key={r.id} r={r} past={isToday && !!r.time && r.at < t} toggle={p.toggle} remove={p.remove} edit={p.edit} />)}
+          <Card>{c.rows.map(r => <Item key={r.id} r={r} past={isToday && !!r.time && r.at < t} toggle={p.toggle} remove={p.remove} edit={p.edit} step={p.step} />)}
             {!c.rows.length && <Text style={s.note}>{tr('Još ništa nije upisano.')}</Text>}
             {p.connect && <Pressable onPress={p.connect} accessibilityRole="button"><Text style={s.warn}>{tr('Poveži kalendar telefona')}</Text></Pressable>}</Card></View>);
       case 'nedelja': return (
-        <View key={c.id}><Heading title={tr('Narednih dana')} /><Card>{c.rows.map(r => <Item key={r.id} r={r} lead={r.day} toggle={p.toggle} remove={p.remove} edit={p.edit} />)}</Card></View>);
+        <View key={c.id}><Heading title={tr('Narednih dana')} /><Card>{c.rows.map(r => <Item key={r.id} r={r} lead={r.day} toggle={p.toggle} remove={p.remove} edit={p.edit} step={p.step} />)}</Card></View>);
       case 'datum': return (
         <View key={c.id}><Heading title={tr('Važni datumi')} link={tr('Svi datumi')} onLink={() => p.go('datumi')} />
           <Card>{c.rows.map(r => <View key={r.id} style={x.special}><View style={{ flex: 1 }}><Text style={s.itemText}>{r.title}</Text><Text style={s.sub}>{r.text}</Text></View><Text style={x.when}>{r.when}</Text></View>)}</Card></View>);

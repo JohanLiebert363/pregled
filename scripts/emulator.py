@@ -162,6 +162,20 @@ def troskovi():
     shell('input keyevent HOME'); time.sleep(3); ugasi(); time.sleep(20); ugasi(); otvori('fokus'); time.sleep(3); shot('f3_posle_gasenja'); shell('input tap 153 1278'); time.sleep(1); print('Fokus prekinut:', find('^Počni$', tries=2) is not None); tap('^Gotovo$')
     otvori('dnevnik'); tap('^Dobar$'); time.sleep(1); tap('^Rečenica o danu$', last=True); shell("input text 'lep%sdan'"); time.sleep(1); spusti(); shot('d1_dnevnik'); tap('^Gotovo$'); time.sleep(1); ugasi(); otvori('dnevnik'); print('Dnevnik sačuvan:', find('lep dan', tries=2) is not None, tekstovi('Prosek|Upiši još|lep'), flush=True); shell('input swipe 540 1700 540 900 400'); time.sleep(1); shot('d2_dnevnik'); tap('^Gotovo$')
 
+# Beleške, koraci, pretraga i voda. Posle gašenja aplikacije sve mora da ostane.
+def novo():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('beleske'); upisi('^Nova beleška$|^Dodaj: šifra', 'Sifra%skapije%s4512'); ima('Beleška upisana', '^Sifra kapije 4512$'); shot('n1_beleske')
+    tap('^Napiši dužu belešku$'); time.sleep(1); tap('^Tekst beleške$', last=True); shell("input text 'Mere%sza%szavese'"); time.sleep(1); spusti(); nadji('^Zakači na vrh$'); ima('Beleška zakačena', '^Otkači$'); shot('n2_beleska'); tap('^Gotovo$')
+    otvori('obaveze'); tap('^Obaveze$', tries=2); shell('input swipe 540 700 540 1900 200'); time.sleep(1); upisi('^Nova obaveza$|^Dodaj: sutra', 'Spakuj%sse'); nadji('^Spakuj se$', last=False); time.sleep(1)
+    nadji('^Novi korak$'); shell("input text 'Pasos'"); shell('input keyevent ENTER'); time.sleep(1); shell("input text 'Punjac'"); time.sleep(1); spusti(); shot('n3_koraci'); nadji('^Sačuvaj$'); time.sleep(1)
+    nadji('^Koraci: 0 od 2$'); tap('^Pasos$'); ima('Korak štikliran', '^Koraci: 1 od 2$'); shot('n4_spisak')
+    otvori('voda'); tap('^Dodaj čašu$'); tap('^Dodaj čašu$'); ima('Voda, dve čaše', '^Čaše: 2 od 8$'); shot('n5_voda'); tap('^Gotovo$')
+    ugasi(); otvori('trazi'); tap('^Šta tražiš$', last=True); shell("input text 'pasos'"); time.sleep(1); spusti(); ima('Pretraga nalazi korak', '^Spakuj se$'); shot('n6_pretraga'); tap('^Spakuj se$', last=True); ima('Pretraga otvara obavezu', '^Izmeni obavezu$'); shell('input keyevent BACK'); time.sleep(1)
+    otvori('beleske'); ima('Beleške posle gašenja', '^Mere za zavese$'); otvori('pregled'); shell('input swipe 540 700 540 1900 200'); nadji('^Dodaj čašu$'); shot('n7_kartica'); ima('Voda na pregledu', '^Čaše: 3 od 8$')
+
+if os.environ.get('SAMO') == 'novo': # kratka proba beleški, koraka, pretrage i vode
+    novo(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'troskovi': # kratka proba troškova, fokusa i dnevnika
     troskovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'rezime': # kratka proba widgeta Rezime dana i glasa

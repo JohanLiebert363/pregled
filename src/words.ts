@@ -1672,9 +1672,47 @@ Već imam nalog|I already have an account|Ich habe schon ein Konto|Már van fió
 Prikaži lozinku|Show password|Passwort anzeigen|Jelszó mutatása
 Sakrij lozinku|Hide password|Passwort verbergen|Jelszó elrejtése
 Raspored poslova, ponude i fakture u PDF-u, i Upravnik koji predlaže sledeći korak|Job schedule, quotes and invoices as PDF, and a Manager that suggests the next step|Einsatzplan, Angebote und Rechnungen als PDF und ein Manager, der den nächsten Schritt vorschlägt|Munkabeosztás, ajánlatok és számlák PDF-ben, és egy Menedzser, aki javasolja a következő lépést
+Dodaj: šifra kapije 4512|Add: gate code 4512|Hinzufügen: Torcode 4512|Hozzáadás: kapukód 4512
+Zakačena|Pinned|Angeheftet|Kitűzve
+Ovde stoji ono što nije obaveza: šifra kapije, mere za zavese, ideja za poklon.|This is for things that are not to-dos: a gate code, curtain sizes, a gift idea.|Hier steht, was keine Aufgabe ist: Torcode, Vorhangmaße, eine Geschenkidee.|Ide kerül, ami nem teendő: kapukód, függönyméret, ajándékötlet.
+Napiši dužu belešku|Write a longer note|Längere Notiz schreiben|Hosszabb jegyzet írása
+Beleške ostaju na telefonu. AI ih ne vidi.|Notes stay on your phone. The AI does not see them.|Notizen bleiben auf dem Handy. Die KI sieht sie nicht.|A jegyzetek a telefonon maradnak. Az AI nem látja őket.
+Tekst beleške|Note text|Text der Notiz|A jegyzet szövege
+Prvi red je naslov|The first line is the title|Die erste Zeile ist der Titel|Az első sor a cím
+Čuva se samo, dok pišeš.|Saves by itself as you type.|Speichert sich beim Schreiben von selbst.|Írás közben magától mentődik.
+Otkači|Unpin|Loslösen|Kitűzés törlése
+Zakači na vrh|Pin to top|Oben anheften|Kitűzés felülre
+Napravi obavezu|Make a to-do|Aufgabe daraus machen|Teendő készítése
+Od ovoga ne umem da napravim obavezu. Upiši je ručno.|I can't turn this into a to-do. Add it by hand.|Daraus kann ich keine Aufgabe machen. Trage sie von Hand ein.|Ebből nem tudok teendőt készíteni. Írd be kézzel.
+Reci i šta da zapišem, na primer: zapiši belešku šifra kapije 4512.|Say what to write down, for example: add a note gate code 4512.|Sag auch, was ich notieren soll, zum Beispiel: neue Notiz Torcode 4512.|Mondd meg azt is, mit írjak fel, például: új jegyzet kapukód 4512.
+Zapisano u beleške, u kartici Obaveze.|Saved to your notes, in the To-dos tab.|In deinen Notizen gespeichert, im Tab Aufgaben.|Elmentve a jegyzetek közé, a Teendők lapon.
+Voda|Water|Wasser|Víz
+Broji čaše, jednim dodirom|Counts glasses with one tap|Zählt Gläser mit einem Tipp|Egy érintéssel számolja a poharakat
+Pojavi se kad upišeš prvu čašu, u Obavezama pod Voda.|Appears once you add your first glass, in To-dos under Water.|Erscheint, sobald du das erste Glas einträgst, unter Aufgaben bei Wasser.|Akkor jelenik meg, ha beírod az első poharat, a Teendők között, a Víz alatt.
+{0}, cilj je ispunjen|{0}, goal reached|{0}, Ziel erreicht|{0}, a cél teljesült
+Čaše: {0} od {1}|Glasses: {0} of {1}|Gläser: {0} von {1}|Poharak: {0} / {1}
+Dodaj čašu|Add a glass|Glas hinzufügen|Pohár hozzáadása
+Skini čašu|Remove a glass|Glas entfernen|Pohár levonása
+Čaša dnevno|Glasses a day|Gläser pro Tag|Pohár naponta
+Cilj biraš sam, a potrebe se razlikuju od osobe do osobe. Brojanje ostaje na telefonu i AI ga ne vidi.|You choose the goal, and needs differ from person to person. The count stays on your phone and the AI does not see it.|Das Ziel wählst du selbst, und der Bedarf ist bei jedem anders. Die Zählung bleibt auf dem Handy, und die KI sieht sie nicht.|A célt te választod, és mindenkinek másra van szüksége. A számláló a telefonon marad, és az AI nem látja.
+Danas: {0} vode, a cilj je {1}.|Today: {0} of water, and the goal is {1}.|Heute: {0} Wasser, das Ziel ist {1}.|Ma: {0} víz, a cél {1}.
+Pretraga|Search|Suche|Keresés
+Šta tražiš|What are you looking for|Wonach suchst du|Mit keresel
+Na primer: zubar|For example: dentist|Zum Beispiel: Zahnarzt|Például: fogorvos
+Još {0}. Dopiši reč da suziš pretragu.|{0} more. Add a word to narrow the search.|Noch {0}. Ergänze ein Wort, um die Suche einzugrenzen.|Még {0}. Írj hozzá egy szót a szűkítéshez.
+Traži kroz obaveze, kalendar, beleške, datume, kupovinu, račune, troškove, navike i dnevnik. Sve ostaje na telefonu.|Searches to-dos, calendar, notes, dates, shopping, bills, spending, habits and diary. Everything stays on your phone.|Durchsucht Aufgaben, Kalender, Notizen, Termine, Einkauf, Rechnungen, Ausgaben, Gewohnheiten und Tagebuch. Alles bleibt auf dem Handy.|Keres a teendők, a naptár, a jegyzetek, a dátumok, a bevásárlás, a számlák, a kiadások, a szokások és a napló között. Minden a telefonon marad.
+Ništa nije nađeno. Probaj kraću reč.|Nothing found. Try a shorter word.|Nichts gefunden. Versuche ein kürzeres Wort.|Nincs találat. Próbálj rövidebb szót.
+Kupljeno|Bought|Gekauft|Megvéve
+Koraci: {0} od {1}|Steps: {0} of {1}|Teilschritte: {0} von {1}|Lépések: {0} / {1}
+Koraci#obaveza|Steps|Teilschritte|Lépések
+Korak {0}|Step {0}|Schritt {0}|{0}. lépés
+Na primer: spakuj punjač|For example: pack the charger|Zum Beispiel: Ladegerät einpacken|Például: töltő bepakolása
+Novi korak|New step|Neuer Schritt|Új lépés
+Dodaj korak|Add step|Schritt hinzufügen|Lépés hozzáadása
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
+  čaša: [['glass', 'glasses'], ['Glas', 'Gläser'], ['pohár', 'pohár']],
   korak: [['step', 'steps'], ['Schritt', 'Schritte'], ['lépés', 'lépés']], obaveza: [['to-do', 'to-dos'], ['Aufgabe', 'Aufgaben'], ['teendő', 'teendő']], stavka: [['item', 'items'], ['Eintrag', 'Einträge'], ['tétel', 'tétel']], dan: [['day', 'days'], ['Tag', 'Tagen'], ['nap', 'nap']],
   godinu: [['', ''], ['', ''], ['', '']], godina: [['year', 'years'], ['Jahr', 'Jahre'], ['év', 'év']], događaj: [['event', 'events'], ['Termin', 'Termine'], ['esemény', 'esemény']], mesec: [['month', 'months'], ['Monat', 'Monaten'], ['hónap', 'hónap']], nedelju: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], nedelja: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], vest: [['story', 'stories'], ['Nachricht', 'Nachrichten'], ['hír', 'hír']], razgovor: [['chat', 'chats'], ['Chat', 'Chats'], ['beszélgetés', 'beszélgetés']],
   'propušten dan': [['missed day', 'missed days'], ['verpasster Tag', 'verpasste Tage'], ['kihagyott nap', 'kihagyott nap']], oživljavanje: [['revive', 'revives'], ['Rettung', 'Rettungen'], ['újraélesztés', 'újraélesztés']], 'dan zaredom': [['day in a row', 'days in a row'], ['Tag in Folge', 'Tage in Folge'], ['nap egymás után', 'nap egymás után']], poen: [['point', 'points'], ['Punkt', 'Punkte'], ['pont', 'pont']], minut: [['minute', 'minutes'], ['Minute', 'Minuten'], ['perc', 'perc']], put: [['use', 'uses'], ['Mal', 'Mal'], ['alkalom', 'alkalom']], 'obaveza završena': [['to-do done', 'to-dos done'], ['Aufgabe erledigt', 'Aufgaben erledigt'], ['teendő kész', 'teendő kész']],
