@@ -189,6 +189,7 @@ def dodatno():
 
 # Ekran za greške: namerno bačena greška ne sme da ugasi aplikaciju, a u prijavi ne sme da ostane tekst pod navodnicima.
 def greska():
+    sh('root'); time.sleep(5); sh('wait-for-device') # bez ovoga adb ne sme da čita bazu aplikacije
     shell(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(6); otvori('proba-greska'); ekran = find('^Nešto je puklo$|^Something broke$', tries=4) is not None; shot('x1_greska')
     baza = shell(f"cat /data/data/{PKG}/databases/* 2>/dev/null | grep -a -o 'TypeError: Proba gre.\\{{0,300\\}}' | head -2"); dobro = '[tekst]' in baza and 'Zubar kod Ane' not in baza; print('Prijava greške sačuvana, bez upisanog teksta:', dobro, baza[:400], flush=True)
     if not dobro: propust('Prijava greške nije sačuvana kako treba')
