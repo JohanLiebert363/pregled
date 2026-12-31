@@ -14,6 +14,7 @@ import { dateEvents, type Special } from './dates';
 import { load as loadAI, setPerson } from './etcode/state/store';
 import { useKeyboard } from './etcode/screens/chat';
 import { FONTS } from './fonts';
+import { Greska } from './Greska';
 import { setLang, tr } from './i18n';
 import { accentOf, isDark } from './look';
 import { person } from './osoba';
@@ -35,7 +36,7 @@ import { healthFacts } from './zdravlje';
 type Props = { nacin?: string; upit?: string };
 export default function Panel(p: Props) {
   const [ok, err] = useFonts(FONTS);
-  return ok || err ? <SafeAreaProvider><Window {...p} /></SafeAreaProvider> : null;
+  return ok || err ? <SafeAreaProvider><Greska close={close}><Window {...p} /></Greska></SafeAreaProvider> : null;
 }
 const close = () => { Keyboard.dismiss(); BackHandler.exitApp(); }; // PanelActivity na ovo zatvara samo sebe
 const open = (url: string) => { Linking.openURL(url).then(close, close); };

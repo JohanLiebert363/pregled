@@ -14,7 +14,7 @@ Your to-dos, dates, shopping list and conversations stay on your phone. Lists go
 
 If you create an account, the server holds your email, plan, notes about you and the number of AI questions. With the Business plan it also holds the businesses, clients, inquiries, jobs, quotes and invoices you enter.
 
-There are no ads, no tracking and no sale of data. You can delete your account and everything in it yourself, in the app.
+There are no ads, no tracking and no sale of data. When something in the app breaks, we get a description of the error without data about you, and you can turn that off. You can delete your account and everything in it yourself, in the app.
 
 ### Who is behind the app
 
@@ -136,6 +136,14 @@ Google and Apple take part only if you choose their sign-in. GitHub receives dat
 
 Some of these companies also process data outside the European Union, under their own terms.
 
+### Errors in the app
+
+When a screen fails or the app closes by itself, the phone sends our server a description of the error, the place in the code, the app version, the Android or iOS version and the phone model the next time you open the app. It is used only to find and fix the error.
+
+Before sending, text in quotes, emails, website addresses and longer numbers are removed from the description. We do not send your account, email, location, to-dos or conversations. Our database does not keep an IP address with the error, and the short-lived technical records at Supabase are described above.
+
+Identical errors are counted together and deleted 90 days after the last time they happened. You turn this off with the switch at the bottom of this page, which also deletes anything waiting to be sent.
+
 ### Permissions on your phone
 
 Approximate and precise location, calendar, microphone, camera, Bluetooth devices, usage access, notifications, reading notifications, steps and sleep. Each one is optional and you can turn it off in the phone’s settings.
@@ -168,7 +176,7 @@ Obaveze, datumi, spisak za kupovinu i razgovori ostaju na tvom telefonu. Spiskov
 
 Ako napraviš nalog, na serveru su tvoj mejl, plan, beleške o tebi i broj AI pitanja. Uz plan Business tu su i firme, klijenti, upiti, poslovi, ponude i računi koje upišeš.
 
-Nema reklama, praćenja ni prodaje podataka. Nalog i sve uz njega brišeš sam, u aplikaciji.
+Nema reklama, praćenja ni prodaje podataka. Kad se nešto u aplikaciji pokvari, stiže nam opis greške bez podataka o tebi, a to možeš da isključiš. Nalog i sve uz njega brišeš sam, u aplikaciji.
 
 ### Ko stoji iza aplikacije
 
@@ -289,6 +297,14 @@ Kad asistent čita naglas, sam bira glas koji radi na telefonu. Ako izabereš gl
 Google i Apple učestvuju samo ako izabereš njihovu prijavu. GitHub dobija podatke samo ako ga povežeš u Etcode-u.
 
 Neke od ovih kompanija obrađuju podatke i van Evropske unije, prema svojim uslovima.
+
+### Greške u aplikaciji
+
+Kad neki ekran padne ili se aplikacija sama ugasi, telefon pri sledećem otvaranju šalje našem serveru opis greške, mesto u kodu, verziju aplikacije, verziju Androida ili iOS-a i model telefona. Služi samo da grešku nađemo i popravimo.
+
+Iz opisa se pre slanja izbacuju tekst pod navodnicima, mejlovi, adrese sajtova i duži brojevi. Ne šaljemo tvoj nalog, mejl, lokaciju, obaveze ni razgovore. Naša baza ne čuva IP adresu uz grešku, a kratkotrajni tehnički zapisi kod Supabase-a su opisani gore.
+
+Iste greške se sabiraju, a brišu se 90 dana posle poslednjeg ponavljanja. Slanje isključuješ dugmetom na dnu ove strane, i tada se briše i ono što čeka.
 
 ### Dozvole na telefonu
 

@@ -22,6 +22,8 @@ jobs:
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
       - run: cp android/app/build/outputs/apk/release/app-release.apk Pregled.apk
+      # Prijava greške kaže samo mesto u spakovanom kodu. Ova mapa od njega pravi fajl i red: npx metro-symbolicate Pregled.map < trag.txt
+      - run: cp android/app/build/generated/sourcemaps/react/release/index.android.bundle.map Pregled.map
       # Bez tajni APK ostaje potpisan javnim probnim ključem. Uputstvo: README, deo Potpis.
       - name: Potpiši privatnim ključem
         env:
@@ -58,4 +60,4 @@ jobs:
       - name: Objavi za preuzimanje
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          gh release create "apk-${{ github.run_number }}" Pregled.apk $(ls Pregled.aab 2>/dev/null || true) --target "${{ github.event.repository.default_branch }}" --title "Pregled ${{ github.run_number }}" --notes "Otvori Pregled.apk na telefonu i instaliraj. $POTPIS Kod: $GITHUB_SHA"
+          gh release create "apk-${{ github.run_number }}" Pregled.apk Pregled.map $(ls Pregled.aab 2>/dev/null || true) --target "${{ github.event.repository.default_branch }}" --title "Pregled ${{ github.run_number }}" --notes "Otvori Pregled.apk na telefonu i instaliraj. $POTPIS Kod: $GITHUB_SHA"

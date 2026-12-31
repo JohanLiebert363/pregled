@@ -15,21 +15,22 @@ import { type Settings, withLang } from './store';
 import { C, F, sheet } from './theme';
 import { Lime, Toggle } from './ui';
 import { toast } from './toast';
+import { TERMS_READY } from './uslovi';
 import { hhmm } from './brief';
 import { turnSync, useSyncProblem, useSyncState, wipeSync } from './useSinhro';
 import { LANGS, tr } from './i18n';
 
 const MIN = 8;
-/** Koraci prijave. Posle prve prijave, ili bez naloga, sledi izgled. Jezik se bira već na prvom ekranu. `kod`, `nova` i `nalog` određuje stanje naloga. */
+/** Koraci prijave. Jezik i izgled su sa strane, iz linka na prvom koraku. `kod`, `nova` i `nalog` određuje stanje naloga. */
 type Step = 'pocetak' | 'mejl' | 'lozinka' | 'poslato' | 'jezik' | 'izgled' | 'kod' | 'nova' | 'nalog';
-const AT: Partial<Record<Step, number>> = { pocetak: 1, mejl: 2, lozinka: 3, poslato: 3, kod: 3, nova: 3, jezik: 4, izgled: 4 };
-type Props = { open: boolean; close: () => void; plans: () => void; privacy: () => void; /** Poruka sa linka iz mejla. */ note: string; /** Prvo otvaranje aplikacije. */ first: boolean; value: Settings; set: (f: (s: Settings) => Settings) => void };
+const AT: Partial<Record<Step, number>> = { pocetak: 1, mejl: 2, lozinka: 3, poslato: 3, kod: 3, nova: 3, jezik: 1, izgled: 2 };
+type Props = { open: boolean; close: () => void; plans: () => void; privacy: () => void; terms: () => void; /** Poruka sa linka iz mejla. */ note: string; value: Settings; set: (f: (s: Settings) => Settings) => void };
 const BACK_TO: Partial<Record<Step, Step>> = { mejl: 'pocetak', lozinka: 'mejl', poslato: 'lozinka', jezik: 'pocetak', izgled: 'jezik' };
 const TITLE: Record<Step, (fresh: boolean) => string> = {
   pocetak: () => tr('Prijava'), mejl: () => tr('Koji je tvoj mejl?'), lozinka: fresh => (fresh ? tr('Smisli lozinku') : tr('Upiši lozinku')), poslato: () => tr('Potvrdi mejl'),
   jezik: () => tr('Izaberi jezik'), izgled: () => tr('Izaberi izgled'), kod: () => tr('Još jedan korak'), nova: () => tr('Nova lozinka'), nalog: () => tr('Nalog'),
 };
-export function AccountSheet({ open, close, plans, privacy, note, first, value, set }: Props) {
+export function AccountSheet({ open, close, plans, privacy, terms, note, value, set }: Props) {
   const me = useAccount();
   const [fresh, setFresh] = useState(false), [email, setEmail] = useState(''), [pass, setPass] = useState(''), [code, setCode] = useState('');
   const [busy, setBusy] = useState(false), [bad, setBad] = useState(''), [good, setGood] = useState('');
@@ -38,7 +39,7 @@ export function AccountSheet({ open, close, plans, privacy, note, first, value, 
   const [see, setSee] = useState(false), [by, setBy] = useState({ google: true, apple: false });
   useEffect(() => { if (open) { setSee(false); socials().then(setBy).catch(() => {}); } }, [open]);
   const [at, setAt] = useState<Step>('pocetak');
-  useLayoutEffect(() => { setCode(''); setPass(''); setSure(null); setAt(me.stage === 'prijavljen' && first ? 'izgled' : 'pocetak'); }, [me.stage]); // pre crtanja, da se strana naloga ne vidi na tren
+  useLayoutEffect(() => { setCode(''); setPass(''); setSure(null); setAt('pocetak'); }, [me.stage]); // pre crtanja, da se stara strana ne vidi na tren
   const look = at === 'jezik' || at === 'izgled', step: Step = me.stage === 'kod' ? 'kod' : me.stage === 'lozinka' ? 'nova' : me.stage === 'prijavljen' && !look ? 'nalog' : at;
   const to = (s: Step) => { setBad(''); setGood(''); setAt(s); }, leave = () => { setAt('pocetak'); close(); };
   const run = async (job: () => Promise<string | void>) => {
@@ -67,28 +68,27 @@ export function AccountSheet({ open, close, plans, privacy, note, first, value, 
   const out = <Pressable style={f.link} accessibilityRole="button" onPress={() => run(signOut)}><Text style={f.btnText}>{tr('Odjavi se')}</Text></Pressable>;
   const messages = <>{busy && <ActivityIndicator color={C.accent} style={{ marginTop: 16, alignSelf: 'flex-start' }} />}{!!(bad || note) && <Text style={f.bad} accessibilityLiveRegion="polite">{bad || note}</Text>}{!!good && <Text style={f.note} accessibilityLiveRegion="polite">{good}</Text>}</>;
 
-  const finish = () => (first || me.stage === 'prijavljen' ? leave() : to('pocetak')), prev = look && me.stage === 'prijavljen' && (first || step === 'jezik') ? undefined : first && look ? 'pocetak' : BACK_TO[step];
+  const finish = () => (me.stage === 'prijavljen' ? leave() : to('pocetak')), prev = look && me.stage === 'prijavljen' && step === 'jezik' ? undefined : BACK_TO[step];
   const next: Partial<Record<Step, { label: string; go: () => void }>> = {
     mejl: { label: tr('Dalje'), go: toPass }, lozinka: { label: fresh ? tr('Napravi nalog') : tr('Prijavi se'), go: enter }, jezik: { label: tr('Dalje'), go: () => to('izgled') }, izgled: { label: tr('Gotovo'), go: finish },
     poslato: { label: tr('Mejl je potvrđen'), go: () => { setFresh(false); if (pass) void run(() => signIn(email, pass)); else to('lozinka'); } }, kod: { label: tr('Potvrdi'), go: sendCode }, nova: { label: tr('Sačuvaj lozinku'), go: saveNew },
   };
   const steps = step === 'nalog' ? undefined : {
-    at: look && (!first || me.stage === 'odjavljen') ? (step === 'jezik' ? 1 : 2) : AT[step]!, of: look && (!first || me.stage === 'odjavljen') ? 2 : first ? 4 : 3, back: prev && (() => to(prev)), next: next[step], busy,
-    out: !first ? { label: tr('Zatvori'), go: leave } : look || me.stage !== 'odjavljen' ? undefined : { label: tr('Nastavi bez naloga'), go: () => to('izgled') },
+    at: AT[step]!, of: look ? 2 : 3, back: prev && (() => to(prev)), next: next[step], busy,
+    out: { label: tr('Zatvori'), go: leave },
   };
   return (
     <Page open={open} close={leave} title={TITLE[step](fresh)} steps={steps}>
       {step === 'pocetak' && <>
         <Text style={f.text}>{tr('Uz nalog dobijaš Pregled AI, bez ikakvog ključa, i beleške koje su samo tvoje. Obaveze, datumi i razgovori ostaju na ovom telefonu.')}</Text>
         <View style={f.stack}>
-          {first ? <><Lime wide label={tr('Napravi novi nalog')} onPress={() => { setFresh(true); to('mejl'); }} /><Btn wide label={tr('Već imam nalog')} onPress={() => { setFresh(false); to('mejl'); }} /></>
-            : <><Lime wide label={tr('Prijavi se mejlom')} onPress={() => { setFresh(false); to('mejl'); }} /><Btn wide label={tr('Napravi novi nalog')} onPress={() => { setFresh(true); to('mejl'); }} /></>}
+          <Lime wide label={tr('Napravi novi nalog')} onPress={() => { setFresh(true); to('mejl'); }} /><Btn wide label={tr('Već imam nalog')} onPress={() => { setFresh(false); to('mejl'); }} />
           {by.google && <Btn wide label={tr('Nastavi uz Google')} onPress={() => run(() => signInWith('google'))} />}
           {by.apple && <Btn wide label={tr('Nastavi uz Apple')} onPress={() => run(() => signInWith('apple'))} />}
         </View>
         {messages}
-        <View style={{ marginTop: 14 }}>{!first && link(tr('Jezik i izgled'), () => to('jezik'))}
-          {link(tr('Politika privatnosti'), privacy)}</View>
+        <View style={{ marginTop: 14 }}>{link(tr('Jezik i izgled'), () => to('jezik'))}
+          {link(tr('Politika privatnosti'), privacy)}{TERMS_READY && link(tr('Uslovi korišćenja'), terms)}</View>
       </>}
 
       {step === 'mejl' && <>
@@ -102,7 +102,7 @@ export function AccountSheet({ open, close, plans, privacy, note, first, value, 
         {password(tr('Lozinka'), enter)}
         {fresh && <Text style={f.note}>{tr`Bar ${MIN} znakova.`}</Text>}
         {messages}
-        {fresh ? <><Text style={f.note}>{tr('Nalog je za starije od 18 godina. Ako ga napraviš, prihvataš politiku privatnosti.')}</Text>{link(tr('Politika privatnosti'), privacy)}</>
+        {fresh ? <><Text style={f.note}>{TERMS_READY ? tr('Nalog je za starije od 18 godina. Ako ga napraviš, prihvataš uslove korišćenja i politiku privatnosti.') : tr('Nalog je za starije od 18 godina. Ako ga napraviš, prihvataš politiku privatnosti.')}</Text>{TERMS_READY && link(tr('Uslovi korišćenja'), terms)}{link(tr('Politika privatnosti'), privacy)}</>
           : link(tr('Zaboravljena lozinka'), () => { void run(async () => { await forgot(email); return tr('Ako nalog postoji, stići će ti mejl sa linkom za novu lozinku.'); }); })}
       </>}
 
