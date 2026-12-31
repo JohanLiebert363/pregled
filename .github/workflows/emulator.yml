@@ -19,12 +19,13 @@ jobs:
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci
+      - run: pip install --quiet --break-system-packages pillow # proba čita i slike ekrana
       # Lozinka probnog naloga postoji samo na ovoj mašini. Njen bcrypt otisak stoji u nacrtu izdanja, koji vide samo saradnici, da nalog može da se napravi u bazi. Nacrt se na kraju briše.
       - name: Lozinka za probni nalog
         if: ${{ !inputs.samo || inputs.samo == 'nalog' }}
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          pip install --quiet --break-system-packages bcrypt==4.2.0 pillow
+          pip install --quiet --break-system-packages bcrypt==4.2.0
           python3 - <<'KRAJ'
           import bcrypt, os, secrets
           p = 'a1' + secrets.token_hex(16); print(f'::add-mask::{p}')
