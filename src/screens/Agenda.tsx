@@ -18,11 +18,11 @@ import { repeating, repeatLabel } from '../repeat';
 
 const VIEWS = [['obaveze', 'Obaveze'], ['kupovina', 'Kupovina'], ['beleske', 'Beleške'], ['navike', 'Navike'], ['troskovi', 'Troškovi'], ['racuni', 'Računi'], ['datumi', 'Datumi']] as const;
 export type ListView = (typeof VIEWS)[number][0];
-export type ProWin = 'slozi' | 'cilj' | 'izvestaj' | 'fokus' | 'dnevnik' | 'niz' | 'voda';
-const FREE: ProWin[] = ['niz', 'fokus', 'dnevnik', 'voda'];
-const PRO: [ProWin, string, keyof typeof UI][] = [['niz', 'Niz i poeni', 'vatra'], ['slozi', 'Složi mi dan', 'sat'], ['cilj', 'Cilj u plan', 'iskra'], ['fokus', 'Fokus', 'meta'], ['dnevnik', 'Dnevnik', 'knjiga'], ['voda', 'Voda', 'kap'], ['izvestaj', 'Tvoja nedelja', 'kvaka']];
+export type ProWin = 'slozi' | 'cilj' | 'izvestaj' | 'fokus' | 'dnevnik' | 'niz' | 'voda' | 'kraj' | 'sabloni';
+const FREE: ProWin[] = ['niz', 'fokus', 'dnevnik', 'voda', 'kraj', 'sabloni'];
+const PRO: [ProWin, string, keyof typeof UI][] = [['niz', 'Niz i poeni', 'vatra'], ['slozi', 'Složi mi dan', 'sat'], ['cilj', 'Cilj u plan', 'iskra'], ['kraj', 'Završi dan', 'san'], ['sabloni', 'Šabloni', 'kopiraj'], ['fokus', 'Fokus', 'meta'], ['dnevnik', 'Dnevnik', 'knjiga'], ['voda', 'Voda', 'kap'], ['izvestaj', 'Tvoja nedelja', 'kvaka']];
 
-export function Agenda({ now, events, tasks, add, connect, toggle, remove, edit, step, find, notes, shop, setShop, dates, addDate, editDate, photo, view, setView, act, aiAuto, pro, plus, habits, setHabits, bills, setBills, editBill, paid, spends }: TaskActions & { /** Pretraga svega. */ find: () => void; notes: ReactNode; spends: ReactNode; /** Složi dan, cilj u plan i nedeljni izveštaj. */ pro: (w: ProWin) => void; plus: boolean; photo: () => void; act: (command: string) => Promise<string>; aiAuto: boolean; now: Date; events: CalEvent[]; tasks: Task[]; add: (t: string) => boolean; connect?: () => void;
+export function Agenda({ now, events, tasks, add, connect, toggle, remove, edit, step, find, notes, shop, setShop, dates, addDate, editDate, photo, view, setView, act, aiAuto, pro, plus, habits, setHabits, bills, setBills, editBill, paid, spends, stats }: TaskActions & { stats: (h: Habit) => void; /** Pretraga svega. */ find: () => void; notes: ReactNode; spends: ReactNode; /** Složi dan, cilj u plan i nedeljni izveštaj. */ pro: (w: ProWin) => void; plus: boolean; photo: () => void; act: (command: string) => Promise<string>; aiAuto: boolean; now: Date; events: CalEvent[]; tasks: Task[]; add: (t: string) => boolean; connect?: () => void;
   shop: Buy[]; setShop: (f: (l: Buy[]) => Buy[]) => void; dates: Special[]; addDate: (d: Omit<Special, 'id'>) => void; editDate: (d: Special) => void; habits: Habit[]; setHabits: (f: (l: Habit[]) => Habit[]) => void; bills: Bill[]; setBills: (f: (l: Bill[]) => Bill[]) => void; editBill: (b: Bill) => void; paid: (b: Bill) => void; view: ListView; setView: (v: ListView) => void }) {
   const today = dayKey(now), t = now.getTime();
   const days = Array.from({ length: 8 }, (_, i) => dayKey(addDays(now, i))).map((k, i) => ({ k, name: i === 0 ? tr('Danas') : i === 1 ? tr('Sutra') : dayName(k), rows: agenda(events, tasks, k, k === today) }));
@@ -32,7 +32,7 @@ export function Agenda({ now, events, tasks, add, connect, toggle, remove, edit,
       <View style={x.head}><Text style={x.big} accessibilityRole="header">{tr(VIEWS.find(([k]) => k === view)![1])}</Text><Pressable onPress={find} style={x.find} accessibilityRole="button" accessibilityLabel={tr('Pretraga')}><Icon name="trazi" /></Pressable></View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={x.bleed} contentContainerStyle={x.chips} accessibilityRole="tablist" keyboardShouldPersistTaps="handled">{VIEWS.map(([k, l]) => <Chip key={k} label={tr(l)} on={view === k} onPress={() => setView(k)} />)}</ScrollView>
       {view === 'kupovina' && <Shop list={shop} set={setShop} />}
-      {view === 'navike' && <Habits list={habits} now={now} set={setHabits} />}
+      {view === 'navike' && <Habits list={habits} now={now} set={setHabits} stats={stats} />}
       {view === 'beleske' && notes}
       {view === 'troskovi' && spends}
       {view === 'racuni' && <Bills list={bills} now={now} set={setBills} edit={editBill} paid={paid} />}

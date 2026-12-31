@@ -11,6 +11,7 @@ import { Sky } from '../Sky';
 import { PHOTOS } from '../photos';
 import { C, F, Slot, sheet } from '../theme';
 import { AddBar, Card, Chip, Heading, Item, Lime, s, Scrim, TaskActions } from '../ui';
+import { Btn } from '../Page';
 import { NewsRow } from './News';
 import { tr } from '../i18n';
 import { summaryId } from '../rezime';
@@ -20,7 +21,7 @@ const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'V
 type Props = TaskActions & {
   name: string; place: string; slot: Slot; pick: (s: Slot) => void; now: Date; isToday: boolean; day?: Day; rows: Row[]; cards: Feed[];
   news: News[] | null; newsFailed: boolean; weatherFailed: boolean; stale?: number; reload: () => void; openNews: (n: News) => void;
-  add: (t: string) => boolean; move: (t: Task[]) => void; settings: () => void; alarm?: () => void; /** Pročitaj pregled naglas, ili stani. */ listen: () => void; talking: boolean; mic?: () => void; photo: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'datumi') => void; /** Prijava, iz kartice Uključi AI. */ account: () => void; act: (command: string) => Promise<string>; aiAuto: boolean; connect?: () => void; demo: boolean; motion: boolean; /** Kartice plana Business i zdravlja. */ work?: ReactNode; /** Upozorenja i put, iznad svega. */ first?: ReactNode; /** Ostali delovi, ispod obaveza i pre vesti. */ more?: ReactNode;
+  add: (t: string) => boolean; move: (t: Task[]) => void; /** Otvara Završi dan. */ wrap: () => void; settings: () => void; alarm?: () => void; /** Pročitaj pregled naglas, ili stani. */ listen: () => void; talking: boolean; mic?: () => void; photo: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'datumi') => void; /** Prijava, iz kartice Uključi AI. */ account: () => void; act: (command: string) => Promise<string>; aiAuto: boolean; connect?: () => void; demo: boolean; motion: boolean; /** Kartice plana Business i zdravlja. */ work?: ReactNode; /** Upozorenja i put, iznad svega. */ first?: ReactNode; /** Ostali delovi, ispod obaveza i pre vesti. */ more?: ReactNode;
 };
 
 export function Brief(p: Props) {
@@ -45,7 +46,7 @@ export function Brief(p: Props) {
           <View style={{ flex: 1 }}><Text style={s.title}>{c.title}</Text><Text style={s.text}>{c.text}</Text></View><Lime label={tr('Navij')} onPress={() => p.ring(c.at)} /></View></Card>);
       case 'rezime': return (
         <Card key={c.id}><Text style={s.title}>{c.title}</Text><Text style={s.text}>{c.text}</Text>
-          {c.left.length > 0 && <View style={{ flexDirection: 'row', marginTop: 12 }}><Lime label={tr('Prebaci na sutra')} onPress={() => p.move(c.left)} /></View>}</Card>);
+          {c.left.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 }}><Lime label={tr('Prebaci na sutra')} onPress={() => p.move(c.left)} /><Btn inset label={tr('Završi dan')} onPress={p.wrap} /></View>}</Card>);
       case 'obaveze': return (
         <View key={c.id}><Heading title={c.title} link={tr('Sve obaveze')} onLink={() => p.go('obaveze')} />
           <Card>{c.rows.map(r => <Item key={r.id} r={r} past={isToday && !!r.time && r.at < t} toggle={p.toggle} remove={p.remove} edit={p.edit} step={p.step} />)}
