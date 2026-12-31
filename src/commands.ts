@@ -7,7 +7,7 @@ import { dayMonth, inDays, type Special, upcoming } from './dates';
 import { MAX_MEMORY, toRemember } from './etcode/core/personal';
 import type { Message } from './etcode/core/types';
 import { askOnce, describe, getState, load as loadAI, updateSettings } from './etcode/state/store';
-import { inLanguage, low, speechCode, tr } from './i18n';
+import { inLanguage, low, plural, speechCode, tr } from './i18n';
 import { alarmSupported, askModel, openCalculator } from './phone';
 import { repeating, repeatLabel } from './repeat';
 import type { Line } from './screens/Assistant';
@@ -15,6 +15,8 @@ import { addItems, type Buy } from './shop';
 import { change, loadStored, type Settings } from './store';
 import { addSpend, parseSpend, type Spend, spendAnswer, SPENDS } from './troskovi';
 import { money } from './racuni';
+import { drink, glasses, NO_WATER, VODA, type Water } from './voda';
+import { MOST_NOTES, put, ZAPISI, type Zapis } from './zapisi';
 import { type Health, healthAnswer } from './zdravlje';
 
 type Deps = {
@@ -74,6 +76,16 @@ export function commands(d: Deps) {
         const got = s as Omit<Spend, 'id'> | null; return got ? tr`Upisan trošak: ${got.title}, ${money(got.amount, got.cur)}.` : tr('Reci šta i koliko, na primer: potrošio sam 500 dinara na gorivo.');
       }
       case 'troskovi': d.own.current = true; return spendAnswer(await loadStored<Spend[]>(SPENDS, []), d.settings.limit, n, a.today ? 'danas' : 'mesec');
+      // Beleške i voda ostaju na telefonu, isto kao troškovi.
+      case 'beleska': {
+        d.own.current = true; if (!a.text) return tr('Reci i šta da zapišem, na primer: zapiši belešku šifra kapije 4512.');
+        let full = false; await change<Zapis[]>(ZAPISI, [], l => { full = l.length >= MOST_NOTES; return put(l, { id: `${Date.now()}`, text: a.text, at: Date.now() }); });
+        return full ? tr('Spisak je pun. Obriši nešto staro.') : tr('Zapisano u beleške, u kartici Obaveze.');
+      }
+      case 'voda': {
+        d.own.current = true; const w = await change<Water>(VODA, NO_WATER, v => (a.n ? drink(v, n, a.n) : v)), c = glasses(w, n);
+        return tr`Danas: ${plural(c, 'čaša', 'čaše', 'čaša')} vode, a cilj je ${w.goal}.`;
+      }
       case 'zdravlje': d.own.current = true; return healthAnswer(d.health, d.settings.steps, a.what);
       case 'vesti': d.news(); return tr('Otvaram vesti.');
       case 'kalkulator': if (!alarmSupported) return tr('iPhone ne dozvoljava aplikacijama da otvore kalkulator.'); await openCalculator(); return tr('Otvaram kalkulator.');

@@ -19,10 +19,10 @@ export function Faces({ value, pick }: { value?: Mood; pick: (m: Mood) => void }
   return <View style={x.faces} accessibilityRole="radiogroup">{MOODS.map(([m, face, name]) => <Pressable key={m} style={[x.face, value === m && { backgroundColor: TONE[m] }]} onPress={() => pick(m)} accessibilityRole="radio" accessibilityState={{ checked: value === m }} accessibilityLabel={tr(name)}><Text style={x.emoji}>{face}</Text></Pressable>)}</View>;
 }
 type SetJournal = (f: (j: Journal) => Journal) => void;
-type Props = { open: boolean; close: () => void; journal: Journal; set: SetJournal; history: History; habits: Habit[]; focus: Focus; now: Date; plus: boolean; plans: () => void };
-export function DnevnikSheet({ open, close, journal, set, history, habits, focus, now, plus, plans }: Props) {
+type Props = { /** Dan koji se otvara, iz pretrage. */ first?: string; open: boolean; close: () => void; journal: Journal; set: SetJournal; history: History; habits: Habit[]; focus: Focus; now: Date; plus: boolean; plans: () => void };
+export function DnevnikSheet({ first, open, close, journal, set, history, habits, focus, now, plus, plans }: Props) {
   const today = dayKey(now), [day, setDay] = useState(today), [ago, setAgo] = useState(0), e = journal[day];
-  useEffect(() => { if (open) { setDay(dayKey(new Date())); setAgo(0); } }, [open]);
+  useEffect(() => { if (open) { setDay(first ?? dayKey(new Date())); setAgo(0); } }, [open, first]);
   const g = grid(now, ago), mean = average(journal, g.weeks.flat().filter((k): k is string => !!k)), found = plus ? findings(journal, history, habits, focus, now) : [], more = needed(journal, now), n = row(journal, now), yesterday = dayKey(addDays(now, -1));
   const cell = (k: string | null, i: number) => { const m = k && journal[k]?.m, off = !k || k > today; return k ? <Pressable key={k} disabled={off} onPress={() => setDay(k)} style={[x.cell, !!m && { backgroundColor: TONE[m] }, day === k && { borderColor: C.text }, off && { opacity: 0.35 }]} accessibilityRole="button" accessibilityLabel={`${dayMonth(k)}${m ? `, ${tr(MOODS[m - 1][2])}` : ''}`}><Text style={[x.num, !!m && { color: '#14150F' }]}>{+k.slice(8)}</Text></Pressable> : <View key={i} style={[x.cell, { backgroundColor: 'transparent' }]} />; };
   return (

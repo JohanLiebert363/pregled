@@ -15,6 +15,7 @@ import { C, F, sheet } from './theme';
 import { Chip, Lime } from './ui';
 import { low, tr } from './i18n';
 import { Trip } from './Trip';
+import { cleanSteps, MOST_STEPS, STEP_LEN, stepsFor } from './koraci';
 
 const REMIND: [number, string][] = [[15, '15 min ranije'], [60, 'Sat ranije'], [120, 'Dva sata ranije'], [1440, 'Dan ranije']];
 /** Sat koji se i upisuje, na primer 9, 930, 9:30 ili 18.45. Nedovršeno ili pogrešno ostaje na starom vremenu. */
@@ -28,8 +29,8 @@ function Clock({ value, set }: { value: string; set: (t: string) => void }) {
 export function TaskSheet({ task, date, close, save, remove, only, skip, nag }: { /** Bez plana Pro, „dok ne završim” otvara planove. */ nag?: () => void; task: Task | null; /** Dan na koji je dodirnuto, kad se obaveza ponavlja. */ date?: string; close: () => void; save: (t: Task) => void; remove: (t: Task) => void; only: (t: Task, date: string) => void; skip: (t: Task, date: string) => void }) {
   const inset = useSafeAreaInsets();
   const [t, setT] = useState<Task | null>(task);
-  const [one, setOne] = useState(false), [cal, setCal] = useState(false);
-  useEffect(() => { if (task) { setT(task); setOne(false); setCal(false); } }, [task]);
+  const [one, setOne] = useState(false), [cal, setCal] = useState(false), [korak, setKorak] = useState('');
+  useEffect(() => { if (task) { setT(task); setOne(false); setCal(false); setKorak(''); } }, [task]);
   if (!t) return null;
   const now = new Date(), every = t.every ?? [], mode = one ? '' : t.rep?.u ?? (every.length ? 'n' : ''), n = t.rep?.n ?? 1, both = !!task && repeating(task) && !!date, patch = (p: Partial<Task>) => setT({ ...t, ...p });
   const days = Array.from({ length: 8 }, (_, i) => dayKey(addDays(now, i)));
@@ -43,12 +44,14 @@ export function TaskSheet({ task, date, close, save, remove, only, skip, nag }: 
   const turn = (u: Rep['u'] | '') => patch(u === '' ? { every: undefined, rep: undefined } : u === 'n' ? { every: every.length ? every : [new Date(`${t.date}T12:00:00`).getDay()], rep: undefined } : { every: undefined, rep: { u, n: u === 'd' ? 2 : 1 } });
   const count = (by: number) => { const u = mode as Rep['u'], next = Math.min(MAX_N[u], Math.max(u === 'd' ? 2 : 1, n + by)); patch({ rep: { ...t.rep, u, n: next } }); };
   const pickOne = (v: boolean) => { if (v === one || !task || !date) return; setOne(v); setCal(false); setT({ ...t, date: v ? date : task.date }); };
+  const addStep = () => { if (!korak.trim()) return; patch({ steps: cleanSteps([...(t.steps ?? []), { t: korak }]) }); setKorak(''); };
   const done = () => {
     const title = t.title.trim(); if (!title || !task) return;
-    if (one && date) { only({ ...t, title }, date); close(); return; }
+    const steps = cleanSteps([...(t.steps ?? []), { t: korak }]); // i korak koji je ostao u polju
+    if (one && date) { only({ ...t, title, steps }, date); close(); return; }
     const rep = t.rep && !(t.rep.u === 'n' && t.rep.n === 1) ? t.rep : undefined, was = JSON.stringify([task.every, task.rep, task.date]), same = was === JSON.stringify([t.every, rep, t.date]);
     // Isto pravilo zadržava svoj početak, da se „svaka druga nedelja” ne pomeri kad se menja samo naziv.
-    save(mode ? { ...t, title, rep, done: false, date: same || mode !== 'n' ? t.date : firstDay(every, t.time, now), ...(same ? {} : { skip: undefined }) } : { ...t, title, every: undefined, rep: undefined, skip: undefined, doneOn: undefined });
+    save(mode ? { ...t, title, steps, rep, done: false, date: same || mode !== 'n' ? t.date : firstDay(every, t.time, now), ...(same ? {} : { skip: undefined }) } : { ...t, title, steps: repeating(task) ? stepsFor(steps, date ?? '') : steps, every: undefined, rep: undefined, skip: undefined, doneOn: undefined });
     close();
   };
   return (
@@ -79,6 +82,12 @@ export function TaskSheet({ task, date, close, save, remove, only, skip, nag }: 
             <View style={[x.wrap, { marginTop: 8 }]}><Chip raised label={nag && !t.uporno ? tr('Dok ne završim, uz Pro') : tr('Dok ne završim')} on={!!t.uporno} onPress={() => { if (nag && !t.uporno) { close(); nag(); } else patch({ uporno: t.uporno ? undefined : true }); }} /></View>
             {t.uporno && <Text style={[x.note, { marginBottom: 0 }]}>{tr('Podseća ponovo posle 10 i 30 minuta, pa posle 1, 2 i 4 sata, dok ne štikliraš.')}</Text>}</>}
 
+          <Text style={x.label}>{tr('Koraci#obaveza')}</Text>
+          {t.steps?.map((q, i) => <View key={i} style={x.korak}><TextInput style={[x.input, { flex: 1 }]} value={q.t} onChangeText={v => patch({ steps: t.steps!.map((w, n) => (n === i ? { ...w, t: v } : w)) })} maxLength={STEP_LEN} accessibilityLabel={tr`Korak ${i + 1}`} />
+            <Pressable onPress={() => patch({ steps: t.steps!.filter((_, n) => n !== i) })} style={x.clear} accessibilityRole="button" accessibilityLabel={tr`Obriši: ${q.t}`}><Icon name="minus" color={C.soft} /></Pressable></View>)}
+          {(t.steps?.length ?? 0) < MOST_STEPS && <View style={x.korak}><TextInput style={[x.input, { flex: 1 }]} value={korak} onChangeText={setKorak} onSubmitEditing={addStep} submitBehavior="submit" returnKeyType="done" placeholder={tr('Na primer: spakuj punjač')} placeholderTextColor={C.soft} maxLength={STEP_LEN} accessibilityLabel={tr('Novi korak')} />
+            <Pressable onPress={addStep} style={x.clear} accessibilityRole="button" accessibilityLabel={tr('Dodaj korak')}><Icon name="plus" color={C.accent} /></Pressable></View>}
+
           <Text style={x.label}>{tr('Poeni')}</Text>
           <View style={x.wrap} accessibilityRole="tablist">{[...new Set([...WORTH, pointsOf(t)])].sort((a, b) => a - b).map(n => <Chip key={n} raised label={`${n}`} on={pointsOf(t) === n} onPress={() => patch({ poeni: n === USUAL ? undefined : n })} />)}</View>
 
@@ -99,6 +108,7 @@ const x = sheet(() => ({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }, title: { color: C.text, fontFamily: F.head, fontSize: 24 },
   del: { height: 44, justifyContent: 'center' }, delText: { color: C.red, fontFamily: F.strong, fontSize: 16 },
   input: { backgroundColor: C.high, color: C.text, fontFamily: F.body, fontSize: 17, borderRadius: 24, paddingHorizontal: 18, height: 50 },
+  korak: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, rule: { flex: 1, textAlign: 'center', color: C.text, fontFamily: F.strong, fontSize: 16 },
   label: { color: C.text, fontFamily: F.strong, fontSize: 15, marginTop: 20, marginBottom: 10 },
   time: { flexDirection: 'row', alignItems: 'center', gap: 6 }, clock: { flex: 1, minWidth: 0, height: 44, paddingVertical: 0, paddingHorizontal: 4, borderRadius: 22, backgroundColor: C.high, textAlign: 'center', color: C.accent, fontFamily: F.head, fontSize: 24 },

@@ -65,9 +65,16 @@ Iznad obaveza su tri dugmeta:
 
 Uz obavezu sa vremenom možeš da uključiš *Dok ne završim*: podsetnik se ponavlja posle 10 i 30 minuta, pa posle 1, 2 i 4 sata, dok je ne štikliraš. Završava se i dugmetom u samom obaveštenju.
 
-U kartici *Obaveze* su još pet spiskova:
+Obaveza može da ima do 20 **koraka**, na primer `spakuj se` pa pasoš, punjač i lekove. Upisuju se u izmeni obaveze, a štikliraju pravo sa spiska, dodirom na `0/3`. Kod ponavljanja svaki dan kreće ispočetka.
+
+**Pretraga** (lupa gore desno u kartici *Obaveze*) traži kroz obaveze, kalendar, beleške, datume, kupovinu, račune, troškove, navike i dnevnik. Kvačice i pismo nisu važni, a dodir otvara nađeno.
+
+**Voda** broji čaše za danas, sa ciljem od 4 do 12 i pregledom sedam dana. Kad upišeš prvu, na *Pregledu* se pojavi kartica sa dugmetom plus. Asistent razume `popio sam dve čaše vode`.
+
+U kartici *Obaveze* su još šest spiskova:
 
 - **Kupovina**: `mleko, hleb i jaja` dodaje tri stavke. Spisak možeš da pošalješ drugome.
+- **Beleške**: ono što nije obaveza, na primer šifra kapije. Prvi red je naslov, važne stoje na vrhu, a od beleške jednim dodirom nastaje obaveza. Asistent razume `zapiši belešku šifra kapije 4512`. Ostaju na telefonu i AI ih ne vidi.
 - **Datumi**: `rođendan Ane 12. marta 1998` se ponavlja svake godine, a `odbrojavaj do 15. jula more` broji dane. Podsetnik stiže dan ranije u 18:00 i tog dana u 9:00, ako su obaveštenja uključena. Datumi se vide i na pregledu, u widgetu i na traci.
 
 - **Navike**: dodirom obeležiš dan, a brojač pokazuje koliko dana zaredom držiš naviku. Dodir na naziv otvara cilj: na primer 3 puta nedeljno, pa jedan propušten dan ne ruši niz. Prošlih sedam dana može naknadno da se obeleži. Imaju i svoj widget.
@@ -451,6 +458,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `App.tsx` | stanje, kartice i povezivanje delova |
 | `src/brief.ts` | rečenice, saveti, raspored i kartice pregleda (`feed`) |
 | `src/repeat.ts`, `src/TaskSheet.tsx`, `src/Mesec.tsx` | ponavljanje i izmena obaveza |
+| `src/zapisi.ts`, `src/koraci.ts`, `src/voda.ts`, `src/trazi.ts` | beleške, koraci u obavezi, voda i pretraga |
 | `src/dates.ts`, `src/shop.ts`, `src/screens/Lists.tsx` | datumi i kupovina |
 | `src/city.ts`, `src/PlaceSheet.tsx` | više gradova |
 | `src/backup.ts`, `src/backupFile.ts` | rezervna kopija |

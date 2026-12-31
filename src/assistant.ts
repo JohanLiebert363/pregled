@@ -3,6 +3,8 @@
 import { shopCommand, splitItems } from './shop.ts';
 import { toSerbian } from './govor.ts';
 import { inLanguage } from './i18n.ts';
+import { noteCommand } from './zapisi.ts';
+import { waterCommand } from './voda.ts';
 import { addDays, dayKey, pad, parseTask, type Task } from './brief.ts';
 import { isSpecial, parseSpecial, type Special } from './dates.ts';
 import { isPrivateHost } from './etcode/core/providers/ollama.ts';
@@ -11,6 +13,8 @@ export type Action =
   | { id: 'alarm'; at: number | null; late?: boolean }
   | { id: 'zapisi'; task: Omit<Task, 'id'> | null }
   | { id: 'kupi'; items: string[] } | { id: 'spisak' } | { id: 'datum'; date: Omit<Special, 'id'> | null } | { id: 'datumi' } | { id: 'trosak'; text: string } | { id: 'troskovi'; today: boolean }
+  /** Beleška bez teksta je prazna. `n` je broj čaša, a nula pitanje koliko ih je bilo. */
+  | { id: 'beleska'; text: string } | { id: 'voda'; n: number }
   /** `day` je dan u nedelji ili prekosutra, `rain` pitanje „hoće li kiša", a `where` pomenuto mesto. */
   | { id: 'sat' } | { id: 'vreme'; tomorrow: boolean; day?: string; rain?: true; where?: string } | { id: 'obaveze'; tomorrow: boolean; day?: string } | { id: 'pomoc' } | { id: 'hvala' } | { id: 'dan' } | { id: 'brisanje' } | { id: 'racun'; n: number } | { id: 'vesti' } | { id: 'zdravlje'; what: 'koraci' | 'san' }
   | { id: 'otvori'; name: string; url: string } | { id: 'kalkulator' };
@@ -111,6 +115,8 @@ export function understand(input: string, now: Date, today: string): Action | nu
   if (/^(?:obrisi|izbrisi|ukloni|delete|remove|losch|torold)/.test(raw)) return { id: 'brisanje' };
   if (/\b(?:koliko|sta)\b.*\bpotrosi(?:o|la)\b|\bmoji troskovi\b|\bhow much\b.*\b(?:spen[dt])\b|\bwie ?viel\b.*\bausgegeben\b|\bmennyit\b.*\bkoltottem\b/.test(raw)) return { id: 'troskovi', today: /\b(?:danas|today|heute|ma)\b/.test(raw) };
   if (/\d/.test(raw) && /^(?:(?:dodaj|upisi|zapisi)\s+)?(?:trosak|potrosi(?:o|la)|(?:ja\s+)?(?:sam\s+)?plati(?:o|la)|i spent|i paid|spent|paid|elkoltottem|fizettem)\b|^ich habe\b.*\b(?:ausgegeben|bezahlt)\b/.test(raw)) return { id: 'trosak', text: input.replace(/^\s*(?:dodaj|upiši|upisi|zapiši|zapisi)\s+/i, '') };
+  const jot = noteCommand(latin(input)); if (jot !== null) return { id: 'beleska', text: jot };
+  const cups = waterCommand(input); if (cups !== null) return { id: 'voda', n: cups };
   const items = shopCommand(text);
   if (items) return { id: 'kupi', items };
   const buy = latin(input).trim().match(BUY);

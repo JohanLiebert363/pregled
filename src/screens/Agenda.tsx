@@ -16,23 +16,24 @@ import { Rise } from '../motion';
 import { low, tr } from '../i18n';
 import { repeating, repeatLabel } from '../repeat';
 
-const VIEWS = [['obaveze', 'Obaveze'], ['kupovina', 'Kupovina'], ['navike', 'Navike'], ['troskovi', 'Troškovi'], ['racuni', 'Računi'], ['datumi', 'Datumi']] as const;
+const VIEWS = [['obaveze', 'Obaveze'], ['kupovina', 'Kupovina'], ['beleske', 'Beleške'], ['navike', 'Navike'], ['troskovi', 'Troškovi'], ['racuni', 'Računi'], ['datumi', 'Datumi']] as const;
 export type ListView = (typeof VIEWS)[number][0];
-export type ProWin = 'slozi' | 'cilj' | 'izvestaj' | 'fokus' | 'dnevnik' | 'niz';
-const FREE: ProWin[] = ['niz', 'fokus', 'dnevnik'];
-const PRO: [ProWin, string, keyof typeof UI][] = [['niz', 'Niz i poeni', 'vatra'], ['slozi', 'Složi mi dan', 'sat'], ['cilj', 'Cilj u plan', 'iskra'], ['fokus', 'Fokus', 'meta'], ['dnevnik', 'Dnevnik', 'knjiga'], ['izvestaj', 'Tvoja nedelja', 'kvaka']];
+export type ProWin = 'slozi' | 'cilj' | 'izvestaj' | 'fokus' | 'dnevnik' | 'niz' | 'voda';
+const FREE: ProWin[] = ['niz', 'fokus', 'dnevnik', 'voda'];
+const PRO: [ProWin, string, keyof typeof UI][] = [['niz', 'Niz i poeni', 'vatra'], ['slozi', 'Složi mi dan', 'sat'], ['cilj', 'Cilj u plan', 'iskra'], ['fokus', 'Fokus', 'meta'], ['dnevnik', 'Dnevnik', 'knjiga'], ['voda', 'Voda', 'kap'], ['izvestaj', 'Tvoja nedelja', 'kvaka']];
 
-export function Agenda({ now, events, tasks, add, connect, toggle, remove, edit, shop, setShop, dates, addDate, editDate, photo, view, setView, act, aiAuto, pro, plus, habits, setHabits, bills, setBills, editBill, paid, spends }: TaskActions & { spends: ReactNode; /** Složi dan, cilj u plan i nedeljni izveštaj. */ pro: (w: ProWin) => void; plus: boolean; photo: () => void; act: (command: string) => Promise<string>; aiAuto: boolean; now: Date; events: CalEvent[]; tasks: Task[]; add: (t: string) => boolean; connect?: () => void;
+export function Agenda({ now, events, tasks, add, connect, toggle, remove, edit, step, find, notes, shop, setShop, dates, addDate, editDate, photo, view, setView, act, aiAuto, pro, plus, habits, setHabits, bills, setBills, editBill, paid, spends }: TaskActions & { /** Pretraga svega. */ find: () => void; notes: ReactNode; spends: ReactNode; /** Složi dan, cilj u plan i nedeljni izveštaj. */ pro: (w: ProWin) => void; plus: boolean; photo: () => void; act: (command: string) => Promise<string>; aiAuto: boolean; now: Date; events: CalEvent[]; tasks: Task[]; add: (t: string) => boolean; connect?: () => void;
   shop: Buy[]; setShop: (f: (l: Buy[]) => Buy[]) => void; dates: Special[]; addDate: (d: Omit<Special, 'id'>) => void; editDate: (d: Special) => void; habits: Habit[]; setHabits: (f: (l: Habit[]) => Habit[]) => void; bills: Bill[]; setBills: (f: (l: Bill[]) => Bill[]) => void; editBill: (b: Bill) => void; paid: (b: Bill) => void; view: ListView; setView: (v: ListView) => void }) {
   const today = dayKey(now), t = now.getTime();
   const days = Array.from({ length: 8 }, (_, i) => dayKey(addDays(now, i))).map((k, i) => ({ k, name: i === 0 ? tr('Danas') : i === 1 ? tr('Sutra') : dayName(k), rows: agenda(events, tasks, k, k === today) }));
   const later = tasks.filter((q, i) => q.date > days[7].k && tasks[i - 1]?.id.split('@')[0] !== q.id.split('@')[0]).sort((a, b) => a.date.localeCompare(b.date));
   return (
     <View style={{ paddingHorizontal: 18 }}>
-      <Text style={x.big} accessibilityRole="header">{tr(VIEWS.find(([k]) => k === view)![1])}</Text>
+      <View style={x.head}><Text style={x.big} accessibilityRole="header">{tr(VIEWS.find(([k]) => k === view)![1])}</Text><Pressable onPress={find} style={x.find} accessibilityRole="button" accessibilityLabel={tr('Pretraga')}><Icon name="trazi" /></Pressable></View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={x.bleed} contentContainerStyle={x.chips} accessibilityRole="tablist" keyboardShouldPersistTaps="handled">{VIEWS.map(([k, l]) => <Chip key={k} label={tr(l)} on={view === k} onPress={() => setView(k)} />)}</ScrollView>
       {view === 'kupovina' && <Shop list={shop} set={setShop} />}
       {view === 'navike' && <Habits list={habits} now={now} set={setHabits} />}
+      {view === 'beleske' && notes}
       {view === 'troskovi' && spends}
       {view === 'racuni' && <Bills list={bills} now={now} set={setBills} edit={editBill} paid={paid} />}
       {view === 'datumi' && <Dates list={dates} now={now} add={addDate} edit={editDate} />}
@@ -42,10 +43,10 @@ export function Agenda({ now, events, tasks, add, connect, toggle, remove, edit,
       <AiTip name="plan" id={`${today} ${slotFor(now)}`} title={tr('Predlog plana')} auto={aiAuto} act={act} ask="Kako da rasporedim ostatak dana i sutra prema obavezama, vremenu i onome što znaš o meni?" />
       {days.filter((d, i) => i < 2 || d.rows.length).map(d => (
         <View key={d.k}><Heading title={d.name} />
-          <Card>{d.rows.map(r => <Item key={r.id} r={r} past={d.k === today && !!r.time && r.at < t} toggle={toggle} remove={remove} edit={edit} />)}
+          <Card>{d.rows.map(r => <Item key={r.id} r={r} past={d.k === today && !!r.time && r.at < t} toggle={toggle} remove={remove} edit={edit} step={step} />)}
             {!d.rows.length && <Text style={s.note}>{tr('Slobodan dan.')}</Text>}</Card></View>))}
-      {later.length > 0 && <View><Heading title={tr('Kasnije')} /><Card>{later.map(q => <Item key={q.id} r={{ id: `t${q.id}`, title: q.title, at: 0, task: q, time: q.time, sub: repeating(q) ? `${dayMonth(q.date)}, ${low(repeatLabel(q))}` : dayMonth(q.date) }} toggle={toggle} remove={remove} edit={edit} />)}</Card></View>}</>}
+      {later.length > 0 && <View><Heading title={tr('Kasnije')} /><Card>{later.map(q => <Item key={q.id} r={{ id: `t${q.id}`, title: q.title, at: 0, task: q, time: q.time, sub: repeating(q) ? `${dayMonth(q.date)}, ${low(repeatLabel(q))}` : dayMonth(q.date) }} toggle={toggle} remove={remove} edit={edit} step={step} />)}</Card></View>}</>}
     </View>);
 }
-const x = sheet(() => ({ big: { color: C.text, fontFamily: F.head, fontSize: 32, marginBottom: 14 }, bleed: { marginHorizontal: -18, marginBottom: 14, flexGrow: 0 }, chips: { gap: 8, paddingHorizontal: 18 },
+const x = sheet(() => ({ head: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14 }, find: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center' }, big: { flex: 1, color: C.text, fontFamily: F.head, fontSize: 32 }, bleed: { marginHorizontal: -18, marginBottom: 14, flexGrow: 0 }, chips: { gap: 8, paddingHorizontal: 18 },
   pro: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, borderRadius: 22, paddingHorizontal: 16, backgroundColor: C.raised }, proText: { color: C.text, fontFamily: F.strong, fontSize: 15 }, tag: { height: 22, borderRadius: 11, paddingHorizontal: 8, backgroundColor: C.lime, justifyContent: 'center' }, tagText: { color: C.ink, fontFamily: F.strong, fontSize: 12 } }));

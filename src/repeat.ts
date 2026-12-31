@@ -46,8 +46,8 @@ export function expand(tasks: Task[], now: Date): Task[] {
 export const skipDay = (tasks: Task[], id: string, date: string): Task[] => tasks.map(t => (t.id === id ? { ...t, skip: [...new Set([...(t.skip ?? []), date])].sort().slice(-60) } : t));
 /** Izmena samo tog dana: dan se sklanja iz ponavljanja, a umesto njega ostaje obična obaveza. */
 export function onlyDay(tasks: Task[], id: string, date: string, edited: Task, newId: string): Task[] {
-  const { every, rep, doneOn, skip, ...one } = edited;
-  return [...skipDay(tasks, id, date), { ...one, id: newId, done: false }];
+  const { every, rep, doneOn, skip, steps, ...one } = edited;
+  return [...skipDay(tasks, id, date), { ...one, ...(steps && { steps: steps.map(s => (s.on === date ? s : { t: s.t })) }), id: newId, done: false }];
 }
 
 export function toggleTask(tasks: Task[], row: Task, today: string): Task[] {
