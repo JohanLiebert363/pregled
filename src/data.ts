@@ -6,6 +6,7 @@ import { addDays } from './brief';
 import { lang, tr } from './i18n';
 import { toWeather, withAir } from './prognoza';
 import { BASE, KEY } from './server';
+import { cache } from '../supabase/functions/vreme/kes';
 
 export type Place = { name: string; lat: number; lon: number };
 export type News = { title: string; link: string; at: number; image?: string };
@@ -35,8 +36,14 @@ export async function fetchWeather(p: Place): Promise<Weather> {
   return withAir(toWeather(got.prognoza), got.vazduh);
 }
 
-export async function searchPlace(q: string): Promise<(Place & { region: string })[]> {
-  const j = await ours(`q=${encodeURIComponent(q.slice(0, 60))}&jezik=${lang().slice(0, 2)}`);
+type Found = Place & { region: string };
+const DAY = 864e5, found = cache<Found[]>(100), trips = cache<Weather>(10);
+/** Spisak mesta se skoro nikad ne menja, pa ista pretraga ne ide ponovo na server. */
+export const searchPlace = (q: string): Promise<Found[]> => { const query = `q=${encodeURIComponent(q.trim().slice(0, 60))}&jezik=${lang().slice(0, 2)}`; return found(query, async () => ({ value: await askPlaces(query), ms: DAY })); };
+/** Prognoza za mesto na koje se putuje. Kao i glavna, traži se jednom dnevno, a ne svaki put kad se otvori početni ekran. */
+export const tripWeather = (p: Place, today: string): Promise<Weather> => trips(`${today} ${p.lat.toFixed(1)},${p.lon.toFixed(1)}`, async () => ({ value: await fetchWeather(p), ms: DAY }));
+async function askPlaces(query: string): Promise<Found[]> {
+  const j = await ours(query);
   return (j.results ?? []).map((r: any) => ({ name: r.name, lat: r.latitude, lon: r.longitude, region: [r.admin1, r.country].filter(Boolean).join(', ') }));
 }
 

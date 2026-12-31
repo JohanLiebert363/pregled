@@ -28,6 +28,12 @@ const SHAPE: Record<string, (d: Record<string, unknown>) => boolean> = {
   navika: d => text(d.title) && Array.isArray(d.days) && d.days.every(date) && (d.goal === undefined || (typeof d.goal === 'number' && d.goal >= 1 && d.goal <= 7)), racun: d => text(d.title) && date(d.due) && text(d.cur, 3) && typeof d.day === 'number' && ['mesec', 'godina', 'jednom'].includes(String(d.every)) && (d.amount === undefined || typeof d.amount === 'number'),
   covek: d => text(d.name) && typeof d.every === 'number' && typeof d.last === 'number',
 };
+/** Red upisan u isto vreme ume da postane vidljiv tek posle nas, pa se poslednja dva minuta čitaju ponovo. */
+const LAP = 120e3;
+/** Odakle se čita. `calm` je vreme do kog je sve sigurno već preuzeto, pa se mirni spiskovi ne preuzimaju svakog minuta iznova. */
+export const pullFrom = (since: string, calm = ''): string => { if (!since) return '1970-01-01T00:00:00Z'; const lap = Date.parse(since) - LAP; return calm && Date.parse(calm) >= lap ? calm : new Date(lap).toISOString(); };
+/** `seen` je kad je `since` prvi put viđen. Čitanje koje je počelo dovoljno posle toga videlo je i redove koji su kasnili. */
+export const calmNow = (since: string, calm: string | undefined, seen: { since: string; at: number } | null, started: number): string => (since && seen?.since === since && started - seen.at >= LAP ? since : calm ?? '');
 /** Unosi promene sa servera u spisak. Ono što je u međuvremenu menjano i ovde ostaje kako je ovde, pa ide na server. */
 export function merge<T extends Item>(list: T[], base: Base, kind: string, rows: Remote[]): { list: T[]; base: Base } {
   const next = { ...base }, out = new Map(list.map(x => [x.id, x])); let moved = false;
