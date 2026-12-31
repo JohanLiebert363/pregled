@@ -64,7 +64,7 @@ function toRows(messages: Message[]) {
   return rows;
 }
 
-export default function ChatScreen({ navSpace }: { navSpace: number }) {
+export default function ChatScreen({ top, navSpace }: { top: number; navSpace: number }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const [drawer, setDrawer] = useState(false);
@@ -87,7 +87,7 @@ export default function ChatScreen({ navSpace }: { navSpace: number }) {
 
   return (
     // The bottom bar already leaves room for the home indicator, which the keyboard covers.
-    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={-insets.bottom} style={[styles.fill, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={-insets.bottom} style={[styles.fill, { backgroundColor: colors.background, paddingTop: top }]}>
       <View style={styles.bar}>
         <IconButton icon="menu" label="Chats" onPress={() => setDrawer(true)} />
         <Pressable accessibilityRole="button" accessibilityHint="Changes the AI model" onPress={() => router.push('/model')} style={({ pressed }) => [styles.barTitle, { opacity: pressed ? 0.6 : 1 }]}>
