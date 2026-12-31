@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PHOTOS } from '../photos';
 import { Rise } from '../motion';
+import { Naslov } from '../Naslov';
 import { C, F, sheet } from '../theme';
 import { Chip, Lime, Photo, Scrim } from '../ui';
 import { LANGS, type Lang, tr } from '../i18n';
@@ -15,7 +16,7 @@ export function Welcome({ start, lang, pick }: { start: () => void; lang: Lang; 
         <Rise y={40}><Text style={x.title} accessibilityRole="header">{tr('Ceo dan u jednom pogledu')}</Text></Rise>
         <Rise y={40}><Text style={x.text}>{tr('Vreme, obaveze i vesti, ujutru, popodne i uveče. Radi odmah, bez naloga i bez podešavanja.')}</Text></Rise>
         <Rise y={40}><Lime wide label={tr('Kreni')} onPress={start} /></Rise>
-      </View></View>);
+      </View><Naslov top={inset.top} over /></View>);
 }
 const x = sheet(() => ({
   page: { flex: 1, justifyContent: 'flex-end', backgroundColor: C.ground },

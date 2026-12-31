@@ -19,6 +19,7 @@ export const F = {
   head: 'Urbanist_700Bold',
   body: 'Urbanist_500Medium',
   strong: 'Urbanist_700Bold',
+  brand: 'FunnelSans_600SemiBold', // samo natpis „Pregled” na vrhu
 };
 export type Slot = 'jutro' | 'dan' | 'vece';
 
