@@ -170,7 +170,7 @@ Posle prvog ekrana ide prijava korak po korak: način prijave, mejl, lozinka, pa
 
 | Dozvola | Zašto |
 |---|---|
-| Približna lokacija | Prognoza za mesto gde si. Kad odeš u drugi grad, prognoza sama pređe na njega čim otvoriš aplikaciju (isključuje se u podešavanjima). Umesto toga možeš ručno da izabereš grad. |
+| Približna lokacija | Prognoza za mesto gde si. Pri svakom otvaranju aplikacija proveri u kom si gradu, pa sama pređe na drugi grad kad odeš (isključuje se u podešavanjima). Prognoza se sama učita jednom dnevno i kad promeniš mesto, a povlačenjem nadole kad hoćeš. Umesto toga možeš ručno da izabereš grad. |
 | Kalendar | Događaji u pregledu. Android ovde daje čitanje i pisanje zajedno, ali aplikacija samo čita. |
 | Obaveštenja | Pregled ujutru, po danu i uveče, i podsetnici za obaveze sa vremenom. Podsetnici iz istog minuta stižu kao jedno obaveštenje. |
 | Alarmi i podsetnici | Da podsetnik stigne tačno u minut. Od Androida 14 je uključuješ sam, a bez nje podsetnik može da kasni. |
@@ -196,7 +196,7 @@ U podešavanjima (dugme gore desno) menjaš ime, mesto, izvor vesti, vreme obave
 
 Widget **Asistent** ima sjaj koji se talasa pri dnu, kao kod Gemini-ja, i rečenice koje se smenjuju. Dodir na njega otvara mali prozor preko početnog ekrana, sa poljem i dugmetom za slanje, pa pitaš i dobiješ odgovor bez otvaranja aplikacije. Mikrofon odmah sluša. Razgovor je isti kao u aplikaciji. Isti sjaj je pri dnu svake kartice u aplikaciji. Miruje kad su animacije isključene na telefonu.
 
-Zadrži prst na početnom ekranu, izaberi Widgeti, pa Pregled. Za drugu veličinu zadrži prst na widgetu i povuci ivicu: svaki može da se smanji na jedan red i raširi preko celog ekrana, a sadržaj se prilagođava. Prikaz se osvežava na oko 30 minuta, a nova prognoza se u pozadini preuzima otprilike na sat. Android to može da odloži kad štedi bateriju.
+Zadrži prst na početnom ekranu, izaberi Widgeti, pa Pregled. Za drugu veličinu zadrži prst na widgetu i povuci ivicu: svaki može da se smanji na jedan red i raširi preko celog ekrana, a sadržaj se prilagođava. Prikaz se osvežava na oko 30 minuta, a nova prognoza se preuzima jednom dnevno i kad promeniš mesto. Android to može da odloži kad štedi bateriju.
 
 ## Traka na zaključanom ekranu
 
@@ -271,7 +271,7 @@ Nalog brišeš u aplikaciji. Sa njim se brišu beleške, klijenti i plan.
 
 Brojeve i prava za AI, mejl, Etcode i Posao određuje server, u tabeli `planovi`, i menjaju se bez nove verzije aplikacije. *Složi mi dan*, podsetnik koji se ponavlja, nedeljni izveštaj, troškovi, fokus i dnevnik rade na telefonu, pa ih otključava aplikacija prema planu.
 
-**Kupovina** ide preko Google Play-a, kao mesečna ili godišnja pretplata. Cenu ispisuje Google, u valuti kupca. U *Planovi* se plan kupi, promeni, vrati na novom telefonu i otvori u Google Play-u da se otkaže. Dok pretplate ne postoje u Play Console, tamo piše da kupovina još nije otvorena. Na iPhone-u se još ne kupuje, a plan kupljen na Androidu važi i tamo.
+**Kupovina** ide preko Google Play-a, kao mesečna ili godišnja pretplata. Cenu ispisuje Google, u valuti kupca. Telefon pamti plan, pa se vidi odmah i bez interneta, a proveri ga pri svakom otvaranju, na pet minuta dok je aplikacija otvorena, posle kupovine i po povratku iz Google Play-a. U *Planovi* se plan kupi, promeni, vrati na novom telefonu i otvori u Google Play-u da se otkaže. Dok pretplate ne postoje u Play Console, tamo piše da kupovina još nije otvorena. Na iPhone-u se još ne kupuje, a plan kupljen na Androidu važi i tamo.
 
 Telefon ne odlučuje ko je platio. On serveru pošalje oznaku kupovine, server je proveri kod Google-a i tek onda upiše plan. Jedna kupovina važi za jedan nalog. Upisani plan važi najviše tri dana, pa se ponovo proverava, zato otkazivanje, neuspelo plaćanje i povraćaj novca stignu sami. Šta treba podesiti, piše pod [Plaćanje](#plaćanje).
 

@@ -1,6 +1,6 @@
 // Kupovina plana u Google Play-u. Telefon samo otvori Google-ov prozor i pošalje oznaku kupovine, a plan dodeljuje server.
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Linking } from 'react-native';
+import { AppState, Linking } from 'react-native';
 import { checkPurchase, type Checked, getAccount, refresh } from './account';
 import { type Offer, type Paid, type Price, mineOf, pricesOf, PRODUCT } from './cene';
 import { DEMO } from './demo';
@@ -73,5 +73,11 @@ export function watchPurchases(): () => void {
   return () => { sub.remove(); clearTimeout(first); };
 }
 
-export const manage = (plan: Paid) => { Linking.openURL(`https://play.google.com/store/account/subscriptions?sku=${PRODUCT[plan]}&package=${APP}`).catch(() => toast(tr('Google Play nije otvoren.'))); };
+/** Otkazivanje i promena su kod Google-a. Kad se korisnik vrati, server ga pita ponovo, pa se vidi novo stanje. */
+let back: { remove(): void } | null = null;
+export const manage = (plan: Paid) => {
+  back?.remove();
+  const sub = back = AppState.addEventListener('change', s => { if (s !== 'active') return; sub.remove(); checkPurchase().then(() => refresh()).catch(e => console.warn('Kupovina', e instanceof Error ? e.message : e)); });
+  Linking.openURL(`https://play.google.com/store/account/subscriptions?sku=${PRODUCT[plan]}&package=${APP}`).catch(() => { sub.remove(); toast(tr('Google Play nije otvoren.')); });
+};
 export const canBuy = !!store || DEMO;

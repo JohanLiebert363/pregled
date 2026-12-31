@@ -7,7 +7,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { messagesLeft, startAccount, useAccount } from './account';
 import { setHealthFacts } from './ai';
 import { understand } from './assistant';
-import { agenda, type CalEvent, dayKey, slotFor, type Task, type Weather } from './brief';
+import { agenda, type CalEvent, dayKey, sameDay, slotFor, type Task, type Weather } from './brief';
 import { commands } from './commands';
 import { fetchEvents, fetchWeather } from './data';
 import { dateEvents, type Special } from './dates';
@@ -56,7 +56,7 @@ function Window({ nacin, upit }: Props) {
   if (ready && alone && !themed.current) { themed.current = true; applyTheme(isDark(settings.look.mode, { t: now.getTime(), sun: weather?.days.find(d => d.key === today), system, room: null }), settings.look.accent); }
   useTheme();
   useEffect(() => { void loadStored<CalEvent[]>('events', []).catch(() => []).then(e => setEvents(old => old ?? e)); fetchEvents(false).then(v => { if (v) setEvents(v); }).catch(() => {}); void loadAI(); startAccount(); }, []);
-  useEffect(() => { if (r1 && r3 && !(wx?.id === placeId && Date.now() - wx.at < 30 * 60e3)) fetchWeather(settings.place).then(v => setWx({ id: placeId, at: Date.now(), v })).catch(e => console.warn('Nije učitano:', e instanceof Error ? e.message : String(e))); }, [r1, r3, placeId]);
+  useEffect(() => { if (r1 && r3 && !(wx?.id === placeId && sameDay(wx.at))) fetchWeather(settings.place).then(v => setWx({ id: placeId, at: Date.now(), v })).catch(e => console.warn('Nije učitano:', e instanceof Error ? e.message : String(e))); }, [r1, r3, placeId]);
   useEffect(() => { if (ready) setPerson(person(settings.name, settings.place.name, weather, events, tasks, now, dateEvents(dates, now))); }, [ready, settings, wx, events, tasks, dates]);
   useEffect(() => setHealthFacts(healthFacts(health.data, settings.steps)), [health.data, settings.steps]);
   useEffect(() => { if (!ready || home.on) return; const t = setTimeout(() => refreshOutside(settings, weather, allEvents, tasks, dates, bills, habits), 600); return () => clearTimeout(t); }, [ready, settings, wx, allEvents, tasks, dates]);

@@ -14,7 +14,8 @@ import { sseData } from './etcode/core/sse';
 import { fetcher, setSignedIn } from './etcode/state/store';
 import { joinParts, splitParts } from './parts';
 import { checkDue, readSubs, type Sub } from './cene';
-import { LIMITS, type Limits, type Plan, planOf, readLimits } from './planovi';
+import { LIMITS, type Limits, type Plan, readLimits } from './planovi';
+import { type Known, subCache } from './pretplata';
 import { lang, tr } from './i18n';
 import { BASE, KEY } from './server';
 import { cleanBody } from './unos';
@@ -46,8 +47,8 @@ function safe(k: string) { return k.replace(/[^\w.-]/g, '_'); }
 
 /** odjavljen, kod: čeka drugi korak, lozinka: došao sa linka za novu lozinku, prijavljen. */
 export type Stage = 'odjavljen' | 'kod' | 'lozinka' | 'prijavljen';
-export type Account = { ready: boolean; stage: Stage; email: string; /** Prijavljen Google nalogom, pa mu je i pošta na Gmail-u. */ google: boolean; /** Prazan dok prijava nije završena. */ uid: string; /** Uključena provera u dva koraka. */ factor: string | null; plan: Plan; /** Plan je kupljen u Google Play-u. */ paid: boolean; /** Preostalo poruka danas, kako je server poslednji put rekao. */ left: { n: number; day: string } | null };
-const OUT: Omit<Account, 'ready'> = { stage: 'odjavljen', email: '', google: false, uid: '', factor: null, plan: 'free', paid: false, left: null };
+export type Account = { ready: boolean; stage: Stage; email: string; /** Prijavljen Google nalogom, pa mu je i pošta na Gmail-u. */ google: boolean; /** Prazan dok prijava nije završena. */ uid: string; /** Uključena provera u dva koraka. */ factor: string | null; plan: Plan; /** Plan je kupljen u Google Play-u. */ paid: boolean; /** Kupovina u Google Play-u, sa datumom do kog važi. */ sub: Sub | null; /** Preostalo poruka danas, kako je server poslednji put rekao. */ left: { n: number; day: string } | null };
+const OUT: Omit<Account, 'ready'> = { stage: 'odjavljen', email: '', google: false, uid: '', factor: null, plan: 'free', paid: false, sub: null, left: null };
 let now: Account = { ready: false, ...OUT }, reset = false;
 const listeners = new Set<() => void>();
 const set = (p: Partial<Account>) => { now = { ...now, ...p }; listeners.forEach(f => f()); };
@@ -78,16 +79,17 @@ export const reason = (e: unknown) => (e instanceof Error && e.constructor === E
 const ok = <R extends { data: unknown; error: AuthError | null }>(r: R): Extract<R, { error: null }>['data'] => { if (r.error) throw r.error; return r.data as Extract<R, { error: null }>['data']; };
 
 /** Bez interneta važi poslednje što je server rekao. */
-async function savedPlan(uid: string): Promise<Plan> { try { return planOf(JSON.parse((await AsyncStorage.getItem(`plan.${uid}`)) ?? 'null'), Date.now()); } catch { return 'free'; } }
+const kept = subCache({ get: k => AsyncStorage.getItem(k), set: (k, v) => AsyncStorage.setItem(k, v) }, (uid, m) => {
+  if (now.uid === uid && (m.plan !== now.plan || m.paid !== now.paid || JSON.stringify(m.sub) !== JSON.stringify(now.sub))) set(m);
+});
 let asked = 0; // kad je server poslednji put pitan za kupovinu
-async function readPlan(s: Session, again = true): Promise<void> {
-  const key = `plan.${s.user.id}`;
-  const r = await fetch(`${BASE}/rest/v1/pretplate?select=plan,do_kada,play`, { headers: { apikey: KEY, authorization: `Bearer ${s.access_token}` } });
-  if (!r.ok) return;
-  const v = await r.json(), row = v?.[0];
-  if (again && row?.play && checkDue(row.do_kada, asked, Date.now())) { asked = Date.now(); if (await checkPurchase().then(() => true, () => false)) return readPlan(s, false); }
-  await AsyncStorage.setItem(key, JSON.stringify(v));
-  if (now.uid === s.user.id) set({ plan: planOf(v, Date.now()), paid: row?.play === true });
+async function askPlan(s: Session, have: Known, all: boolean, again = true): Promise<Known | null> {
+  const get = async (path: string): Promise<any[] | null> => { const r = await fetch(`${BASE}/rest/v1/${path}`, { headers: { apikey: KEY, authorization: `Bearer ${s.access_token}` } }), v = r.ok ? await r.json() : null; return Array.isArray(v) ? v : null; };
+  // Kupovinu ima malo ko, pa se u pozadini čita samo onome ko je ima.
+  const [rows, subs] = await Promise.all([get('pretplate?select=plan,do_kada,play'), all || have.sub || have.rows[0]?.play ? get('kupovine?select=plan,stanje,istice,obnavlja').catch(() => null) : null]);
+  if (!rows) return null;
+  if (again && rows[0]?.play && checkDue(rows[0].do_kada, asked, Date.now())) { asked = Date.now(); if (await checkPurchase().then(() => true, () => false)) return askPlan(s, have, all, false); }
+  return { rows, sub: subs ? readSubs(subs) : have.sub };
 }
 export type Checked = 'ok' | 'ne-vazi' | 'tudje' | 'vec-ima' | 'bez-popusta' | 'ceka' | 'nema';
 /** Server pita Google da li kupovina važi, pa upiše plan. Bez oznake proveri onu koju već zna. */
@@ -96,7 +98,6 @@ export async function checkPurchase(token?: string): Promise<{ state: Checked; d
   if (status !== 200 || !body.stanje) throw new AppError(body.error === 'kod' ? tr('Prvo upiši kod za prijavu u dva koraka.') : status === 401 ? tr('Prijavi se ponovo.') : tr('Provera kupovine trenutno ne radi. Plan će se pojaviti sam čim proradi.'));
   return { state: body.stanje, done: body.potvrdjeno === true };
 }
-export const fetchSub = async (): Promise<Sub | null> => readSubs(await rest('kupovine?select=plan,stanje,istice,obnavlja'));
 /** Dnevni brojevi po planu, sa servera. */
 export async function fetchLimits(): Promise<Record<Plan, Limits>> {
   const r = await fetch(`${BASE}/rest/v1/planovi?select=kod,poruke,predlozi,alati,posta,slike`, { headers: { apikey: KEY } });
@@ -110,7 +111,8 @@ export async function planTesting(): Promise<boolean> {
 }
 export async function switchPlan(plan: Plan): Promise<void> { await rest('rpc/promeni_plan', 'POST', { p_plan: plan }); set({ left: null }); await refresh(); }
 
-export async function refresh(): Promise<void> {
+/** `force` pita server za plan i ako je malopre pitan. Bez njega pozivi jedan za drugim, kakvih je pri otvaranju nekoliko, budu jedan upit. */
+export async function refresh(force = true): Promise<void> {
   const { data: { session }, error } = await client().getSession();
   if (!session && error) throw error; // bez interneta se ne odjavljuje
   if (!session) { set({ ready: true, ...OUT }); await setSignedIn(false); return; }
@@ -118,20 +120,22 @@ export async function refresh(): Promise<void> {
   const level = (await client().mfa.getAuthenticatorAssuranceLevel()).data;
   const stage: Stage = factor && level?.currentLevel !== 'aal2' ? 'kod' : reset ? 'lozinka' : 'prijavljen', inside = stage === 'prijavljen', same = now.uid === session.user.id;
   // Poslednji poznat plan se čita pre prikaza, da Posao i Etcode ne nestanu na trenutak pri otvaranju.
-  const known: Partial<Account> = inside && same ? {} : { plan: inside ? await savedPlan(session.user.id) : 'free', paid: false, left: null };
+  const known: Partial<Account> = inside && same ? {} : { ...(inside ? await kept.open(session.user.id) : { plan: 'free', paid: false, sub: null }), left: null };
   set({ ready: true, stage, email: session.user.email ?? '', google: session.user.app_metadata?.provider === 'google', factor, uid: inside ? session.user.id : '', ...known });
   await setSignedIn(inside);
-  if (inside) await readPlan(session).catch(() => {});
+  if (inside) await kept.ask(session.user.id, have => askPlan(session, have, force), force).catch(() => {});
 }
 
 let started = false;
+/** Proveri plan bez čekanja: pri otvaranju, na pet minuta dok je aplikacija otvorena i kad server odbije nešto što plan ne dozvoljava. */
+const recheck = () => { refresh(false).catch(e => { console.warn('Nalog', e); set({ ready: true }); }); };
 export function startAccount(): void {
   if (started) return;
   started = true;
-  const again = () => { refresh().catch(e => { console.warn('Nalog', e); set({ ready: true }); }); };
   // Unutar ovog poziva auth još drži svoje stanje, pa se čita tek posle njega.
-  client().onAuthStateChange(event => { if (event === 'PASSWORD_RECOVERY') reset = true; setTimeout(again, 0); });
-  AppState.addEventListener('change', s => { if (s === 'active') { client().startAutoRefresh(); again(); } else client().stopAutoRefresh(); });
+  client().onAuthStateChange(event => { if (event === 'PASSWORD_RECOVERY') reset = true; setTimeout(recheck, 0); });
+  AppState.addEventListener('change', s => { if (s === 'active') { client().startAutoRefresh(); recheck(); } else client().stopAutoRefresh(); });
+  setInterval(() => { if (AppState.currentState !== 'active' || now.stage !== 'prijavljen') return; kept.again(); if (kept.age() > 5 * 60e3) recheck(); }, 60e3);
 }
 
 export async function signIn(email: string, password: string): Promise<void> {
@@ -211,6 +215,7 @@ export async function rest<T>(path: string, method: 'GET' | 'POST' | 'PATCH' | '
   if (r.status === 401) throw new AppError(tr('Prijavi se ponovo.'));
   if (v?.message === 'prijava') throw new AppError(tr('Prijavi se ponovo.'));
   if (v?.message === 'nije-probni' || v?.message === 'placen') throw new AppError(tr('Ovaj plan trenutno ne može da se promeni u aplikaciji.'));
+  if (v?.code === '42501') recheck();
   if (v?.code === '42501') throw new AppError(tr('Za ovo treba Business plan.'));
   if (v?.message === 'previse') throw new AppError(tr('Dostigao si najveći broj. Obriši nešto staro.'));
   console.warn('Baza', r.status, v?.code);
@@ -263,6 +268,7 @@ async function ask(question: object, signal?: AbortSignal): Promise<Reply> {
 }
 function answered(body: Reply): Reply {
   if (body.text || body.mejlovi || body.stavke || body.koraci) return body;
+  if (body.error === 'plan') recheck();
   throw new AppError((REFUSED[body.error ?? ''] ?? (() => tr('AI je trenutno zauzet. Pokušaj ponovo za minut.')))());
 }
 setCloud(async ({ system, turns, signal, own, onText }) => {

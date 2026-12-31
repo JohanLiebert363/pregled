@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as BackgroundTask from 'expo-background-task';
 import { isRunningInExpoGo } from 'expo';
 import * as TaskManager from 'expo-task-manager';
-import type { CalEvent, Task, Weather } from './brief';
+import { type CalEvent, sameDay, type Task, type Weather } from './brief';
 import { fetchEvents, fetchWeather } from './data';
 import { dateEvents, type Special } from './dates';
 import { barEntries } from './bar';
@@ -42,9 +42,9 @@ TaskManager.defineTask(TASK, async () => {
     const id = `${s.place.lat},${s.place.lon}`;
     setLang(s.lang);
     let w: Weather | null = null, ok = true;
-    // Prognoza pokriva sedam dana, a model se menja na šest sati. Zato je u pozadini dovoljna na tri sata, a widgeti se crtaju svakog sata.
+    // Prognoza pokriva sedam dana sat po sat, pa se traži jednom dnevno ili za novo mesto. Widgeti se crtaju svakog sata.
     const c = await loadStored<{ id: string; at: number; v: Weather } | null>('weather', null), old = c?.id === id ? c : null;
-    if (old && Date.now() - old.at < 170 * 60e3) w = old.v;
+    if (old && sameDay(old.at)) w = old.v;
     else try { w = await fetchWeather(s.place); await AsyncStorage.setItem('weather', JSON.stringify({ id, at: Date.now(), v: w })); } catch { ok = false; w = old?.v ?? null; }
     let ev: CalEvent[];
     try { ev = (await fetchEvents(false)) ?? []; } catch { ev = await loadStored<CalEvent[]>('events', []); }
