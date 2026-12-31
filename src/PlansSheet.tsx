@@ -1,7 +1,7 @@
 // Tri plana jedan ispod drugog. Šta ko sme proverava server, a brojevi stižu iz njegove tabele.
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Text, View } from 'react-native';
-import { explain, fetchLimits, fetchSub, planTesting, switchPlan, useAccount } from './account';
+import { explain, fetchLimits, planTesting, refresh, switchPlan, useAccount } from './account';
 import { type Price, running, type Sub, subText } from './cene';
 import { dayKey } from './brief';
 import { dayMonth } from './dates';
@@ -21,14 +21,14 @@ import { tr } from './i18n';
 export function PlansSheet({ open, close, account }: { open: boolean; close: () => void; account: () => void }) {
   const me = useAccount(), inside = me.stage === 'prijavljen', [limits, setLimits] = useState(LIMITS);
   const [testing, setTesting] = useState(false), [busy, setBusy] = useState<Plan | null>(null), [error, setError] = useState('');
-  const [prices, setPrices] = useState<Price[]>([]), [sub, setSub] = useState<Sub | null>(null), [good, setGood] = useState(''), [invites, setInvites] = useState<Invites | null>(null);
-  const run = (p: Plan, job: () => Promise<string | void>) => { if (busy) return; setBusy(p); setError(''); setGood(''); job().then(t => { setGood(t ?? ''); toast(t ?? ''); }, e => { setError(explain(e)); toast(explain(e)); }).finally(() => { setBusy(null); if (inside) fetchSub().then(setSub).catch(() => {}); }); };
+  const [prices, setPrices] = useState<Price[]>([]), sub = inside ? me.sub : null, [good, setGood] = useState(''), [invites, setInvites] = useState<Invites | null>(null);
+  const run = (p: Plan, job: () => Promise<string | void>) => { if (busy) return; setBusy(p); setError(''); setGood(''); job().then(t => { setGood(t ?? ''); toast(t ?? ''); }, e => { setError(explain(e)); toast(explain(e)); }).finally(() => { setBusy(null); if (inside) refresh().catch(() => {}); }); };
   const paid = inside && running(sub), given = inside && me.plan !== 'free' && !paid && !testing; // plan koji je dodelio vlasnik se ne kupuje
   const until = (s: Sub) => { const d = new Date(s.istice), day = dayMonth(dayKey(d)); return d.getFullYear() === new Date().getFullYear() ? day : `${day} ${d.getFullYear()}`; };
   const line = (s: Sub, inset = false) => { const t = subText(s, until(s)); return t && <><Text style={t.bad ? f.bad : f.note}>{t.text}</Text><View style={f.row}><Btn inset={inset} label={tr('Upravljaj pretplatom')} onPress={() => manage(s.plan)} /></View></>; };
   // Cena se pita svaki put, a stanje pretplate i kad se korisnik vrati iz Google Play-a.
   useEffect(() => { if (open) { setGood(''); loadPrices().then(setPrices).catch(e => console.warn('Cene', e instanceof Error ? e.message : e)); } }, [open]);
-  useEffect(() => { if (open && inside) fetchSub().then(setSub).catch(() => {}); else setSub(null); }, [open, inside, me.uid, me.plan]);
+  useEffect(() => { if (open && inside) refresh().catch(() => {}); }, [open, inside, me.uid]); // zapamćeno se vidi odmah, a ovo ga osveži
   useEffect(() => { if (open) { setError(''); planTesting().then(setTesting).catch(() => {}); } }, [open]);
   useEffect(() => { if (open) fetchLimits().then(setLimits).catch(() => {}); }, [open]);
   const off = Math.max(0, ...prices.map(p => p.invite?.off ?? 0)), won = inside && hasDiscount(invites) && !paid;

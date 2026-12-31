@@ -170,7 +170,7 @@ Posle prvog ekrana ide prijava korak po korak: način prijave, mejl, lozinka, pa
 
 | Dozvola | Zašto |
 |---|---|
-| Približna lokacija | Prognoza za mesto gde si. Kad odeš u drugi grad, prognoza sama pređe na njega čim otvoriš aplikaciju (isključuje se u podešavanjima). Umesto toga možeš ručno da izabereš grad. |
+| Približna lokacija | Prognoza za mesto gde si. Pri svakom otvaranju aplikacija proveri u kom si gradu i učita novu prognozu, pa sama pređe na drugi grad kad odeš (isključuje se u podešavanjima). Umesto toga možeš ručno da izabereš grad. |
 | Kalendar | Događaji u pregledu. Android ovde daje čitanje i pisanje zajedno, ali aplikacija samo čita. |
 | Obaveštenja | Pregled ujutru, po danu i uveče, i podsetnici za obaveze sa vremenom. Podsetnici iz istog minuta stižu kao jedno obaveštenje. |
 | Alarmi i podsetnici | Da podsetnik stigne tačno u minut. Od Androida 14 je uključuješ sam, a bez nje podsetnik može da kasni. |
@@ -271,7 +271,7 @@ Nalog brišeš u aplikaciji. Sa njim se brišu beleške, klijenti i plan.
 
 Brojeve i prava za AI, mejl, Etcode i Posao određuje server, u tabeli `planovi`, i menjaju se bez nove verzije aplikacije. *Složi mi dan*, podsetnik koji se ponavlja, nedeljni izveštaj, troškovi, fokus i dnevnik rade na telefonu, pa ih otključava aplikacija prema planu.
 
-**Kupovina** ide preko Google Play-a, kao mesečna ili godišnja pretplata. Cenu ispisuje Google, u valuti kupca. U *Planovi* se plan kupi, promeni, vrati na novom telefonu i otvori u Google Play-u da se otkaže. Dok pretplate ne postoje u Play Console, tamo piše da kupovina još nije otvorena. Na iPhone-u se još ne kupuje, a plan kupljen na Androidu važi i tamo.
+**Kupovina** ide preko Google Play-a, kao mesečna ili godišnja pretplata. Cenu ispisuje Google, u valuti kupca. Telefon pamti plan, pa se vidi odmah i bez interneta, a proveri ga pri svakom otvaranju, na pet minuta dok je aplikacija otvorena, posle kupovine i po povratku iz Google Play-a. U *Planovi* se plan kupi, promeni, vrati na novom telefonu i otvori u Google Play-u da se otkaže. Dok pretplate ne postoje u Play Console, tamo piše da kupovina još nije otvorena. Na iPhone-u se još ne kupuje, a plan kupljen na Androidu važi i tamo.
 
 Telefon ne odlučuje ko je platio. On serveru pošalje oznaku kupovine, server je proveri kod Google-a i tek onda upiše plan. Jedna kupovina važi za jedan nalog. Upisani plan važi najviše tri dana, pa se ponovo proverava, zato otkazivanje, neuspelo plaćanje i povraćaj novca stignu sami. Šta treba podesiti, piše pod [Plaćanje](#plaćanje).
 

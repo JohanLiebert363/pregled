@@ -190,24 +190,25 @@ function Home() {
     const save = (v: Weather) => setCityWx(c => ({ ...c, [id]: { id, at: Date.now(), v } }));
     try { save(await fetchWeather(p)); } catch { if (process.env.EXPO_PUBLIC_PROBA) save(demoWeather()); else setCityFailed(true); }
   }, [cityWx]);
+  const other = useRef(() => {}); other.current = () => { if (away && tab === 'vreme') void loadCity(away, true); };
   const shown = away ? cityTime(DEMO ? demoWeather() : cityWx[placeKey(away)]?.v ?? { fetched: 0, days: [] }, now) : null;
   const allEvents = useMemo(() => [...(events ?? []), ...dateEvents(dates, new Date()), ...billEvents(bills, new Date())], [events, dates, bills, today, settings.lang]);
   const allNews = DEMO ? demoNews() : nw?.id === settings.source ? nw.v : null, news = useMemo(() => allNews && wanted(allNews, settings.bez), [nw, settings.source, settings.bez, settings.lang]);
-  const run = useRef(0), last = useRef(0), tries = useRef(0);
+  const run = useRef(0), tries = useRef(0);
 
   const have = useRef({ wx, nw }); have.current = { wx, nw };
-  /** Svaki deo se prikaže čim stigne. Bez `force` se ono što je sveže ne traži ponovo. */
-  const load = useCallback(async (force = true) => {
+  /** Svaki deo se prikaže čim stigne. Bez `force` se ono što je sveže ne traži ponovo. `old` je koliko minuta prognoza važi kao sveža. */
+  const load = useCallback(async (force = true, old = 1) => {
     if (DEMO) return;
     const id = ++run.current, live = () => id === run.current, { wx, nw } = have.current, mineW = wx?.id === placeId ? wx : null, mineN = nw?.id === settings.source ? nw : null;
-    const fresh = (c: Cached<unknown>, min: number) => !force && !!c && Date.now() - c.at < min * 60e3;
-    last.current = Date.now(); setNow(new Date()); if (force || !mineW || !mineN) setBusy(true);
+    const fresh = (c: Cached<unknown>, min: number) => !force && !!c && Math.abs(Date.now() - c.at) < min * 60e3;
+    setNow(new Date()); if (force || !mineW || !mineN) setBusy(true);
     const put = (v: Weather) => { if (live()) setWx({ id: placeId, at: Date.now(), v }); };
     const missed = (what: 'weather' | 'news', e: unknown) => { console.warn('Nije učitano:', e instanceof Error ? e.message : String(e)); if (live()) setFailed(f => ({ ...f, [what]: true })); };
     const got = (what: 'weather' | 'news') => { if (live()) setFailed(f => (f[what] ? { ...f, [what]: false } : f)); };
     await Promise.all([
-      // Server ima novu prognozu jednom na sat, pa se ne pita češće. Povlačenje nadole pita odmah.
-      fresh(mineW, 45) ? null : fetchWeather(settings.place).then(v => { put(v); got('weather'); }).catch(e => {
+      // Prognoza se traži pri svakom otvaranju. Minut je samo da isto otvaranje ne pita dva puta.
+      fresh(mineW, old) ? null : fetchWeather(settings.place).then(v => { put(v); got('weather'); }).catch(e => {
         // Kad server ne odgovori, proba na emulatoru koristi izmišljenu prognozu.
         if (process.env.EXPO_PUBLIC_PROBA) put(demoWeather()); missed('weather', e); }),
       fresh(mineN, 5) ? null : fetchNews(settings.source).then(v => { if (live()) setNw({ id: settings.source, at: Date.now(), v }); got('news'); }).catch(e => missed('news', e)),
@@ -224,7 +225,7 @@ function Home() {
     if (!calm || DEMO || !settings.started || !settings.prati) return;
     let on = true, at = 0;
     const look = async () => {
-      if (Date.now() - at < 15 * 60e3) return; at = Date.now();
+      if (Math.abs(Date.now() - at) < 60e3) return; at = Date.now();
       const from = mine.current, p = await myPlace(true).catch(() => null);
       if (on && p && apart(p, from) > MOVED) setSettings(s => (s.prati && s.place === from ? { ...s, place: p, places: s.places.filter(q => apart(q, p) > MOVED) } : s));
     };
@@ -258,7 +259,7 @@ function Home() {
   useEffect(() => { // posle neuspeha probaj ponovo sam, dok je aplikacija otvorena
     if (busy) return;
     if (!failed.weather && !failed.news) { tries.current = 0; return; }
-    const t = setTimeout(() => { if (AppState.currentState === 'active') load(); else setFailed(f => ({ ...f })); }, tries.current++ < 2 ? 5e3 : 60e3);
+    const t = setTimeout(() => { if (AppState.currentState === 'active') void load(false, failed.weather ? 1 : 45); else setFailed(f => ({ ...f })); }, tries.current++ < 2 ? 5e3 : 60e3);
     return () => clearTimeout(t);
   }, [failed, busy, load]);
   useEffect(() => { if (events && !DEMO) AsyncStorage.setItem('events', JSON.stringify(events)).catch(() => {}); }, [events]);
@@ -267,7 +268,7 @@ function Home() {
     const sub = AppState.addEventListener('change', s => {
       if (s !== 'active') return;
       setNow(new Date()); setPicked(null);
-      if (ready && Date.now() - last.current > 15 * 60e3) load();
+      if (ready) { void load(false); other.current(); }
     });
     return () => { clearInterval(t); sub.remove(); };
   }, [ready, load]);

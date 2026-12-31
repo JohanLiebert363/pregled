@@ -51,7 +51,9 @@ export async function askPlace(): Promise<boolean> {
 /** `quiet` ništa ne pita: ni za dozvolu, ni Google-ov prozor za tačniju lokaciju. Kad lokacija ne može tako da se dobije, nema novog mesta. */
 export async function myPlace(quiet = false): Promise<Place | null> {
   if (!(quiet ? (await Location.getForegroundPermissionsAsync()).granted : await askPlace())) return null;
-  const pos = (await within(4000, Location.getLastKnownPositionAsync({ maxAge: 3600e3 })).catch(() => null)) ?? (await within(8000, Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low, mayShowUserSettingsDialog: !quiet })));
+  // Lokacija od pre sat vremena ume da bude u prethodnom gradu, pa se uzima samo kad nova ne može da se dobije.
+  const last = (min: number) => within(4000, Location.getLastKnownPositionAsync({ maxAge: min * 60e3 })).catch(() => null);
+  const pos = (await last(5)) ?? (await within(8000, Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low, mayShowUserSettingsDialog: !quiet })).catch(async e => { const old = await last(60); if (old) return old; throw e; }));
   const { latitude: lat, longitude: lon } = pos.coords;
   let name = tr('Moja lokacija');
   try { const [a] = await within(5000, Location.reverseGeocodeAsync({ latitude: lat, longitude: lon })); name = a?.city || a?.subregion || a?.region || name; } catch {}
