@@ -168,6 +168,8 @@ if os.environ.get('SAMO') == 'rezime': # kratka proba widgeta Rezime dana i glas
     glas(); print('Dodat:', dodaj(5, 'Rezime dana')); rezime(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'nalog': # podsetnici, dogovori iz poruka i ceo nalog, bez widgeta i tema: isti kod kao u celoj probi, samo pre ostalog
     ovo = open(os.path.abspath(__file__), encoding='utf-8').read(); exec(ovo[ovo.rindex('\n# Dogovori iz poruka: pravi'):ovo.rindex('\nfor _ in range(2): tap(')], globals()); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'prozor': # kratka proba widgeta Asistent i njegovog prozorčića
+    print('Dodat:', dodaj(7, 'Asistent')); ovo = open(os.path.abspath(__file__), encoding='utf-8').read(); exec(ovo[ovo.rindex('\ndef asistent():'):ovo.rindex('\ntry: asistent()')], globals()); asistent(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'pokreti': # kratka proba, samo snimci pokreta
     pokreti(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 shell('input swipe 540 1800 540 600 400'); time.sleep(2); shot('3_pregled_dole')
@@ -437,11 +439,19 @@ def asistent():
     # Pitanje iz widgeta: na vrhu mora da bude prozorčić, a ne aplikacija. Jezik je u ovom trenutku engleski.
     shell(f'am kill {PKG}'); time.sleep(3); vrh = lambda: (re.findall(r'topResumedActivity=.*?/(\S+)', shell('dumpsys activity activities')) or ['?'])[0]
     a = okvir('Asistent') or a; shell(f'input tap {(a[0] + a[2]) // 2} {a[3] - 60}'); time.sleep(9); shot('e4a_prozor'); print('Prozor sa widgeta:', vrh())
-    tap('^Ask anything$|^Command$|^Or type', tries=3); shell('input text what%sdo%si%shave%stoday'); time.sleep(1); shot('e4b_upis'); tap('^Send$'); time.sleep(3); shot('e4c_odgovor')
-    print('Prozor sa widgeta, odgovor bez aplikacije:', 'PanelActivity' in vrh(), len([n for n in nodes() if re.search('what do i have today', n.get('text') or '')]) > 0, [n.get('text') for n in nodes() if n.get('text')][-8:])
+    tap('^Ask anything$|^Command$|^Or type', tries=3); shell('input text what%sdo%si%shave%stoday'); time.sleep(1); shot('e4b_upis')
+    # Sjaj u prozorčiću se stalno kreće, pa `uiautomator` tu ne pročita ništa. Dugme se zato traži po boji naglaska na slici, a pitanje se posle proverava u aplikaciji, jer je razgovor zajednički.
+    im = Image.open('proba/e4b_upis.png').convert('RGB'); zuto = [(x, y) for y in range(900, 1700, 4) for x in range(860, 1040, 4) if (lambda r, g, b: r > 190 and g > 220 and b < 90)(*im.getpixel((x, y)))]
+    if zuto: x, y = (sum(q[i] for q in zuto) // len(zuto) for i in (0, 1)); shell(f'input tap {x} {y}'); print('dodir na Pošalji u prozorčiću', x, y, flush=True)
+    else: propust('Prozor sa widgeta: dugme za slanje nije na slici')
+    time.sleep(4); shot('e4c_odgovor')
+    print('Prozor sa widgeta, odgovor bez aplikacije:', 'PanelActivity' in vrh(), flush=True)
     shell('input keyevent BACK'); time.sleep(1); shell('input keyevent BACK') if 'PanelActivity' in vrh() else None; time.sleep(2); print('Prozor zatvoren, na vrhu je:', vrh()); shot('e4d_zatvoren')
     tap('^Govori$|^Speak$|^Talk$'); time.sleep(5); shot('e4_slusa'); print('Asistent widget, mikrofon:', find('^Slušam$|^Prestani da slušaš$|govor|Listening|Stop listening|[Ss]peech|recognition|[Vv]oice', tries=3) is not None)
     shell(f"am start -a android.intent.action.VIEW -d 'pregled://asistent?govori=pogresan' {PKG}"); time.sleep(3); print('Tuđa veza ne uključuje slušanje:', find('^Slušam$|^Listening$', tries=1) is None); shot('e5_tudja_veza')
+    pokret(0); shell(f'am force-stop {PKG}'); time.sleep(2); shell(f"am start -a android.intent.action.VIEW -d 'pregled://asistent' {PKG}"); time.sleep(8); shot('e6_razgovor')
+    stiglo = find('(?i)^what do i have today$', tries=4) is not None; print('Pitanje iz prozorčića stoji u razgovoru:', stiglo, flush=True)
+    if not stiglo: propust('Pitanje iz prozorčića nije stiglo u razgovor')
 try: asistent()
 except Exception as e: propust(f'Asistent widget, greška: {type(e).__name__} {e}')
 try: rezime()
