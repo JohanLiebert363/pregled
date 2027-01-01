@@ -78,6 +78,11 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Trčanje**: GPS put, kilometri, tempo i vreme po kilometru. Na Androidu radi i sa zaključanim ekranom, uz obaveštenje. Put se crta bez mape i ne napušta telefon.
 - **Hrana**: `2 jaja i parče hleba` ili u polju za obaveze `ručak: piletina i pirinač`. Uobičajena jela se procenjuju na telefonu, a ostala AI, samo kad ga pitaš. Tu je i trener koji odgovara šta ti još treba.
 - **Ciklus**: kalendar, procena naredne i simptomi. Ne ide ni na server ni AI-ju. Nije zaštita od trudnoće ni medicinski savet.
+- **Liste**: dodaj `#posao` u naziv obaveze, pa iznad spiska biraš samo tu listu. Dok je lista otvorena, nova obaveza sama ide u nju.
+- **Matrica**: hitno i važno u četiri polja. Obaveze se same rasporede, a dodirom ih premeštaš.
+- **Ko kome duguje**: `Ana mi duguje 500 din` ili `dugujem Marku 20 eur`, i u polju za obaveze. Ume i da podeli račun na društvo.
+- **Kartice**: učenje reči i ispita. Nalepiš redove `pitanje - odgovor`, a ono što ne znaš vraća se češće. Besplatno su dva špila.
+- **Post**: broji sate bez jela, najviše 18, i javi kad je gotovo.
 - **Horoskop**: za zabavu, uz prave mesečeve mene.
 - **Igre za glavu**: brzi račun i pamćenje broja. **Mapa beleški** (Pro) pokazuje kako su povezane.
 - **Po meri**: tri pitanja, pa predlog šta da uključiš.

@@ -82,6 +82,8 @@ Energy, the sleep estimate based on your bedtime, caffeine, vitamins and medicin
 
 Your cycle, symptoms and star sign stay on the phone only. They do not go to a server, are not synced, and no AI sees them. One button on that screen deletes all cycle data. A backup you make yourself contains your cycle, food and running routes and is not locked, so keep it like any other personal document.
 
+Debts, flashcards, fasting hours and the matrix also stay on the phone only, and no AI sees them. The “Remind” button opens sharing with a ready message, and you choose who gets it.
+
 The food log stays on the phone, and calories are first estimated on it. The text of a meal goes to the AI only when you tap “Estimate with AI”, and today’s meals, your goal and your question only when you tap “Ask the coach”. Everything written under AI applies to that.
 
 If you turn on “Add payments automatically”, with the Pro or Business plan and notification access, Pregled looks for an amount and a word about payment in notifications from banks, wallets, SMS, Viber and other apps. The text is processed on the phone, without AI and without the internet, and then deleted. The amount, currency, shop and time stay. When you turn the option off, everything waiting to be processed is deleted too.
@@ -251,6 +253,8 @@ Troškovi, minuti fokusa i dnevnik ostaju na telefonu. Ne idu na naš server, ni
 Energija, san koji procenjuje prema vremenu kad ležeš, kofein, vitamini i lekovi, treninzi i trčanje, težina i ostali ciljevi, brojači, tri najvažnije stvari, biljke i rezultati igara takođe ostaju na telefonu. Ne idu na naš server, ni uz usklađivanje, i ne idu AI-ju. To su procene i beleške, a ne medicinski saveti. Ako obavezu sam dodaš u spisak, za nju važi isto što i za svaku drugu obavezu.
 
 Ciklus, simptomi i horoskopski znak ostaju samo na telefonu. Ne idu na server, ne usklađuju se i nijedan AI ih ne vidi. Ciklus brišeš jednim dugmetom na tom ekranu. Rezervna kopija koju sam napraviš sadrži ciklus, hranu i puteve trčanja, a nije zaključana, pa je čuvaj kao i druga lična dokumenta.
+
+Dugovi, kartice za učenje, sati posta i matrica takođe ostaju samo na telefonu i nijedan AI ih ne vidi. Dugme „Podseti” otvara deljenje sa gotovom porukom, a ti biraš kome ide.
 
 Dnevnik hrane ostaje na telefonu, a kalorije se prvo procenjuju na njemu. Tekst obroka ide AI-ju samo kad dodirneš „Proceni uz AI”, a današnji obroci, cilj i tvoje pitanje samo kad dodirneš „Pitaj trenera”. Za to važi sve što piše pod AI.
 

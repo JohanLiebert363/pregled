@@ -208,6 +208,16 @@ def rilsovi():
     ugasi(); otvori('lekovi'); ima('Vitamin posle gašenja', '^Uzeto u '); otvori('danas'); ima('Moj dan', '^Tri najvažnije$'); shot('r15_danas')
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
+# Liste, matrica, dugovi, kartice i post.
+def noc():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('obaveze'); upisi('^Nova obaveza$|^Dodaj: sutra', 'platiti%sporez%s#posao'); ima('Lista iznad spiska', '^#posao 1$'); shot('n1_liste')
+    upisi('^Nova obaveza$|^Dodaj: sutra', 'Ana%smi%sduguje%s500%sdin'); otvori('dugovi'); ima('Dug iz reda', '^Ana$|duguje ti 500 RSD'); shot('n2_dugovi')
+    otvori('matrica'); ima('Obaveza u matrici', '(?i)^platiti porez'); shot('n3_matrica')
+    otvori('kartice'); upisi('^Nov špil', 'reci'); time.sleep(1); ima('Špil napravljen', '^Svaki red'); upisi('^Svaki red: pitanje - odgovor$', 'pas%s-%sHund'); tap('^Dodaj$', last=True); time.sleep(1); tap('^Uči$'); time.sleep(1); tap('^Pokaži odgovor$'); time.sleep(1); ima('Odgovor na kartici', 'Hund'); shot('n4_kartice'); tap('^Znam'); time.sleep(1); ima('Kartice gotove', '^Gotovo za danas$')
+    otvori('post'); tap('^Kreni$'); time.sleep(3); tap('^Allow$', tries=2); time.sleep(1); ima('Post traje', '^Završi post$'); shot('n5_post'); print('Kraj posta zakazan:', 'pregled' in shell(f'dumpsys alarm | grep -i {PKG} | head -5'), flush=True)
+    ugasi(); otvori('post'); ima('Post posle gašenja', '^Završi post$'); otvori('raspored'); time.sleep(1); shot('n6_raspored')
+
 # Horoskop, ciklus, hrana, trčanje uz GPS (i sa zaključanim ekranom) i spremnost.
 def ostalo():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -262,6 +272,8 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
     greska(); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc': # kratka proba lista, matrice, dugova, kartica i posta
+    noc(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'ostalo': # kratka proba horoskopa, ciklusa, hrane, trčanja i spremnosti
     ostalo(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'dodatno': # kratka proba za kraj dana, šablone, statistiku i izveštaj
