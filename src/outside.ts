@@ -19,8 +19,7 @@ import { weatherWidget } from './widgetWeather';
 
 /** Niz sa telefona, i sa kvačicama koje glavni ekran još nije upisao. */
 export const streakFor = (tasks: Task[], now: Date) => loadStored<Score>(POENI, EMPTY).then(v => streakNow(award(v, tasks, {}, now), now)).catch(() => undefined);
-/** Da li je glavni ekran napravljen. Ako jeste, on osvežava sve ovo, a prozor sa widgeta mu to prepusti. */
-export const home = { on: false };
+export { home } from './kuci';
 export function refreshOutside(s: Settings, w: Weather | null, events: CalEvent[], tasks: Task[], dates: Special[], bills: Bill[]) {
   const now = new Date(), entries = widgetEntries(s, w, events, tasks, now), look = widgetLook(s);
   updateBar(s.bar && s.started ? barEntries(entries, accentOf(s.look.accent).fill) : null);
