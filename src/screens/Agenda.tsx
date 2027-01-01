@@ -30,6 +30,7 @@ export function Agenda({ now, events, tasks, add, connect, toggle, remove, edit,
   const today = dayKey(now), t = now.getTime(), tags = lists(tasks), [only, setOnly] = useState(''), tag = tags.some(q => q.tag === only) ? only : '', mine = tag ? tasks.filter(q => inTag(q.title, tag)) : tasks, put = (text: string) => add(tag && text.trim() && !inTag(text, tag) ? `${text} #${tag}` : text);
   const days = Array.from({ length: 8 }, (_, i) => dayKey(addDays(now, i))).map((k, i) => ({ k, name: i === 0 ? tr('Danas') : i === 1 ? tr('Sutra') : dayName(k), rows: agenda(tag ? [] : events, mine, k, k === today) }));
   const later = mine.filter((q, i) => q.date > days[7].k && mine[i - 1]?.id.split('@')[0] !== q.id.split('@')[0]).sort((a, b) => a.date.localeCompare(b.date));
+  const many = tasks.filter(q => !q.done && !repeating(q)).length > 3;
   return (
     <View style={{ paddingHorizontal: 18 }}>
       <View style={x.head}><Text style={x.big} accessibilityRole="header">{tr(VIEWS.find(([k]) => k === view)![1])}</Text><Pressable onPress={find} style={x.find} accessibilityRole="button" accessibilityLabel={tr('Pretraga')}><Icon name="trazi" /></Pressable></View>
@@ -46,7 +47,7 @@ export function Agenda({ now, events, tasks, add, connect, toggle, remove, edit,
       {connect && <Pressable onPress={connect} accessibilityRole="button"><Text style={s.warn}>{tr('Poveži kalendar telefona')}</Text></Pressable>}
       {!tag && <AiTip name="plan" id={`${today} ${slotFor(now)}`} title={tr('Predlog plana')} auto={aiAuto} act={act} ask="Kako da rasporedim ostatak dana i sutra prema obavezama, vremenu i onome što znaš o meni?" />}
       {days.filter((d, i) => i < 2 || d.rows.length).map(d => (
-        <View key={d.k}><Heading title={d.name} />
+        <View key={d.k}><Heading title={d.name} link={d.k === today && many ? tr('Više odjednom') : undefined} onLink={() => pro('vise')} />
           <Card>{d.rows.map(r => <Item key={r.id} r={r} past={d.k === today && !!r.time && r.at < t} toggle={toggle} remove={remove} edit={edit} step={step} />)}
             {!d.rows.length && <Text style={s.note}>{tr(tag ? 'Ništa na ovoj listi.' : 'Slobodan dan.')}</Text>}</Card></View>))}
       {later.length > 0 && <View><Heading title={tr('Kasnije')} /><Card>{later.map(q => <Item key={q.id} r={{ id: `t${q.id}`, title: q.title, at: 0, task: q, time: q.time, sub: repeating(q) ? `${dayMonth(q.date)}, ${low(repeatLabel(q))}` : dayMonth(q.date) }} toggle={toggle} remove={remove} edit={edit} step={step} />)}</Card></View>}</>}

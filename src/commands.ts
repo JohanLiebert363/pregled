@@ -22,6 +22,7 @@ import { addTimer, face, NO_TIMERS, TAJMERI, type Timers } from './tajmeri';
 import { addWish, NO_WISHES, type Wishes, ZELJE } from './zelje';
 import { NO_TIMES, PROJEKTI, start as startTime, stop as stopTime, type Times } from './projekti';
 import { addBody, type Body, n1, NO_BODY, partOf, TELO } from './telo';
+import { addSomeday, JEDNOM, NO_SOMEDAY, type Someday } from './vise';
 import { addReading, MERENJA, NO_READINGS, type Readings, show as showReading, urgent } from './merenja';
 import { toolAnswer, type Tools } from './odgovori';
 import { addGift, type Gifts, NO_GIFTS, POKLONI } from './pokloni';
@@ -161,6 +162,7 @@ export function commands(d: Deps) {
       else if (e.kind === 'kuca') { let said = ''; await change<Home>(KUCNI, NO_HOME, v => { const c = v.list.find(q => q.id === e.id); if (!c) return v; said = tr`${c.title}: upisano za danas.`; return choreDone(v, e.id, n, turn(c, v.people)); }); out.push(said); }
       else if (e.kind === 'tabla') { let said = ''; await change<Boards>(TABLA, NO_BOARDS, v => { const b = v.list.find(q => q.id === e.id); if (!b) return v; said = tr`${b.title}: dodato ${e.t}.`; return addCards(v, e.id, e.t, 0, n.getTime() + i); }); out.push(said); }
       else if (e.kind === 'gost') { let said = ''; await change<Parties>(PROSLAVA, NO_PARTIES, v => ({ list: v.list.map(p => { if (p.id !== e.id) return p; said = `${p.title}: ${e.l.map(g => g.name).join(', ')}, ${low(e.s === 'dolazi' ? tr('Dolazi') : tr('Ne dolazi'))}.`; const names = new Set(e.l.map(g => plain(g.name))), q = addGuests(p, e.l, n.getTime() + i); return { ...q, guests: q.guests.map(g => (names.has(plain(g.name)) ? { ...g, s: e.s } : g)) }; }) })); out.push(said); }
+      else if (e.kind === 'jednom') { await change<Someday>(JEDNOM, NO_SOMEDAY, v => addSomeday(v, e.t, n.getTime() + i)); out.push(tr`Jednog dana: ${e.t}.`); }
       else if (e.kind === 'telo') { await change<Body>(TELO, NO_BODY, v => addBody(v, e.k, k, e.v)); const [, name, unit] = partOf(e.k); out.push(`${tr(name)}: ${n1(e.v)} ${unit}.`); }
       else if (e.kind === 'meri') { let said = ''; await change<Times>(PROJEKTI, NO_TIMES, v => { const p = v.list.find(q => q.id === e.id); said = p ? tr`Meri se: ${p.name}` : tr('Merenje je zaustavljeno'); return p ? startTime(v, p.id, n.getTime()) : stopTime(v, n.getTime()); }); out.push(`${said}.`); }
       else if (e.kind === 'smena') { let said = ''; const at = n.getTime(); await change<Work>(RADNO, NO_WORK, v => { const on = running(v); if (e.what === 'dolazak') { said = tr`Na poslu od ${hhmm(on?.from ?? at)}`; return arrive(v, at); } if (!on) { said = tr('Dolazak na posao nije upisan'); return v; } if (e.what === 'pauza') { said = on.rest ? tr('Pauza je gotova') : tr`Pauza od ${hhmm(at)}`; return pause(v, at); } const w = leave(v, at); said = tr`Kraj posla, odrađeno ${long(minutes(w.list.find(t => t.id === on.id)!, at))}`; return w; }); out.push(`${said}.`); }

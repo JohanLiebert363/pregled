@@ -3871,6 +3871,24 @@ Struk|Waist|Taille|Derék
 {0}: prošle nedelje {1}.|{0}: {1} last week.|{0}: letzte Woche {1}.|{0}: múlt héten {1}.
 Težina: {0} kg, {1}.|Weight: {0} kg, {1}.|Gewicht: {0} kg, {1}.|Súly: {0} kg, {1}.
 Za 30 dana: {0} kg.|Over 30 days: {0} kg.|In 30 Tagen: {0} kg.|30 nap alatt: {0} kg.
+Više odjednom|Select several|Mehrere auf einmal|Többet egyszerre
+Označi, pa pomeri, složi u listu ili završi|Pick some, then move, list or finish them|Auswählen, dann verschieben, einsortieren oder abhaken|Jelöld ki, aztán tedd át, listázd vagy fejezd be
+Jednog dana|Someday|Irgendwann|Egyszer majd
+Ideje i planovi bez datuma|Ideas and plans without a date|Ideen und Pläne ohne Datum|Ötletek és tervek dátum nélkül
+Izabrano: {0}|Selected: {0}|Ausgewählt: {0}|Kijelölve: {0}
+Nova lista|New list|Neue Liste|Új lista
+Na primer: posao|For example: work|Zum Beispiel: Arbeit|Például: munka
+U listu|To a list|In eine Liste|Listába
+Poništi izbor|Clear selection|Auswahl aufheben|Kijelölés törlése
+Izaberi sve|Select all|Alle auswählen|Összes kijelölése
+Ovde nema ničega.|Nothing here.|Hier ist nichts.|Itt nincs semmi.
+Nema otvorenih obaveza.|No open to-dos.|Keine offenen Aufgaben.|Nincs nyitott teendő.
+Obaveze koje se ponavljaju imaju svoj raspored, pa ih nema ovde.|Repeating to-dos have their own schedule, so they are not here.|Wiederkehrende Aufgaben haben ihren eigenen Plan und fehlen deshalb hier.|Az ismétlődő teendőknek saját rendjük van, ezért nincsenek itt.
+Šta bi jednog dana|What would you like someday|Was möchtest du irgendwann|Mit szeretnél egyszer
+Na primer: naučiti gitaru|For example: learn the guitar|Zum Beispiel: Gitarre lernen|Például: gitározni tanulni
+Ovde idu stvari koje hoćeš, ali ne znaš kad. Ne podsećaju i ne kasne. Kad dođe vreme, daj im dan.|Things you want to do but don't know when go here. They never remind you and are never late. When the time comes, give them a day.|Hierher kommt, was du möchtest, aber noch ohne Termin. Nichts erinnert dich, nichts ist überfällig. Wenn es passt, gib ihm einen Tag.|Ide kerül, amit szeretnél, de nem tudod, mikor. Nem emlékeztet és nem jár le. Ha eljött az ideje, adj neki napot.
+I asistentu možeš da kažeš: jednog dana naučiti gitaru.|You can also tell the assistant: someday learn the guitar.|Du kannst auch dem Assistenten sagen: irgendwann Gitarre lernen.|Az asszisztensnek is mondhatod: egyszer gitározni tanulni.
+Jednog dana: {0}.|Someday: {0}.|Irgendwann: {0}.|Egyszer majd: {0}.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

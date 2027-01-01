@@ -16,7 +16,7 @@ export const backTo = (close: () => void) => () => { if (Keyboard.isVisible?.())
 type Way = { label: string; go: () => void };
 export type Steps = { at: number; of: number; back?: () => void; /** Gore desno: preskoči ili zatvori. */ out?: Way; /** Glavno dugme, uvek vidljivo pri dnu, iznad tastature. */ next?: Way; busy?: boolean };
 /** Prozor preko celog ekrana, sa naslovom i dugmetom Gotovo. Uz `steps` pokazuje dokle se stiglo, a Nazad i glavno dugme stalno stoje pri dnu. */
-export function Page({ open, close, title, steps, form, children }: { /** Obrazac sa dugmetom Sačuvaj. Gore onda piše Odustani, jer izlazak ne čuva upisano. Dokument može da se snimi i pre izlaska, pa piše Zatvori. */ form?: boolean | 'dokument'; open: boolean; close: () => void; title: string; steps?: Steps; children: ReactNode }) {
+export function Page({ open, close, title, steps, form, foot, children }: { /** Stoji pri dnu dok se spisak pomera. */ foot?: ReactNode; /** Obrazac sa dugmetom Sačuvaj. Gore onda piše Odustani, jer izlazak ne čuva upisano. Dokument može da se snimi i pre izlaska, pa piše Zatvori. */ form?: boolean | 'dokument'; open: boolean; close: () => void; title: string; steps?: Steps; children: ReactNode }) {
   const body = useRef<ComponentRef<typeof ScrollView>>(null), at = steps?.at;
   useEffect(() => { body.current?.scrollTo({ y: 0, animated: false }); }, [at, title]);
   return (
@@ -31,7 +31,8 @@ export function Page({ open, close, title, steps, form, children }: { /** Obraza
         {steps && (steps.back || steps.next) && <View style={f.foot}>
           {steps.back && <Pressable onPress={steps.back} style={[f.btn, f.wide]} accessibilityRole="button"><Text style={f.btnText}>{tr('Nazad')}</Text></Pressable>}
           {steps.next && <View style={{ flex: 1 }}><Lime wide label={steps.busy ? tr('Sačekaj') : steps.next.label} onPress={steps.next.go} /></View>}</View>}
-        {open && <Toasts bottom={steps && (steps.back || steps.next) ? 96 : 20} />}
+        {!!foot && <View style={f.foot}>{foot}</View>}
+        {open && <Toasts bottom={foot ? 180 : steps && (steps.back || steps.next) ? 96 : 20} />}
       </KeyboardAvoidingView></SafeAreaView></Modal>);
 }
 /** Polje sa natpisom. */
