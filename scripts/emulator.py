@@ -212,7 +212,7 @@ def rilsovi():
 def noc3():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('poslednji'); tap('Zamena filtera$'); time.sleep(1)
-    otvori('post'); shot('o1_post'); tap('^Počni'); time.sleep(1)
+    otvori('post'); shot('o1_post'); tap('^Kreni$'); time.sleep(1)
     otvori('alati'); tap('^Izaberi omiljene$'); time.sleep(1); tap('^Matrica'); time.sleep(1); shot('o2_biranje'); tap('^Sačuvaj$'); time.sleep(1); ima('Omiljeni', '^Omiljeni$'); shot('o3_omiljeni')
     upisi('^Nađi alat$|^Na primer: tr', 'kafa'); ima('Pretraga alata', '^Kofein'); shot('o4_pretraga')
     otvori('asistent'); pitaj('otvori%ssmene'); time.sleep(3); ima('Otvori smene', 'Dve smene'); shot('o5_smene')
