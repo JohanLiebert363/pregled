@@ -103,6 +103,8 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Godišnji odmor**: koliko je dana ostalo, praznici za šest zemalja i gde se sa jednim danom dobija četiri ili više. Praznik i odmor se vide i u rasporedu.
 - **Kupovina po policama**: spisak od pet i više stavki se složi redom kao u prodavnici, a ono što se često kupuje predloži se samo.
 - **Do plate**: koliko danas može da se potroši, kad se odvoje računi i štednja.
+- **Detalji u obavezi**: slobodan tekst, a brojevi, mejlovi i veze iz njega se otvaraju dodirom.
+- **Izvoz**: obaveze, troškovi, navike i ostalo u CSV za Excel, obaveze u ICS za kalendar, beleške u tekst.
 - **Više odjednom**: označi više obaveza, pa ih pomeri, stavi u listu, završi ili obriši.
 - **Jednog dana**: ideje bez datuma, koje ne kasne i ne podsećaju. U planu nedelje dobijaju dan.
 - **Gde ide vreme**: merenje vremena po projektu jednim dodirom, cilj za nedelju i izveštaj.

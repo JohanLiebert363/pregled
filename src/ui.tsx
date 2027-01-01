@@ -1,3 +1,4 @@
+import { firstLine } from './detalji';
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ComponentRef, ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Image, type ImageSourcePropType, Platform, StyleSheet, Switch, Text, type TextInput as Base, View } from 'react-native';
@@ -71,6 +72,7 @@ export function Item({ r, past, lead, toggle, remove, edit, step }: { r: Row; pa
       <Text style={[s.time, dim && { color: C.soft }]}>{lead ?? r.time ?? (r.allDay ? tr('Ceo dan') : '')}</Text>
       <Pressable style={{ flex: 1, minHeight: 48, justifyContent: 'center' }} disabled={!t} onPress={() => edit(r)} accessibilityRole={t ? 'button' : undefined} accessibilityHint={t ? tr('Otvara izmenu') : undefined}>
         <Text style={[s.itemText, dim && { color: C.soft }, t?.done && { textDecorationLine: 'line-through' }]}>{r.title}</Text>
+        {!!t?.info && !t.done && <Text style={s.sub} numberOfLines={1}>{firstLine(t.info)}</Text>}
         {(r.sub || (lead && r.time) || t?.poeni) && <Text style={s.sub} numberOfLines={1}>{[lead && r.time, r.sub, t?.poeni && plural(t.poeni, 'poen', 'poena', 'poena')].filter(Boolean).join(', ')}</Text>}
       </Pressable>
       {steps && <Pressable onPress={() => setOpen(!open)} style={s.steps} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={tr`Koraci: ${ready} od ${steps.length}`}><Text style={[s.stepsText, ready === steps.length && { color: C.accent }]}>{`${ready}/${steps.length}`}</Text><View style={open && { transform: [{ rotate: '180deg' }] }}><Icon name="dole" size={14} color={C.soft} /></View></Pressable>}

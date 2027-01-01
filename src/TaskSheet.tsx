@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, ScrollView, Text, View } from 'react-native';
 import { TextInput } from './TextInput';
 import { backTo } from './Page';
 import { Modal } from './Modal';
@@ -15,6 +15,8 @@ import { C, F, sheet } from './theme';
 import { Chip, Lime } from './ui';
 import { low, tr } from './i18n';
 import { Trip } from './Trip';
+import { cleanInfo, linksIn, MOST_INFO } from './detalji';
+import { toast } from './toast';
 import { cleanSteps, MOST_STEPS, STEP_LEN, stepsFor } from './koraci';
 
 const REMIND: [number, string][] = [[15, '15 min ranije'], [60, 'Sat ranije'], [120, 'Dva sata ranije'], [1440, 'Dan ranije']];
@@ -26,7 +28,7 @@ export function Clock({ value, set }: { value: string; set: (t: string) => void 
   return <TextInput style={x.clock} value={draft ?? value} onFocus={() => setDraft(value)} onBlur={() => setDraft(null)} onChangeText={v => { setDraft(v); const at = read(v); if (at) set(at); }} selectTextOnFocus maxLength={5} keyboardType="numbers-and-punctuation" returnKeyType="done" accessibilityLabel={tr('Vreme#sat')} />;
 }
 /** Izmena obaveze: naziv, dan, vreme i ponavljanje. */
-export function TaskSheet({ task, date, close, save, remove, only, skip, nag }: { /** Bez plana Pro, „dok ne završim” otvara planove. */ nag?: () => void; task: Task | null; /** Dan na koji je dodirnuto, kad se obaveza ponavlja. */ date?: string; close: () => void; save: (t: Task) => void; remove: (t: Task) => void; only: (t: Task, date: string) => void; skip: (t: Task, date: string) => void }) {
+export function TaskSheet({ task, date, close, save, remove, only, skip, nag, copy }: { /** Ista takva obaveza, kao nova. */ copy: (t: Task) => void; /** Bez plana Pro, „dok ne završim” otvara planove. */ nag?: () => void; task: Task | null; /** Dan na koji je dodirnuto, kad se obaveza ponavlja. */ date?: string; close: () => void; save: (t: Task) => void; remove: (t: Task) => void; only: (t: Task, date: string) => void; skip: (t: Task, date: string) => void }) {
   const inset = useSafeAreaInsets();
   const [t, setT] = useState<Task | null>(task);
   const [one, setOne] = useState(false), [cal, setCal] = useState(false), [korak, setKorak] = useState('');
@@ -46,14 +48,15 @@ export function TaskSheet({ task, date, close, save, remove, only, skip, nag }: 
   const pickOne = (v: boolean) => { if (v === one || !task || !date) return; setOne(v); setCal(false); setT({ ...t, date: v ? date : task.date }); };
   const addStep = () => { if (!korak.trim()) return; patch({ steps: cleanSteps([...(t.steps ?? []), { t: korak }]) }); setKorak(''); };
   const done = () => {
-    const title = t.title.trim(); if (!title || !task) return;
+    const title = t.title.trim(), info = cleanInfo(t.info); if (!title || !task) return;
     const steps = cleanSteps([...(t.steps ?? []), { t: korak }]); // i korak koji je ostao u polju
-    if (one && date) { only({ ...t, title, steps }, date); close(); return; }
+    if (one && date) { only({ ...t, title, info, steps }, date); close(); return; }
     const rep = t.rep && !(t.rep.u === 'n' && t.rep.n === 1) ? t.rep : undefined, was = JSON.stringify([task.every, task.rep, task.date]), same = was === JSON.stringify([t.every, rep, t.date]);
     // Isto pravilo zadržava svoj početak, da se „svaka druga nedelja” ne pomeri kad se menja samo naziv.
-    save(mode ? { ...t, title, steps, rep, done: false, date: same || mode !== 'n' ? t.date : firstDay(every, t.time, now), ...(same ? {} : { skip: undefined }) } : { ...t, title, steps: repeating(task) ? stepsFor(steps, date ?? '') : steps, every: undefined, rep: undefined, skip: undefined, doneOn: undefined });
+    save(mode ? { ...t, title, info, steps, rep, done: false, date: same || mode !== 'n' ? t.date : firstDay(every, t.time, now), ...(same ? {} : { skip: undefined }) } : { ...t, title, info, steps: repeating(task) ? stepsFor(steps, date ?? '') : steps, every: undefined, rep: undefined, skip: undefined, doneOn: undefined });
     close();
   };
+  const links = linksIn(t.info ?? '');
   return (
     <Modal visible={!!task} transparent animationType="slide" onRequestClose={backTo(close)}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
@@ -62,6 +65,9 @@ export function TaskSheet({ task, date, close, save, remove, only, skip, nag }: 
           <View style={x.top}><Text style={x.title} accessibilityRole="header">{tr('Izmeni obavezu')}</Text>
             <Pressable onPress={() => { if (one && date) skip(t, date); else remove(t); close(); }} style={x.del} accessibilityRole="button"><Text style={x.delText}>{tr('Obriši')}</Text></Pressable></View>
           <TextInput style={x.input} value={t.title} onChangeText={title => patch({ title })} placeholder={tr('Naziv')} placeholderTextColor={C.soft} accessibilityLabel={tr('Naziv obaveze')} maxLength={120} />
+
+          <TextInput style={[x.input, x.info, { minHeight: Math.min(170, 28 + 22 * (t.info ?? '').split('\n').length) }]} value={t.info ?? ''} onChangeText={info => patch({ info })} placeholder={tr('Detalji: adresa, broj, šta poneti')} placeholderTextColor={C.soft} accessibilityLabel={tr('Detalji')} maxLength={MOST_INFO} multiline />
+          {links.length > 0 && <View style={[x.wrap, { marginTop: 10 }]}>{links.map(l => <Chip key={l.url} raised label={l.kind === 'broj' ? tr`Pozovi ${l.text}` : l.kind === 'mejl' ? tr`Piši na ${l.text}` : tr`Otvori ${l.text}`} on={false} onPress={() => { Linking.openURL(l.url).catch(() => toast(tr('Nema aplikacije koja ovo otvara.'))); }} />)}</View>}
 
           {both && <View style={[x.wrap, { marginTop: 12 }]} accessibilityRole="tablist"><Chip raised label={tr('Sva ponavljanja')} on={!one} onPress={() => pickOne(false)} /><Chip raised label={tr`Samo ${low(shortDay(date!))} ${dayMonth(date!)}`} on={one} onPress={() => pickOne(true)} /></View>}
 
@@ -100,6 +106,7 @@ export function TaskSheet({ task, date, close, save, remove, only, skip, nag }: 
             {!!mode && <View style={[x.time, { marginTop: 12 }]}><Pressable style={x.step} onPress={() => count(-1)} accessibilityRole="button" accessibilityLabel={tr('Češće')}><Text style={x.stepText}>−</Text></Pressable><Text style={x.rule}>{repeatLabel(t)}</Text><Pressable style={x.step} onPress={() => count(1)} accessibilityRole="button" accessibilityLabel={tr('Ređe')}><Text style={x.stepText}>+</Text></Pressable></View>}</>}
           <Text style={x.note}>{one ? tr('Ostala ponavljanja ostaju kako jesu.') : both ? tr('Izmena važi za sva ponavljanja.') : ''}</Text>
           <Lime wide label={tr('Sačuvaj')} onPress={done} />
+          <Pressable onPress={() => { copy(t); close(); }} style={[x.del, { alignItems: 'center', marginTop: 8 }]} accessibilityRole="button"><Text style={[x.delText, { color: C.accent }]}>{tr('Napravi kopiju')}</Text></Pressable>
         </ScrollView></View>
       </KeyboardAvoidingView></Modal>);
 }
@@ -108,6 +115,7 @@ const x = sheet(() => ({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }, title: { color: C.text, fontFamily: F.head, fontSize: 24 },
   del: { height: 44, justifyContent: 'center' }, delText: { color: C.red, fontFamily: F.strong, fontSize: 16 },
   input: { backgroundColor: C.high, color: C.text, fontFamily: F.body, fontSize: 17, borderRadius: 24, paddingHorizontal: 18, height: 50 },
+  info: { height: undefined, minHeight: 50, maxHeight: 170, marginTop: 10, paddingTop: 13, paddingBottom: 13, textAlignVertical: 'top' },
   korak: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, rule: { flex: 1, textAlign: 'center', color: C.text, fontFamily: F.strong, fontSize: 16 },
   label: { color: C.text, fontFamily: F.strong, fontSize: 15, marginTop: 20, marginBottom: 10 },

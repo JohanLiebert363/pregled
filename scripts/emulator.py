@@ -226,6 +226,14 @@ def noc27():
         shell('input swipe 900 1100 150 1100 200'); time.sleep(2)
     ima('Spisak na widgetu', '^Kupovina 3$'); ima('Iznos na widgetu', '^Danas još$|RSD$'); shot('k2_strana'); tap('^Mleko$'); time.sleep(5); ima('Dodir otvara spisak', '^Nova stavka$|^Dodaj: mleko'); shot('k3_otvoreno')
 
+# Detalji uz obavezu i izvoz u fajl.
+def noc30():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('obaveze'); tap('^Obaveze$', tries=2); shell('input swipe 540 700 540 1900 200'); time.sleep(1); upisi('^Nova obaveza$|^Dodaj: sutra', 'servis%sklime'); nadji('^Servis klime$', last=False); time.sleep(2)
+    popuni('^Detalji$|^Detalji: adresa', 'majstor%s0641234567%sponeti%skljuc'); ima('Pozovi', '^Pozovi 0641234567$'); shot('n1_detalji'); nadji('^Sačuvaj$'); time.sleep(2); ima('Detalj u spisku', '^majstor 0641234567|^Majstor 0641234567'); shot('n2_spisak')
+    otvori('izvoz'); shot('n3_izvoz'); tap('^Sačuvaj: Obaveze$|^Sačuvaj$'); time.sleep(4); shot('n4_fajl'); tap('^Save$|^SAVE$|^Sačuvaj$', last=True); time.sleep(4); ima('Poruka', '^Fajl je sačuvan'); shot('n5_sacuvan')
+    f = shell('ls /sdcard/Download /sdcard/Documents').split(); print('Fajlovi:', f, flush=True); any(re.match(r'pregled-obaveze-[\d-]+\.csv$', n) for n in f) or propust('Naziv fajla')
+
 # Više obaveza odjednom i „Jednog dana”.
 def noc29():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -475,8 +483,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc30': # kratka proba detalja i izvoza
+    noc30(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc29': # kratka proba izbora više obaveza
     noc29(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc28': # kratka proba merenja vremena i težine

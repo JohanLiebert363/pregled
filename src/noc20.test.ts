@@ -11,7 +11,7 @@ test('tabela: navodnici, tačka-zarez i novi red u polju', () => { assert.deepEq
 test('Todoist', () => {
   const m = read('TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,AUTHOR,RESPONSIBLE,DATE,DATE_LANG,TIMEZONE\nsection,Kuća i bašta,,,,,,,,\ntask,Plati struju @račun,"Račun, januar",1,1,A,,Jan 20 15:30,en,\ntask,Uzmi uplatnicu,,4,2,A,,,en,\ntask,Duboko,,4,3,A,,,en,\n,,,,,,,,,\ntask,Zalij cveće,,4,1,A,,every monday at 9am,en,\ntask,Jednog dana,,4,1,A,,,en,\ntask,Čudno,,4,1,A,,every 3rd friday after payday,en,'), r = ready(m, [], [], now, true);
   assert.equal(m.from, 'Todoist'); assert.deepEqual(r.tasks.map(t => [t.title, t.date, t.time, t.steps?.length, t.every]), [['Plati struju #račun #kuća-i-bašta', '2027-01-20', '15:30', 2, undefined], ['Zalij cveće #kuća-i-bašta', '2027-01-04', '09:00', undefined, [1]]]);
-  assert.equal(r.lost, 1); assert.deepEqual(r.notes, ['Kuća i bašta\n[ ] Jednog dana\n[ ] Čudno (every 3rd friday after payday)', 'Plati struju #račun\nRačun, januar']);
+  assert.equal(r.lost, 1); assert.deepEqual(r.notes, ['Kuća i bašta\n[ ] Jednog dana\n[ ] Čudno (every 3rd friday after payday)']); assert.equal(r.tasks.find(t => t.title.startsWith('Plati struju'))!.info, 'Račun, januar');
 });
 test('datumi rečima', () => {
   for (const [s, date, time] of [['2027-02-01', '2027-02-01'], ['5 Mar', '2027-03-05'], ['Dec 31', '2027-12-31'], ['Jan 2', '2028-01-02'], ['21 Okt. 2027 um 8:05', '2027-10-21', '08:05'], ['tomorrow 12am', '2027-01-05', '00:00'], ['friday', '2027-01-08'], ['today at 12pm', '2027-01-04', '12:00']] as const) assert.deepEqual([todoistDate(s, now).date, todoistDate(s, now).time], [date, time], s);
