@@ -4266,6 +4266,40 @@ Za odmor i mirne dane: ćuti sve osim obaveza sa vremenom i opasnog vremena.|For
 Prekini predah|End quiet time|Ruhepause beenden|Csendes időszak vége
 Dugme za odlaganje|Snooze button|Schlummertaste|Halasztás gomb
 Koliko da sačeka podsetnik kad ga odložiš iz obaveštenja.|How long a reminder waits when you snooze it from the notification.|Wie lange eine Erinnerung wartet, wenn du sie in der Mitteilung verschiebst.|Mennyit várjon az emlékeztető, ha az értesítésből elhalasztod.
+Pametne liste|Smart lists|Intelligente Listen|Okos listák
+Spiskovi koji se sami pune|Lists that fill themselves|Listen, die sich selbst füllen|Maguktól telő listák
+Nova pametna lista|New smart list|Neue intelligente Liste|Új okos lista
+Dodaj: telefonski pozivi|Add: phone calls|Neu: Telefonate|Új: telefonhívások
+Može najviše 12 pametnih lista.|You can have up to 12 smart lists.|Höchstens 12 intelligente Listen sind möglich.|Legfeljebb 12 okos lista lehet.
+Otvori {0}, {1}|Open {0}, {1}|{0} öffnen, {1}|{0} megnyitása, {1}
+Bilo kad|Any time|Jederzeit|Bármikor
+Kakve|Which ones|Welche|Milyenek
+Lista|List|Liste|Lista
+Sadrži reč|Contains the word|Enthält das Wort|Tartalmazza a szót
+Na primer: klijent|For example: client|Zum Beispiel: Kunde|Például: ügyfél
+Izabereš pravila, a lista se dalje sama puni. Stoji kao dugme iznad obaveza.|You choose the rules and the list fills itself. It sits as a button above your to-dos.|Du wählst die Regeln, die Liste füllt sich selbst. Sie steht als Knopf über deinen Aufgaben.|Kiválasztod a szabályokat, a lista magától telik. Gombként áll a teendők felett.
+„Važno” je ono što nosi 20 ili više poena, ili podseća dok ne završiš. „Koliko traje” gleda samo obaveze kojima je trajanje upisano.|“Important” means worth 20 points or more, or reminding until done. “How long it takes” only looks at to-dos with a length set.|„Wichtig” heißt: 20 Punkte oder mehr, oder erinnert bis erledigt. Die Dauer zählt nur bei Aufgaben, bei denen sie eingetragen ist.|A „Fontos” legalább 20 pontot ér, vagy addig emlékeztet, amíg kész nem lesz. Az időtartam csak azoknál számít, ahol meg van adva.
+Do danas|Up to today|Bis heute|Máig
+Narednih 7 dana|Next 7 days|Nächste 7 Tage|Következő 7 nap
+Narednih 30 dana|Next 30 days|Nächste 30 Tage|Következő 30 nap
+Važno|Important|Wichtig|Fontos
+Ima vreme|Has a time|Mit Uhrzeit|Van időpontja
+Ima rok|Has a deadline|Mit Frist|Van határideje
+Ponavlja se|Repeats|Wiederholt sich|Ismétlődik
+Ima korake|Has steps|Mit Teilschritten|Vannak lépései
+Ima mesto|Has a place|Mit Ort|Van helyszíne
+Do {0} min|Up to {0} min|Bis {0} Min.|Legfeljebb {0} perc
+Sve otvoreno|Everything open|Alles Offene|Minden nyitott
+Brzo|Quick|Schnell|Gyors
+Zaostalo|Left behind|Liegengeblieben|Elmaradt
+Važno ove nedelje|Important this week|Wichtig diese Woche|Fontos ezen a héten
+Sa rokom|With a deadline|Mit Frist|Határidős
+Danas bez vremena|Today, no time|Heute ohne Uhrzeit|Ma, időpont nélkül
+Gotove|Ready made|Fertige|Készen
+Trenutno ništa ne odgovara ovim pravilima.|Nothing matches these rules right now.|Gerade passt nichts zu diesen Regeln.|Most semmi sem felel meg ezeknek a szabályoknak.
+Izmeni pravila|Edit rules|Regeln ändern|Szabályok módosítása
+Završeno: {0}|Done: {0}|Erledigt: {0}|Kész: {0}
+filter, filteri, sačuvana pretraga, pravila|filter, filters, saved search, rules|Filter, gespeicherte Suche, Regeln|szűrő, mentett keresés, szabályok
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
