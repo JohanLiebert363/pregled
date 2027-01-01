@@ -4172,6 +4172,20 @@ zalivena {0}|watered {0}|gegossen am {0}|öntözve: {0}
 Česte biljke|Common plants|Häufige Pflanzen|Gyakori növények
 Šta ostavljaš|What you are giving up|Was du aufgibst|Miről mondasz le
 Želja obično popusti posle nekoliko minuta. Popij vodu, prošetaj ili diši sa nama.|The urge usually fades after a few minutes. Drink some water, take a walk or breathe with us.|Das Verlangen lässt meist nach ein paar Minuten nach. Trink Wasser, geh ein Stück oder atme mit uns.|A vágy általában néhány perc után enyhül. Igyál vizet, sétálj egyet, vagy lélegezz velünk.
+Bez roka#obaveza|No deadline|Ohne Frist|Nincs határidő
+Bliži se rok|Deadline coming up|Frist rückt näher|Közeleg a határidő
+Danas je krajnji rok.|The deadline is today.|Heute ist die Frist.|Ma van a határidő.
+Sutra je krajnji rok.|The deadline is tomorrow.|Morgen ist die Frist.|Holnap van a határidő.
+Dodaj rok|Add deadline|Frist hinzufügen|Határidő hozzáadása
+Krajnji rok|Deadline|Frist|Határidő
+Krajnje rokove|Deadlines|Fristen|Határidők
+Rok je pre dana kad je zakazano.|The deadline is before the planned day.|Die Frist liegt vor dem geplanten Tag.|A határidő a tervezett nap előtt van.
+rok je danas|due today|Frist heute|határidő ma
+rok je sutra|due tomorrow|Frist morgen|határidő holnap
+rok je prošao pre {0}|overdue by {0}|Frist vor {0} abgelaufen|a határidő {0} lejárt
+rok je za {0}|due in {0}|Frist in {0}|határidő: {0} múlva
+rok je {0}|due {0}|Frist am {0}|határidő: {0}
+zakazano {0}|planned for {0}|geplant am {0}|tervezve: {0}
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

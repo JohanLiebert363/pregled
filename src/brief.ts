@@ -4,13 +4,14 @@ import { dayMonth, findDate, inDays, nextKey, type Special, upcoming } from './d
 import { toSerbian } from './govor.ts';
 import { plural, tr } from './i18n.ts';
 import { firstDay, MAX_N, type Rep, repeating, repeatLabel } from './repeat.ts';
+import { cutRok } from './rok.ts';
 import type { Mode } from './put.ts';
 import type { Slot } from './theme';
 
 export type Hour = { t: number; temp: number; feels: number; rain: number; code: number; wind?: number; /** Udari vetra, km/h. */ gust?: number; /** Padavine u milimetrima i sneg u centimetrima. */ mm?: number; snow?: number; hum?: number; aqi?: number };
 export type Day = { key: string; min: number; max: number; code: number; rain: number; sunrise: number; sunset: number; hours: Hour[]; uv?: number; pollen?: { name: string; n: number } };
 export type Weather = { fetched: number; days: Day[]; /** Razlika od UTC u sekundama. */ offset?: number };
-export type Task = { id: string; title: string; date: string; time?: string; done: boolean; /** Koraci unutar obaveze. */ steps?: Step[]; /** Dani u nedelji (0 je nedelja) kad se ponavlja. */ every?: number[]; /** Na više nedelja, meseci ili dana. */ rep?: Rep; /** Dani koji su sklonjeni iz ponavljanja. */ skip?: string[]; /** Dani kad je ponavljana završena. */ doneOn?: string[]; /** Mesto, za podsetnik kad da se krene. */ place?: string; /** Slobodan tekst: adresa, broj, šta poneti. */ info?: string; /** Odakle je stigla, na primer „Ana, WhatsApp”. */ note?: string; /** Podsetnici, u minutima ranije. Uz njih uvek ide i onaj u zakazano vreme. */ remind?: number[]; /** Minuti puta do mesta i kako se ide. */ go?: number; mode?: Mode; /** Koliko traje, u minutima. */ len?: number; /** Vreme je upisalo „Složi mi dan”, pa sme i da ga pomeri. */ slozeno?: boolean; /** Podseća dok se ne štiklira. */ uporno?: boolean; /** Koliko poena donosi. Bez ovoga, uobičajeno. */ poeni?: number };
+export type Task = { id: string; title: string; date: string; time?: string; done: boolean; /** Koraci unutar obaveze. */ steps?: Step[]; /** Dani u nedelji (0 je nedelja) kad se ponavlja. */ every?: number[]; /** Na više nedelja, meseci ili dana. */ rep?: Rep; /** Dani koji su sklonjeni iz ponavljanja. */ skip?: string[]; /** Dani kad je ponavljana završena. */ doneOn?: string[]; /** Mesto, za podsetnik kad da se krene. */ place?: string; /** Slobodan tekst: adresa, broj, šta poneti. */ info?: string; /** Krajnji rok, kad je različit od dana kad se radi. */ rok?: string; /** Odakle je stigla, na primer „Ana, WhatsApp”. */ note?: string; /** Podsetnici, u minutima ranije. Uz njih uvek ide i onaj u zakazano vreme. */ remind?: number[]; /** Minuti puta do mesta i kako se ide. */ go?: number; mode?: Mode; /** Koliko traje, u minutima. */ len?: number; /** Vreme je upisalo „Složi mi dan”, pa sme i da ga pomeri. */ slozeno?: boolean; /** Podseća dok se ne štiklira. */ uporno?: boolean; /** Koliko poena donosi. Bez ovoga, uobičajeno. */ poeni?: number };
 export type CalEvent = { id: string; title: string; start: number; end: number; allDay: boolean; place?: string };
 export type Row = { id: string; title: string; time?: string; allDay?: boolean; sub?: string; at: number; task?: Task };
 
@@ -159,6 +160,8 @@ export const notPast = (date: string, time: string | undefined, now: Date) => { 
 
 /** "sutra u 18:30 trening", "u petak zubar", "12. marta zubar", "svaki dan u 8 h vitamini" → naslov, datum, vreme i ponavljanje. */
 export function parseTask(input: string, now: Date, fallbackKey: string): Omit<Task, 'id'> | null {
+  const cut = cutRok(input), last = cut && ['', 'u ', 'on ', 'am '].map(p => parseTask(`rok ${p}${cut.rok}`, now, '')).find(q => q?.date && q.title === 'Rok' && !q.every && !q.rep && !q.time);
+  if (cut && last) { const t = parseTask(cut.rest, now, last.date); if (t && !t.every && !t.rep) return { ...t, rok: last.date }; }
   let s = ` ${toSerbian(input.trim())} `, date = fallbackKey, time: string | undefined;
   const word = (re: RegExp, n: number) => { if (re.test(s)) { date = dayKey(addDays(now, n)); s = s.replace(re, ' '); } };
   const rep = repeats(s); if (rep) s = rep.rest;

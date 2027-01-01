@@ -1,4 +1,5 @@
 import { firstLine } from './detalji';
+import { rokText, toRok } from './rok';
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ComponentRef, ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Image, type ImageSourcePropType, Platform, StyleSheet, Switch, Text, type TextInput as Base, View } from 'react-native';
@@ -66,12 +67,13 @@ export function Check({ on }: { on: boolean }) {
 
 export type TaskActions = { /** Štiklira jedan korak. */ step: (r: Row, i: number) => void; toggle: (r: Row) => void; remove: (r: Row) => void; edit: (r: Row) => void };
 export function Item({ r, past, lead, toggle, remove, edit, step }: { r: Row; past?: boolean; lead?: string } & TaskActions) {
-  const t = r.task, dim = t?.done || (!t && past), [open, setOpen] = useState(false), steps = t && !t.done ? t.steps : undefined, ready = t ? stepsDone(t) : 0;
+  const t = r.task, dim = t?.done || (!t && past), [open, setOpen] = useState(false), steps = t && !t.done ? t.steps : undefined, ready = t ? stepsDone(t) : 0, due = t ? toRok(t, new Date()) : null;
   return (
     <View><View style={s.item}>
       <Text style={[s.time, dim && { color: C.soft }]}>{lead ?? r.time ?? (r.allDay ? tr('Ceo dan') : '')}</Text>
       <Pressable style={{ flex: 1, minHeight: 48, justifyContent: 'center' }} disabled={!t} onPress={() => edit(r)} accessibilityRole={t ? 'button' : undefined} accessibilityHint={t ? tr('Otvara izmenu') : undefined}>
         <Text style={[s.itemText, dim && { color: C.soft }, t?.done && { textDecorationLine: 'line-through' }]}>{r.title}</Text>
+        {t && due !== null && <Text style={[s.sub, { color: due < 0 ? C.red : due <= 1 ? C.warn : C.soft }]}>{rokText(t.rok!, due)}</Text>}
         {!!t?.info && !t.done && <Text style={s.sub} numberOfLines={1}>{firstLine(t.info)}</Text>}
         {(r.sub || (lead && r.time) || t?.poeni) && <Text style={s.sub} numberOfLines={1}>{[lead && r.time, r.sub, t?.poeni && plural(t.poeni, 'poen', 'poena', 'poena')].filter(Boolean).join(', ')}</Text>}
       </Pressable>
