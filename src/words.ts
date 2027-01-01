@@ -2710,6 +2710,26 @@ Zvuk stiže kao obaveštenje, i kad je aplikacija zatvorena.|The sound comes as 
 Čaj|Tea|Tee|Tea
 Čitam i gledam|Reading and watching|Lesen und Schauen|Olvasok és nézek
 Šetnja od 20 minuta|20-minute walk|20 Minuten spazieren|20 perc séta
+Ceo mesec, troškovi, navike i raspoloženje|The whole month, spending, habits and mood|Der ganze Monat, Ausgaben, Gewohnheiten und Stimmung|Az egész hónap, kiadások, szokások és hangulat
+Datum|Date|Datum|Dátum
+Dodaj: u 18h trening|Add: workout at 6 pm|Neu: um 18 Uhr Training|Új: 18 órakor edzés
+Mesec#kalendar|Month|Monat|Hónap
+Najčešće|Most often|Am häufigsten|Leggyakrabban
+Nađi urađeno|Find something done|Erledigtes finden|Elvégzett keresése
+Nova obaveza za taj dan|New to-do for that day|Neue Aufgabe für diesen Tag|Új teendő arra a napra
+Ovde ostaje sve što završiš, godinu dana unazad.|Everything you finish stays here for a year.|Alles, was du erledigst, bleibt hier ein Jahr lang.|Minden, amit befejezel, egy évig itt marad.
+Ovog meseca nema upisanih dana.|No days written this month.|Diesen Monat ist kein Tag eingetragen.|Ebben a hónapban nincs beírt nap.
+Pokaži ranije|Show earlier|Frühere zeigen|Korábbiak
+Pošalji dan|Share the day|Tag senden|Nap küldése
+Prošli dani pokazuju šta je tada urađeno.|Past days show what was done then.|Vergangene Tage zeigen, was damals erledigt wurde.|Az elmúlt napok azt mutatják, mi készült el akkor.
+Raspoloženje|Mood|Stimmung|Hangulat
+Sve završeno, po danima|Everything finished, by day|Alles Erledigte, nach Tagen|Minden befejezett, naponként
+Ukupno {0}|Total {0}|Insgesamt {0}|Összesen {0}
+Upisano {0}|Written on {0}|Eingetragen: {0}|Beírva: {0}
+Urađeno za {0}|Done in {0}|Erledigt in {0}|Elvégezve {0} alatt
+Za ovaj dan nema ničega.|Nothing for this day.|Nichts an diesem Tag.|Erre a napra nincs semmi.
+ništa|nothing|nichts|semmi
+Čas|Class|Stunde|Óra
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
