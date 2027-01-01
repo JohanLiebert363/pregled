@@ -38,6 +38,7 @@ import { done as choreDone, type Home, KUCNI, NO_HOME, turn } from './kucni';
 import { CARE, did, LJUBIMCI, NO_PETS, type Pets, weigh } from './ljubimci';
 import { arrive, leave, long, minutes, NO_WORK, RADNO, rest as pause, running, type Work } from './radno';
 import type { More } from './recenice';
+import { addGot, type Habit, needText } from './navike';
 import { NO_PAY, type Pay, PLATA } from './plata';
 import { addGuests, NO_PARTIES, type Parties, PROSLAVA } from './proslava';
 import { addCards, type Boards, NO_BOARDS, TABLA } from './tabla';
@@ -167,6 +168,7 @@ export function commands(d: Deps) {
       else if (e.kind === 'gost') { let said = ''; await change<Parties>(PROSLAVA, NO_PARTIES, v => ({ list: v.list.map(p => { if (p.id !== e.id) return p; said = `${p.title}: ${e.l.map(g => g.name).join(', ')}, ${low(e.s === 'dolazi' ? tr('Dolazi') : tr('Ne dolazi'))}.`; const names = new Set(e.l.map(g => plain(g.name))), q = addGuests(p, e.l, n.getTime() + i); return { ...q, guests: q.guests.map(g => (names.has(plain(g.name)) ? { ...g, s: e.s } : g)) }; }) })); out.push(said); }
       else if (e.kind === 'jednom') { await change<Someday>(JEDNOM, NO_SOMEDAY, v => addSomeday(v, e.t, n.getTime() + i)); out.push(tr`Jednog dana: ${e.t}.`); }
       else if (e.kind === 'telo') { await change<Body>(TELO, NO_BODY, v => addBody(v, e.k, k, e.v)); const [, name, unit] = partOf(e.k); out.push(`${tr(name)}: ${n1(e.v)} ${unit}.`); }
+      else if (e.kind === 'navika') { let said = ''; await change<Habit[]>('navike', [], l => { const r = addGot(l, e.id, k, e.n), h = r.find(q => q.id === e.id); said = h ? `${h.title}: ${needText(h, k)}` : ''; return r; }); out.push(`${said}.`); }
       else if (e.kind === 'biljke') { let said = ''; await change<Plants>(BILJKE, NO_PLANTS, v => { const l = e.ids === 'sve' ? thirsty(v, n).map(p => p.id) : e.ids, names = v.list.filter(p => l.includes(p.id)).map(p => p.name); said = names.length ? tr`Zaliveno: ${names.join(', ')}` : tr('Danas niko nije žedan'); return water(v, l, k); }); out.push(`${said}.`); }
       else if (e.kind === 'prihod') { await change<Incomes>(PRIHODI, NO_INCOMES, v => addIncome(v, { ...e.i, id: `${n.getTime() + i}` })); out.push(tr`Upisan prihod: ${e.i.title}, ${money(e.i.amount, e.i.cur)}.`); }
       else if (e.kind === 'meri') { let said = ''; await change<Times>(PROJEKTI, NO_TIMES, v => { const p = v.list.find(q => q.id === e.id); said = p ? tr`Meri se: ${p.name}` : tr('Merenje je zaustavljeno'); return p ? startTime(v, p.id, n.getTime()) : stopTime(v, n.getTime()); }); out.push(`${said}.`); }
@@ -178,7 +180,7 @@ export function commands(d: Deps) {
   };
   const command = async (text: string, onText?: (piece: string) => void, stop?: AbortSignal): Promise<string> => {
     d.own.current = false;
-    const [goals, log, counters, grades, things] = await Promise.all([loadStored<Goal[]>(CILJEVI, []), loadStored<Log>(TRENING, NO_LOG), loadStored<Counter[]>(BROJACI, []), loadStored<Grades>(OCENE, NO_GRADES), loadStored<Things>(POSLEDNJI, NO_THINGS)]), more = await loadMore(), many = entries(text, new Date(), dayKey(new Date()), { goals, log, counters, subjects: grades.list, things: things.list, pets: more.pets, baby: more.baby.name, chores: more.home.list, boards: more.boards.list, parties: more.parties.list, timed: more.times!.list.map(p => ({ id: p.id, title: p.name })), plants: more.plants!.list });
+    const [goals, log, counters, grades, things] = await Promise.all([loadStored<Goal[]>(CILJEVI, []), loadStored<Log>(TRENING, NO_LOG), loadStored<Counter[]>(BROJACI, []), loadStored<Grades>(OCENE, NO_GRADES), loadStored<Things>(POSLEDNJI, NO_THINGS)]), more = await loadMore(), many = entries(text, new Date(), dayKey(new Date()), { goals, log, counters, subjects: grades.list, things: things.list, pets: more.pets, baby: more.baby.name, chores: more.home.list, boards: more.boards.list, parties: more.parties.list, timed: more.times!.list.map(p => ({ id: p.id, title: p.name })), plants: more.plants!.list, habits: await loadStored<Habit[]>('navike', []) });
     if (many && (many.length > 1 || many[0].kind !== 'radnja')) return record(many);
     const size = parseMeasure(text); if (size?.to) return `${pretty(size.n)} ${tr(size.from)} = ${pretty(convert(size.g, size.n, size.from, size.to))} ${tr(size.to)}.`;
     // Odgovor iz alata je ličan, pa ne ide AI-ju ni kao deo razgovora.
