@@ -3733,6 +3733,73 @@ wifi, lozinka, kod, barkod, kontakt|wifi, password, code, barcode, contact|wlan,
 radi se {0}|in progress: {0}|in Arbeit: {0}|folyamatban: {0}
 ništa nije započeto|nothing has been started|noch nichts begonnen|még semmi sincs elkezdve
 Kvadrat#kod|Square|Quadrat|Négyzet
+Brojila|Meters|Zähler|Mérőórák
+Cena za 1 {0}|Price for 1 {0}|Preis für 1 {0}|1 {0} ára
+Dodaj brojilo|Add a meter|Zähler hinzufügen|Mérőóra hozzáadása
+Iznos je okviran, bez taksi i fiksnih stavki sa računa. Ostaje na telefonu.|The amount is a rough figure, without taxes and fixed charges from the bill. It stays on your phone.|Der Betrag ist ein grober Wert, ohne Abgaben und feste Posten der Rechnung. Er bleibt auf deinem Handy.|Az összeg hozzávetőleges, adók és alapdíjak nélkül. A telefonodon marad.
+Manje je od prethodnog stanja, {0}.|This is less than the previous reading, {0}.|Das ist weniger als der letzte Stand, {0}.|Ez kevesebb, mint az előző állás, {0}.
+Mesečno, po poslednjem stanju|Per month, from the latest reading|Pro Monat, nach dem letzten Stand|Havonta, a legutóbbi állás szerint
+Ne mora, piše na računu|Optional, it is on the bill|Optional, steht auf der Rechnung|Nem kötelező, a számlán megtalálod
+Nema stanja|No readings yet|Noch kein Stand|Még nincs állás
+Obriši brojilo|Delete meter|Zähler löschen|Mérőóra törlése
+Oko {0} mesečno|About {0} a month|Etwa {0} im Monat|Havonta kb. {0}
+Podseti svakog meseca|Remind me every month|Jeden Monat erinnern|Emlékeztess havonta
+Stanja|Readings|Stände|Állások
+Upiši brojke koje sada pišu na brojilu.|Enter the digits the meter shows now.|Trag die Ziffern ein, die der Zähler jetzt zeigt.|Írd be a mérőóra mostani állását.
+Upiši brojke sa brojila|Enter the digits on the meter|Zählerstand eintragen|Írd be a mérőóra állását
+Upiši samo brojke, na primer: 12345.|Enter digits only, for example: 12345.|Trag nur Ziffern ein, zum Beispiel: 12345.|Csak számokat írj, például: 12345.
+Upiši stanje jednom mesečno i vidi koliko se stvarno troši, pre nego što stigne račun.|Enter the reading once a month and see how much is really used, before the bill arrives.|Trag den Stand einmal im Monat ein und sieh den echten Verbrauch, bevor die Rechnung kommt.|Írd be havonta egyszer az állást, és lásd a valódi fogyasztást, még a számla előtt.
+Upiši stanje opet za koju nedelju, pa se vidi potrošnja.|Enter the reading again in a few weeks to see the usage.|Trag den Stand in ein paar Wochen noch einmal ein, dann siehst du den Verbrauch.|Pár hét múlva írd be újra az állást, és látszik a fogyasztás.
+Upiši stanje: {0}|Read the meter: {0}|Zählerstand eintragen: {0}|Mérőóra leolvasása: {0}
+Upiši: {0} ili više|Enter: {0} or more|Eintragen: {0} oder mehr|Írd be: {0} vagy több
+upisano danas|entered today|heute eingetragen|ma beírva
+upisano pre {0}|entered {0} ago|vor {0} eingetragen|{0} óta beírva
+{0} {1} mesečno|{0} {1} a month|{0} {1} im Monat|havonta {0} {1}
+{0}% manje nego ranije|{0}% less than before|{0}% weniger als davor|{0}%-kal kevesebb, mint korábban
+{0}% više nego ranije|{0}% more than before|{0}% mehr als davor|{0}%-kal több, mint korábban
+Struja|Electricity|Strom|Áram
+Struja, viša tarifa|Electricity, day rate|Strom, Hochtarif|Áram, nappali
+Struja, niža tarifa|Electricity, night rate|Strom, Niedertarif|Áram, éjszakai
+Topla voda|Hot water|Warmwasser|Meleg víz
+Gas|Gas|Gas|Gáz
+Grejanje|Heating|Heizung|Fűtés
+Dan u mesecu kad stiže|Day of the month it arrives|Tag im Monat, an dem es kommt|A hónap melyik napján érkezik
+Danas je otišlo više za|Over today's share by|Heute zu viel ausgegeben|Ma ennyivel több ment el
+Danas još možeš|You can still spend today|Heute kannst du noch ausgeben|Ma még elkölthetsz
+Do plate|Until payday|Bis zum Gehalt|Fizetésig
+Do plate nedostaje|Short until payday|Bis zum Gehalt fehlen|Fizetésig hiányzik
+Imaš od {0}|What you had on {0}|Dein Stand vom {0}|Ennyid volt: {0}
+Kad se iznos ne slaže sa novčanikom, upiši koliko stvarno imaš.|If the amount does not match your wallet, enter what you really have.|Wenn der Betrag nicht zum Geldbeutel passt, trag ein, was du wirklich hast.|Ha az összeg nem egyezik a tárcáddal, írd be, mennyid van valójában.
+Kako je izračunato|How it is calculated|So wird gerechnet|Így számoltuk
+Koliko sada imaš|What you have now|Was du jetzt hast|Mennyid van most
+Na stranu|Put aside|Zur Seite gelegt|Félretéve
+Na stranu ide manje od cele plate.|Put aside less than the whole pay.|Leg weniger als das ganze Gehalt zur Seite.|Kevesebbet tegyél félre a teljes fizetésnél.
+Odmah na stranu, za štednju|Put aside right away, for savings|Gleich zur Seite, zum Sparen|Rögtön félre, megtakarításra
+Ostaje do plate|Left until payday|Bleibt bis zum Gehalt|Marad fizetésig
+Ostaje na telefonu. Ne ide na server ni AI-ju.|It stays on your phone. It does not go to the server or to an AI.|Bleibt auf deinem Handy. Geht weder an den Server noch an eine KI.|A telefonodon marad. Nem kerül a szerverre, sem AI-hoz.
+Plata|Pay|Gehalt|Fizetés
+Plata ili drugi prihod|Pay or other income|Gehalt oder anderes Einkommen|Fizetés vagy más bevétel
+Plata stiže {0}, za {1}.|Payday is {0}, in {1}.|Das Gehalt kommt am {0}, in {1}.|A fizetés {0} érkezik, {1} múlva.
+Računa se od ovog iznosa do sledeće plate.|Counting from this amount until the next payday.|Ab jetzt zählt dieser Betrag bis zum nächsten Gehalt.|Innen számolunk a következő fizetésig.
+Računa se samo ono što je u {0}. Ostale valute nisu uračunate.|Only amounts in {0} are counted. Other currencies are left out.|Gezählt wird nur, was in {0} ist. Andere Währungen fehlen.|Csak a(z) {0} összegek számítanak. Más pénznemek kimaradnak.
+U proseku {0} na dan.|That is {0} a day on average.|Im Schnitt {0} pro Tag.|Átlagosan napi {0}.
+Upiši dan od 1 do 31.|Enter a day from 1 to 31.|Trag einen Tag von 1 bis 31 ein.|Írj be egy napot 1 és 31 között.
+Upiši kolika je plata.|Enter how much you are paid.|Trag ein, wie hoch das Gehalt ist.|Írd be, mennyi a fizetésed.
+Upiši platu i dan kad stiže. Svaki dan vidiš koliko možeš da potrošiš, a da računi budu plaćeni.|Enter your pay and the day it arrives. Every day you see how much you can spend with the bills still covered.|Trag dein Gehalt und den Tag ein, an dem es kommt. Jeden Tag siehst du, wie viel du ausgeben kannst, ohne dass Rechnungen offen bleiben.|Írd be a fizetésed és a napját. Minden nap látod, mennyit költhetsz úgy, hogy a számlákra is jusson.
+Upiši samo iznos, na primer: 35000.|Enter the amount only, for example: 35000.|Trag nur den Betrag ein, zum Beispiel: 35000.|Csak az összeget írd be, például: 35000.
+Upiši: 35000|Enter: 35000|Eintragen: 35000|Írd be: 35000
+kasni, rok je bio {0}|overdue, it was due {0}|überfällig seit {0}|késik, a határidő {0} volt
+Koliko danas smeš da potrošiš|How much you can spend today|Wie viel du heute ausgeben kannst|Mennyit költhetsz ma
+Struja, voda i gas po mesecu|Electricity, water and gas per month|Strom, Wasser und Gas pro Monat|Áram, víz és gáz havonta
+budžet, plata, prihod, koliko smem da potrošim, novac|budget, salary, income, safe to spend, money|budget, gehalt, lohn, einkommen, geld|költségvetés, fizetés, bevétel, pénz
+struja, voda, gas, grejanje, potrošnja, strujomer, vodomer|electricity, water, gas, heating, usage, meter|strom, wasser, gas, heizung, verbrauch, zählerstand|áram, víz, gáz, fűtés, fogyasztás
+nedostaje do plate|short until payday|fehlt bis zum Gehalt|hiányzik fizetésig
+danas još {0}|{0} left today|heute noch {0}|ma még {0}
+Do plate nedostaje {0}.|You are {0} short until payday.|Bis zum Gehalt fehlen {0}.|Fizetésig hiányzik {0}.
+Danas je otišlo {0} više od današnjeg dela.|Today you spent {0} more than today's share.|Heute hast du {0} mehr als den heutigen Anteil ausgegeben.|Ma {0} összeggel többet költöttél a mai résznél.
+Danas još možeš {0}.|You can still spend {0} today.|Heute kannst du noch {0} ausgeben.|Ma még {0} elkölthető.
+Do plate, {0}, ostaje {1}.|Until payday, {0}, you have {1} left.|Bis zum Gehalt am {0} bleiben {1}.|Fizetésig, {0}, marad {1}.
+
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

@@ -216,6 +216,12 @@ def rilsovi():
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
 # Godina, značke, pretplate i pretvarač mera.
+# Do plate i brojila.
+def noc25():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('plata'); popuni('^Plata ili drugi prihod$', '60000'); popuni('^Dan u mesecu kad stiže$', '10'); shot('i1_upis'); nadji('^Sačuvaj$'); time.sleep(2); ima('Koliko danas', '^Danas još možeš$'); shot('i2_plata'); nadji('^Koliko sada imaš$'); time.sleep(1); kucaj('20000'); shell('input keyevent ENTER'); time.sleep(2); spusti(); shot('i3_stanje')
+    otvori('brojila'); tap('^Struja$'); time.sleep(1); upisi('^Novo stanje$|^Upiši brojke', '12345'); ima('Stanje', '^12[.]345$'); shot('i4_brojilo'); nadji('^Podseti svakog meseca$'); time.sleep(1); shot('i5_podsetnik')
+
 # Klub kartice, QR kod i jedna rečenica za tablu i goste.
 def noc24():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -440,8 +446,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc25': # kratka proba plate i brojila
+    noc25(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc24': # kratka proba kartica i kodova
     noc24(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc23': # kratka proba table i proslave

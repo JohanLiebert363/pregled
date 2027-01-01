@@ -32,6 +32,7 @@ import { done as choreDone, type Home, KUCNI, NO_HOME, turn } from './kucni';
 import { CARE, did, LJUBIMCI, NO_PETS, type Pets, weigh } from './ljubimci';
 import { arrive, leave, long, minutes, NO_WORK, RADNO, rest as pause, running, type Work } from './radno';
 import type { More } from './recenice';
+import { NO_PAY, type Pay, PLATA } from './plata';
 import { addGuests, NO_PARTIES, type Parties, PROSLAVA } from './proslava';
 import { addCards, type Boards, NO_BOARDS, TABLA } from './tabla';
 import { NO_SAVERS, type Savers, STEDNJA } from './stednja';
@@ -67,7 +68,7 @@ export function noted(t: Omit<Task, 'id'>, n: Date): string {
   if (repeating(t)) return tr`Zapisano: ${t.title}, ${low(repeatLabel(t))}${at}.`;
   return tr`Zapisano: ${t.title}, ${on === dayKey(n) ? tr('danas') : on === dayKey(addDays(n, 1)) ? tr('sutra') : on === dayKey(addDays(n, 2)) ? tr('prekosutra') : on > dayKey(addDays(n, 7)) ? dayMonth(on) : low(dayName(on))}${at}.`;
 }
-async function loadMore(): Promise<More> { const [papers, pets, baby, work, loans, savers, home, urgent, leave, boards, parties] = await Promise.all([loadStored<Papers>(DOKUMENTA, NO_PAPERS), loadStored<Pets>(LJUBIMCI, NO_PETS), loadStored<Baby>(BEBA, NO_BABY), loadStored<Work>(RADNO, NO_WORK), loadStored<Loans>(KREDIT, NO_LOANS), loadStored<Savers>(STEDNJA, NO_SAVERS), loadStored<Home>(KUCNI, NO_HOME), loadStored<Urgent>(HITNO, NO_URGENT), loadStored<Leave>(ODMOR, NO_LEAVE), loadStored<Boards>(TABLA, NO_BOARDS), loadStored<Parties>(PROSLAVA, NO_PARTIES)]); return { papers, pets, baby, work, loans, savers, home, urgent, leave, boards, parties, cur: homeCur() }; }
+async function loadMore(): Promise<More> { const [papers, pets, baby, work, loans, savers, home, urgent, leave, boards, parties, pay, spends, bills] = await Promise.all([loadStored<Papers>(DOKUMENTA, NO_PAPERS), loadStored<Pets>(LJUBIMCI, NO_PETS), loadStored<Baby>(BEBA, NO_BABY), loadStored<Work>(RADNO, NO_WORK), loadStored<Loans>(KREDIT, NO_LOANS), loadStored<Savers>(STEDNJA, NO_SAVERS), loadStored<Home>(KUCNI, NO_HOME), loadStored<Urgent>(HITNO, NO_URGENT), loadStored<Leave>(ODMOR, NO_LEAVE), loadStored<Boards>(TABLA, NO_BOARDS), loadStored<Parties>(PROSLAVA, NO_PARTIES), loadStored<Pay>(PLATA, NO_PAY), loadStored<Spend[]>(SPENDS, []), loadStored<Bill[]>('racuni', [])]); return { papers, pets, baby, work, loans, savers, home, urgent, leave, boards, parties, cur: homeCur(), pay, spends, bills }; }
 async function loadTools(dates: Special[]): Promise<Tools> {
   const [warranties, car, gifts, travels, pantry, readings, grades, debts, things, bills, titles, menu] = await Promise.all([loadStored<Warranties>(GARANCIJE, NO_WARRANTIES), loadStored<Car>(AUTO, NO_CAR), loadStored<Gifts>(POKLONI, NO_GIFTS), loadStored<Trips>(PUTOVANJA, NO_TRIPS), loadStored<Pantry>(OSTAVA, NO_PANTRY), loadStored<Readings>(MERENJA, NO_READINGS), loadStored<Grades>(OCENE, NO_GRADES), loadStored<Debts>(DUGOVI, NO_DEBTS), loadStored<Things>(POSLEDNJI, NO_THINGS), loadStored<Bill[]>('racuni', []), loadStored<Titles>(GLEDAM, NO_TITLES), loadStored<Menu>(MENI, NO_MENU)]);
   return { warranties, car, gifts, dates, travels, pantry, readings, grades, debts, things, bills, titles, menu, more: await loadMore() };
