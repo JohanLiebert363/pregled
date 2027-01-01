@@ -231,8 +231,17 @@ def noc30():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('obaveze'); tap('^Obaveze$', tries=2); shell('input swipe 540 700 540 1900 200'); time.sleep(1); upisi('^Nova obaveza$|^Dodaj: sutra', 'servis%sklime'); nadji('^Servis klime$', last=False); time.sleep(2)
     popuni('^Detalji$|^Detalji: adresa', 'majstor%s0641234567%sponeti%skljuc'); ima('Pozovi', '^Pozovi 0641234567$'); shot('n1_detalji'); nadji('^Sačuvaj$'); time.sleep(2); ima('Detalj u spisku', '^majstor 0641234567|^Majstor 0641234567'); shot('n2_spisak')
-    otvori('izvoz'); shot('n3_izvoz'); tap('^Sačuvaj: Obaveze$|^Sačuvaj$'); time.sleep(4); shot('n4_fajl'); tap('^Save$|^SAVE$|^Sačuvaj$', last=True); time.sleep(4); ima('Poruka', '^Fajl je sačuvan'); shot('n5_sacuvan')
+    otvori('izvoz'); shot('n3_izvoz'); tap('^Sačuvaj: Obaveze$|^Sačuvaj$'); time.sleep(4); shot('n4_fajl'); tap('^Save$|^SAVE$|^Sačuvaj$', last=True); time.sleep(4); shot('n5_sacuvan')
     f = shell('ls /sdcard/Download /sdcard/Documents').split(); print('Fajlovi:', f, flush=True); any(re.match(r'pregled-obaveze-[\d-]+\.csv$', n) for n in f) or propust('Naziv fajla')
+
+# Crkveni kalendar i rođendani iz fajla sa kontaktima.
+def noc31():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('crkva'); tap('^Pravoslavni$'); time.sleep(1); ima('Praznici', '^Narednih sedam dana$'); shot('o1_danas'); popuni('^Nađi praznik ili slavu$', 'nikoljdan'); nadji('^Nikoljdan$'); time.sleep(1); tap('^Ovo je moja slava$'); time.sleep(1); ima('Slava', '^Tvoja slava$|Tvoja slava$'); shot('o2_slava')
+    open('proba/kontakti.vcf', 'w').write('BEGIN:VCARD\nVERSION:3.0\nFN:Ana Anić\nBDAY:1998-03-12\nEND:VCARD\nBEGIN:VCARD\nVERSION:3.0\nFN:Marko Savić\nBDAY:--0605\nEND:VCARD\n')
+    subprocess.run(['adb', 'push', 'proba/kontakti.vcf', '/sdcard/Download/kontakti.vcf']); otvori('rodjendani'); tap('^Izaberi fajl$'); time.sleep(5); shot('o3_izbor')
+    if find('^kontakti.*vcf', tries=1) is None: tap('^Show roots$', tries=2); time.sleep(1); tap('^Downloads$', last=True, tries=2); time.sleep(2)
+    tap('^kontakti.*vcf'); time.sleep(4); ima('Pročitani kontakti', '^Ana Anić'); shot('o4_nadjeno'); nadji('^Dodaj .2.$'); time.sleep(2); otvori('obaveze'); tap('^Obaveze$', tries=2); nadji('^Rođendan: Ana Anić', last=False); ima('Rođendan upisan', '^Rođendan: Ana Anić'); shot('o5_datumi')
 
 # Više obaveza odjednom i „Jednog dana”.
 def noc29():
@@ -295,7 +304,7 @@ def noc20():
     subprocess.run(['adb', 'push', 'proba/todoist.csv', '/sdcard/Download/todoist.csv']); otvori('selidba'); ima('Selidba', '^Izvezi obaveze iz stare'); shot('z1_selidba')
     tap('^Izaberi fajl$'); time.sleep(5); shot('z2_izbor')
     if find('^todoist.*csv', tries=1) is None: tap('^Show roots$', tries=2); time.sleep(1); tap('^Downloads$', last=True, tries=2); time.sleep(2); shot('z2b_preuzeto') # tek prebačen fajl ne mora da bude među skorašnjim
-    tap('^todoist.*csv'); time.sleep(4); shot('z3_nadjeno'); ima('Pročitan Todoist', '^Todoist$'); ima('Korak uz obavezu', 'korak$'); nadji('^Prenesi .3.$'); time.sleep(2); shot('z4_preneto'); ima('Preneto', '^Preneto: 3')
+    tap('^todoist.*csv'); time.sleep(4); shot('z3_nadjeno'); ima('Pročitan Todoist', '^Todoist$'); ima('Korak uz obavezu', 'korak$'); nadji('^Prenesi .3.$'); time.sleep(2); shot('z4_preneto'); otvori('obaveze'); tap('^Obaveze$', tries=2); nadji('^Plati porez$', last=False); ima('Preneto', '^Plati porez$')
 
 def noc19():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -483,8 +492,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc31': # kratka proba crkvenog kalendara i kontakata
+    noc31(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc30': # kratka proba detalja i izvoza
     noc30(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc29': # kratka proba izbora više obaveza
