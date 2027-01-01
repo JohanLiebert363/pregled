@@ -2730,10 +2730,116 @@ Urađeno za {0}|Done in {0}|Erledigt in {0}|Elvégezve {0} alatt
 Za ovaj dan nema ničega.|Nothing for this day.|Nichts an diesem Tag.|Erre a napra nincs semmi.
 ništa|nothing|nichts|semmi
 Čas|Class|Stunde|Óra
+Bačeno|Thrown away|Weggeworfen|Kidobva
+Bačeno: {0}|Thrown away: {0}|Weggeworfen: {0}|Kidobva: {0}
+Bira se|Choosing|Wird gewählt|Választás
+Cilj je dostignut.|The goal is reached.|Das Ziel ist erreicht.|A cél teljesült.
+Cilj {0} je daleko, ni dvadeset najboljih ocena ne bi bilo dovoljno.|The goal of {0} is far off, even twenty top grades would not be enough.|Das Ziel {0} ist weit weg, selbst zwanzig Bestnoten würden nicht reichen.|A {0} cél messze van, húsz legjobb jegy sem lenne elég.
+Da|Yes|Ja|Igen
+Da ili ne|Yes or no|Ja oder nein|Igen vagy nem
+Do tog dana pismo ne može ni da se pročita ni da se menja. Može samo da se obriše.|Until that day the letter can't be read or changed. It can only be deleted.|Bis dahin kann der Brief weder gelesen noch geändert werden. Er kann nur gelöscht werden.|Addig a levél nem olvasható és nem módosítható. Csak törölni lehet.
+Dodaj ocenu {0}|Add grade {0}|Note {0} hinzufügen|{0} jegy hozzáadása
+Dodaj predmete i ocene, pa vidi prosek, koliko fali do cilja i kad treba učiti za ispit.|Add subjects and grades to see your average, what is missing to your goal and when to study for an exam.|Füge Fächer und Noten hinzu und sieh Durchschnitt, Abstand zum Ziel und wann du lernen solltest.|Add hozzá a tantárgyakat és jegyeket, és lásd az átlagot, mi hiányzik a célig és mikor kell tanulni.
+Dodaj učenje u obaveze|Add studying to to-dos|Lernen zu Aufgaben hinzufügen|Tanulás a teendőkhöz
+Dodaj: matematika|Add: maths|Neu: Mathematik|Új: matematika
+Dodaj: mleko do petka|Add: milk by Friday|Neu: Milch bis Freitag|Új: tej péntek
+Dodaj: pica, riba ili salata|Add: pizza, fish or salad|Neu: Pizza, Fisch oder Salat|Új: pizza, hal vagy saláta
+Dodato u obaveze: {0}|Added to to-dos: {0}|Zu Aufgaben hinzugefügt: {0}|Teendőkhöz adva: {0}
+Dodirni da otvoriš|Tap to open|Tippe zum Öffnen|Érintsd meg a nyitáshoz
+Dodirni pa vidi|Tap and see|Tippe und sieh|Érintsd meg és lásd
+Draga budućnosti|Dear future|Liebe Zukunft|Kedves jövő
+Gde sam sada, šta me muči i čemu se nadam|Where I am now, what troubles me and what I hope for|Wo ich gerade stehe, was mich beschäftigt und worauf ich hoffe|Hol tartok most, mi bánt és miben reménykedem
+Glava#novcic|Heads|Kopf|Fej
+Ispit ili kontrolni|Exam or test|Prüfung oder Test|Vizsga vagy dolgozat
+Ispit je danas|The exam is today|Die Prüfung ist heute|Ma van a vizsga
+Ispit je sutra|The exam is tomorrow|Die Prüfung ist morgen|Holnap van a vizsga
+Ispit za {0}|Exam in {0}|Prüfung, noch {0}|Vizsga, még {0}
+Ispit: {0}|Exam: {0}|Prüfung: {0}|Vizsga: {0}
+Ispod ocene piše prosek koji bi bio s njom.|Under each grade is the average it would give.|Unter jeder Note steht der Durchschnitt, der sich ergäbe.|A jegy alatt az az átlag áll, ami vele lenne.
+Isteklo pre {0}|Expired, {0} ago|Abgelaufen, seit {0}|Lejárt, {0}
+Izaberi dan posle današnjeg.|Choose a day after today.|Wähle einen Tag nach heute.|Válassz egy mai utáni napot.
+Još nema ocena|No grades yet|Noch keine Noten|Még nincs jegy
+Još {0}, do {1}|{0} left, until {1}|Noch {0}, bis {1}|Még {0}, eddig: {1}
+Kada se otvara|When it opens|Wann er sich öffnet|Mikor nyílik
+Kocka|Dice|Würfel|Kocka
+Kupi opet|Buy again|Wieder kaufen|Újra venni
+Na brzinu|Quick pick|Auf die Schnelle|Gyorsan
+Napiši bar jednu rečenicu.|Write at least one sentence.|Schreib mindestens einen Satz.|Írj legalább egy mondatot.
+Napiši sebi pismo za mesec, pola godine ili godinu. Do tada ostaje zatvoreno, a onda stigne obaveštenje.|Write yourself a letter for a month, half a year or a year from now. It stays sealed until then, and then a notification comes.|Schreib dir einen Brief für in einem Monat, einem halben oder einem ganzen Jahr. Bis dahin bleibt er zu, dann kommt eine Mitteilung.|Írj magadnak levelet egy hónapra, fél évre vagy egy évre. Addig zárva marad, aztán értesítés érkezik.
+Ne|No|Nein|Nem
+Ne znaš šta ćeš? Upiši mogućnosti i pusti točak da izabere. Kad stane, odmah znaš i da li ti je žao.|Can't decide? Write the options and let the wheel choose. When it stops, you will also know if you regret it.|Unentschlossen? Schreib die Möglichkeiten auf und lass das Rad wählen. Wenn es hält, merkst du auch, ob es dir leidtut.|Nem tudsz dönteni? Írd be a lehetőségeket, és válasszon a kerék. Amikor megáll, azt is tudod, hogy sajnálod-e.
+Nov izbor|New choice|Neue Auswahl|Új választás
+Nov predmet|New subject|Neues Fach|Új tantárgy
+Nova namirnica|New food|Neues Lebensmittel|Új élelmiszer
+Nova ocena|New grade|Neue Note|Új jegy
+Novo pismo|New letter|Neuer Brief|Új levél
+Novčić|Coin|Münze|Érme
+Obriši pismo od {0}|Delete the letter from {0}|Brief vom {0} löschen|{0} írt levél törlése
+Obriši predmet|Delete subject|Fach löschen|Tantárgy törlése
+Ocene|Grades|Noten|Jegyek
+Ocene i ispiti|Grades and exams|Noten und Prüfungen|Jegyek és vizsgák
+Od 1 do 5|1 to 5|1 bis 5|1-től 5-ig
+Od 5 do 10|5 to 10|5 bis 10|5-től 10-ig
+Od 6 do 1|6 to 1|6 bis 1|6-tól 1-ig
+Odgovori sebi|Write back|Dir selbst antworten|Válasz magadnak
+Odluka|Decision|Entscheidung|Döntés
+Okreni|Spin|Drehen|Pörgetés
+Okreni opet|Spin again|Nochmal drehen|Pörgesd újra
+Ostava|Pantry|Vorrat|Kamra
+Otvara se tek za mesec ili godinu|Opens only in a month or a year|Öffnet sich erst in einem Monat oder Jahr|Csak egy hónap vagy év múlva nyílik
+Otvara se za {0}, {1}|Opens in {0}, {1}|Öffnet sich in {0}, {1}|Kinyílik: {0}, {1}
+Otvara se {0}|Opens {0}|Öffnet sich am {0}|Kinyílik: {0}
+Otvoreno posle {0}|Open since {0}|Offen seit {0}|Nyitva ettől: {0}
+Ovog meseca|This month|Diesen Monat|Ebben a hónapban
+Pisano {0}|Written {0}|Geschrieben am {0}|Írva: {0}
+Pisano {0} {1}.|Written {0} {1}.|Geschrieben am {0} {1}.|Írva: {0} {1}.
+Pisma ostaju na telefonu i u rezervnoj kopiji koju praviš. U obaveštenju se tekst nikad ne vidi.|Letters stay on the phone and in the backup you make. The notification never shows the text.|Briefe bleiben auf dem Handy und in der Sicherung, die du machst. Die Mitteilung zeigt den Text nie.|A levelek a telefonon és az általad készített mentésben maradnak. Az értesítés sosem mutatja a szöveget.
+Pismo je obrisano.|The letter is deleted.|Der Brief ist gelöscht.|A levél törölve.
+Pismo nije sačuvano.|The letter was not saved.|Der Brief wurde nicht gespeichert.|A levél nincs mentve.
+Pismo od {0}|Letter from {0}|Brief vom {0}|Levél, {0}
+Pismo sebi|Letter to myself|Brief an mich|Levél magamnak
+Pismo#novcic|Tails|Zahl|Írás
+Podsetnik za ispit stiže nedelju i dan ranije. Ostaje na telefonu.|The exam reminder comes a week and a day before. Stays on the phone.|Die Erinnerung kommt eine Woche und einen Tag vorher. Bleibt auf dem Handy.|A vizsga emlékeztetője egy héttel és egy nappal előtte jön. A telefonon marad.
+Poslednji dan je danas|Today is the last day|Heute ist der letzte Tag|Ma van az utolsó nap
+Potrošeno|Used up|Verbraucht|Elfogyott
+Potrošeno i na spisku za kupovinu: {0}|Used up and on the shopping list: {0}|Verbraucht und auf der Einkaufsliste: {0}|Elfogyott, és a bevásárlólistán: {0}
+Potrošeno {0}, bačeno {1}|Used {0}, thrown away {1}|Verbraucht {0}, weggeworfen {1}|Elfogyott {0}, kidobva {1}
+Potrošeno: {0}|Used up: {0}|Verbraucht: {0}|Elfogyott: {0}
+Potroši prvo|Use first|Zuerst verbrauchen|Ezt fogyaszd először
+Potroši uskoro|Use soon|Bald verbrauchen|Hamarosan fogyaszd el
+Prosek|Average|Durchschnitt|Átlag
+Prosek svih predmeta|Average of all subjects|Durchschnitt aller Fächer|Minden tantárgy átlaga
+Prosek, cilj i dani za učenje|Average, goal and study days|Durchschnitt, Ziel und Lerntage|Átlag, cél és tanulónapok
+Skala ocena|Grading scale|Notenskala|Jegyskála
+Stiglo je|It arrived|Angekommen|Megérkezett
+Stiglo ti je pismo|A letter arrived for you|Ein Brief für dich ist da|Leveled érkezett
+Sutra je. Ponovi najvažnije i naspavaj se.|It's tomorrow. Review the key points and sleep well.|Sie ist morgen. Wiederhole das Wichtigste und schlaf gut.|Holnap lesz. Ismételd át a legfontosabbat, és aludd ki magad.
+Taj predmet već postoji.|That subject already exists.|Dieses Fach gibt es schon.|Ez a tantárgy már létezik.
+Točak koji bira umesto tebe|A wheel that chooses for you|Ein Rad, das für dich wählt|Kerék, ami helyetted választ
+Tvoji izbori|Your choices|Deine Auswahlen|Választásaid
+U ostavi|In the pantry|Im Vorrat|A kamrában
+Upiši bar dve mogućnosti, sa zarezom između.|Write at least two options, separated by a comma.|Schreib mindestens zwei Möglichkeiten, mit Komma getrennt.|Írj legalább két lehetőséget, vesszővel elválasztva.
+Upiši šta je u frižideru i do kada traje. Dva dana pre roka stiže podsetnik, pa se manje baca.|Write what is in the fridge and how long it lasts. A reminder comes two days before, so less is thrown away.|Schreib auf, was im Kühlschrank ist und wie lange es hält. Zwei Tage vorher kommt eine Erinnerung, damit weniger weggeworfen wird.|Írd be, mi van a hűtőben és meddig áll el. Két nappal előtte emlékeztető jön, így kevesebb megy a kukába.
+Učenje: {0}|Study: {0}|Lernen: {0}|Tanulás: {0}
+Učenje: {0}. Što je bliže, to češće.|Study: {0}. The closer, the more often.|Lernen: {0}. Je näher, desto öfter.|Tanulás: {0}. Minél közelebb, annál gyakrabban.
+Vidimo se {0}|See you {0}|Bis {0}|Találkozunk: {0}
+Vredi duplo|Counts double|Zählt doppelt|Duplán számít
+Za cilj {0} treba još: {1} {2}.|For the goal of {0} you need {1} {2} more.|Für das Ziel {0} fehlen noch: {1} {2}.|A {0} célhoz még kell: {1} {2}.
+Za godinu dana|In a year|In einem Jahr|Egy év múlva
+Za pola godine|In half a year|In einem halben Jahr|Fél év múlva
+Za tri meseca|In three months|In drei Monaten|Három hónap múlva
+Za {0}, {1}.|In {0}, {1}.|Noch {0}, {1}.|Még {0}, {1}.
+Zatvoreno|Sealed|Verschlossen|Lezárva
+Zatvori pismo|Seal the letter|Brief verschließen|Levél lezárása
+duplo|double|doppelt|dupla
+{0}: rok je {1}.|{0}: best before {1}.|{0}: haltbar bis {1}.|{0}: lejár {1}.
+Šta ističe i šta potrošiti prvo|What expires and what to use first|Was abläuft und was zuerst weg muss|Mi jár le és mit fogyassz először
+Željeni prosek|Target average|Wunschdurchschnitt|Kívánt átlag
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
   odgovor: [['answer', 'answers'], ['Antwort', 'Antworten'], ['válasz', 'válasz']],
+  ocena: [['grade', 'grades'], ['Note', 'Noten'], ['jegy', 'jegy']],
   red: [['line', 'lines'], ['Zeile', 'Zeilen'], ['sor', 'sor']],
   jelo: [['meal', 'meals'], ['Gericht', 'Gerichte'], ['étel', 'étel']],
   šablon: [['template', 'templates'], ['Vorlage', 'Vorlagen'], ['sablon', 'sablon']],

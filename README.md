@@ -94,6 +94,10 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Izazovi**: jedna stvar svaki dan, 7 do 100 dana, na jedan dodir.
 - **Tajmeri**: do pet odjednom, `testenina 9 min`, a zvuk stiže i kad je aplikacija zatvorena.
 - **Lista želja**: kupovina sačeka 7 do 60 dana, pa se vidi da li je stvarno potrebna i koliko nije potrošeno.
+- **Ostava**: šta je u frižideru i do kada traje, šta potrošiti prvo i koliko je bačeno.
+- **Ocene i ispiti**: prosek, koliko fali do cilja i dani za učenje pred ispit, u tri skale ocena.
+- **Pismo sebi**: zatvoreno do izabranog dana.
+- **Odluka**: točak koji bira umesto tebe, novčić i kocka.
 - **Mesec**: ceo mesec odjednom sa obavezama, kalendarom, računima i smenama, a isti prikaz pokazuje i troškove, navike i raspoloženje. Dan može da se pošalje kao poruka.
 - **Urađeno**: sve završeno, po danima, sa pretragom i najčešćim stavkama.
 - **Čitam i gledam**: knjige, serije i filmovi, dokle se stiglo i ocena.
