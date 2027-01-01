@@ -208,6 +208,38 @@ def rilsovi():
     ugasi(); otvori('lekovi'); ima('Vitamin posle gašenja', '^Uzeto u '); otvori('danas'); ima('Moj dan', '^Tri najvažnije$'); shot('r15_danas')
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
+# Horoskop, ciklus, hrana, trčanje uz GPS (i sa zaključanim ekranom) i spremnost.
+def ostalo():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('horoskop'); tap('^Vaga, '); time.sleep(1); ima('Horoskop', '^Ljubav$'); shot('q1_horoskop')
+    otvori('ciklus'); tap('^Počela je danas$'); time.sleep(1); ima('Ciklus, prvi dan', '^Menstruacija$|^1. dan ciklusa'); shot('q2_ciklus')
+    otvori('hrana'); upisi('^Šta je na tanjiru$|^Dodaj: 2 jaja', '2%sjaja'); time.sleep(1); ima('Obrok upisan', '^2+ jaja$'); shot('q3_hrana')
+    shell(f'pm grant {PKG} android.permission.ACCESS_FINE_LOCATION'); shell(f'pm grant {PKG} android.permission.ACCESS_COARSE_LOCATION'); shell('settings put secure location_mode 3')
+    def hodaj(a, b): # oko 11 m u sekundi i po
+        for i in range(a, b): sh('emu', 'geo', 'fix', '20.4500', f'{44.8 + i * 0.0001:.5f}'); time.sleep(1.5)
+    hodaj(0, 2); otvori('trka'); tap('^Kreni$'); time.sleep(3); hodaj(2, 14); shot('q4_trka')
+    print('Servis za put:', 'location' in shell(f'dumpsys activity services {PKG}').lower(), flush=True)
+    shell('input keyevent 223'); time.sleep(2); hodaj(14, 30); shell('input keyevent 224'); time.sleep(1); shell('wm dismiss-keyguard'); time.sleep(3); shot('q5_trka_zakljucan')
+    # Sat na ekranu otkucava, pa `uiautomator` ne ume da ga pročita. Pauza se zato dodiruje po mestu sa slike, a put se čita kad sve stane.
+    shell('input tap 205 1498'); time.sleep(2); ima('Pauza', '^Nastavi$'); tap('^Nastavi$', tries=2); time.sleep(1); shell('input tap 205 1498'); time.sleep(2); tap('^Završi$'); time.sleep(3); ima('Trčanje sačuvano', '^put$'); shot('q6_gotovo')
+    put = max([float(re.sub('[^0-9,]', '', q).replace(',', '.')) for q in tekstovi('^[0-9]+,[0-9]+ km$')] or [0]); print('Izmeren put:', put, flush=True)
+    if not put > 0.05: propust('Trčanje ne meri put')
+    elif not put > 0.2: propust('Trčanje ne meri put sa zaključanim ekranom') # do zaključavanja je oko 0,13 km
+    print('Servis ugašen:', 'isForeground=true' not in shell(f'dumpsys activity services {PKG}'), flush=True)
+    for p in ('WRITE_STEPS', 'WRITE_SLEEP', 'WRITE_RESTING_HEART_RATE', 'WRITE_HEART_RATE_VARIABILITY'): shell(f'pm grant {PKG} android.permission.health.{p}')
+    shell(f'am broadcast -n {PKG}/rs.mrrobot.telefon.ProbaZdravlje'); time.sleep(8); print(shell('logcat -d -s ProbaZdravlje')[-400:], flush=True)
+    for p in ('READ_STEPS', 'READ_SLEEP'): shell(f'pm grant {PKG} android.permission.health.{p}')
+    otvori('spremnost'); tap('^Poveži$', tries=2); time.sleep(2); tap('^Poveži korake i san$', tries=2); time.sleep(4); otvori('spremnost'); time.sleep(3); shot('q7_spremnost')
+    tap('^Dodaj puls$'); time.sleep(4); shot('q8_dozvola')
+    for _ in range(4):
+        if not tap('^Allow all$|^Allow$|^Continue$|^Done$', tries=1, last=True): break
+        time.sleep(2)
+    if find('^Puls u mirovanju$', tries=3) is None:
+        print('Dozvola za puls preko adb-a', flush=True)
+        for p in ('READ_HEART_RATE', 'READ_RESTING_HEART_RATE', 'READ_HEART_RATE_VARIABILITY'): shell(f'pm grant {PKG} android.permission.health.{p}')
+        otvori('pregled'); otvori('spremnost'); time.sleep(3)
+    ima('Spremnost ima broj', '^od 100$|^Spremnost: '); ima('Puls u mirovanju', '^Puls u mirovanju$'); shot('q9_spremnost')
+
 # Baza se prekopira i pročita ovde, jer `grep` na telefonu ne prihvata svaki obrazac, a greška mu se ne vidi.
 def prijave():
     os.makedirs('/tmp/baza', exist_ok=True); put = f'/data/data/{PKG}/databases'; print('Baza na telefonu:', shell(f'id -u; ls -l {put} 2>&1').split(), flush=True)
@@ -230,6 +262,8 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
     greska(); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'ostalo': # kratka proba horoskopa, ciklusa, hrane, trčanja i spremnosti
+    ostalo(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'dodatno': # kratka proba za kraj dana, šablone, statistiku i izveštaj
     dodatno(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'novo': # kratka proba beleški, koraka, pretrage i vode

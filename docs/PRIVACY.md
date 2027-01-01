@@ -6,7 +6,7 @@ Contact / kontakt: https://github.com/JohanLiebert363/pregled/issues
 
 ## English
 
-Last changed: 31 December 2026
+Last changed: 1 January 2027
 
 ### In short
 
@@ -60,6 +60,8 @@ If you allow it, Pregled reads your steps and sleep from Health Connect, the par
 
 They are read while the app is open and stay on the phone. They do not go to our server or to an AI on the internet, are not sold and are not used for ads. Only the AI that runs on the phone itself uses them, if you turn it on.
 
+Readiness is a separate permission: with it, Pregled also reads heart rate, resting heart rate and heart rate variability, only while that screen is open. From them and your sleep it calculates one number for today, on the phone. That data and that number are not stored anywhere, do not go to a server or to any AI, and are not included in the backup. It is an estimate, not medical advice.
+
 Pregled writes nothing to Health Connect. An assistant answer with this data stays in the conversation on the phone until you delete it, and is not included in the backup. You remove the permission in the app, under Health, or in Health Connect.
 
 ### Messages, emails and calls
@@ -78,6 +80,10 @@ Spending, focus minutes and the diary stay on your phone. They do not go to our 
 
 Energy, the sleep estimate based on your bedtime, caffeine, vitamins and medicine, workouts and runs, weight and other goals, counters, your top three things, plants and game scores also stay on the phone. They do not go to our server, not even with sync, and they do not go to AI. They are estimates and notes, not medical advice. If you add a to-do to the list yourself, the same rules apply to it as to any other to-do.
 
+Your cycle, symptoms and star sign stay on the phone only. They do not go to a server, are not synced, and no AI sees them. One button on that screen deletes all cycle data. A backup you make yourself contains your cycle, food and running routes and is not locked, so keep it like any other personal document.
+
+The food log stays on the phone, and calories are first estimated on it. The text of a meal goes to the AI only when you tap “Estimate with AI”, and today’s meals, your goal and your question only when you tap “Ask the coach”. Everything written under AI applies to that.
+
 If you turn on “Add payments automatically”, with the Pro or Business plan and notification access, Pregled looks for an amount and a word about payment in notifications from banks, wallets, SMS, Viber and other apps. The text is processed on the phone, without AI and without the internet, and then deleted. The amount, currency, shop and time stay. When you turn the option off, everything waiting to be processed is deleted too.
 
 They are part of the backup you make yourself, which is not encrypted. You can delete every entry.
@@ -92,7 +98,7 @@ When you pick or take a photo to turn it into to-dos or bills, it is made smalle
 
 Screen time, Bluetooth device batteries, parking, people, addresses and YouTube channels work only if you turn them on or enter them. All of it is read and kept on the phone, except the list of people if you turn on syncing. None of it goes to an AI.
 
-Screen time and batteries are read while the app is open and are not stored. Your precise location is read only when you tap “I parked here”; the forecast uses the approximate one. For people you add, only the last time they wrote or called you is remembered.
+Screen time and batteries are read while the app is open and are not stored. Your precise location is read only when you tap “I parked here” and during a run you start yourself. On Android a run is recorded with the screen locked too, while the notification is showing, and stops when you tap Pause or Finish. The route stays on the phone and is drawn without a map, so nobody else gets it. The forecast uses the approximate location. For people you add, only the last time they wrote or called you is remembered.
 
 The name of a destination from your calendar or to-dos goes to our server, to return the forecast for the trip. The buttons for maps, Spotify, YouTube and Gemini open those apps with a place or a search. Your phone gets the list of new videos directly from YouTube.
 
@@ -148,7 +154,7 @@ Identical errors are counted together and deleted 90 days after the last time th
 
 ### Permissions on your phone
 
-Approximate and precise location, calendar, microphone, camera, Bluetooth devices, usage access, notifications, reading notifications, steps and sleep. Each one is optional and you can turn it off in the phone’s settings.
+Approximate and precise location, calendar, microphone, camera, Bluetooth devices, usage access, notifications, reading notifications, steps, sleep and heart rate. Each one is optional and you can turn it off in the phone’s settings.
 
 ### Why and for how long
 
@@ -170,7 +176,7 @@ If something important changes, the new policy will be here, with a new date.
 
 ## Srpski
 
-Poslednja izmena: 31. decembar 2026.
+Poslednja izmena: 1. januar 2027.
 
 ### Ukratko
 
@@ -224,6 +230,8 @@ Ako dozvoliš, Pregled čita korake i san iz Health Connect-a, dela Androida gde
 
 Čitaju se dok je aplikacija otvorena i ostaju na telefonu. Ne idu na naš server, ne idu AI-ju na internetu, ne prodaju se i ne koriste za reklame. Koristi ih samo AI koji radi u samom telefonu, ako ga uključiš.
 
+Spremnost je posebna dozvola: uz nju Pregled čita i puls, puls u mirovanju i varijabilnost pulsa, samo dok je taj ekran otvoren. Iz njih i iz sna na telefonu računa jedan broj za danas. Ti podaci i taj broj se nigde ne čuvaju, ne idu na server, ne idu nijednom AI-ju i ne ulaze u rezervnu kopiju. To je procena, a ne medicinski savet.
+
 Pregled ništa ne upisuje u Health Connect. Odgovor asistenta sa ovim podacima ostaje u razgovoru na telefonu dok ga ne obrišeš, a ne ulazi u rezervnu kopiju. Dozvolu ukidaš u aplikaciji, pod Zdravlje, ili u Health Connect-u.
 
 ### Poruke, mejlovi i pozivi
@@ -242,6 +250,10 @@ Troškovi, minuti fokusa i dnevnik ostaju na telefonu. Ne idu na naš server, ni
 
 Energija, san koji procenjuje prema vremenu kad ležeš, kofein, vitamini i lekovi, treninzi i trčanje, težina i ostali ciljevi, brojači, tri najvažnije stvari, biljke i rezultati igara takođe ostaju na telefonu. Ne idu na naš server, ni uz usklađivanje, i ne idu AI-ju. To su procene i beleške, a ne medicinski saveti. Ako obavezu sam dodaš u spisak, za nju važi isto što i za svaku drugu obavezu.
 
+Ciklus, simptomi i horoskopski znak ostaju samo na telefonu. Ne idu na server, ne usklađuju se i nijedan AI ih ne vidi. Ciklus brišeš jednim dugmetom na tom ekranu. Rezervna kopija koju sam napraviš sadrži ciklus, hranu i puteve trčanja, a nije zaključana, pa je čuvaj kao i druga lična dokumenta.
+
+Dnevnik hrane ostaje na telefonu, a kalorije se prvo procenjuju na njemu. Tekst obroka ide AI-ju samo kad dodirneš „Proceni uz AI”, a današnji obroci, cilj i tvoje pitanje samo kad dodirneš „Pitaj trenera”. Za to važi sve što piše pod AI.
+
 Ako uključiš „Upisuj plaćanja sama”, uz plan Pro ili Business i dozvolu za čitanje obaveštenja, Pregled u obaveštenjima banaka, novčanika, SMS-a, Vibera i drugih aplikacija traži iznos i reč o plaćanju. Tekst se obradi na telefonu, bez AI-ja i bez interneta, pa se briše. Ostaju iznos, valuta, prodavnica i vreme. Kad opciju isključiš, briše se i sve što čeka na obradu.
 
 Ulaze u rezervnu kopiju koju sam napraviš, a ona nije šifrovana. Svaki upis možeš da obrišeš.
@@ -256,7 +268,7 @@ Kad izabereš ili napraviš sliku da od nje nastanu obaveze ili računi, ona se 
 
 Vreme uz ekran, baterije Bluetooth uređaja, parking, ljudi, adrese i YouTube kanali rade samo ako ih uključiš ili upišeš. Sve se čita i ostaje na telefonu, osim spiska ljudi ako uključiš usklađivanje. AI-ju ne ide ništa od toga.
 
-Vreme uz ekran i baterije se čitaju dok je aplikacija otvorena i ne čuvaju se. Tačna lokacija se čita samo kad dodirneš „Ovde sam parkirao”, a za prognozu se koristi približna. Za ljude koje dodaš pamti se samo kad su ti poslednji put pisali ili zvali.
+Vreme uz ekran i baterije se čitaju dok je aplikacija otvorena i ne čuvaju se. Tačna lokacija se čita samo kad dodirneš „Ovde sam parkirao” i dok traje trčanje koje sam pokreneš. Na Androidu se trčanje beleži i sa zaključanim ekranom, dok stoji obaveštenje, a prestaje kad dodirneš Pauza ili Završi. Put ostaje na telefonu i crta se bez mape, pa ga ne dobija niko. Za prognozu se koristi približna lokacija. Za ljude koje dodaš pamti se samo kad su ti poslednji put pisali ili zvali.
 
 Ime odredišta iz kalendara ili obaveze ide našem serveru, da vrati prognozu za put. Dugmad za mape, Spotify, YouTube i Gemini otvaraju te aplikacije sa mestom ili pretragom. Spisak novih snimaka tvoj telefon uzima pravo sa YouTube-a.
 
@@ -312,7 +324,7 @@ Iste greške se sabiraju, a brišu se 90 dana posle poslednjeg ponavljanja. Slan
 
 ### Dozvole na telefonu
 
-Približna i tačna lokacija, kalendar, mikrofon, kamera, Bluetooth uređaji, pristup korišćenju, obaveštenja, čitanje obaveštenja, koraci i san. Svaka je po izboru i možeš da je isključiš u podešavanjima telefona.
+Približna i tačna lokacija, kalendar, mikrofon, kamera, Bluetooth uređaji, pristup korišćenju, obaveštenja, čitanje obaveštenja, koraci, san i puls. Svaka je po izboru i možeš da je isključiš u podešavanjima telefona.
 
 ### Zašto i koliko dugo
 

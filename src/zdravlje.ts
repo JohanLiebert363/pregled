@@ -87,3 +87,6 @@ export function demoHealth(now: Date): Raw {
     }),
   };
 }
+/** Izmišljene noći i puls, za web prikaz i slike. */
+export const demoNights = (now: Date, n: number): Raw => ({ steps: [], sleep: Array.from({ length: n }, (_, i) => { const end = atTime(dayKey(addDays(now, -i)), '07:10'), min = 430 + ((i * 37) % 70); return { start: end - min * MIN, end, app: 'demo', stages: [] }; }) });
+export const demoHeart = (now: Date, n: number) => { const day = (i: number) => dayKey(addDays(now, -i)); return { hrv: Array.from({ length: n }, (_, i) => ({ day: day(i), ms: 46 + ((i * 29) % 17) + (i ? 0 : 6) })), rest: Array.from({ length: n }, (_, i) => ({ day: day(i), bpm: 55 + ((i * 13) % 6) - (i ? 0 : 1) })) }; };

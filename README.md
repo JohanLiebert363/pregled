@@ -74,10 +74,15 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Trening**: `čučanj 60x8`, `sklekovi 3x15` ili `trčanje 5 km 27 min`. Vidiš prošli put i rekorde, a uz Pro i mapu mišića.
 - **Kofein**: dodirneš piće i vidiš koliko ga ostaje kad legneš. **Vitamini i lekovi**: šta je uzeto i kada. Oba samo beleže i procenjuju, to nisu medicinski saveti.
 - **Ciljevi**: zarada, štednja, težina ili bilo koji broj. **Brojači**: strane, proteini, šetnja, a kad držiš plus, broj ide brže. Besplatno su dva cilja i tri brojača.
+- **Spremnost**: jedan broj od 0 do 100 iz sna, varijabilnosti pulsa i pulsa u mirovanju, sa objašnjenjem za svaki. Poredi te samo sa tvojih poslednjih 28 dana. Treba Android i sat koji to upisuje u Health Connect. Uz Pro i poslednjih 14 dana.
+- **Trčanje**: GPS put, kilometri, tempo i vreme po kilometru. Na Androidu radi i sa zaključanim ekranom, uz obaveštenje. Put se crta bez mape i ne napušta telefon.
+- **Hrana**: `2 jaja i parče hleba` ili u polju za obaveze `ručak: piletina i pirinač`. Uobičajena jela se procenjuju na telefonu, a ostala AI, samo kad ga pitaš. Tu je i trener koji odgovara šta ti još treba.
+- **Ciklus**: kalendar, procena naredne i simptomi. Ne ide ni na server ni AI-ju. Nije zaštita od trudnoće ni medicinski savet.
+- **Horoskop**: za zabavu, uz prave mesečeve mene.
 - **Igre za glavu**: brzi račun i pamćenje broja. **Mapa beleški** (Pro) pokazuje kako su povezane.
 - **Po meri**: tri pitanja, pa predlog šta da uključiš.
 
-Više stvari može odjednom, u jednom redu: `umoran sam, čitanje 12, nazovi mamu`. Sve iz ovog dela ostaje na telefonu i AI ga ne vidi.
+Više stvari može odjednom, u jednom redu: `umoran sam, čitanje 12, nazovi mamu`. Sve iz ovog dela ostaje na telefonu i AI ga ne vidi, osim obroka koje mu sam pošalješ dugmetom.
 
 Uz obavezu sa vremenom možeš da uključiš *Dok ne završim*: podsetnik se ponavlja posle 10 i 30 minuta, pa posle 1, 2 i 4 sata, dok je ne štikliraš. Završava se i dugmetom u samom obaveštenju.
 
@@ -385,6 +390,7 @@ Sve nestaje i ako obrišeš podatke aplikacije ili je deinstaliraš. Android ne 
 | N1, Danas ili Hacker News | samo zahtev za vesti i slike |
 | prepoznavanje govora na telefonu (obično Google) | glas, samo dok je mikrofon uključen |
 | Supabase | mejl i lozinka pri prijavi, beleške, klijenti i upiti, i pitanja za Pregled AI. Pitanja server prosleđuje kompaniji čiji AI odgovara (Claude, Gemini, Mistral, Cloudflare, Groq ili OpenRouter) i ne čuva |
+| ista kompanija preko našeg servera | opis obroka, a uz *Pitaj trenera* i današnji obroci, cilj i pitanje, samo kad dodirneš dugme |
 | tvoj server za poštu | mejl i lozinka za aplikacije, šifrovano, samo ako povežeš poštu |
 | ista kompanija preko našeg servera | pošiljalac, naslov i početak teksta novih mejlova, bez priloga. Server ih ne čuva |
 | proizvođač glasa (obično Google) | tekst koji se čita naglas, samo ako izabereš glas kome treba internet ili telefon drugog nema |
@@ -484,6 +490,7 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/zapisi.ts`, `src/koraci.ts`, `src/voda.ts`, `src/trazi.ts` | beleške, koraci u obavezi, voda i pretraga |
 | `src/kraj.ts`, `src/sabloni.ts`, `src/statistika.ts` | završi dan, šabloni i statistika navika |
 | `src/AlatiSheet.tsx`, `src/danas.ts`, `src/raspored.ts`, `src/energija.ts`, `src/pomeri.ts`, `src/upis.ts` | alati, moj dan, raspored, energija i više upisa u jednom redu |
+| `src/ruta.ts`, `src/gps.android.ts`, `src/spremnost.ts`, `src/hrana.ts`, `src/ciklus.ts`, `src/horoskop.ts` | trčanje uz GPS, spremnost, hrana, ciklus i horoskop |
 | `src/trening.ts`, `src/kofein.ts`, `src/lekovi.ts`, `src/ciljevi.ts`, `src/brojaci.ts`, `src/igre.ts`, `src/veze.ts` | trening, kofein, vitamini, ciljevi, brojači, igre i veze beleški |
 | `src/posaoBrojke.ts` | brojke za firmu |
 | `src/dates.ts`, `src/shop.ts`, `src/screens/Lists.tsx` | datumi i kupovina |

@@ -2098,6 +2098,184 @@ Moj dan, raspored po satima, energija, trening, kofein i vitamini|My day, schedu
 Dva cilja, tri brojača i igre za glavu|Two goals, three counters and brain games|Zwei Ziele, drei Zähler und Denkspiele|Két cél, három számláló és agyjátékok
 Raspored za celu nedelju, mapa mišića i mapa beleški|Schedule for the whole week, muscle map and map of notes|Plan für die ganze Woche, Muskelkarte und Notizkarte|Beosztás egész hétre, izomtérkép és jegyzettérkép
 Više ciljeva i brojača|More goals and counters|Mehr Ziele und Zähler|Több cél és számláló
+Ciklus|Cycle|Zyklus|Ciklus
+GPS put, tempo i kilometri|GPS route, pace and kilometers|GPS-Strecke, Tempo und Kilometer|GPS-útvonal, tempó és kilométerek
+Horoskop|Horoscope|Horoskop|Horoszkóp
+Hrana|Food|Essen|Étkezés
+Kalendar, procena i simptomi|Calendar, estimate and symptoms|Kalender, Schätzung und Symptome|Naptár, becslés és tünetek
+Kalorije, proteini i trener|Calories, protein and a coach|Kalorien, Eiweiß und ein Coach|Kalória, fehérje és edző
+Koliko si danas za napor|How ready you are for effort today|Wie belastbar du heute bist|Mennyire vagy ma terhelhető
+Serije, mišići i rekordi|Sets, muscles and records|Sätze, Muskeln und Rekorde|Sorozatok, izmok és rekordok
+Spremnost|Readiness|Bereitschaft|Készenlét
+Tvoj znak i mesečeve mene|Your sign and the moon phases|Dein Sternzeichen und die Mondphasen|A csillagjegyed és a holdfázisok
+Ciklus ostaje samo na ovom telefonu. Ne ide na server, ne usklađuje se i AI ga ne vidi. Ulazi u rezervnu kopiju koju sam napraviš.|Your cycle stays on this phone only. It never goes to the server, is not synced, and the AI never sees it. It is included in a backup you make yourself.|Dein Zyklus bleibt nur auf diesem Handy. Er geht nicht an den Server, wird nicht synchronisiert und die KI sieht ihn nicht. Er ist in einer Sicherung enthalten, die du selbst erstellst.|A ciklusod csak ezen a telefonon marad. Nem kerül a szerverre, nem szinkronizálódik, és az AI nem látja. Bekerül a biztonsági mentésbe, amelyet te készítesz.
+Dodirni još jednom da obrišeš sve|Tap again to delete everything|Noch einmal tippen, um alles zu löschen|Koppints újra a teljes törléshez
+Dok ne upišeš dva ciklusa, računa se sa 28 dana.|Until you log two cycles, 28 days is assumed.|Bis du zwei Zyklen eingetragen hast, wird mit 28 Tagen gerechnet.|Amíg nem írsz be két ciklust, 28 nappal számolunk.
+Kad je počela poslednja?|When did the last one start?|Wann hat die letzte begonnen?|Mikor kezdődött az utolsó?
+Kako je bilo, {0}|How it was, {0}|Wie es war, {0}|Milyen volt, {0}
+Kako je danas|How today feels|Wie es heute ist|Milyen a mai nap
+Kasni {0}.|{0} late.|{0} überfällig.|{0} késés.
+Može da odstupi oko {0}.|It can be off by about {0}.|Abweichung von etwa {0} möglich.|Körülbelül {0} eltérés lehet.
+Najčešće: {0}.|Most often: {0}.|Am häufigsten: {0}.|Leggyakrabban: {0}.
+Naredna se očekuje danas.|The next one is expected today.|Die nächste wird heute erwartet.|A következő mára várható.
+Naredna za {0}, oko {1}|Next in {0}, around {1}|Nächste in {0}, um den {1}|Következő {0} múlva, {1} körül
+Obeleži dane u kalendaru, pa ćeš videti kad se očekuje naredna.|Mark the days in the calendar to see when the next one is expected.|Markiere die Tage im Kalender, dann siehst du, wann die nächste erwartet wird.|Jelöld a napokat a naptárban, és látod, mikor várható a következő.
+Obriši sve o ciklusu|Delete all cycle data|Alle Zyklusdaten löschen|Minden ciklusadat törlése
+Ovo je procena po prethodnim ciklusima. Nije zaštita od trudnoće ni medicinski savet. Ako kasni, jako boli ili se naglo promeni, javi se lekaru.|This is an estimate from past cycles. It is not birth control or medical advice. If it is late, very painful or suddenly changes, see a doctor.|Das ist eine Schätzung aus früheren Zyklen. Sie ist keine Verhütung und kein medizinischer Rat. Wenn sie sich verspätet, stark schmerzt oder sich plötzlich ändert, geh zum Arzt.|Ez becslés a korábbi ciklusokból. Nem fogamzásgátlás és nem orvosi tanács. Ha késik, nagyon fáj vagy hirtelen megváltozik, fordulj orvoshoz.
+Počela je danas|It started today|Sie hat heute begonnen|Ma kezdődött
+Skini današnji dan|Unmark today|Heute entfernen|A mai nap törlése
+Traje i danas|Still going today|Heute noch|Ma is tart
+ciklus|cycle|Zyklus|ciklus
+dan ciklusa|day of cycle|Zyklustag|ciklusnap
+krvarenje|bleeding|Blutung|vérzés
+upisano|logged|eingetragen|beírva
+{0}. dan ciklusa|Day {0} of the cycle|{0}. Zyklustag|A ciklus {0}. napja
+Upisano|Logged|Eingetragen|Beírva
+Očekivano|Expected|Erwartet|Várható
+Horoskop je za zabavu: tekst se bira po znaku i danu, na telefonu, bez AI-ja. Mesečeve mene se zaista računaju.|The horoscope is for fun: the text is picked by sign and day, on your phone, without AI. The moon phases are really calculated.|Das Horoskop ist zum Spaß: Der Text wird nach Sternzeichen und Tag gewählt, auf dem Handy, ohne KI. Die Mondphasen sind echt berechnet.|A horoszkóp szórakoztatás: a szöveget jegy és nap szerint választjuk, a telefonon, AI nélkül. A holdfázisokat valóban kiszámoljuk.
+Izaberi svoj znak.|Pick your sign.|Wähle dein Sternzeichen.|Válaszd ki a csillagjegyed.
+Mlad mesec: oko {0}|New moon: around {0}|Neumond: um den {0}|Újhold: {0} körül
+Osvetljeno {0}%|{0}% lit|{0}% beleuchtet|{0}% megvilágítva
+Pun mesec: oko {0}|Full moon: around {0}|Vollmond: um den {0}|Telihold: {0} körül
+Srećan broj: {0}|Lucky number: {0}|Glückszahl: {0}|Szerencseszám: {0}
+Ljubav|Love|Liebe|Szerelem
+Posao#život|Work|Arbeit|Munka
+Drugi znak|Another sign|Anderes Zeichen|Másik jegy
+Znakovi|Signs|Sternzeichen|Csillagjegyek
+ od {0} kcal| of {0} kcal| von {0} kcal| / {0} kcal
+AI nije prepoznao obrok. Opiši ga malo drugačije ili upiši kalorije.|The AI did not recognize the meal. Describe it differently or enter the calories.|Die KI hat die Mahlzeit nicht erkannt. Beschreibe sie anders oder gib die Kalorien ein.|Az AI nem ismerte fel az ételt. Írd le másképp, vagy add meg a kalóriát.
+Brojevi su procene po uobičajenim porcijama. Nije medicinski savet. Ako imaš bolest, alergiju, trudnoću ili težak odnos sa hranom, pitaj lekara. Dnevnik hrane ostaje na telefonu, a AI vidi samo ono što mu pošalješ dugmetom.|The numbers are estimates for usual portions. This is not medical advice. If you have an illness, an allergy, a pregnancy or a difficult relationship with food, ask a doctor. The food log stays on your phone, and the AI sees only what you send with the button.|Die Zahlen sind Schätzungen für übliche Portionen. Das ist kein medizinischer Rat. Bei Krankheit, Allergie, Schwangerschaft oder einem schwierigen Verhältnis zum Essen frag einen Arzt. Das Essenstagebuch bleibt auf dem Handy, und die KI sieht nur, was du per Knopf sendest.|A számok szokásos adagokra vonatkozó becslések. Ez nem orvosi tanács. Betegség, allergia, terhesség vagy az étkezéshez fűződő nehéz viszony esetén kérdezz orvost. Az étkezési napló a telefonon marad, az AI csak azt látja, amit gombbal elküldesz.
+Dodaj: 2 jaja i parče hleba|Add: 2 eggs and a slice of bread|Neu: 2 Eier und eine Scheibe Brot|Új: 2 tojás és egy szelet kenyér
+Kalorije|Calories|Kalorien|Kalória
+Masti|Fat|Fett|Zsír
+Ugljeni hidrati|Carbs|Kohlenhydrate|Szénhidrát
+Ostaje još {0} kcal.|{0} kcal left.|Noch {0} kcal übrig.|Még {0} kcal maradt.
+Ovo nije u tablici na telefonu. Neka proceni AI, ili upiši kalorije.|This is not in the table on your phone. Let the AI estimate it, or enter the calories.|Das steht nicht in der Tabelle auf dem Handy. Lass die KI schätzen oder gib die Kalorien ein.|Ez nincs a telefonon lévő táblázatban. Becsülje meg az AI, vagy írd be a kalóriát.
+Pita AI šta ti danas još treba. Šalju se današnji obroci, cilj i tvoje pitanje, i to samo kad dodirneš dugme.|Asks the AI what you still need today. It sends today's meals, your goal and your question, and only when you tap the button.|Fragt die KI, was du heute noch brauchst. Gesendet werden die heutigen Mahlzeiten, dein Ziel und deine Frage, und nur wenn du auf den Knopf tippst.|Megkérdezi az AI-t, mire van még ma szükséged. A mai étkezéseket, a célodat és a kérdésedet küldi el, és csak akkor, ha megnyomod a gombot.
+Pitaj trenera|Ask the coach|Coach fragen|Edző kérdezése
+Pitaj: šta za večeru?|Ask: what's for dinner?|Frag: Was zum Abendessen?|Kérdezd: mi legyen vacsorára?
+Pitanje za trenera|Question for the coach|Frage an den Coach|Kérdés az edzőnek
+Proceni uz AI|Estimate with AI|Mit KI schätzen|Becslés AI-jal
+Trener za hranu|Food coach|Ernährungscoach|Étkezési edző
+Upiši gore šta je na tanjiru, na primer: 150 g piletine i pirinač.|Type above what is on your plate, for example: 150 g chicken and rice.|Schreib oben, was auf dem Teller ist, zum Beispiel: 150 g Hähnchen und Reis.|Írd be fent, mi van a tányéron, például: 150 g csirke és rizs.
+procenio AI|estimated by AI|von der KI geschätzt|AI becslése
+{0} g proteina|{0} g protein|{0} g Eiweiß|{0} g fehérje
+Šta je na tanjiru|What is on the plate|Was ist auf dem Teller|Mi van a tányéron
+{0}: oko {1} kcal. Danas ukupno {2}.|{0}: about {1} kcal. {2} in total today.|{0}: etwa {1} kcal. Heute insgesamt {2}.|{0}: kb. {1} kcal. Ma összesen {2}.
+Dodaj puls|Add heart rate|Puls hinzufügen|Pulzus hozzáadása
+Još nema broja za danas|No score for today yet|Noch kein Wert für heute|Ma még nincs érték
+Kako ti se spremnost menja iz dana u dan.|How your readiness changes day by day.|Wie sich deine Bereitschaft von Tag zu Tag ändert.|Hogyan változik a készenléted napról napra.
+Nije dozvoljeno. Uključi puls za Pregled u Health Connect-u.|Not allowed. Turn on heart rate for Pregled in Health Connect.|Nicht erlaubt. Aktiviere den Puls für Pregled in Health Connect.|Nincs engedélyezve. Kapcsold be a pulzust a Pregled számára a Health Connectben.
+Podaci nisu pročitani.|The data could not be read.|Die Daten konnten nicht gelesen werden.|Az adatokat nem sikerült beolvasni.
+Pojavi se kad sat ili telefon upiše san ili puls za prošlu noć.|It appears once your watch or phone saves sleep or heart rate for last night.|Er erscheint, sobald Uhr oder Handy Schlaf oder Puls der letzten Nacht speichern.|Akkor jelenik meg, ha az óra vagy a telefon menti az előző éjszaka alvását vagy pulzusát.
+Poslednjih 14 dana|Last 14 days|Letzte 14 Tage|Az utolsó 14 nap
+Puls se poredi sa tvojih poslednjih {0}, a ne sa drugima. To je procena, ne medicinski savet. Ostaje na telefonu i AI na internetu je ne vidi.|Your heart rate is compared with your own last {0}, not with other people. This is an estimate, not medical advice. It stays on your phone and online AI never sees it.|Dein Puls wird mit deinen letzten {0} verglichen, nicht mit anderen. Das ist eine Schätzung, kein medizinischer Rat. Sie bleibt auf dem Handy und Online-KI sieht sie nicht.|A pulzusodat a saját utolsó {0} adataihoz hasonlítjuk, nem másokéhoz. Ez becslés, nem orvosi tanács. A telefonon marad, az online AI nem látja.
+Puls u mirovanju|Resting heart rate|Ruhepuls|Nyugalmi pulzus
+Rastereti dan|Lighten the day|Tag entlasten|Könnyíts a napon
+Računa se iz sna i pulsa koje meri sat, a svaki se poredi sa tvojim prosekom. Zato prvo poveži korake i san.|It is calculated from the sleep and heart rate your watch measures, each compared with your own average. So connect steps and sleep first.|Er wird aus Schlaf und Puls deiner Uhr berechnet, jeweils verglichen mit deinem Durchschnitt. Verbinde also zuerst Schritte und Schlaf.|Az órád által mért alvásból és pulzusból számoljuk, a saját átlagodhoz képest. Ezért előbb kapcsold össze a lépéseket és az alvást.
+Skuplja se tvoj prosek: {0} od {1} dana.|Building your average: {0} of {1} days.|Dein Durchschnitt entsteht: {0} von {1} Tagen.|Készül az átlagod: {0} / {1} nap.
+Spremnost: {0} od 100|Readiness: {0} out of 100|Bereitschaft: {0} von 100|Készenlét: {0} / 100
+Tačnije je uz puls. Pregled ga samo čita, i to na telefonu.|It is more accurate with heart rate. Pregled only reads it, on your phone.|Mit Puls ist es genauer. Pregled liest ihn nur, und zwar auf dem Handy.|Pulzussal pontosabb. A Pregled csak olvassa, a telefonon.
+Tvoj prosek je {0}.|Your average is {0}.|Dein Durchschnitt ist {0}.|Az átlagod {0}.
+Varijabilnost pulsa|Heart rate variability|Herzfrequenzvariabilität|Pulzusvariabilitás
+Za prošlu noć nema podatka.|No data for last night.|Keine Daten für letzte Nacht.|Nincs adat az előző éjszakáról.
+Za sada se računa iz jednog podatka.|For now it is based on one measurement.|Vorerst beruht er auf einem Messwert.|Egyelőre egy adatból számoljuk.
+od 100|out of 100|von 100|100-ból
+{0}/min|{0} bpm|{0}/min|{0}/perc
+GPS nije krenuo. Proveri da li je lokacija uključena.|GPS did not start. Check that location is turned on.|GPS ist nicht gestartet. Prüfe, ob der Standort eingeschaltet ist.|A GPS nem indult el. Ellenőrizd, hogy be van-e kapcsolva a helymeghatározás.
+Kratko trčanje nije sačuvano.|The short run was not saved.|Der kurze Lauf wurde nicht gespeichert.|A rövid futás nem lett mentve.
+Kreni, pa će se ovde videti put.|Start, and your route will show here.|Lauf los, dann erscheint hier deine Strecke.|Indulj el, és itt látszik majd az útvonalad.
+Možeš da zaključaš telefon i staviš ga u džep. Put se beleži dok stoji obaveštenje.|You can lock the phone and put it in your pocket. The route is recorded while the notification is showing.|Du kannst das Handy sperren und einstecken. Die Strecke wird aufgezeichnet, solange die Benachrichtigung da ist.|Lezárhatod a telefont és zsebre teheted. Az útvonal rögzül, amíg az értesítés látszik.
+Nastavi|Resume|Weiter|Folytatás
+Ostavi ekran uključen, jer se put beleži samo dok je aplikacija otvorena.|Keep the screen on, because the route is recorded only while the app is open.|Lass den Bildschirm an, denn die Strecke wird nur aufgezeichnet, solange die App offen ist.|Hagyd bekapcsolva a képernyőt, mert az útvonal csak nyitott alkalmazásnál rögzül.
+Po kilometru|Per kilometer|Pro Kilometer|Kilométerenként
+Prekratko je, odbaci|Too short, discard|Zu kurz, verwerfen|Túl rövid, elvetés
+Prethodna|Previous|Frühere|Korábbiak
+Put ostaje na telefonu. Ne ide na server, AI ga ne vidi, a crta se bez mape da ne bi išao ni njoj.|The route stays on your phone. It never goes to the server or the AI, and it is drawn without a map so no map service gets it either.|Die Strecke bleibt auf dem Handy. Sie geht weder an den Server noch an die KI und wird ohne Karte gezeichnet, damit auch kein Kartendienst sie bekommt.|Az útvonal a telefonon marad. Nem kerül a szerverre, az AI nem látja, és térkép nélkül rajzoljuk, hogy térképszolgáltató se kapja meg.
+Tražim signal. Izađi na otvoreno.|Looking for a signal. Go outside.|Suche Signal. Geh ins Freie.|Jelet keresek. Menj a szabadba.
+Za put treba tačna lokacija. Uključi „Koristi tačnu lokaciju” za Pregled.|The route needs precise location. Turn on “Use precise location” for Pregled.|Für die Strecke wird der genaue Standort gebraucht. Aktiviere „Genauen Standort verwenden“ für Pregled.|Az útvonalhoz pontos hely kell. Kapcsold be a „Pontos hely használata” beállítást a Pregled számára.
+prosek|average|Schnitt|átlag
+put|distance|Strecke|táv
+tempo|pace|Tempo|tempó
+vreme|time|Zeit|idő
+Bol u leđima|Back pain|Rückenschmerzen|Hátfájás
+Bubuljice|Acne|Pickel|Pattanások
+Folikularna faza|Follicular phase|Follikelphase|Follikuláris fázis
+Glavobolja|Headache|Kopfschmerzen|Fejfájás
+Grčevi|Cramps|Krämpfe|Görcsök
+Jači apetit|Stronger appetite|Mehr Appetit|Nagyobb étvágy
+Loš san|Poor sleep|Schlechter Schlaf|Rossz alvás
+Lutealna faza|Luteal phase|Lutealphase|Luteális fázis
+Menstruacija|Period|Periode|Menstruáció
+Nadutost|Bloating|Blähbauch|Puffadás
+Osetljive grudi|Tender breasts|Empfindliche Brüste|Érzékeny mellek
+Plodni dani|Fertile days|Fruchtbare Tage|Termékeny napok
+Promene raspoloženja|Mood swings|Stimmungsschwankungen|Hangulatingadozás
+Umor|Fatigue|Müdigkeit|Fáradtság
+Pregled beleži put. Dodirni da se vratiš.|Pregled is recording your route. Tap to return.|Pregled zeichnet deine Strecke auf. Tippe, um zurückzukehren.|A Pregled rögzíti az útvonalat. Koppints a visszatéréshez.
+Trčanje je u toku|Run in progress|Lauf läuft|Futás folyamatban
+Ako nešto smeta, reci to blago i odmah.|If something bothers you, say it gently and right away.|Wenn dich etwas stört, sag es sanft und gleich.|Ha valami zavar, mondd el kedvesen és azonnal.
+Bik|Taurus|Stier|Bika
+Blizanci|Gemini|Zwillinge|Ikrek
+Dan traži red: prvo najteže, pa sve ostalo.|The day asks for order: the hardest first, then the rest.|Der Tag verlangt Ordnung: erst das Schwerste, dann der Rest.|A nap rendet kér: előbb a legnehezebb, aztán a többi.
+Danas ti najviše prija da završiš nešto sitno što dugo čeka.|Finishing something small that has waited long will feel best today.|Heute tut es gut, etwas Kleines zu beenden, das lange wartet.|Ma az esik a legjobban, ha befejezel valami aprót, ami rég vár.
+Danas vredi pitati, a ne pretpostaviti.|Today it pays to ask, not assume.|Heute lohnt es sich zu fragen, statt zu vermuten.|Ma érdemes kérdezni, nem feltételezni.
+Deset minuta na vazduhu menja ceo dan.|Ten minutes outside changes the whole day.|Zehn Minuten an der Luft ändern den ganzen Tag.|Tíz perc a levegőn az egész napot megváltoztatja.
+Devica|Virgo|Jungfrau|Szűz
+Dobar dan da kažeš ne jednoj stvari, a da ne objašnjavaš zašto.|A good day to say no to one thing without explaining why.|Ein guter Tag, zu einer Sache Nein zu sagen, ohne Erklärung.|Jó nap arra, hogy magyarázat nélkül nemet mondj valamire.
+Dobar dan za poruku koju odlažeš.|A good day for the message you keep putting off.|Ein guter Tag für die Nachricht, die du aufschiebst.|Jó nap arra az üzenetre, amit halogatsz.
+Drži se svog tempa, tuđa žurba nije tvoja.|Keep your own pace, other people's rush is not yours.|Bleib bei deinem Tempo, fremde Eile ist nicht deine.|Tartsd a saját tempód, mások sietsége nem a tiéd.
+Dvadeset minuta bez prekida danas vredi kao dva sata.|Twenty minutes without interruption are worth two hours today.|Zwanzig ungestörte Minuten sind heute zwei Stunden wert.|Húsz zavartalan perc ma két órát ér.
+Ideja koja ti padne na pamet ujutru zaslužuje da je zapišeš.|The idea you get in the morning deserves to be written down.|Die Idee vom Morgen verdient es, notiert zu werden.|A reggeli ötleted megérdemli, hogy leírd.
+Jarac|Capricorn|Steinbock|Bak
+Jedan razgovor može da ti promeni plan, i to nabolje.|One conversation can change your plan, and for the better.|Ein Gespräch kann deinen Plan ändern, und zwar zum Besseren.|Egy beszélgetés megváltoztathatja a terved, méghozzá jó irányba.
+Lav|Leo|Löwe|Oroszlán
+Lepa reč bez povoda danas vredi najviše.|A kind word for no reason is worth the most today.|Ein nettes Wort ohne Anlass zählt heute am meisten.|Egy ok nélküli kedves szó ma a legtöbbet éri.
+Lezi pola sata ranije nego juče.|Go to bed half an hour earlier than yesterday.|Geh eine halbe Stunde früher ins Bett als gestern.|Feküdj le fél órával korábban, mint tegnap.
+Mali ustupak danas donosi mir za celu nedelju.|A small compromise today brings peace for the whole week.|Ein kleines Zugeständnis bringt heute Ruhe für die ganze Woche.|Egy kis engedmény ma egész hétre békét hoz.
+Mesec opada|Waning gibbous|Abnehmender Mond|Fogyó hold
+Mesec raste|Waxing gibbous|Zunehmender Mond|Növekvő hold
+Mlad mesec|New moon|Neumond|Újhold
+Mlad srp|Waxing crescent|Zunehmende Sichel|Növekvő sarló
+Najbolja ideja dolazi na pauzi.|The best idea comes during a break.|Die beste Idee kommt in der Pause.|A legjobb ötlet szünetben jön.
+Ne obećavaj rok pre nego što pogledaš kalendar.|Don't promise a deadline before checking your calendar.|Versprich keinen Termin, bevor du in den Kalender schaust.|Ne ígérj határidőt, mielőtt megnéznéd a naptárad.
+Ne čekaj savršen trenutak da se javiš.|Don't wait for the perfect moment to get in touch.|Warte nicht auf den perfekten Moment, um dich zu melden.|Ne várj a tökéletes pillanatra, hogy jelentkezz.
+Ne žuri. Ono što radiš polako danas ispadne najbolje.|Don't rush. What you do slowly turns out best today.|Keine Eile. Was du heute langsam machst, wird am besten.|Ne siess. Amit ma lassan csinálsz, az sikerül a legjobban.
+Neko će ti se javiti u pravo vreme.|Someone will get in touch at the right time.|Jemand wird sich im richtigen Moment melden.|Valaki a legjobbkor fog jelentkezni.
+Odložena stvar se vraća, ali lakša nego što misliš.|Something you put off comes back, but easier than you think.|Etwas Aufgeschobenes kommt zurück, aber leichter als gedacht.|Egy elhalasztott dolog visszatér, de könnyebb, mint hinnéd.
+Ovan|Aries|Widder|Kos
+Pojedi nešto zeleno.|Eat something green.|Iss etwas Grünes.|Egyél valami zöldet.
+Pokaži da ti je stalo jednim malim delom.|Show you care with one small act.|Zeig mit einer kleinen Tat, dass dir etwas daran liegt.|Mutasd meg egy apró tettel, hogy fontos neked.
+Popij čašu vode pre sledeće kafe.|Drink a glass of water before your next coffee.|Trink ein Glas Wasser vor dem nächsten Kaffee.|Igyál egy pohár vizet a következő kávé előtt.
+Poslednja četvrt|Last quarter|Letztes Viertel|Utolsó negyed
+Predloži nešto novo, makar samo drugu šetnju.|Suggest something new, even just a different walk.|Schlag etwas Neues vor, und sei es nur ein anderer Spaziergang.|Javasolj valami újat, akár csak egy másik sétát.
+Protegni leđa, duže si za stolom nego što misliš.|Stretch your back, you've been at the desk longer than you think.|Streck den Rücken, du sitzt länger am Tisch, als du denkst.|Nyújtsd ki a hátad, régebb óta ülsz az asztalnál, mint hinnéd.
+Proveri brojeve još jednom.|Check the numbers once more.|Prüf die Zahlen noch einmal.|Ellenőrizd még egyszer a számokat.
+Prva četvrt|First quarter|Erstes Viertel|Első negyed
+Pun mesec|Full moon|Vollmond|Telihold
+Pusti muziku i pospremi jednu policu.|Put on music and tidy one shelf.|Mach Musik an und räum ein Regal auf.|Tegyél be zenét, és rakj rendet egy polcon.
+Rak|Cancer|Krebs|Rák
+Reci jasno šta ti treba i dobićeš to.|Say clearly what you need and you will get it.|Sag klar, was du brauchst, und du bekommst es.|Mondd ki világosan, mire van szükséged, és megkapod.
+Ribe|Pisces|Fische|Halak
+Saslušaj do kraja pre nego što odgovoriš.|Listen to the end before you answer.|Hör bis zum Ende zu, bevor du antwortest.|Hallgasd végig, mielőtt válaszolsz.
+Skloni jednu stvar sa spiska i dan je odmah lakši.|Take one thing off the list and the day gets lighter at once.|Streich eine Sache von der Liste und der Tag wird gleich leichter.|Vegyél le egy dolgot a listáról, és a nap máris könnyebb.
+Smeh danas rešava više od rasprave.|Laughter solves more than arguing today.|Lachen löst heute mehr als Streit.|A nevetés ma többet old meg, mint a vita.
+Stari srp|Waning crescent|Abnehmende Sichel|Fogyó sarló
+Stepenice umesto lifta, makar jednom.|Stairs instead of the elevator, at least once.|Treppe statt Aufzug, wenigstens einmal.|Lépcső lift helyett, legalább egyszer.
+Strelac|Sagittarius|Schütze|Nyilas
+Traži pomoć ranije nego obično.|Ask for help sooner than usual.|Bitte früher als sonst um Hilfe.|Kérj segítséget korábban, mint szoktál.
+Udahni polako tri puta pre važnog razgovora.|Take three slow breaths before an important talk.|Atme vor einem wichtigen Gespräch dreimal langsam ein.|Végy három lassú lélegzetet egy fontos beszélgetés előtt.
+Vaga|Libra|Waage|Mérleg
+Veče bez telefona radi čuda.|An evening without the phone works wonders.|Ein Abend ohne Handy wirkt Wunder.|Egy este telefon nélkül csodákat tesz.
+Vodolija|Aquarius|Wassermann|Vízöntő
+Zatvori jednu staru stvar pre nego što otvoriš novu.|Close one old thing before you open a new one.|Schließ etwas Altes ab, bevor du Neues beginnst.|Zárj le egy régi dolgot, mielőtt újat kezdesz.
+Škorpija|Scorpio|Skorpion|Skorpió
+Telo je odmorno. Dobar dan za nešto teško.|Your body is rested. A good day for something hard.|Dein Körper ist ausgeruht. Ein guter Tag für etwas Schweres.|A tested kipihent. Jó nap valami nehézhez.
+Telo traži lakši dan.|Your body asks for a lighter day.|Dein Körper braucht einen leichteren Tag.|A tested könnyebb napot kér.
+Uobičajen dan. Drži svoj tempo.|A usual day. Keep your pace.|Ein normaler Tag. Halte dein Tempo.|Átlagos nap. Tartsd a tempód.
+Mesec#nebo|Moon|Mond|Hold
+Pauza#dugme|Pause|Pause|Szünet
+Spremnost kroz poslednjih 14 dana|Readiness over the last 14 days|Bereitschaft der letzten 14 Tage|Készenlét az utolsó 14 napban
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

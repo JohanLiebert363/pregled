@@ -1,4 +1,5 @@
 // Veza sa Android kodom u modules/telefon: AI ugrađen u telefon i traka na zaključanom ekranu. Na webu i u Expo Go toga nema.
+import type { Heart } from './spremnost';
 import { requireOptionalNativeModule } from 'expo';
 import type { BarEntry } from './bar';
 import type { PhoneAI, PhoneStatus } from './etcode/core/providers/phone';
@@ -45,7 +46,7 @@ export function updateBar(entries: BarEntry[] | null) {
   try { if (entries) bar?.show(JSON.stringify(entries)); else bar?.hide(); } catch (e) { console.warn('Traka nije osvežena', e); }
 }
 
-type NativeHealth = { state(): HealthState; granted(): Promise<string[]>; ask(): Promise<string[]>; read(days: number): Promise<Raw>; settings(): void; install(): void; revoke(): Promise<void> };
+type NativeHealth = { state(): HealthState; granted(): Promise<string[]>; ask(): Promise<string[]>; read(days: number): Promise<Raw>; settings(): void; install(): void; revoke(): Promise<void>; askHeart?(): Promise<string[]>; readHeart?(days: number): Promise<Heart> };
 /** `instaliraj`: do Androida 13 je Health Connect posebna aplikacija. */
 export type HealthState = 'ima' | 'instaliraj' | 'nema';
 const zdravlje = requireOptionalNativeModule<NativeHealth>('Zdravlje');
@@ -53,6 +54,9 @@ export const healthState = (): HealthState => { try { return zdravlje?.state() ?
 /** Vraća da li je išta dozvoljeno. Kad je dozvola dvaput odbijena, Android više ne pokazuje prozor. */
 export const askHealth = async () => ((await zdravlje?.ask()) ?? []).length > 0;
 export const pullHealth = async (days: number): Promise<Raw> => (await zdravlje?.read(days)) ?? { steps: null, sleep: null };
+/** Uz korake i san traži i puls. Vraća true ako je dozvoljeno bar nešto od pulsa. */
+export const askHeart = async () => ((await zdravlje?.askHeart?.()) ?? []).some(n => ['hrv', 'mirovanje', 'puls'].includes(n));
+export const pullHeart = async (days: number): Promise<Heart> => (await zdravlje?.readHeart?.(days)) ?? { hrv: null, rest: null };
 export const healthSettings = () => { try { zdravlje?.settings(); } catch (e) { console.warn('Health Connect nije otvoren', e); } };
 export const installHealth = () => { try { zdravlje?.install(); } catch (e) { console.warn('Prodavnica nije otvorena', e); } };
 export const dropHealth = async () => { await zdravlje?.revoke(); };
