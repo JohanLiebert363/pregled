@@ -25,5 +25,5 @@ export function refreshOutside(s: Settings, w: Weather | null, events: CalEvent[
   updateBar(s.bar && s.started ? barEntries(entries, accentOf(s.look.accent).fill) : null);
   updateAssistantWidget(s, w); void updateDayWidget({ s, w, entries });
   updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look)); void refreshTools(look).catch(() => {});
-  void Promise.all([streakFor(tasks, now), loadDues().catch(() => undefined)]).then(([n, dues]) => reschedule(s.notify ? plan(s, w, events, tasks, now, dates, bills, n, dues) : [], s.odlozi));
+  void Promise.all([streakFor(tasks, now), loadDues().catch(() => undefined)]).then(([n, dues]) => { const list = (at: Date) => plan(s, w, events, tasks, at, dates, bills, n, dues); return reschedule(s.notify ? list(now) : [], s.odlozi, s.notify ? list : undefined); });
 }

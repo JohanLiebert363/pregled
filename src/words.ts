@@ -4335,6 +4335,15 @@ termin, sastanak, dogovor, slobodno vreme, zakaži|slot, meeting, appointment, f
 šetnja, veš, pranje auta, bicikl, roštilj, prognoza|walk, laundry, car wash, cycling, barbecue, forecast|Spaziergang, Wäsche, Autowäsche, Fahrrad, Grillen, Vorhersage|séta, mosás, autómosás, kerékpár, grill, előrejelzés
 {0}: u naredna četiri dana nema dobrog vremena.|{0}: no good time in the next four days.|{0}: in den nächsten vier Tagen keine gute Zeit.|{0}: a következő négy napban nincs jó idő.
 {0}: najbolje {1}, {2}–{3}. Oko {4}°, kiša {5}%.|{0}: best {1}, {2}–{3}. About {4}°, rain {5}%.|{0}: am besten {1}, {2}–{3}. Etwa {4}°, Regen {5}%.|{0}: legjobb {1}, {2}–{3}. Körülbelül {4}°, eső {5}%.
+Šta se vidi|What is shown|Was man sieht|Mi látszik
+Redosled|Order|Reihenfolge|Sorrend
+Strelice pomeraju karticu za jedno mesto, a dodir na naziv je vodi na vrh. Upozorenja i ono što upravo traje uvek stoje iznad svega.|The arrows move a card by one place, and tapping its name takes it to the top. Warnings and anything running right now always stay above everything.|Die Pfeile verschieben eine Karte um einen Platz, ein Tippen auf den Namen bringt sie nach oben. Warnungen und Laufendes stehen immer ganz oben.|A nyilak egy hellyel mozdítják a kártyát, a névre koppintva pedig felülre kerül. A figyelmeztetések és az éppen zajló dolgok mindig legfelül vannak.
+Put, ljudi, muzika i video|Route, people, music and video|Weg, Leute, Musik und Video|Út, emberek, zene és videó
+{0}, mesto {1}|{0}, place {1}|{0}, Platz {1}|{0}, {1}. hely
+Vodi karticu na vrh|Moves the card to the top|Bringt die Karte nach oben|Felülre viszi a kártyát
+Gore: {0}|Up: {0}|Nach oben: {0}|Fel: {0}
+Dole: {0}|Down: {0}|Nach unten: {0}|Le: {0}
+Vrati redosled aplikacije|Back to the app's order|Standardreihenfolge|Az alkalmazás sorrendje
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

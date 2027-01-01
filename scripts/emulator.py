@@ -149,6 +149,7 @@ def spusti(): # Escape bi zatvorio i prozor za prijavu, a Nazad prvo spusti samo
 def otvori(sta): shell(f'am start -a android.intent.action.VIEW -d pregled://{sta} {PKG}'); time.sleep(4)
 def tekstovi(rx): return [t for n in nodes() for t in {n.get('text') or '', n.get('content-desc') or ''} if t and re.search(rx, t)][:14]
 def pitaj(q): tap('^Komanda$|^Pitaj bilo|^Ili upi'); shell(f"input text '{q}'"); time.sleep(1); tap('^Pošalji$')
+def dalje(): tap('^Dalje$', tries=2); time.sleep(1) # slavlje prve završene obaveze pokriva ceo ekran
 def nase(): return shell(f"dumpsys notification --noredact | grep -A60 'pkg={PKG}' | grep -E 'android.title=|android.text='")
 def obavestenja(): return shell(f"dumpsys notification --noredact | grep -A60 'pkg={PKG}' | grep -E 'android.(title|text)=.*(limit|Limit|Potro|Fokus|Pauza)'").strip()[:500]
 def ugasi(): # uključeno čitanje obaveštenja drži proces, pa `am kill` ne uspe
@@ -248,12 +249,19 @@ def noc40():
     kv = [n for n in nodes() if 'Filter za vodu' in (n.get('content-desc') or '') and n.get('checkable') == 'true']; print('Kvačica:', len(kv), flush=True)
     if kv: x, y = mid(kv[0]); shell(f'input tap {x} {y}'); time.sleep(3)
     else: propust('Nema kvačice')
-    shot('z2_zavrseno'); shell('input swipe 540 1800 540 300 200'); time.sleep(1); nadji('^Kasnije$'); shot('z3_kasnije')
+    shot('z2_zavrseno'); dalje(); shell('input swipe 540 1800 540 300 200'); time.sleep(1); nadji('^Kasnije$'); shot('z3_kasnije')
 
 # Pametne liste: gotova lista, otvaranje i izmena pravila.
 def noc41():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('obaveze'); tap('^Obaveze$', tries=2); shell('input swipe 540 700 540 1900 200'); time.sleep(1); upisi('^Nova obaveza$|^Dodaj: sutra', 'platiti%sstruju%sdanas'); time.sleep(5); otvori('pametne'); tap('^[+] Danas bez vremena$'); time.sleep(1); ima('Broj', '^Otvori Danas bez vremena'); tap('^Danas bez vremena$'); time.sleep(1); shot('pa1_pravila'); tap('^Otvori Danas bez vremena'); time.sleep(2); ima('U listi', '^Platiti struju$'); ima('Slanje', '^Pošalji spisak$'); shot('pa2_lista')
+
+# Redosled kartica na pregledu.
+def noc43():
+    otvori('obaveze'); upisi('^Nova obaveza$|^Dodaj: sutra', 'platiti%sstruju%sdanas'); time.sleep(1); tap('^Pregled$', last=True); time.sleep(2); shot('aa1_pregled'); find('^Platiti struju', tries=3) is not None or propust('Obaveze na pregledu')
+    shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); nadji('^Sadržaj pregleda$'); time.sleep(2); tap('^Redosled$') or propust('Redosled'); time.sleep(1); shot('aa2_redosled')
+    nadji('^Vesti, mesto') or propust('Vesti u redosledu'); time.sleep(1); shell('input swipe 540 700 540 1900 200'); time.sleep(1); find('^Vesti, mesto 1', tries=3) is not None or propust('Vesti na vrhu'); shot('aa3_vesti')
+    nadji('^Vrati redosled aplikacije$') or propust('Vraćanje redosleda'); time.sleep(1); shot('aa4_vraceno')
 
 # Slobodni termini i najbolje vreme napolju.
 def noc42():
@@ -271,7 +279,7 @@ def noc39():
         shell('input swipe 900 1100 150 1100 200'); time.sleep(2)
     shell(f'am kill {PKG}'); time.sleep(2); shot('y2_pre'); kvadrat('Oprati auto') or propust('Nema obaveze na widgetu'); time.sleep(6); shot('y3_posle')
     find('^Danas 1$', tries=3) is not None or propust('Kvačica na widgetu Obaveze')
-    otvori('obaveze'); time.sleep(4); tap('^Obaveze$', tries=2); time.sleep(2); shot('y4_aplikacija'); stik = [(n.get('content-desc') or n.get('text') or '') for n in nodes() if n.get('checked') == 'true']; print('Štiklirano u aplikaciji:', stik, flush=True); any('Oprati auto' in q for q in stik) or propust('Obaveza nije preneta')
+    otvori('obaveze'); time.sleep(4); dalje(); tap('^Obaveze$', tries=2); time.sleep(2); shot('y4_aplikacija'); stik = [(n.get('content-desc') or n.get('text') or '') for n in nodes() if n.get('checked') == 'true']; print('Štiklirano u aplikaciji:', stik, flush=True); any('Oprati auto' in q for q in stik) or propust('Obaveza nije preneta')
 
 # Detalji uz obavezu i izvoz u fajl.
 def noc30():
@@ -298,18 +306,18 @@ def noc37():
     vrh = lambda: (re.findall(r'topResumedActivity=.*?/(\S+)', shell('dumpsys activity activities')) or ['?'])[0]
     otvori('obaveze'); t = sat(150); upisi('^Nova obaveza$|^Dodaj: sutra', f'zubar%sdanas%su%s{t}'); u = sat(210); upisi('^Nova obaveza$|^Dodaj: sutra', f'lekar%sdanas%su%s{u}'); time.sleep(4); shot('w1_obaveze'); print('Zakazano za', t, u, flush=True)
     shell('input keyevent HOME'); time.sleep(3); shell(f'am kill {PKG}'); time.sleep(2); print('Ugašena (pid):', shell(f'pidof {PKG}').strip() or 'da', flush=True)
-    if not ceka('Zubar'): propust('Podsetnik nije stigao')
+    if not ceka('Zakazano za'): propust('Podsetnik nije stigao')
     if not dugme('^Za 10 min$', 'w2_dugmad'): propust('Dugme Za 10 min')
     print('Posle odlaganja, na vrhu je:', vrh(), '| ', nase()[:200], flush=True); budi = shell(f'dumpsys alarm | grep -c "{PKG}"').strip(); print('Zakazano buđenja, redova:', budi, flush=True)
     if 'MainActivity' in vrh(): propust('Odlaganje je otvorilo aplikaciju')
     shell(f'am kill {PKG}')
-    if not ceka('Lekar'): propust('Drugi podsetnik nije stigao')
+    if not ceka(f'Zakazano za {u}'): propust('Drugi podsetnik nije stigao')
     if not dugme('^Završeno$', 'w3_zavrseno'): propust('Dugme Završeno')
     if 'MainActivity' in vrh(): propust('Završavanje je otvorilo aplikaciju')
     otvori('obaveze'); time.sleep(2); shot('w4_posle'); gotovo = [n.get('content-desc') for n in nodes() if n.get('checkable') == 'true' and n.get('checked') == 'true']; print('Štiklirano:', gotovo, flush=True)
     if not any('Lekar' in (g or '') for g in gotovo): propust('Lekar nije završen')
-    for _ in range(9): time.sleep(60) if 'Zubar' not in nase() else None
-    print('Odloženi podsetnik stigao ponovo:', 'Zubar' in nase(), flush=True); 'Zubar' in nase() or propust('Odloženi podsetnik'); shell('cmd statusbar expand-notifications'); time.sleep(3); shot('w5_ponovo'); shell('cmd statusbar collapse')
+    for _ in range(12): time.sleep(60) if 'Odloženo, a' not in nase() else None
+    print('Odloženi podsetnik stigao ponovo:', 'Odloženo, a' in nase(), flush=True); 'Odloženo, a' in nase() or propust('Odloženi podsetnik'); shell('cmd statusbar expand-notifications'); time.sleep(3); shot('w5_ponovo'); shell('cmd statusbar collapse')
 
 # Pozajmljene stvari i „Ostani u kontaktu”.
 def noc36():
@@ -593,8 +601,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, noc38, noc39, noc40, noc41, noc42, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, noc38, noc39, noc40, noc41, noc42, noc43, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc43': # kratka proba redosleda kartica
+    noc43(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc42': # kratka proba slobodnih termina i vremena napolju
     noc42(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc41': # kratka proba pametnih lista

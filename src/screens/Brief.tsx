@@ -15,13 +15,14 @@ import { Btn } from '../Page';
 import { NewsRow } from './News';
 import { tr } from '../i18n';
 import { summaryId } from '../rezime';
+import { arrange, type BlockId } from '../redosled';
 
 const deg = (n: number) => `${n}°`;
 const SLOTS: [Slot, string][] = [['jutro', 'Jutro'], ['dan', 'Dan'], ['vece', 'Veče']];
 type Props = TaskActions & {
   name: string; place: string; slot: Slot; pick: (s: Slot) => void; now: Date; isToday: boolean; day?: Day; rows: Row[]; cards: Feed[];
   news: News[] | null; newsFailed: boolean; weatherFailed: boolean; stale?: number; reload: () => void; openNews: (n: News) => void;
-  add: (t: string) => boolean; move: (t: Task[]) => void; /** Otvara Završi dan. */ wrap: () => void; settings: () => void; alarm?: () => void; /** Pročitaj pregled naglas, ili stani. */ listen: () => void; talking: boolean; mic?: () => void; photo: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'datumi') => void; /** Prijava, iz kartice Uključi AI. */ account: () => void; act: (command: string) => Promise<string>; aiAuto: boolean; connect?: () => void; demo: boolean; motion: boolean; /** Kartice plana Business i zdravlja. */ work?: ReactNode; /** Upozorenja i put, iznad svega. */ first?: ReactNode; /** Ostali delovi, ispod obaveza i pre vesti. */ more?: ReactNode;
+  add: (t: string) => boolean; move: (t: Task[]) => void; /** Otvara Završi dan. */ wrap: () => void; settings: () => void; alarm?: () => void; /** Pročitaj pregled naglas, ili stani. */ listen: () => void; talking: boolean; mic?: () => void; photo: () => void; ring: (at: number) => void; go: (t: 'vreme' | 'obaveze' | 'vesti' | 'asistent' | 'datumi') => void; /** Prijava, iz kartice Uključi AI. */ account: () => void; act: (command: string) => Promise<string>; aiAuto: boolean; connect?: () => void; demo: boolean; motion: boolean; /** Ostale kartice, iz alata i spiskova. */ blocks: { id: BlockId; node: ReactNode }[]; /** Redosled koji je korisnik izabrao. */ order?: string[]; /** Upozorenja i put, iznad svega. */ first?: ReactNode;
 };
 
 export function Brief(p: Props) {
@@ -90,10 +91,7 @@ export function Brief(p: Props) {
       {p.demo && <Text style={s.note}>{tr('Ovo je proba sa izmišljenim podacima.')}</Text>}
       {p.weatherFailed && <Pressable onPress={p.reload} accessibilityRole="button"><Text style={s.warn}>{p.stale ? tr`Nema veze, prognoza je od ${hhmm(p.stale)}.` : tr('Proveri internet.')} {tr('Pokušaj ponovo')}</Text></Pressable>}
       {p.first}
-      {p.work}
-      <Fragment key={slot}>{p.cards.filter(c => c.id !== 'vesti').map(card)}</Fragment>
-      {p.more}
-      {p.cards.filter(c => c.id === 'vesti').map(card)}
+      {arrange([...p.cards.map(c => ({ id: c.id as BlockId, node: card(c) })), ...p.blocks], p.order).map(b => <Fragment key={`${b.id}${p.cards.some(c => c.id === b.id) ? slot : ''}`}>{b.node}</Fragment>)}
     </View>);
 }
 
