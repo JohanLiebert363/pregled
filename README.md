@@ -71,7 +71,7 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Raspored**: dan po satima. Obavezu uhvatiš za ručicu i prevučeš na drugo vreme, a preklapanja se označe. Uz Pro i cela nedelja.
 - **Energija**: prevučeš bateriju ili upišeš `umoran sam`, a Pregled predloži šta može na sutra. Zakazano i tri najvažnije stvari ne dira. Tu su i tri mirna minuta i procena sna prema vremenu kad ležeš.
 - **Pomeri dan**: kad dan krene bez tebe, sve što čeka kreće od sada, istim redom.
-- **Trening**: `čučanj 60x8`, `sklekovi 3x15` ili `trčanje 5 km 27 min`. Vidiš prošli put i rekorde, a uz Pro i mapu mišića.
+- **Trening**: `čučanj 60x8`, `sklekovi 3x15` ili `trčanje 5 km 27 min`. Plan treninga (gotov ili tvoj) vodi redom kroz vežbe, sam odbrojava odmor između serija i predlaže težinu. Tu su i prošli put, rekordi, procena najveće težine i tegovi za šipku, a uz Pro i mapu mišića.
 - **Kofein**: dodirneš piće i vidiš koliko ga ostaje kad legneš. **Vitamini i lekovi**: šta je uzeto i kada. Oba samo beleže i procenjuju, to nisu medicinski saveti.
 - **Ciljevi**: zarada, štednja, težina ili bilo koji broj. **Brojači**: strane, proteini, šetnja, a kad držiš plus, broj ide brže. Besplatno su dva cilja i tri brojača.
 - **Spremnost**: jedan broj od 0 do 100 iz sna, varijabilnosti pulsa i pulsa u mirovanju, sa objašnjenjem za svaki. Poredi te samo sa tvojih poslednjih 28 dana. Treba Android i sat koji to upisuje u Health Connect. Uz Pro i poslednjih 14 dana.

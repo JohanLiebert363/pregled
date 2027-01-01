@@ -81,7 +81,7 @@ export function gather(items: Planned[]): Planned[] {
 export const MOST = { android: 400, ios: 60 };
 export const nearest = (items: Planned[], most: number): Planned[] => [...items].sort((a, b) => a.at - b.at).slice(0, most);
 let queue = Promise.resolve();
-const TEST = 'proba', FOCUS_END = 'fokus', FAST_END = 'post', TIMER = 'tajmeri', STEP_END = 'rutina', KEPT: string[] = [TEST, FOCUS_END, FAST_END, STEP_END, ...[0, 1, 2, 3, 4].map(i => `${TIMER}-${i}`)];
+const TEST = 'proba', FOCUS_END = 'fokus', FAST_END = 'post', TIMER = 'tajmeri', STEP_END = 'rutina', REST_END = 'odmor', KEPT: string[] = [TEST, REST_END, FOCUS_END, FAST_END, STEP_END, ...[0, 1, 2, 3, 4].map(i => `${TIMER}-${i}`)];
 type Old = { id: string; title: string; at: number };
 const oldOf = (r: { identifier: string; content: { title?: string | null }; trigger: unknown }): Old => { const t = r.trigger as { value?: number; date?: number | Date } | null; return { id: r.identifier, title: r.content.title ?? '', at: Number(t?.value ?? t?.date) }; };
 /** Koliko Android sme da kasni sa buđenjem bez posebne dozvole. */
@@ -124,6 +124,8 @@ export const fastEnd = (p: End): Promise<void> => ends(FAST_END, p);
 export const timerEnd = (slot: number, p: End): Promise<void> => ends(`${TIMER}-${slot}`, p);
 /** Kraj koraka u rutini. */
 export const stepEnd = (p: End): Promise<void> => ends(STEP_END, p);
+/** Kraj odmora između serija. */
+export const restEnd = (p: End): Promise<void> => ends(REST_END, p);
 type End = { at: number; title: string; body: string } | null;
 function ends(id: string, p: End): Promise<void> {
   if (web()) return queue;

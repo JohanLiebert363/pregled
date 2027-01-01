@@ -4417,9 +4417,43 @@ Jedan dodir je dosta. Dnevnik ostaje na telefonu.|One tap is enough. The diary s
 Lošiji su ti dani kad je tu: {0}.|Your days are worse with: {0}.|Deine Tage sind schlechter mit: {0}.|Rosszabbak a napjaid, ha ott van: {0}.
 Dnevnik zna šta je bilo|The diary knows what happened|Das Tagebuch weiß, was war|A napló tudja, mi történt
 Označi šetnju, prijatelje ili gužvu, pa vidi uz šta su ti dani bolji.|Mark a walk, friends or a rush and see what goes with your better days.|Markiere Spaziergang, Freunde oder Hektik und sieh, was zu deinen besseren Tagen gehört.|Jelöld meg a sétát, a barátokat vagy a rohanást, és lásd, mihez kötődnek a jobb napjaid.
+Trening po planu|Workouts by plan|Training nach Plan|Edzés terv szerint
+Vežbe i serije redom, odmor koji se sam odbrojava i predlog težine.|Exercises and sets in order, a rest timer that starts itself and a suggested weight.|Übungen und Sätze der Reihe nach, eine Pause, die von selbst zählt, und ein Gewichtsvorschlag.|Gyakorlatok és sorozatok sorban, magától induló pihenő és súlyjavaslat.
+Plan treninga|Workout plan|Trainingsplan|Edzésterv
+Celo telo|Full body|Ganzkörper|Teljes test
+Gornji deo|Upper body|Oberkörper|Felsőtest
+Donji deo|Lower body|Unterkörper|Alsótest
+Kod kuće, bez tegova|At home, no weights|Zu Hause, ohne Gewichte|Otthon, súlyok nélkül
+Naziv plana|Plan name|Name des Plans|A terv neve
+Na primer: ponedeljak, noge|For example: Monday, legs|Zum Beispiel: Montag, Beine|Például: hétfő, láb
+Serije i ponavljanja|Sets and reps|Sätze und Wiederholungen|Sorozatok és ismétlések
+{0}, serije|{0}, sets|{0}, Sätze|{0}, sorozat
+{0}, ponavljanja|{0}, reps|{0}, Wiederholungen|{0}, ismétlés
+{0}, pomeri gore|{0}, move up|{0}, nach oben|{0}, feljebb
+Dodaj vežbu|Add an exercise|Übung hinzufügen|Gyakorlat hozzáadása
+Dodaj bar jednu vežbu.|Add at least one exercise.|Füge mindestens eine Übung hinzu.|Adj hozzá legalább egy gyakorlatot.
+Moj plan|My plan|Mein Plan|Saját terv
+Još planova|More plans|Weitere Pläne|További tervek
+Izaberi gotov ili napravi svoj|Pick a ready one or make your own|Wähle einen fertigen oder erstelle deinen eigenen|Válassz egy készet, vagy készíts sajátot
+Pregled onda vodi redom kroz vežbe i pamti dokle se stiglo.|Pregled then takes you through the exercises and remembers where you are.|Pregled führt dich dann durch die Übungen und merkt sich, wo du bist.|A Pregled ezután végigvezet a gyakorlatokon, és megjegyzi, hol tartasz.
+Svoj plan|Own plan|Eigener Plan|Saját terv készítése
+Serija {0} od {1}|Set {0} of {1}|Satz {0} von {1}|{0}. sorozat, összesen {1}
+Poslednji put {0}|Last time {0}|Zuletzt {0}|Utoljára: {0}
+Odmor između serija|Rest between sets|Pause zwischen den Sätzen|Pihenő a sorozatok között
+Bez#odmor|None|Ohne|Nincs
+Odmor je gotov|Rest is over|Pause vorbei|Vége a pihenőnek
+Sledi: {0}|Next: {0}|Als Nächstes: {0}|Következik: {0}
+Vreme je za sledeću seriju.|Time for the next set.|Zeit für den nächsten Satz.|Ideje a következő sorozatnak.
+Plan: {0} × {1}|Plan: {0} × {1}|Plan: {0} × {1}|Terv: {0} × {1}
+Plan: {0} × {1}. Prošli put je sve izašlo, pa probaj {2} kg.|Plan: {0} × {1}. Last time every set went to the end, so try {2} kg.|Plan: {0} × {1}. Letztes Mal hat alles geklappt, also probiere {2} kg.|Terv: {0} × {1}. Múltkor minden sikerült, ezért próbáld meg: {2} kg.
+Na šipku sa svake strane: {0}|On the bar, each side: {0}|Auf die Stange, je Seite: {0}|A rúdra oldalanként: {0}
+Najviše za jedno ponavljanje, procena: {0} kg|Estimated one-rep max: {0} kg|Geschätztes Maximum für eine Wiederholung: {0} kg|Becsült maximum egy ismétlésre: {0} kg
+U redu|OK|OK|Rendben
+Skloni {0}|Remove {0}|{0} entfernen|{0} eltávolítása
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
+  vežba: [['exercise', 'exercises'], ['Übung', 'Übungen'], ['gyakorlat', 'gyakorlat']], serija: [['set', 'sets'], ['Satz', 'Sätze'], ['sorozat', 'sorozat']],
   obrok: [['meal', 'meals'], ['Mahlzeit', 'Mahlzeiten'], ['étkezés', 'étkezés']],
   'radni dan': [['work day', 'work days'], ['Arbeitstag', 'Arbeitstage'], ['munkanap', 'munkanap']],
   namirnica: [['item', 'items'], ['Lebensmittel', 'Lebensmittel'], ['élelmiszer', 'élelmiszer']],

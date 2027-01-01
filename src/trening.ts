@@ -2,13 +2,14 @@
 import { plain } from './assistant.ts';
 import { addDays, dayKey } from './brief.ts';
 import { tr } from './i18n.ts';
+import type { GymPlan } from './teretana.ts';
 import { dayNumber } from './navike.ts';
 
 export const MUSCLES = { grudi: 'Grudi', ramena: 'Ramena', biceps: 'Biceps', triceps: 'Triceps', stomak: 'Stomak', ledja: 'Leđa', krsta: 'Donja leđa', zadnjica: 'Zadnjica', butine: 'Butine', loza: 'Zadnja loža', listovi: 'Listovi' } as const;
 export type Muscle = keyof typeof MUSCLES;
 export type Move = { id: string; name: string; m: Muscle[]; /** Radi se svojom težinom, pa kilogrami nisu obavezni. */ body?: boolean };
 export type Set = { kg: number; n: number };
-export type Log = { /** Po danu, pa po vežbi. */ days: Record<string, Record<string, Set[]>>; own: Move[]; /** Trčanja, najnovije na kraju. */ runs?: Run[] };
+export type Log = { /** Po danu, pa po vežbi. */ days: Record<string, Record<string, Set[]>>; own: Move[]; /** Trčanja, najnovije na kraju. */ runs?: Run[]; /** Planovi treninga. */ plans?: GymPlan[]; /** Odmor između serija u sekundama, 0 je bez odbrojavanja. */ rest?: number };
 export type Run = { id: string; d: string; km: number; min: number; /** Put sa GPS-a, zapis iz ruta.ts. */ path?: string; /** Sekunde po kilometru. */ parts?: number[] };
 export const TRENING = 'trening', NO_LOG: Log = { days: {}, own: [] }, MOST_SETS = 12, MOST_OWN = 30;
 const KEEP = 400, /** Put se čuva za ovoliko poslednjih trčanja. */ PATHS = 60;
