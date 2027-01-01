@@ -18,6 +18,8 @@ import { type Menu, mealsFor } from './meni.ts';
 import { type Readings, show } from './merenja.ts';
 import { type Grades, overall, say, toExam } from './ocene.ts';
 import { ahead, type Leave, left, nextAway } from './odmor.ts';
+import { nextParty, type Parties, sum } from './proslava.ts';
+import { type Boards, inCol } from './tabla.ts';
 import { byDate, type Pantry } from './ostava.ts';
 import { type Fasts } from './post.ts';
 import { sorted, type Trips, whenOf } from './putovanja.ts';
@@ -30,7 +32,7 @@ import { there, TOWNS, type World } from './svet.ts';
 import { glasses, type Water } from './voda.ts';
 import type { Pills } from './lekovi.ts';
 
-export type Shown = { tasks: Task[]; water: Water; baby: Baby; work: Work; debts: Debts; savers: Savers; loans: Loans; pets: Pets; house: Home; papers: Papers; leave: Leave; readings: Readings; grades: Grades; fasts: Fasts; challenges: Challenges; travels: Trips; pantry: Pantry; shifts: Shifts; school: School; world: World; menu: Menu; decks: Decks; food: Eaten; energy: Energy; pills: Pills; routines: Routines; counters: Counter[]; diary: boolean };
+export type Shown = { tasks: Task[]; water: Water; baby: Baby; work: Work; debts: Debts; savers: Savers; loans: Loans; pets: Pets; house: Home; papers: Papers; leave: Leave; boards: Boards; parties: Parties; readings: Readings; grades: Grades; fasts: Fasts; challenges: Challenges; travels: Trips; pantry: Pantry; shifts: Shifts; school: School; world: World; menu: Menu; decks: Decks; food: Eaten; energy: Energy; pills: Pills; routines: Routines; counters: Counter[]; diary: boolean };
 const short = (min: number) => (min < 60 ? `${Math.max(0, Math.round(min))} min` : long(min)), two = (n: number) => String(n).padStart(2, '0');
 export function glance(k: ProWin, v: Shown, now: Date): string {
   const today = dayKey(now), at = now.getTime();
@@ -44,6 +46,8 @@ export function glance(k: ProWin, v: Shown, now: Date): string {
     case 'ljubimci': { const q = upcoming(v.pets, now)[0]; return q ? `${q.p.name}: ${tr(CARE[q.k][0])}, ${q.left < 0 ? tr('kasni') : inDays(q.left)}` : ''; }
     case 'kucni': { const n = due(v.house, now).length; return v.house.list.length ? (n ? tr`Na redu: ${n}` : tr('Sve je sređeno')) : ''; }
     case 'dokumenta': { const p = byUntil(v.papers)[0], n = p ? daysTo(p, now) : 0; return p ? `${p.title}, ${n < 0 ? tr('isteklo') : n > 90 ? `${dayMonth(p.until)} ${p.until.slice(0, 4)}` : inDays(n)}` : ''; }
+    case 'tabla': { const b = v.boards.list.at(-1), n = b ? inCol(b, 1).length : 0; return b ? (n ? tr`${b.title}, radi se ${n}` : b.title) : ''; }
+    case 'proslava': { const p = nextParty(v.parties, now); return p ? `${p.title}, ${inDays(daysTo({ until: p.date }, now))}` : ''; }
     case 'odmor': { if (v.leave.land === null) return ''; const a = nextAway(v.leave, now), h = ahead(v.leave, now, 1)[0], n = a && daysTo({ until: a.from }, now); return n !== undefined && n <= 60 ? (n <= 0 ? tr`Odmor do ${dayMonth(a!.to)}` : tr`Odmor ${inDays(n)}`) : h && daysTo({ until: h.date }, now) <= 14 ? `${h.name}, ${inDays(daysTo({ until: h.date }, now))}` : tr`Ostalo ${plural(left(v.leave, now.getFullYear()), 'dan', 'dana', 'dana')}`; }
     case 'merenja': { const r = [...v.readings.list].sort((a, b) => b.at - a.at)[0]; return r ? show(r) : ''; }
     case 'ocene': { const e = v.grades.list.filter(s => (toExam(s, now) ?? -1) >= 0).sort((a, b) => a.exam!.localeCompare(b.exam!))[0], n = overall(v.grades); return e ? `${e.title}, ${inDays(toExam(e, now)!)}` : n !== null ? tr`Prosek ${say(n)}` : ''; }
