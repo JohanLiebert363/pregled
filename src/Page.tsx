@@ -7,6 +7,7 @@ import { Rise } from './motion';
 import { Pressable } from './press';
 import { C, F, sheet } from './theme';
 import { Lime } from './ui';
+import { Toasts } from './toast';
 import { tr } from './i18n';
 
 /** Nazad prvo spusti tastaturu, pa tek onda zatvara prozor. Bez toga bi nestalo ono što se upravo upisuje. */
@@ -30,6 +31,7 @@ export function Page({ open, close, title, steps, form, children }: { /** Obraza
         {steps && (steps.back || steps.next) && <View style={f.foot}>
           {steps.back && <Pressable onPress={steps.back} style={[f.btn, f.wide]} accessibilityRole="button"><Text style={f.btnText}>{tr('Nazad')}</Text></Pressable>}
           {steps.next && <View style={{ flex: 1 }}><Lime wide label={steps.busy ? tr('Sačekaj') : steps.next.label} onPress={steps.next.go} /></View>}</View>}
+        {open && <Toasts bottom={steps && (steps.back || steps.next) ? 96 : 20} />}
       </KeyboardAvoidingView></SafeAreaView></Modal>);
 }
 /** Polje sa natpisom. */
