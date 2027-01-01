@@ -3819,6 +3819,58 @@ Dodirni i upiši platu.|Tap and enter your pay.|Tippen und Gehalt eintragen.|Kop
 Nedostaje|You are short|Es fehlen|Hiányzik
 Previše danas|Too much today|Heute zu viel|Ma túl sok
 Danas još|Today you have|Heute noch|Ma még
+Cilj na nedelju|Weekly goal|Ziel pro Woche|Heti cél
+Danas ukupno|Total today|Heute gesamt|Ma összesen
+Danas ukupno: {0}|Total today: {0}|Heute gesamt: {0}|Ma összesen: {0}
+Gde ide vreme|Where time goes|Wohin die Zeit geht|Hová megy az idő
+Kreni {0}|Start {0}|{0} starten|{0} indítása
+Merenje ide i kad je aplikacija zatvorena. Sve ostaje na telefonu.|The clock keeps running when the app is closed. Everything stays on your phone.|Die Zeit läuft auch bei geschlossener App weiter. Alles bleibt auf deinem Handy.|Az óra zárt alkalmazásnál is jár. Minden a telefonodon marad.
+Na primer: nemački|For example: German|Zum Beispiel: Spanisch|Például: német
+Ništa se ne meri|Nothing is being tracked|Nichts wird gemessen|Most semmit sem mérsz
+Obriši sve ovo|Delete all of this|Alles davon löschen|Mindennek a törlése
+Otvori {0}|Open {0}|{0} öffnen|{0} megnyitása
+Ove nedelje|This week|Diese Woche|Ezen a héten
+Prethodna nedelja|Previous week|Vorige Woche|Előző hét
+Te nedelje nema ničega.|Nothing that week.|In dieser Woche ist nichts.|Azon a héten nincs semmi.
+To već postoji.|That already exists.|Das gibt es schon.|Ez már létezik.
+Upisano vreme|Logged time|Erfasste Zeit|Rögzített idő
+Upiši od kad do kad, na primer: juče 14-15:30.|Write from when to when, for example: yesterday 14-15:30.|Schreib von wann bis wann, zum Beispiel: gestern 14-15:30.|Írd be, mettől meddig, például: tegnap 14-15:30.
+Upiši ručno|Add by hand|Von Hand eintragen|Kézi beírás
+Zaustavi|Stop|Stopp|Leállítás
+Zaustavi {0}|Stop {0}|{0} stoppen|{0} leállítása
+juče 14-15:30|yesterday 14-15:30|gestern 14-15:30|tegnap 14-15:30
+{0} od {1} h ove nedelje|{0} of {1} h this week|{0} von {1} h diese Woche|{0} / {1} óra ezen a héten
+{0} ove nedelje|{0} this week|{0} diese Woche|{0} ezen a héten
+Ove nedelje {0}|This week {0}|Diese Woche {0}|Ezen a héten {0}
+Šta još meriš|What else to track|Was misst du noch|Mit mérsz még
+90 dana|90 days|90 Tage|90 nap
+Crtež od {0} merenja|Chart of {0} entries|Diagramm mit {0} Messungen|Grafikon {0} mérésből
+Dnevni broj skače zbog vode i hrane. Posle nekoliko merenja linija pokazuje šta se stvarno menja.|The daily number jumps because of water and food. After a few entries the line shows what is really changing.|Die tägliche Zahl schwankt durch Wasser und Essen. Nach ein paar Messungen zeigt die Linie, was sich wirklich ändert.|A napi szám a víz és az étel miatt ugrál. Néhány mérés után a vonal megmutatja, mi változik valójában.
+Kretanje|Trend|Trend|Trend
+Obrisano: {0} {1}|Deleted: {0} {1}|Gelöscht: {0} {1}|Törölve: {0} {1}
+Obriši {0} {1}, {2}|Delete {0} {1}, {2}|{0} {1}, {2} löschen|{0} {1}, {2} törlése
+Ostaje na telefonu. Ne ide na server ni AI-ju. Može i lb ili in, pretvara se samo.|Stays on your phone. It never goes to a server or AI. lb and in work too and are converted for you.|Bleibt auf deinem Handy. Geht nie an einen Server oder eine KI. Auch lb und in gehen und werden umgerechnet.|A telefonodon marad. Nem megy szerverre, sem AI-hoz. Az lb és az in is jó, magától átváltja.
+Poslednje merenje: {0} {1}, {2}|Last entry: {0} {1}, {2}|Letzte Messung: {0} {1}, {2}|Utolsó mérés: {0} {1}, {2}
+Težina i obimi|Weight and size|Gewicht und Maße|Súly és méretek
+Upiši broj u centimetrima, na primer 84.|Enter a number in centimetres, for example 84.|Gib eine Zahl in Zentimetern ein, zum Beispiel 84.|Írj be egy számot centiméterben, például 84.
+Upiši broj u kilogramima, na primer 72,4.|Enter a number in kilograms, for example 72.4.|Gib eine Zahl in Kilogramm ein, zum Beispiel 72,4.|Írj be egy számot kilogrammban, például 72,4.
+Da li je zaustavljanje zaboravljeno?|Did you forget to stop it?|Hast du das Stoppen vergessen?|Elfelejtetted leállítani?
+Kretanje, a ne dnevni skokovi|The trend, not daily jumps|Der Trend, nicht das tägliche Auf und Ab|A trend, nem a napi ugrálás
+Meri se: {0}|Tracking: {0}|Läuft: {0}|Mérés: {0}
+Pokreni i vidi koliko na šta ide|Tap start and see what takes how long|Starten und sehen, was wie lange dauert|Indítsd el, és lásd, mi mennyi időt visz
+Merenje je zaustavljeno|Tracking stopped|Messung gestoppt|A mérés leállt
+Hobi|Hobby|Hobby|Hobbi
+Kuća|Home|Haushalt|Otthon
+Vežbanje|Exercise|Sport|Edzés
+Butina|Thigh|Oberschenkel|Comb
+Kukovi|Hips|Hüfte|Csípő
+Nadlaktica|Upper arm|Oberarm|Felkar
+Struk|Waist|Taille|Derék
+{0}: danas {1}.|{0}: {1} today.|{0}: heute {1}.|{0}: ma {1}.
+{0}: ove nedelje {1}.|{0}: {1} this week.|{0}: diese Woche {1}.|{0}: ezen a héten {1}.
+{0}: prošle nedelje {1}.|{0}: {1} last week.|{0}: letzte Woche {1}.|{0}: múlt héten {1}.
+Težina: {0} kg, {1}.|Weight: {0} kg, {1}.|Gewicht: {0} kg, {1}.|Súly: {0} kg, {1}.
+Za 30 dana: {0} kg.|Over 30 days: {0} kg.|In 30 Tagen: {0} kg.|30 nap alatt: {0} kg.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

@@ -39,7 +39,7 @@ export function Field({ label, tall, inset, ...rest }: TextInputProps & { label:
   return <><Text style={f.label}>{label}</Text><TextInput style={[f.input, tall && f.tall, inset && { backgroundColor: C.high }]} multiline={tall} placeholderTextColor={C.soft} accessibilityLabel={label} {...rest} /></>;
 }
 /** Obično dugme. `red` je za brisanje, a `inset` za dugme na kartici, koje bi inače imalo istu boju kao ona. */
-export const Btn = ({ label, onPress, red, wide, inset }: { label: string; onPress: () => void; red?: boolean; wide?: boolean; inset?: boolean }) => <Pressable style={[f.btn, wide && f.wide, inset && { backgroundColor: C.ground }]} accessibilityRole="button" onPress={onPress}><Text style={[f.btnText, red && { color: C.red }]}>{label}</Text></Pressable>;
+export const Btn = ({ label, onPress, red, wide, inset, tip }: { /** Šta čitač ekrana kaže kad ima više istih dugmadi. */ tip?: string; label: string; onPress: () => void; red?: boolean; wide?: boolean; inset?: boolean }) => <Pressable style={[f.btn, wide && f.wide, inset && { backgroundColor: C.ground }]} accessibilityRole="button" accessibilityLabel={tip} onPress={onPress}><Text style={[f.btnText, red && { color: C.red }]}>{label}</Text></Pressable>;
 
 export const f = sheet(() => ({
   page: { flex: 1, backgroundColor: C.ground },
