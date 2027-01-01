@@ -9,7 +9,7 @@ import { addDays, dayKey, dayName, pad, shortDay, type Task, weekdayName } from 
 import { dayMonth } from './dates';
 import { Icon } from './icons';
 import { pointsOf, USUAL, WORTH } from './poeni';
-import { firstDay, MAX_N, MAX_POSLE, posleLabel, type Rep, repeating, repeatLabel, WEEK } from './repeat';
+import { firstDay, follow, lives, MAX_N, MAX_POSLE, nthLabel, nths, posleLabel, type Rep, repeating, repeatLabel, WEEK } from './repeat';
 import { Mesec } from './Mesec';
 import { C, F, sheet } from './theme';
 import { Chip, Lime } from './ui';
@@ -31,10 +31,10 @@ export function Clock({ value, set }: { value: string; set: (t: string) => void 
 export function TaskSheet({ task, date, close, save, remove, only, skip, nag, copy }: { /** Ista takva obaveza, kao nova. */ copy: (t: Task) => void; /** Bez plana Pro, „dok ne završim” otvara planove. */ nag?: () => void; task: Task | null; /** Dan na koji je dodirnuto, kad se obaveza ponavlja. */ date?: string; close: () => void; save: (t: Task) => void; remove: (t: Task) => void; only: (t: Task, date: string) => void; skip: (t: Task, date: string) => void }) {
   const inset = useSafeAreaInsets();
   const [t, setT] = useState<Task | null>(task);
-  const [one, setOne] = useState(false), [cal, setCal] = useState(false), [late, setLate] = useState(false), [korak, setKorak] = useState('');
-  useEffect(() => { if (task) { setT(task); setOne(false); setCal(false); setLate(false); setKorak(''); } }, [task]);
+  const [one, setOne] = useState(false), [cal, setCal] = useState(false), [late, setLate] = useState(false), [end, setEnd] = useState(false), [korak, setKorak] = useState('');
+  useEffect(() => { if (task) { setT(task); setOne(false); setCal(false); setLate(false); setEnd(false); setKorak(''); } }, [task]);
   if (!t) return null;
-  const now = new Date(), every = t.every ?? [], after = one ? 0 : t.posle ?? 0, mode = one ? '' : t.rep?.u ?? (every.length ? 'n' : ''), n = t.rep?.n ?? 1, both = !!task && repeating(task) && !!date, patch = (p: Partial<Task>) => setT({ ...t, ...p });
+  const now = new Date(), every = t.every ?? [], after = one ? 0 : t.posle ?? 0, mode = one ? '' : t.rep?.u ?? (every.length ? 'n' : ''), n = t.rep?.n ?? 1, both = !!task && repeating(task) && !!date, patch = (p: Partial<Task>) => setT({ ...t, ...p, ...(p.date && !('rep' in p) && { rep: follow(t.rep, p.date) }) });
   const days = Array.from({ length: 8 }, (_, i) => dayKey(addDays(now, i)));
   if (!days.includes(t.date)) days.unshift(t.date); // daleki ili prošli dan
   const min = t.time ? +t.time.slice(0, 2) * 60 + +t.time.slice(3) : 0;
@@ -55,7 +55,9 @@ export function TaskSheet({ task, date, close, save, remove, only, skip, nag, co
     if (one && date) { only({ ...t, title, info, steps }, date); close(); return; }
     const rep = t.rep && !(t.rep.u === 'n' && t.rep.n === 1) ? t.rep : undefined, was = JSON.stringify([task.every, task.rep, task.date]), same = was === JSON.stringify([t.every, rep, t.date]);
     // Isto pravilo zadržava svoj početak, da se „svaka druga nedelja” ne pomeri kad se menja samo naziv.
-    save(mode ? { ...t, rok: undefined, title, info, steps, rep, done: false, date: same || mode !== 'n' ? t.date : firstDay(every, t.time, now), ...(same ? {} : { skip: undefined }) } : { ...t, title, info, steps: repeating(task) ? stepsFor(steps, date ?? '') : steps, every: undefined, rep: undefined, skip: undefined, doneOn: undefined });
+    const first = same || mode !== 'n' ? t.date : firstDay(every, t.time, now);
+    if (mode && !lives({ ...t, rep, date: first, ...(same ? {} : { skip: undefined }) }, dayKey(now))) { toast(tr('Do tog dana nema nijednog ponavljanja. Pomeri kraj.')); return; }
+    save(mode ? { ...t, rok: undefined, title, info, steps, rep, done: false, date: first, ...(same ? {} : { skip: undefined }) } : { ...t, title, info, steps: repeating(task) ? stepsFor(steps, date ?? '') : steps, every: undefined, rep: undefined, kraj: undefined, skip: undefined, doneOn: undefined });
     close();
   };
   const links = linksIn(t.info ?? '');
@@ -113,8 +115,11 @@ export function TaskSheet({ task, date, close, save, remove, only, skip, nag, co
             {!!after && <><View style={[x.time, { marginTop: 12 }]}><Pressable style={x.step} onPress={() => afterBy(-1)} accessibilityRole="button" accessibilityLabel={tr('Češće')}><Text style={x.stepText}>−</Text></Pressable><Text style={x.rule}>{posleLabel(after)}</Text><Pressable style={x.step} onPress={() => afterBy(1)} accessibilityRole="button" accessibilityLabel={tr('Ređe')}><Text style={x.stepText}>+</Text></Pressable></View>
               <Text style={[x.note, { marginBottom: 0 }]}>{tr('Broji se od dana kad štikliraš, pa kašnjenje ne pravi gužvu.')}</Text></>}
             {mode === 'n' && <View style={[x.week, { marginTop: 12 }]}>{WEEK.map(day)}</View>}
-            {mode === 'm' && <View style={[x.wrap, { marginTop: 10 }]}><Chip raised label={tr`${+t.date.slice(8)}. u mesecu`} on={!t.rep?.last} onPress={() => patch({ rep: { u: 'm', n } })} /><Chip raised label={tr('Poslednji dan')} on={!!t.rep?.last} onPress={() => patch({ rep: { u: 'm', n, last: true } })} /></View>}
-            {!!mode && <View style={[x.time, { marginTop: 12 }]}><Pressable style={x.step} onPress={() => count(-1)} accessibilityRole="button" accessibilityLabel={tr('Češće')}><Text style={x.stepText}>−</Text></Pressable><Text style={x.rule}>{repeatLabel(t)}</Text><Pressable style={x.step} onPress={() => count(1)} accessibilityRole="button" accessibilityLabel={tr('Ređe')}><Text style={x.stepText}>+</Text></Pressable></View>}</>}
+            {mode === 'm' && <View style={[x.wrap, { marginTop: 10 }]}><Chip raised label={tr`${+t.date.slice(8)}. u mesecu`} on={!t.rep?.last && !t.rep?.nth} onPress={() => patch({ rep: { u: 'm', n } })} />{nths(t.date).map(q => <Chip key={q} raised label={nthLabel(q, t.date)} on={t.rep?.nth === q} onPress={() => patch({ rep: { u: 'm', n, nth: q } })} />)}<Chip raised label={tr('Poslednji dan')} on={!!t.rep?.last} onPress={() => patch({ rep: { u: 'm', n, last: true } })} /></View>}
+            {!!mode && <View style={[x.time, { marginTop: 12 }]}><Pressable style={x.step} onPress={() => count(-1)} accessibilityRole="button" accessibilityLabel={tr('Češće')}><Text style={x.stepText}>−</Text></Pressable><Text style={x.rule}>{repeatLabel(t)}</Text><Pressable style={x.step} onPress={() => count(1)} accessibilityRole="button" accessibilityLabel={tr('Ređe')}><Text style={x.stepText}>+</Text></Pressable></View>}
+            {!!mode && <><Text style={x.label}>{tr('Do kog dana')}</Text>
+              <View style={x.wrap}><Chip raised label={tr('Bez kraja')} on={!t.kraj && !end} onPress={() => { patch({ kraj: undefined }); setEnd(false); }} /><Chip raised label={t.kraj ? dayMonth(t.kraj) : tr('Izaberi dan')} on={!!t.kraj || end} onPress={() => setEnd(!end)} /></View>
+              {end && <Mesec value={t.kraj ?? t.date} now={now} pick={k => { patch({ kraj: k }); setEnd(false); }} />}</>}</>}
           <Text style={x.note}>{one ? tr('Ostala ponavljanja ostaju kako jesu.') : both ? tr('Izmena važi za sva ponavljanja.') : ''}</Text>
           <Lime wide label={tr('Sačuvaj')} onPress={done} />
           <Pressable onPress={() => { copy(t); close(); }} style={[x.del, { alignItems: 'center', marginTop: 8 }]} accessibilityRole="button"><Text style={[x.delText, { color: C.accent }]}>{tr('Napravi kopiju')}</Text></Pressable>

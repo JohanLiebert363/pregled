@@ -3,7 +3,7 @@ import type { Step } from './koraci';
 import { dayMonth, findDate, inDays, nextKey, type Special, upcoming } from './dates.ts';
 import { toSerbian } from './govor.ts';
 import { plural, tr } from './i18n.ts';
-import { firstDay, MAX_N, posleLabel, readPosle, type Rep, repeating, repeatLabel } from './repeat.ts';
+import { firstDay, isNth, MAX_N, posleLabel, readPosle, type Rep, repeating, repeatLabel } from './repeat.ts';
 import { cutRok } from './rok.ts';
 import type { Mode } from './put.ts';
 import type { Slot } from './theme';
@@ -11,7 +11,7 @@ import type { Slot } from './theme';
 export type Hour = { t: number; temp: number; feels: number; rain: number; code: number; wind?: number; /** Udari vetra, km/h. */ gust?: number; /** Padavine u milimetrima i sneg u centimetrima. */ mm?: number; snow?: number; hum?: number; aqi?: number };
 export type Day = { key: string; min: number; max: number; code: number; rain: number; sunrise: number; sunset: number; hours: Hour[]; uv?: number; pollen?: { name: string; n: number } };
 export type Weather = { fetched: number; days: Day[]; /** Razlika od UTC u sekundama. */ offset?: number };
-export type Task = { id: string; title: string; date: string; time?: string; done: boolean; /** Koraci unutar obaveze. */ steps?: Step[]; /** Dani u nedelji (0 je nedelja) kad se ponavlja. */ every?: number[]; /** Na više nedelja, meseci ili dana. */ rep?: Rep; /** Kad se završi, javi se ponovo posle ovoliko dana. Nije u `rep`, jer sledeći dan zavisi od završetka. */ posle?: number; /** Dani koji su sklonjeni iz ponavljanja. */ skip?: string[]; /** Dani kad je ponavljana završena. */ doneOn?: string[]; /** Mesto, za podsetnik kad da se krene. */ place?: string; /** Slobodan tekst: adresa, broj, šta poneti. */ info?: string; /** Krajnji rok, kad je različit od dana kad se radi. */ rok?: string; /** Odakle je stigla, na primer „Ana, WhatsApp”. */ note?: string; /** Podsetnici, u minutima ranije. Uz njih uvek ide i onaj u zakazano vreme. */ remind?: number[]; /** Minuti puta do mesta i kako se ide. */ go?: number; mode?: Mode; /** Koliko traje, u minutima. */ len?: number; /** Vreme je upisalo „Složi mi dan”, pa sme i da ga pomeri. */ slozeno?: boolean; /** Podseća dok se ne štiklira. */ uporno?: boolean; /** Koliko poena donosi. Bez ovoga, uobičajeno. */ poeni?: number };
+export type Task = { id: string; title: string; date: string; time?: string; done: boolean; /** Koraci unutar obaveze. */ steps?: Step[]; /** Dani u nedelji (0 je nedelja) kad se ponavlja. */ every?: number[]; /** Na više nedelja, meseci ili dana. */ rep?: Rep; /** Poslednji dan na koji ponavljanje sme da padne. */ kraj?: string; /** Kad se završi, javi se ponovo posle ovoliko dana. Nije u `rep`, jer sledeći dan zavisi od završetka. */ posle?: number; /** Dani koji su sklonjeni iz ponavljanja. */ skip?: string[]; /** Dani kad je ponavljana završena. */ doneOn?: string[]; /** Mesto, za podsetnik kad da se krene. */ place?: string; /** Slobodan tekst: adresa, broj, šta poneti. */ info?: string; /** Krajnji rok, kad je različit od dana kad se radi. */ rok?: string; /** Odakle je stigla, na primer „Ana, WhatsApp”. */ note?: string; /** Podsetnici, u minutima ranije. Uz njih uvek ide i onaj u zakazano vreme. */ remind?: number[]; /** Minuti puta do mesta i kako se ide. */ go?: number; mode?: Mode; /** Koliko traje, u minutima. */ len?: number; /** Vreme je upisalo „Složi mi dan”, pa sme i da ga pomeri. */ slozeno?: boolean; /** Podseća dok se ne štiklira. */ uporno?: boolean; /** Koliko poena donosi. Bez ovoga, uobičajeno. */ poeni?: number };
 export type CalEvent = { id: string; title: string; start: number; end: number; allDay: boolean; place?: string };
 export type Row = { id: string; title: string; time?: string; allDay?: boolean; sub?: string; at: number; task?: Task };
 
@@ -115,10 +115,12 @@ const DAY_RE = '(?:ponedelj(?:ak|ka|kom)|utor(?:ak|ka|kom)|sred(?:a|e|u|om)|[čc
 const weekday = (s: string) => ['ne', 'po', 'ut', 'sr', 'ce', 'pe', 'su'].indexOf(s.toLowerCase().replace('č', 'c').slice(0, 2));
 const END = '(?=[\\s,.])';
 /** "svaki dan", "radnim danima", "svakog ponedeljka i srede", "petkom" → dani u nedelji i tekst bez toga. */
-function repeats(s: string): { every: number[]; rep?: Rep; /** Dan u mesecu. */ day?: number; rest: string } | null {
+function repeats(s: string): { every: number[]; rep?: Rep; /** Dan u mesecu. */ day?: number; /** Dan u nedelji uz `rep.nth`. */ wd?: number; rest: string } | null {
   const NUM: Record<string, number> = { drugi: 2, druge: 2, dva: 2, dve: 2, tri: 3, četiri: 4, cetiri: 4 }, count = (x: string) => NUM[x.toLowerCase()] ?? +x, fits = (u: Rep['u'], n: number): Rep => ({ u, n: Math.min(MAX_N[u], Math.max(1, n)) });
   const take = (re: string) => { const m = s.match(new RegExp(`\\s${re}${END}`, 'i')); return m && { m, rest: s.replace(m[0], ' ') }; };
   let t = take('(?:svak(?:og|i)\\s+)?(?:poslednj(?:eg|i|a)\\s+dana?|krajem)\\s+(?:u\\s+)?(?:svakog\\s+)?mesec[ua]'); if (t) return { every: [], rep: { u: 'm', n: 1, last: true }, rest: t.rest };
+  const which = (w: string): Rep['nth'] => (/^prv/i.test(w) ? 1 : /^drug/i.test(w) ? 2 : /^tre/i.test(w) ? 3 : /^poslednj/i.test(w) ? -1 : 4);
+  t = take(`(?:svak(?:i|og|e|a|u)\\s+)?(prv|drug|tre[ćc]|[čc]etvrt|poslednj)(?:i|og|eg|e|a|u)\\s+(${DAY_RE})\\s+(?:u\\s+)?(?:svak\\S+\\s+)?mesec[ua]`) ?? take(`svak(?:i|og|e|a|u)\\s+(prv|poslednj)(?:i|og|eg|e|a|u)\\s+(${DAY_RE})`); if (t) return { every: [], rep: { u: 'm', n: 1, nth: which(t.m[1]) }, wd: weekday(t.m[2]), rest: t.rest };
   t = take('svak(?:og|i)\\s+(3[01]|[12]?\\d)\\.?\\s+u\\s+mesecu') ?? take('(3[01]|[12]?\\d)\\.?\\s+(?:u\\s+)?svak(?:og|om)\\s+mesec[au]') ?? take('svakog\\s+meseca\\s+(3[01]|[12]?\\d)\\.'); if (t && +t.m[1] > 0) return { every: [], rep: { u: 'm', n: 1 }, day: +t.m[1], rest: t.rest };
   t = take('(?:svakog\\s+meseca|jednom\\s+mese[čc]no|mese[čc]no)'); if (t) return { every: [], rep: { u: 'm', n: 1 }, rest: t.rest };
   t = take('(?:na\\s+)?svak(?:ih|a|e|i)\\s+(drugi|dva|tri|[čc]etiri|\\d{1,2})\\s+dana?'); if (t) return { every: [], rep: fits('d', count(t.m[1])), rest: t.rest };
@@ -170,7 +172,7 @@ export function parseTask(input: string, now: Date, fallbackKey: string): Omit<T
   let dated = !!rep || s !== before; // dan je rečen
   if (/\s(?:ve[čc]eras|jutros)(?=[\s,.])/i.test(s)) { date = dayKey(now); dated = true; }
   const far = s.match(/\sza\s+(?:(\d{1,3})\s+dana?|(nedelju)\s+dana)(?=[\s,.])/i); if (far && !dated) { date = dayKey(addDays(now, far[2] ? 7 : +far[1])); dated = true; s = s.replace(far[0], ' '); }
-  const once = rep?.rep && rep.rep.u !== 'n' && !rep.day && !rep.rep.last, on = rep && !once ? null : s.match(new RegExp(`\\s(?:u\\s+)?(?:slede[ćc]|naredn|idu[ćc]|ov)(?:i|u|e|a|og|eg)\\s+(${DAY_RE})${END}`, 'i')) ?? s.match(new RegExp(`\\su\\s+(ponedeljak|utorak|sredu|[čc]etvrtak|petak|subotu|nedelju)${END}`, 'i'))
+  const once = rep?.rep && rep.rep.u !== 'n' && !rep.day && !rep.rep.last && !rep.rep.nth, on = rep && !once ? null : s.match(new RegExp(`\\s(?:u\\s+)?(?:slede[ćc]|naredn|idu[ćc]|ov)(?:i|u|e|a|og|eg)\\s+(${DAY_RE})${END}`, 'i')) ?? s.match(new RegExp(`\\su\\s+(ponedeljak|utorak|sredu|[čc]etvrtak|petak|subotu|nedelju)${END}`, 'i'))
     ?? (dated ? null : s.match(/^\s+(ponedeljak|utorak|sred[au]|[čc]etvrtak|petak|subot[au])(?=[\s,.])/i) ?? s.match(/\s(ponedeljak|utorak|sred[au]|[čc]etvrtak|petak|subot[au])\s*$/i)); // „petak zubar”
   if (on) { dated = true; date = dayKey(addDays(now, (weekday(on[1]) - now.getDay() + 7) % 7 || 7)); s = s.replace(on[0], ' '); }
   const f = (rep && !once) || on ? null : findDate(s);
@@ -188,6 +190,7 @@ export function parseTask(input: string, now: Date, fallbackKey: string): Omit<T
   const title = s.replace(/\s+/g, ' ').replace(/^[\s,.]+|[\s,]+$/g, '');
   if (rep?.rep?.u === 'n' && !rep.every.length) rep.every = [atDay(date).getDay()];
   if (rep?.every.length) date = firstDay(rep.every, time, now);
+  if (rep?.rep?.nth) for (let i = time && atTime(dayKey(now), time) <= now.getTime() ? 1 : 0; i < 70; i++) { const d = addDays(now, i); if (d.getDay() === rep.wd && isNth(d, rep.rep.nth)) { date = dayKey(d); break; } }
   if (rep?.day) for (let i = time && atTime(dayKey(now), time) <= now.getTime() ? 1 : 0; i < 70; i++) { const d = addDays(now, i); if (d.getDate() === rep.day) { date = dayKey(d); break; } }
   return title ? { title: cap(title), date, time, done: false, ...(rep?.every.length ? { every: rep.every } : {}), ...(rep?.rep && !(rep.rep.u === 'n' && rep.rep.n === 1) ? { rep: rep.rep } : {}) } : null;
 }

@@ -4344,6 +4344,21 @@ Vodi karticu na vrh|Moves the card to the top|Bringt die Karte nach oben|Felülr
 Gore: {0}|Up: {0}|Nach oben: {0}|Fel: {0}
 Dole: {0}|Down: {0}|Nach unten: {0}|Le: {0}
 Vrati redosled aplikacije|Back to the app's order|Standardreihenfolge|Az alkalmazás sorrendje
+Prvi#red|First|Erster|Első
+Prva#red|First|Erster|Első
+Drugi#red|Second|Zweiter|Második
+Druga#red|Second|Zweiter|Második
+Treći#red|Third|Dritter|Harmadik
+Treća#red|Third|Dritter|Harmadik
+Četvrti#red|Fourth|Vierter|Negyedik
+Četvrta#red|Fourth|Vierter|Negyedik
+Poslednji#red|Last|Letzter|Utolsó
+Poslednja#red|Last|Letzter|Utolsó
+{0} u mesecu|{0} of the month|{0} im Monat|{0} a hónapban
+Svake godine, {0}|Every year, {0}|Jedes Jahr, {0}|Minden évben, {0}
+Do kog dana|Until when|Bis wann|Meddig
+Bez kraja|No end|Ohne Ende|Nincs vége
+Do tog dana nema nijednog ponavljanja. Pomeri kraj.|It never comes up before that day. Move the end.|Bis zu diesem Tag kommt es nie vor. Verschiebe das Ende.|Addig a napig egyszer sem fordul elő. Told el a végét.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
