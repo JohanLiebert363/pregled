@@ -1,4 +1,5 @@
 import { Share, Text, View } from 'react-native';
+import { Btn } from '../Page';
 import { Pressable } from '../press';
 import { dayMonth, inDays, parseSpecial, type Special, upcoming } from '../dates';
 import { addItems, type Buy, splitItems } from '../shop';
@@ -35,7 +36,7 @@ export function Shop({ list, set, cards }: { list: Buy[]; set: (f: (l: Buy[]) =>
     </View>);
 }
 
-export function Dates({ list, now, add, edit }: { list: Special[]; now: Date; add: (d: Omit<Special, 'id'>) => void; edit: (d: Special) => void }) {
+export function Dates({ list, now, add, edit, contacts }: { contacts?: () => void; list: Special[]; now: Date; add: (d: Omit<Special, 'id'>) => void; edit: (d: Special) => void }) {
   const rows = upcoming(list, now);
   const blank = (title = ''): Special => ({ id: '', title, md: `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`, yearly: true });
   return (
@@ -46,6 +47,7 @@ export function Dates({ list, now, add, edit }: { list: Special[]; now: Date; ad
           <View style={{ flex: 1 }}><Text style={s.itemText}>{d.title}</Text><Text style={s.sub}>{[dayMonth(key), detail].filter(Boolean).join(', ')}</Text></View>
           <Text style={x.days}>{inDays(days)}</Text></Pressable>))}
         {!rows.length && <Text style={s.note}>{tr('Dodaj rođendan, godišnjicu ili dan koji čekaš, na primer „odbrojavaj do 15. jula more".')}</Text>}</Card>
+      {contacts && <View style={x.row}><Btn label={tr('Rođendani iz kontakata')} onPress={contacts} /></View>}
     </View>);
 }
 /** Kvačica za danas, poslednjih sedam dana i koliko dana zaredom. U spisku navika i prošli dani mogu da se dodirnu, a naziv otvara cilj. */

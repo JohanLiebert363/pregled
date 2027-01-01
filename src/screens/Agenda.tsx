@@ -40,7 +40,7 @@ export function Agenda({ now, events, tasks, add, connect, toggle, remove, edit,
       {view === 'beleske' && notes}
       {view === 'troskovi' && spends}
       {view === 'racuni' && <Bills list={bills} now={now} set={setBills} edit={editBill} paid={paid} />}
-      {view === 'datumi' && <Dates list={dates} now={now} add={addDate} edit={editDate} />}
+      {view === 'datumi' && <Dates list={dates} now={now} add={addDate} edit={editDate} contacts={() => pro('rodjendani')} />}
       {view === 'obaveze' && <><Rise><AddBar onAdd={put} photo={photo} type={type} /></Rise>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[x.bleed, { marginTop: 12, marginBottom: 2 }]} contentContainerStyle={x.chips} keyboardShouldPersistTaps="handled">{[PRO[0], ...pinned(pins), ...PRO.slice(1).filter(q => !pins.includes(q[0]))].map(([k, l, i]) => <Pressable key={k} onPress={() => pro(k)} style={x.pro} accessibilityRole="button"><Icon name={i} size={18} color={C.accent} /><Text style={x.proText}>{tr(l)}</Text>{!plus && LOCKED.includes(k) && <View style={x.tag}><Text style={x.tagText}>Pro</Text></View>}</Pressable>)}</ScrollView>
       {tags.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[x.bleed, { marginTop: 2, marginBottom: 2 }]} contentContainerStyle={x.chips} accessibilityRole="tablist" keyboardShouldPersistTaps="handled"><Chip label={tr('Sve#liste')} on={!tag} onPress={() => setOnly('')} />{tags.map(q => <Chip key={q.tag} label={`#${q.tag} ${q.n}`} on={tag === q.tag} onPress={() => setOnly(q.tag)} />)}</ScrollView>}

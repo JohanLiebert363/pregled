@@ -3913,6 +3913,142 @@ Obaveze#izvoz|To-dos|Aufgaben|Teendők
 Pauza, minuti|Break, minutes|Pause, Minuten|Szünet, perc
 Sledeći rok|Next due|Nächster Termin|Következő határidő
 Vrednost|Value|Wert|Érték
+Advent|Advent|Advent|Advent
+Andrejevdan|Saint Andrew|Andreastag|Szent András napja
+Aranđelovdan|Saint Michael the Archangel|Erzengel Michael|Szent Mihály arkangyal
+Badnjak|Christmas Eve|Heiligabend|Szenteste
+Badnji dan|Christmas Eve|Heiligabend|Szenteste
+Bela nedelja|Cheese week|Butterwoche|Vajhagyó hét
+Bele poklade|Cheesefare Sunday|Sonntag der Butterwoche|Vajhagyó vasárnap
+Bez mesa|No meat|Ohne Fleisch|Hús nélkül
+Blaga Marija|Mary Magdalene|Maria Magdalena|Mária Magdolna
+Blagovest|Annunciation|Mariä Verkündigung|Gyümölcsoltó Boldogasszony
+Blagovesti|Annunciation|Mariä Verkündigung|Örömhírvétel
+Bogojavljenje|Theophany|Theophanie|Vízkereszt
+Božićni post|Nativity fast|Weihnachtsfasten|Karácsonyi böjt
+Car Konstantin i carica Jelena|Saints Constantine and Helena|Konstantin und Helena|Szent Konstantin és Ilona
+Crkveni kalendar|Church calendar|Kirchenkalender|Egyházi naptár
+Cveti|Palm Sunday|Palmsonntag|Virágvasárnap
+Cvetnica|Palm Sunday|Palmsonntag|Virágvasárnap
+Detinjci|Children's Day (Detinjci)|Detinjci (Kindertag)|Detinjci (gyermekek napja)
+Dodaj ({0})|Add ({0})|Hinzufügen ({0})|Hozzáadás ({0})
+Dodato datuma: {0}|Dates added: {0}|Daten hinzugefügt: {0}|Hozzáadott dátumok: {0}
+Dozvoljena je riba.|Fish is allowed.|Fisch ist erlaubt.|Hal megengedett.
+Prva nedelja Adventa|First Sunday of Advent|Erster Advent|Advent első vasárnapja
+Druga nedelja Adventa|Second Sunday of Advent|Zweiter Advent|Advent második vasárnapja
+Treća nedelja Adventa|Third Sunday of Advent|Dritter Advent|Advent harmadik vasárnapja
+Četvrta nedelja Adventa|Fourth Sunday of Advent|Vierter Advent|Advent negyedik vasárnapja
+Duhovi|Pentecost|Pfingsten|Pünkösd
+Duhovski ponedeljak|Pentecost Monday|Pfingstmontag|Pünkösdhétfő
+Duhovski utorak|Pentecost Tuesday|Pfingstdienstag|Pünkösdi kedd
+Dušni dan|All Souls' Day|Allerseelen|Halottak napja
+Fajl se čita na telefonu i ne čuva se. Ostaju samo imena i datumi koje izabereš.|The file is read on your phone and is not kept. Only the names and dates you pick stay.|Die Datei wird auf dem Handy gelesen und nicht gespeichert. Es bleiben nur die Namen und Daten, die du auswählst.|A fájlt a telefon olvassa be, és nem őrzi meg. Csak a kiválasztott nevek és dátumok maradnak.
+Godišnjica: {0}|Anniversary: {0}|Jahrestag: {0}|Évforduló: {0}
+Gospojinski post|Dormition fast|Marienfasten|Nagyboldogasszony-böjt
+Ilindan|Saint Elijah|Eliastag|Szent Illés napja
+Ivanjdan|Nativity of John the Baptist|Johannistag|Keresztelő Szent János születése
+Izaberi kalendar, pa vidiš praznike, postove i svoju slavu. Izbor ostaje na telefonu.|Pick a calendar to see feasts, fasts and your family feast day. The choice stays on your phone.|Wähle einen Kalender und sieh Feiertage, Fastenzeiten und dein Familienfest. Die Auswahl bleibt auf deinem Handy.|Válassz naptárt, és látod az ünnepeket, a böjtöket és a családi védőszent napját. A választás a telefonodon marad.
+Jovanjdan|Saint John the Baptist|Johannes der Täufer|Keresztelő Szent János
+Katolički|Catholic|Katholisch|Katolikus
+Korizma|Lent|Fastenzeit|Nagyböjt
+Korizma i Advent|Lent and Advent|Fastenzeit und Advent|Nagyböjt és advent
+Krstovdan|Exaltation of the Cross|Kreuzerhöhung|A Szent Kereszt felmagasztalása
+Lučindan|Saint Luke|Lukastag|Szent Lukács napja
+Mala Gospa|Nativity of Mary|Mariä Geburt|Kisboldogasszony
+Mala Gospojina|Nativity of the Theotokos|Mariä Geburt|Kisboldogasszony
+Mali Božić|Circumcision of the Lord|Beschneidung des Herrn|Az Úr körülmetélése
+Markovdan|Saint Mark|Markustag|Szent Márk napja
+Martinje|Saint Martin's Day|Martinstag|Márton-nap
+Materice|Mothers' Day (Materice)|Materice (Müttertag)|Materice (anyák napja)
+Mesne poklade|Meatfare Sunday|Sonntag des Fleischverzichts|Húshagyó vasárnap
+Miholjdan|Saint Cyriacus|Kyriakos der Einsiedler|Szent Kiriák napja
+Mitrovdan|Saint Demetrius|Demetriustag|Szent Demeter napja
+Mladenci|Forty Martyrs|Vierzig Märtyrer|Negyven vértanú
+Mrsno|Not a fast day|Kein Fastentag|Nem böjti nap
+Na primer: Nikoljdan|For example: Saint Nicholas|Zum Beispiel: Nikolaus|Például: Szent Miklós
+Na primer: Velika Gospa|For example: Assumption Day|Zum Beispiel: Mariä Himmelfahrt|Például: Nagyboldogasszony
+Narednih sedam dana|Next seven days|Die nächsten sieben Tage|A következő hét nap
+Nađi praznik ili slavu|Find a feast|Feiertag suchen|Ünnep keresése
+Nema praznika sa tim nazivom.|No feast with that name.|Kein Feiertag mit diesem Namen.|Nincs ilyen nevű ünnep.
+Nije moja slava|Not my family feast|Nicht mein Familienfest|Nem a mi ünnepünk
+Nikoljdan|Saint Nicholas|Nikolaustag|Szent Miklós napja
+Oci|Fathers' Day (Oci)|Oci (Vätertag)|Oci (apák napja)
+Ognjena Marija|Saint Marina|Heilige Marina|Szent Marina
+Ovo je moja slava|This is my family feast|Das ist mein Familienfest|Ez a mi családi ünnepünk
+Ovo je opšti raspored. Za ulje, ribu i posebne slučajeve pitaj u svojoj crkvi. Izbor ostaje na telefonu, a praznik koji dodaš u datume postaje običan datum.|This is the general schedule. For oil, fish and special cases ask at your church. The choice stays on your phone, and a feast you add to dates becomes an ordinary date.|Das ist der allgemeine Plan. Zu Öl, Fisch und Sonderfällen frag in deiner Kirche. Die Auswahl bleibt auf deinem Handy, und ein Feiertag, den du zu den Daten hinzufügst, wird ein normales Datum.|Ez az általános rend. Olajról, halról és különleges esetekről kérdezd a templomodat. A választás a telefonodon marad, a dátumokhoz adott ünnep pedig sima dátum lesz.
+Dodaj u datume|Add to dates|Zu den Daten|Dátumokhoz adás
+Pepelnica|Ash Wednesday|Aschermittwoch|Hamvazószerda
+Petak|Friday|Freitag|Péntek
+Petak u korizmi|Friday in Lent|Freitag in der Fastenzeit|Nagyböjti péntek
+Petrovdan|Saints Peter and Paul|Peter und Paul|Szent Péter és Pál
+Petrovski post|Apostles' fast|Apostelfasten|Apostolok böjtje
+Pokrov Presvete Bogorodice|Protection of the Theotokos|Mariä Schutz und Fürbitte|Az Istenszülő oltalma
+Posno|Fast day|Fastentag|Böjti nap
+Post i nemrs|Fast and no meat|Fasten ohne Fleisch|Böjt, hús nélkül
+Postovi|Fasts|Fastenzeiten|Böjtök
+Pravoslavni|Orthodox|Orthodox|Ortodox
+Praznici|Feasts|Feiertage|Ünnepek
+Praznici, postovi i slava|Feasts, fasts and your family feast|Feiertage, Fasten und dein Familienfest|Ünnepek, böjtök és családi ünnep
+Preobraženje|Transfiguration|Verklärung des Herrn|Az Úr színeváltozása
+Prokopije|Saint Procopius|Heiliger Prokopios|Szent Prokóp
+Rođendan: {0}|Birthday: {0}|Geburtstag: {0}|Születésnap: {0}
+Rođendani iz kontakata|Birthdays from contacts|Geburtstage aus Kontakten|Születésnapok a névjegyekből
+Sabor Arhangela Gavrila|Archangel Gabriel|Erzengel Gabriel|Gábriel arkangyal
+Sabor Presvete Bogorodice|Synaxis of the Theotokos|Fest der Gottesmutter|Az Istenszülő ünnepe
+Savindan|Saint Sava|Heiliger Sava|Szent Száva
+Slava: {0}, {1}|Family feast: {0}, {1}|Familienfest: {0}, {1}|Családi ünnep: {0}, {1}
+Sreda|Wednesday|Mittwoch|Szerda
+Sretenje|Presentation of the Lord|Darstellung des Herrn|Az Úr bemutatása
+Srđevdan|Saints Sergius and Bacchus|Sergios und Bakchos|Szent Szergiosz és Bakkhosz
+Stevanjdan|Saint Stephen|Stephanstag|Szent István első vértanú
+Sveta Ana|Saint Anne|Heilige Anna|Szent Anna
+Sveta Lucija|Saint Lucy|Heilige Lucia|Szent Luca
+Sveta Petka|Saint Paraskeva|Heilige Paraskeva|Szent Paraszkeva
+Sveta tri jerarha|Three Holy Hierarchs|Drei Hierarchen|Három főpap
+Sveti Antun|Saint Anthony|Heiliger Antonius|Szent Antal
+Sveti Blaž|Saint Blaise|Heiliger Blasius|Szent Balázs
+Sveti Franjo|Saint Francis|Heiliger Franziskus|Szent Ferenc
+Sveti Ivan Krstitelj|Saint John the Baptist|Johannes der Täufer|Keresztelő Szent János
+Sveti Josip|Saint Joseph|Heiliger Josef|Szent József
+Sveti Marko|Saint Mark|Heiliger Markus|Szent Márk
+Sveti Mihovil|Saint Michael|Heiliger Michael|Szent Mihály
+Sveti Mrata|Saint Stefan of Dečani|Heiliger Stefan von Dečani|Dečani Szent István
+Sveti Nikola|Saint Nicholas|Nikolaus|Mikulás
+Sveti Pantelejmon|Saint Panteleimon|Heiliger Panteleimon|Szent Pantaleon
+Sveti Petar i Pavle|Saints Peter and Paul|Peter und Paul|Péter és Pál
+Sveti Stjepan|Saint Stephen|Stephanstag|Szent István vértanú
+Sveti Trifun|Saint Tryphon|Heiliger Tryphon|Szent Trifon
+Sveti Vasilije Ostroški|Saint Basil of Ostrog|Heiliger Basilius von Ostrog|Ostrogi Szent Vazul
+Sveti Vrači|Saints Cosmas and Damian|Kosmas und Damian|Kozma és Damján
+Sveti Vrači, letnji|Cosmas and Damian, summer|Kosmas und Damian, Sommer|Kozma és Damján, nyári
+Svećnica|Candlemas|Mariä Lichtmess|Gyertyaszentelő
+Svi odjednom, iz jednog fajla|All at once, from one file|Alle auf einmal, aus einer Datei|Mind egyszerre, egy fájlból
+To nije fajl sa kontaktima. Treba fajl koji se završava na .vcf.|That is not a contacts file. It should end in .vcf.|Das ist keine Kontaktdatei. Sie muss auf .vcf enden.|Ez nem névjegyfájl. A fájlnévnek .vcf-re kell végződnie.
+Tomindan|Saint Thomas|Thomastag|Szent Tamás napja
+Trapava sedmica|Fast-free week|Fastenfreie Woche|Böjtmentes hét
+Tvoja slava|Your family feast|Dein Familienfest|A családi ünneped
+U aplikaciji Kontakti otvori podešavanja ili meni, izaberi izvoz u .vcf fajl, pa ga izaberi ovde. Pregled ne traži pristup kontaktima.|In the Contacts app open settings or the menu, choose export to a .vcf file, then pick it here. Pregled does not ask for access to your contacts.|Öffne in der Kontakte-App die Einstellungen oder das Menü, exportiere eine .vcf-Datei und wähle sie hier aus. Pregled verlangt keinen Zugriff auf deine Kontakte.|A Névjegyek alkalmazásban nyisd meg a beállításokat vagy a menüt, exportálj .vcf fájlba, majd válaszd ki itt. A Pregled nem kér hozzáférést a névjegyekhez.
+U tom fajlu nijedan kontakt nema rođendan.|No contact in that file has a birthday.|Kein Kontakt in dieser Datei hat einen Geburtstag.|A fájlban egyik névjegynek sincs születésnapja.
+Uoči Bogojavljenja|Eve of Theophany|Vorabend der Theophanie|Vízkereszt előestéje
+Usekovanje glave Svetog Jovana|Beheading of John the Baptist|Enthauptung Johannes des Täufers|Keresztelő Szent János fejvétele
+Uskršnji post|Great Lent|Große Fastenzeit|Nagyböjt
+Uskršnji utorak|Easter Tuesday|Osterdienstag|Húsvéti kedd
+Uzašašće|Ascension Day|Christi Himmelfahrt|Áldozócsütörtök
+Varindan|Saint Barbara|Barbaratag|Szent Borbála napja
+Vavedenje|Presentation of Mary|Mariä Tempelgang|Mária bemutatása
+Velika Gospojina|Dormition of the Theotokos|Mariä Entschlafung|Nagyboldogasszony
+Velika subota|Holy Saturday|Karsamstag|Nagyszombat
+Veliki četvrtak|Holy Thursday|Gründonnerstag|Nagycsütörtök
+Već upisano: {0}|Already added: {0}|Schon eingetragen: {0}|Már szerepel: {0}
+Vidovdan|Vidovdan|Vidovdan|Vidovdan
+Vrbica|Lazarus Saturday|Lazarus-Samstag|Lázár szombatja
+Zadušnice|Memorial Saturday|Totengedenken|Halottak szombatja
+godišnjica|anniversary|Jahrestag|évforduló
+traje|now on|läuft|most tart
+Ćirilo i Metodije|Cyril and Methodius|Kyrill und Method|Cirill és Metód
+Čisti ponedeljak|Clean Monday|Reiner Montag|Tiszta hétfő
+Đurđevdan|Saint George|Georgstag|Szent György napja
+Đurđic|Saint George (Đurđic)|Georg (Đurđic)|Szent György (Đurđic)
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
