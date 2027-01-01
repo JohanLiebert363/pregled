@@ -76,7 +76,7 @@ If you later ask the AI about your day, it receives those to-dos too, like all o
 
 ### Spending, focus and diary
 
-Spending, focus minutes and the diary stay on your phone. They do not go to our server, not even with syncing, and they do not go to an AI. A question to the assistant about your spending, and its answer, are left out of the conversation the AI receives. The same goes for the notes you write in To-dos, templates, habit statistics and glasses of water. Search runs on the phone, and what you search for is not kept.
+Spending, income, focus minutes and the diary stay on your phone. They do not go to our server, not even with syncing, and they do not go to an AI. A question to the assistant about your spending, and its answer, are left out of the conversation the AI receives. The same goes for the notes you write in To-dos, templates, habit statistics and glasses of water. Search runs on the phone, and what you search for is not kept.
 
 Energy, the sleep estimate based on your bedtime, caffeine, vitamins and medicine, workouts and runs, weight and other goals, counters, your top three things, plants and game scores also stay on the phone. They do not go to our server, not even with sync, and they do not go to AI. They are estimates and notes, not medical advice. If you add a to-do to the list yourself, the same rules apply to it as to any other to-do.
 
@@ -250,7 +250,7 @@ Ako posle pitaš AI o svom danu, on dobija i te obaveze, kao i sve druge. Kad is
 
 ### Troškovi, fokus i dnevnik
 
-Troškovi, minuti fokusa i dnevnik ostaju na telefonu. Ne idu na naš server, ni uz usklađivanje, i ne idu AI-ju. Pitanje asistentu o troškovima i odgovor na njega se izostavljaju iz razgovora koji AI dobija. Isto važi za beleške koje pišeš u Obavezama, za šablone, za statistiku navika i za čaše vode. Pretraga radi na telefonu i ono što tražiš se ne pamti.
+Troškovi, prihodi, minuti fokusa i dnevnik ostaju na telefonu. Ne idu na naš server, ni uz usklađivanje, i ne idu AI-ju. Pitanje asistentu o troškovima i odgovor na njega se izostavljaju iz razgovora koji AI dobija. Isto važi za beleške koje pišeš u Obavezama, za šablone, za statistiku navika i za čaše vode. Pretraga radi na telefonu i ono što tražiš se ne pamti.
 
 Energija, san koji procenjuje prema vremenu kad ležeš, kofein, vitamini i lekovi, treninzi i trčanje, težina i ostali ciljevi, brojači, tri najvažnije stvari, biljke i rezultati igara takođe ostaju na telefonu. Ne idu na naš server, ni uz usklađivanje, i ne idu AI-ju. To su procene i beleške, a ne medicinski saveti. Ako obavezu sam dodaš u spisak, za nju važi isto što i za svaku drugu obavezu.
 

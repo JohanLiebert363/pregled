@@ -103,6 +103,8 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Godišnji odmor**: koliko je dana ostalo, praznici za šest zemalja i gde se sa jednim danom dobija četiri ili više. Praznik i odmor se vide i u rasporedu.
 - **Kupovina po policama**: spisak od pet i više stavki se složi redom kao u prodavnici, a ono što se često kupuje predloži se samo.
 - **Do plate**: koliko danas može da se potroši, kad se odvoje računi i štednja.
+- **Bilans**: prihodi, troškovi i šta ostaje, po mesecima.
+- **Uporedi cene**: cena po kilogramu, litru ili komadu.
 - **Crkveni kalendar**: pravoslavni ili katolički praznici, postovi i slava, računaju se na telefonu.
 - **Rođendani iz kontakata**: iz .vcf fajla, bez dozvole za kontakte.
 - **Detalji u obavezi**: slobodan tekst, a brojevi, mejlovi i veze iz njega se otvaraju dodirom.
