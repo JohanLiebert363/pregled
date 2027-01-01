@@ -4099,6 +4099,79 @@ ostaje {0}|{0} left|{0} übrig|{0} marad
 otišlo više za {0}|overspent by {0}|{0} zu viel ausgegeben|túlköltés: {0}
 stiglo {0}, otišlo {1}|{0} in, {1} out|{0} Einnahmen, {1} Ausgaben|{0} bevétel, {1} kiadás
 a otišlo je više za {0}|overspent by {0}|{0} zu viel ausgegeben|túlköltés: {0}
+Ako je piće bilo svakodnevno i mnogo, nagli prekid može da bude opasan. Prvo razgovaraj sa lekarom.|If you drank a lot every day, stopping suddenly can be dangerous. Talk to a doctor first.|Wenn du täglich viel getrunken hast, kann plötzliches Aufhören gefährlich sein. Sprich zuerst mit einem Arzt.|Ha naponta sokat ittál, a hirtelen leállás veszélyes lehet. Előbb beszélj orvossal.
+Alkohol|Alcohol|Alkohol|Alkohol
+Aloja|Aloe|Aloe|Aloé
+Bez toga|Without it|Ohne das|Nélküle
+Bez toga već|Without it for|Schon ohne seit|Nélküle már
+Bez toga: {0}|Without: {0}|Ohne: {0}|Nélküle: {0}
+Bosiljak|Basil|Basilikum|Bazsalikom
+Cigarete|Cigarettes|Zigaretten|Cigaretta
+Da vidiš uštedu|To see your savings|Damit du siehst, was du sparst|Hogy lásd a megtakarítást
+Da, kreni ispočetka|Yes, start over|Ja, neu beginnen|Igen, kezdjük újra
+Danas je {0}. Bravo.|Today makes {0}. Well done.|Heute sind es {0}. Bravo.|Ma van {0}. Bravó.
+Danas niko nije žedan|No plant is thirsty today|Heute hat keine Pflanze Durst|Ma egyik növény sem szomjas
+Danas zalij|Water today|Heute gießen|Ma öntözd meg
+danas zalij|water today|heute gießen|ma öntözd meg
+zalij {0}|water on {0}|gießen am {0}|öntözd: {0}
+žednih: {0}|thirsty: {0}|durstig: {0}|szomjas: {0}
+Dani bez cigareta, slatkiša i sličnog|Days without cigarettes, sweets and the like|Tage ohne Zigaretten, Süßes und Ähnliches|Napok cigaretta, édesség és hasonlók nélkül
+Desilo se|It happened|Es ist passiert|Megtörtént
+Diši dva minuta|Breathe for two minutes|Zwei Minuten atmen|Lélegezz két percig
+Dodaj biljke koje imaš. Pregled kaže koja je žedna, a zimi pita ređe.|Add the plants you have. Pregled says which one is thirsty, and asks less often in winter.|Füge deine Pflanzen hinzu. Pregled sagt dir, welche Durst hat, und fragt im Winter seltener.|Add hozzá a növényeidet. A Pregled szól, melyik szomjas, télen pedig ritkábban kérdez.
+Dodaj: fikus u dnevnoj|Add: ficus in the living room|Neu: Ficus im Wohnzimmer|Új: fikusz a nappaliban
+Dodaj: kafa posle 16h|Add: coffee after 4 pm|Neu: Kaffee nach 16 Uhr|Új: kávé 16 óra után
+Društvene mreže|Social media|Soziale Medien|Közösségi média
+Fikus|Ficus|Ficus|Fikusz
+Gazirani sokovi|Soft drinks|Limonaden|Szénsavas üdítők
+Grickalice|Salty snacks|Knabberzeug|Rágcsálnivaló
+Izaberi šta ostavljaš. Pregled broji dane i uštedu, a ako se desi da popustiš, ono što je prošlo se ne briše.|Choose what you are giving up. Pregled counts the days and the savings, and if you slip, what you already did is not erased.|Wähle, was du aufgibst. Pregled zählt die Tage und das Gesparte, und wenn du mal nachgibst, geht nichts davon verloren.|Válaszd ki, miről mondasz le. A Pregled számolja a napokat és a megtakarítást, és ha megbotlasz, az eddigiek nem törlődnek.
+Kad postane teško|When it gets hard|Wenn es schwer wird|Ha nehézzé válik
+Kaktus|Cactus|Kaktus|Kaktusz
+Ko je žedan, i zimi ređe|Who is thirsty, less often in winter|Wer Durst hat, im Winter seltener|Ki szomjas, télen ritkábban
+Kockanje|Gambling|Glücksspiel|Szerencsejáték
+Koliko je koštao jedan dan|What one day cost|Was ein Tag gekostet hat|Mennyibe került egy nap
+Koliko puta dnevno|How many times a day|Wie oft am Tag|Naponta hányszor
+Kreće ispočetka. Ono što je prošlo i dalje važi.|Starting over. What you already did still counts.|Es geht von vorn los. Was du geschafft hast, zählt weiter.|Újrakezdődik. Ami eddig volt, továbbra is számít.
+Kupovina bez potrebe|Needless shopping|Unnötige Einkäufe|Felesleges vásárlás
+Monstera|Monstera|Monstera|Monstera
+Muškatla|Geranium|Geranie|Muskátli
+Najduže|Longest|Am längsten|Leghosszabb
+Nova biljka|New plant|Neue Pflanze|Új növény
+Od aprila do septembra, na koliko|From April to September, every|Von April bis September, alle|Áprilistól szeptemberig, ennyi időnként
+Od oktobra do marta, na koliko|From October to March, every|Von Oktober bis März, alle|Októbertől márciusig, ennyi időnként
+Od {0} {1}|Since {0} {1}|Seit {0} {1}|Kezdete: {0} {1}
+Orhideja|Orchid|Orchidee|Orchidea
+Ostaje samo na telefonu i u kopiji koju sam napraviš. Ne ide na server ni AI-ju.|Stays only on your phone and in a backup you make yourself. It goes to neither the server nor AI.|Bleibt nur auf deinem Handy und in einer Sicherung, die du selbst machst. Geht weder an den Server noch an eine KI.|Csak a telefonodon és az általad készített mentésben marad. Nem kerül sem szerverre, sem AI-hoz.
+Paradajz|Tomato|Tomate|Paradicsom
+Preskočeno|Skipped|Ausgelassen|Kihagyva
+Prihrana jednom mesečno, od marta do septembra|Feed once a month, from March to September|Einmal im Monat düngen, von März bis September|Tápoldat havonta egyszer, márciustól szeptemberig
+Prihranjena|Fed|Gedüngt|Tápoldatozva
+Promeni#dan|Change|Ändern|Módosítás
+Razmaci su okvirni. Pre zalivanja stavi prst u zemlju: ako je vlažna, sačekaj. Podsetnik stiže ujutru, a spisak ostaje na telefonu.|The intervals are approximate. Before watering, put a finger in the soil: if it is damp, wait. The reminder comes in the morning, and the list stays on your phone.|Die Abstände sind Richtwerte. Prüfe vor dem Gießen mit dem Finger die Erde: Ist sie feucht, warte noch. Die Erinnerung kommt morgens, und die Liste bleibt auf dem Handy.|Az időközök tájékoztató jellegűek. Öntözés előtt nyúlj a földbe: ha nedves, várj. Az emlékeztető reggel érkezik, a lista a telefonon marad.
+Sansevierija|Snake plant|Bogenhanf|Anyósnyelv
+Slatkiši|Sweets|Süßigkeiten|Édesség
+Sledeća: {0}, {1}|Next: {0}, {1}|Nächste: {0}, {1}|Következő: {0}, {1}
+Sledeći cilj: {0}|Next goal: {0}|Nächstes Ziel: {0}|Következő cél: {0}
+Spatifil|Peace lily|Einblatt|Vitorlavirág
+Sve je zaliveno|All watered|Alles gegossen|Mind megöntözve
+Ti je zalivaš na {0}.|You water it every {0}.|Dein Abstand beim Gießen: {0}.|Te ennyi időnként öntözöd: {0}.
+Uzmi taj razmak|Use that interval|Diesen Abstand nehmen|Legyen ez az időköz
+Ušteđeno|Saved|Gespart|Megtakarítva
+Vreme je za zalivanje|Time to water|Zeit zum Gießen|Ideje öntözni
+Zaliveno|Watered|Gegossen|Megöntözve
+Zaliveno biljaka: {0}|Plants watered: {0}|Gegossene Pflanzen: {0}|Megöntözött növények: {0}
+Zaliveno: {0}|Watered: {0}|Gegossen: {0}|Megöntözve: {0}
+Zamija|ZZ plant|Glücksfeder|Agglegénypálma
+Zemlja je još vlažna|Soil is still damp|Erde ist noch feucht|Még nedves a föld
+sledeće: {0}|next: {0}|nächstes: {0}|következő: {0}
+ušteđeno {0}|{0} saved|{0} gespart|{0} megtakarítva
+vreme je za prihranu|time to feed it|Zeit zum Düngen|ideje tápoldatozni
+zalivena {0}|watered {0}|gegossen am {0}|öntözve: {0}
+{0}: pitam ponovo za dva dana.|{0}: I will ask again in two days.|{0}: Ich frage in zwei Tagen wieder.|{0}: két nap múlva újra kérdezem.
+Česte biljke|Common plants|Häufige Pflanzen|Gyakori növények
+Šta ostavljaš|What you are giving up|Was du aufgibst|Miről mondasz le
+Želja obično popusti posle nekoliko minuta. Popij vodu, prošetaj ili diši sa nama.|The urge usually fades after a few minutes. Drink some water, take a walk or breathe with us.|Das Verlangen lässt meist nach ein paar Minuten nach. Trink Wasser, geh ein Stück oder atme mit uns.|A vágy általában néhány perc után enyhül. Igyál vizet, sétálj egyet, vagy lélegezz velünk.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

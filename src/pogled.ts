@@ -24,6 +24,8 @@ import { left as toPayday, type Pay, round } from './plata.ts';
 import { type Meters, num, uses } from './brojila.ts';
 import { live, type Times, week } from './projekti.ts';
 import { type Body, n1, trend } from './telo.ts';
+import { type Quits, stateOf as stateOfQuit } from './bez.ts';
+import { type Plants, thirsty } from './biljke.ts';
 import { balance, type Incomes, mainCur } from './bilans.ts';
 import { type Church, foodOn, foodText, on as feastsOn } from './crkva.ts';
 import type { Someday } from './vise.ts';
@@ -41,7 +43,7 @@ import { there, TOWNS, type World } from './svet.ts';
 import { glasses, type Water } from './voda.ts';
 import type { Pills } from './lekovi.ts';
 
-export type Shown = { tasks: Task[]; water: Water; baby: Baby; work: Work; debts: Debts; savers: Savers; loans: Loans; pets: Pets; house: Home; papers: Papers; leave: Leave; boards: Boards; clubs: Clubs; pay: Pay; meters: Meters; times: Times; body: Body; someday: Someday; church: Church; incomes: Incomes; spends: Spend[]; bills: Bill[]; parties: Parties; readings: Readings; grades: Grades; fasts: Fasts; challenges: Challenges; travels: Trips; pantry: Pantry; shifts: Shifts; school: School; world: World; menu: Menu; decks: Decks; food: Eaten; energy: Energy; pills: Pills; routines: Routines; counters: Counter[]; diary: boolean };
+export type Shown = { tasks: Task[]; water: Water; baby: Baby; work: Work; debts: Debts; savers: Savers; loans: Loans; pets: Pets; house: Home; papers: Papers; leave: Leave; boards: Boards; clubs: Clubs; pay: Pay; meters: Meters; times: Times; body: Body; someday: Someday; church: Church; incomes: Incomes; plants: Plants; quits: Quits; spends: Spend[]; bills: Bill[]; parties: Parties; readings: Readings; grades: Grades; fasts: Fasts; challenges: Challenges; travels: Trips; pantry: Pantry; shifts: Shifts; school: School; world: World; menu: Menu; decks: Decks; food: Eaten; energy: Energy; pills: Pills; routines: Routines; counters: Counter[]; diary: boolean };
 const short = (min: number) => (min < 60 ? `${Math.max(0, Math.round(min))} min` : long(min)), two = (n: number) => String(n).padStart(2, '0');
 export function glance(k: ProWin, v: Shown, now: Date): string {
   const today = dayKey(now), at = now.getTime();
@@ -71,6 +73,8 @@ export function glance(k: ProWin, v: Shown, now: Date): string {
     case 'projekti': { const on = live(v.times), p = on && v.times.list.find(q => q.id === on.p), w = week(v.times, now).all; return p ? `${p.name}, ${short((at - on!.from) / 6e4)}` : w ? tr`Ove nedelje ${short(w)}` : ''; }
     case 'telo': { const q = trend(v.body, 'tezina').at(-1); return q ? `${n1(q.t)} kg` : ''; }
     case 'bilans': { if (!v.incomes.list.length) return ''; const c = mainCur(v.incomes, v.spends, v.pay.cur), b = balance(v.incomes, v.spends, today.slice(0, 7), c, now); return b.left < 0 ? tr`otišlo više za ${money(-b.left, c)}` : tr`ostaje ${money(b.left, c)}`; }
+    case 'biljke': { const n = thirsty(v.plants, now).length; return n ? tr`žednih: ${n}` : ''; }
+    case 'bez': { const q = [...v.quits.list].sort((a, b) => a.from - b.from)[0]; return q ? plural(stateOfQuit(q, now.getTime()).days, 'dan', 'dana', 'dana') : ''; }
     case 'crkva': { const c = v.church.side; if (!c) return ''; const h = feastsOn(c, today)[0]; return h ? tr(h.name) : foodText(foodOn(c, today)); }
     case 'jednom': return v.someday.list[0]?.t ?? '';
     case 'klub': return v.clubs.list.length ? byUse(v.clubs)[0].name : '';

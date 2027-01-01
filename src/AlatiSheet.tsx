@@ -11,7 +11,7 @@ import { toastUndo } from './toast';
 import { Chip, Heading, s } from './ui';
 
 export function AlatiSheet({ open, close, go, plus, pins, setPins, recent, tried, now }: { /** Već otvarani. */ tried: ProWin[]; now: Date; /** Skorije otvarani. */ recent: ProWin[]; open: boolean; close: () => void; go: (w: ProWin) => void; plus: boolean; pins: ProWin[]; setPins: (f: (l: ProWin[]) => ProWin[]) => void }) {
-  const [q, setQ] = useState(''), [pick, setPick] = useState(false); useEffect(() => { if (open) { setQ(''); setPick(false); } }, [open]);
+  const [q, setQ] = useState(''), [pick, setPick] = useState(false), [only, setOnly] = useState(''); useEffect(() => { if (open) { setQ(''); setPick(false); setOnly(''); } }, [open]);
   const mine = pinned(pins), found = findTools(q), fresh = tryToday([...tried, ...pins, ...recent], now, plus);
   const grid = (list: Tool[]) => <View style={x.grid}>{list.map(([k, l, i, t, pro]) => { const on = pins.includes(k); return (
     <Pressable key={k} onPress={() => (pick ? setPins(p => pin(p, k)) : go(k))} style={[x.tool, pick && on && x.on]} accessibilityRole={pick ? 'checkbox' : 'button'} accessibilityState={pick ? { checked: on } : undefined} accessibilityLabel={`${tr(l)}. ${tr(t)}`}>
@@ -26,7 +26,8 @@ export function AlatiSheet({ open, close, go, plus, pins, setPins, recent, tried
         {pick && <Text style={f.note}>{tr`Dodirni do ${MOST_PINS} alata. Stoje na vrhu i među prečicama u Obavezama.`}</Text>}
         {(pick || !mine.length) && <View><Text style={f.label}>{tr('Gotov izbor omiljenih')}</Text><View style={[x.recent, { marginTop: 0 }]}>{PACKS.map(k => <Chip key={k.name} label={tr(k.name)} icon={<Icon name={k.icon} size={18} color={C.accent} />} on={false} onPress={() => { const was = pins; setPins(() => k.tools); setPick(false); toastUndo(tr`Omiljeni su sada: ${tr(k.name)}`, () => setPins(() => was)); }} />)}</View></View>}
         <View style={f.row}><Btn label={pick ? tr('Sačuvaj') : mine.length ? tr('Izmeni omiljene') : tr('Izaberi omiljene')} onPress={() => setPick(p => !p)} /></View>
-        {GROUPS.map(([g, list]) => <View key={g}><Heading title={tr(g)} />{grid(list)}</View>)}</>}
+        <View style={[x.recent, { marginTop: 22 }]} accessibilityRole="tablist">{['', ...GROUPS.map(g => g[0])].map(g => <Chip key={g} label={g ? tr(g) : tr('Sve')} on={only === g} onPress={() => setOnly(g)} />)}</View>
+        {GROUPS.filter(g => !only || g[0] === only).map(([g, list]) => <View key={g}><Heading title={tr(g)} />{grid(list)}</View>)}</>}
     </Page>);
 }
 const x = sheet(() => ({ try: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 24, backgroundColor: C.raised, padding: 16, marginTop: 16 }, recent: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }, grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 }, tool: { flexGrow: 1, flexBasis: '45%', minHeight: 116, borderRadius: 24, backgroundColor: C.raised, padding: 16 }, on: { backgroundColor: C.high }, top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, minHeight: 24 }, name: { color: C.text, fontFamily: F.head, fontSize: 17 }, tag: { height: 22, borderRadius: 11, paddingHorizontal: 8, backgroundColor: C.lime, justifyContent: 'center' }, tagText: { color: C.ink, fontFamily: F.strong, fontSize: 12 } }));
