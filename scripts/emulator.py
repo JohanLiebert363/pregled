@@ -190,7 +190,7 @@ def dodatno():
     otvori('kraj'); ima('Završi dan nudi nezavršeno', '^Istezanje$'); ima('Sutra, broj stavki', '^3 stavke'); shot('k3_kraj'); nadji(r'^Potvrdi \(3\)$'); time.sleep(2)
     ugasi(); otvori('kraj'); ima('Sve je prebačeno na sutra', '^Ništa nije ostalo'); shot('k4_gotovo'); tap('^Gotovo$')
     otvori('sabloni'); ima('Šablon posle gašenja', '^Upiši$'); tap('^Gotovo$')
-    otvori('navike'); upisi('^Nova navika$|^Dodaj: ', 'Citanje'); shot('k5_navike'); nadji('^Citanje', last=False); time.sleep(1); nadji('^Statistika'); ima('Statistika navike', '^Poslednjih 26 nedelja$'); shot('k6_statistika'); tap('^Gotovo$')
+    otvori('navike'); upisi('^Nova navika$|^Dodaj: ', 'Citanje'); shot('k5_navike'); nadji('^Citanje', last=False); time.sleep(1); nadji('^Istorija i statistika'); ima('Statistika navike', '^Poslednjih 26 nedelja$'); shot('k6_statistika'); tap('^Gotovo$')
     otvori('troskovi'); upisi('^Novi trošak$|^Dodaj: kafa', 'gorivo%s4000'); nadji('^Izveštaj u PDF-u$'); time.sleep(6); shot('k7_pdf')
     vrh = shell('dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity"').strip()[:300]; print('Deljenje izveštaja:', vrh, flush=True); 'hooser' in vrh or 'esolver' in vrh or propust('Izveštaj u PDF-u nije otvorio deljenje'); shell('input keyevent BACK')
     otvori('dnevnik'); nadji('^Godina u bojama$'); shell('input swipe 540 1600 540 800 400'); time.sleep(1); shot('k8_godina')
@@ -255,6 +255,12 @@ def noc40():
 def noc41():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('obaveze'); tap('^Obaveze$', tries=2); shell('input swipe 540 700 540 1900 200'); time.sleep(1); upisi('^Nova obaveza$|^Dodaj: sutra', 'platiti%sstruju%sdanas'); time.sleep(5); otvori('pametne'); tap('^[+] Danas bez vremena$'); time.sleep(1); ima('Broj', '^Otvori Danas bez vremena'); tap('^Danas bez vremena$'); time.sleep(1); shot('pa1_pravila'); tap('^Otvori Danas bez vremena'); time.sleep(2); ima('U listi', '^Platiti struju$'); ima('Slanje', '^Pošalji spisak$'); shot('pa2_lista')
+
+# Istorija navike: ispravka starog dana i razlog.
+def noc45():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('navike'); upisi('^Nova navika$|^Dodaj: čit', 'Plivanje'); time.sleep(1); nadji('^Plivanje$', last=False); time.sleep(1); nadji('^Istorija i statistika'); time.sleep(2); tap('^Prethodni mesec$') or propust('Prethodni mesec'); time.sleep(1); ima('Prazan mesec', '^Urađeno dana: 0$'); tap('^12[.] ') or propust('Dan'); time.sleep(1); ima('Dan je upisan', '^Urađeno dana: 1$'); shot('ac1_mesec')
+    nadji('^Po mesecima$'); time.sleep(1); shot('ac2_statistika')
 
 # Prvi ponedeljak u mesecu i kraj ponavljanja.
 def noc44():
@@ -607,8 +613,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, noc38, noc39, noc40, noc41, noc42, noc43, noc44, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, noc38, noc39, noc40, noc41, noc42, noc43, noc44, noc45, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc45': # kratka proba istorije navike
+    noc45(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc44': # kratka proba ponavljanja
     noc44(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc43': # kratka proba redosleda kartica
