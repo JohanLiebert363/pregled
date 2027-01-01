@@ -13,9 +13,10 @@ import { Pressable } from './press';
 import { expand } from './repeat';
 import { C, F, sheet } from './theme';
 import { AddBar, Card, Check, Chip, Heading, Lime, s } from './ui';
+import type { Someday } from './vise';
 
-type Props = { open: boolean; close: () => void; now: Date; events: CalEvent[]; /** Sačuvane obaveze, bez primeraka ponavljanih. */ tasks: Task[]; value: Weeks; set: (f: (v: Weeks) => Weeks) => void; plus: boolean; plans: () => void; move: (picks: Record<string, Pick>, count: number) => void; add: (text: string, day: string) => boolean };
-export function NedeljaSheet({ open, close, now, events, tasks, value, set, plus, plans, move, add }: Props) {
+type Props = { open: boolean; close: () => void; now: Date; events: CalEvent[]; /** Sačuvane obaveze, bez primeraka ponavljanih. */ tasks: Task[]; value: Weeks; set: (f: (v: Weeks) => Weeks) => void; plus: boolean; plans: () => void; move: (picks: Record<string, Pick>, count: number) => void; add: (text: string, day: string) => boolean; /** Ideje bez datuma, da dobiju dan. */ someday: Someday; plan: (id: string, day: string) => void };
+export function NedeljaSheet({ open, close, now, events, tasks, value, set, plus, plans, move, add, someday, plan }: Props) {
   const [step, setStep] = useState(0), [picks, setPicks] = useState<Record<string, Pick>>({}), [aims, setDraft] = useState<string[]>(['', '', '']), monday = weekStart(now), days = daysOf(monday, now), [day, setDay] = useState(days[0]);
   const begin = () => { setPicks({}); setDraft(Array.from({ length: MOST_AIMS }, (_, i) => value[monday]?.[i]?.t ?? '')); setDay(days[0]); setStep(left.length ? 1 : 2); };
   const left = useMemo(() => behind(tasks, monday, now), [tasks, monday]), pickOf = (t: Task) => picks[t.id] ?? days[0], all = Object.fromEntries(left.map(t => [t.id, pickOf(t)]));
@@ -33,6 +34,7 @@ export function NedeljaSheet({ open, close, now, events, tasks, value, set, plus
     <Page open={open} close={() => setStep(0)} title={tr('Koliko je koji dan pun?')} steps={{ at: 2, of: 3, out, back: () => setStep(left.length ? 1 : 0), next: { label: tr('Dalje'), go: () => setStep(3) } }}>
       <Card key="dani">{chart(true)}</Card>
       <View key="dodaj" style={{ marginTop: 14 }}><AddBar label={tr`Nova obaveza: ${dayName(day)}`} hint={tr`${dayName(day)}: u 18h trening`} onAdd={q => add(q, day)} /></View>
+      {someday.list.length > 0 && <View key="jednom"><Heading title={tr('Jednog dana')} /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>{someday.list.slice(0, 8).map(q => <Chip key={q.id} label={q.t} on={false} onPress={() => plan(q.id, day)} />)}</View></View>}
       <Text key="nota" style={f.note}>{tr('Dodirni dan, pa upiši šta ide u njega. Crveno znači više od osam sati posla.')}</Text>
     </Page>);
   if (step === 3) return (

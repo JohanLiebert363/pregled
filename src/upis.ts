@@ -19,7 +19,7 @@ import { eaten, estimate, type Macro } from './hrana.ts';
 import { type Log, parseRun, parseSet } from './trening.ts';
 
 export type Entry = { kind: 'radnja'; a: Action } | { kind: 'serija'; id: string; sets: { kg: number; n: number }[] } | { kind: 'cilj'; id: string; v: number } | { kind: 'brojac'; id: string; n: number } | { kind: 'energija'; n: number } | { kind: 'trcanje'; km: number; min: number } | { kind: 'hrana'; title: string; m: Macro } | { kind: 'dug'; d: Omit<Debt, 'id' | 'd'> }
-  | { kind: 'tajmer'; t: { name: string; ms: number } } | { kind: 'ostava'; q: Omit<Food, 'id'> } | { kind: 'zelja'; w: Pick<Wish, 'title' | 'sum' | 'cur'> } | { kind: 'ocena'; id: string; n: number } | { kind: 'gorivo'; f: Omit<Fill, 'id' | 'd'> } | { kind: 'poslednji'; id: string } | { kind: 'merenje'; r: Omit<Reading, 'at'> } | { kind: 'poklon'; g: Omit<Gift, 'id'> } | { kind: 'telo'; k: Part; v: number } | Quick;
+  | { kind: 'tajmer'; t: { name: string; ms: number } } | { kind: 'ostava'; q: Omit<Food, 'id'> } | { kind: 'zelja'; w: Pick<Wish, 'title' | 'sum' | 'cur'> } | { kind: 'ocena'; id: string; n: number } | { kind: 'gorivo'; f: Omit<Fill, 'id' | 'd'> } | { kind: 'poslednji'; id: string } | { kind: 'merenje'; r: Omit<Reading, 'at'> } | { kind: 'poklon'; g: Omit<Gift, 'id'> } | { kind: 'telo'; k: Part; v: number } | { kind: 'jednom'; t: string } | Quick;
 export type Known = { goals: Goal[]; log: Log; counters: Counter[]; subjects?: { id: string; title: string }[]; things?: { id: string; title: string }[]; pets?: Pets; /** Ime bebe. */ baby?: string; chores?: { id: string; title: string }[]; boards?: { id: string; title: string }[]; parties?: { id: string; title: string }[]; /** Šta se meri u „Gde ide vreme”. */ timed?: { id: string; title: string }[] };
 /** Jelo se upisuje samo kad je sve sa tanjira u tablici. */
 const meal = (text: string): Entry | null => { const t = eaten(text), m = t && estimate(t); return t && m ? { kind: 'hrana', title: t, m } : null; };
@@ -41,6 +41,7 @@ function tool(text: string, now: Date, known: Known): Entry | null {
   // Ko ima cilj za težinu, upis i dalje ide u cilj.
   if (!parseGoal(t, known.goals)) for (const [rx, k] of BODY) if (rx.test(t)) { const v = readBody(t.replace(rx, '').replace(/[.!]$/, ''), k); if (v !== null) return { kind: 'telo', k, v }; }
   m = t.match(/^(?:ideja za )?(?:poklon|gift|geschenk|ajándék)\s+(?:za\s+|for\s+|für\s+)?([^:]{2,40}:.+)$/i); if (m) { if (/\sza\s/i.test(t.split(':')[0])) m[1] = m[1].replace(/u(?=\s*:)/, 'a'); /* „za Anu” je Ana */ const g = parseGift(m[1], homeCur()); if (g) return { kind: 'poklon', g }; }
+  m = t.match(/^(?:jednog dana|nekad|nekada|someday|irgendwann|egyszer|valamikor)\s*[:,]?\s+(?:bih\s+|hoću\s+|želim\s+)?(?:da\s+)?(\S.{2,})$/iu); if (m) return { kind: 'jednom', t: m[1].replace(/[.!]$/, '') };
   m = t.match(/^(?:urađeno|uradjeno|obavljeno|done|erledigt|kész)\s*:?\s+(.+?)[.!]?$/i); if (m) { const q = things.find(q => plain(q.title) === plain(m![1])); if (q) return { kind: 'poslednji', id: q.id }; }
   return quick(text, known);
 }
