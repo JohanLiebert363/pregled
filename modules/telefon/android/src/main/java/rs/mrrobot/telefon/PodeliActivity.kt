@@ -11,11 +11,11 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 
-/** Stavka „Pregled" u meniju Podeli. Sačuva tekst ili sliku i otvori aplikaciju, koja pre upisa sve pokaže korisniku. */
+/** Stavka „Pregled" u meniju Podeli i „Dodaj u Pregled" kad se označi tekst. Sačuva tekst ili sliku i otvori aplikaciju, koja pre upisa sve pokaže korisniku. */
 class PodeliActivity : Activity() {
   override fun onCreate(state: Bundle?) {
     super.onCreate(state)
-    val key = try { if (intent?.action == Intent.ACTION_SEND) Deljeno.save(this, intent) else null } catch (e: Exception) { null }
+    val key = try { if (intent?.action == Intent.ACTION_SEND || intent?.action == Intent.ACTION_PROCESS_TEXT) Deljeno.save(this, intent) else null } catch (e: Exception) { null }
     // Kad ništa nije pročitano, aplikacija se otvara sa praznim ključem i to kaže.
     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("pregled://deljeno?k=${key.orEmpty()}")).setPackage(packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     finish()
@@ -45,7 +45,7 @@ internal object Deljeno {
       prefs(c).edit().clear().putString(key, "slika").commit()
       return key
     }
-    val text = listOf(i.getStringExtra(Intent.EXTRA_SUBJECT), i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()).filter { !it.isNullOrBlank() }.distinct().joinToString("\n")
+    val text = listOf(i.getStringExtra(Intent.EXTRA_SUBJECT), (i.getCharSequenceExtra(Intent.EXTRA_TEXT) ?: i.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT))?.toString()).filter { !it.isNullOrBlank() }.distinct().joinToString("\n")
     if (text.isBlank()) return null
     prefs(c).edit().clear().putString(key, "tekst:${text.take(8000)}").commit()
     return key
