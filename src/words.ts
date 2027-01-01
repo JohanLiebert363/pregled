@@ -3120,6 +3120,30 @@ Valuta se ne menja kad već ima troškova.|The currency cannot change once there
 Za ovaj dan još nema plana.|No plan for this day yet.|Für diesen Tag gibt es noch keinen Plan.|Erre a napra még nincs terv.
 Za poklone ove godine|On gifts this year|Für Geschenke in diesem Jahr|Idén ajándékokra
 {0} je za {1}. Ideja: {2}.|{0} is in {1}. Idea: {2}.|{0} ist in {1}. Idee: {2}.|{0}: {1} múlva. Ötlet: {2}.
+Ideja za poklon, {0}: {1}.|Gift idea, {0}: {1}.|Geschenkidee, {0}: {1}.|Ajándékötlet, {0}: {1}.
+Upisano merenje: {0}.|Reading saved: {0}.|Messung gespeichert: {0}.|Mérés mentve: {0}.
+Niko ti ne duguje.|Nobody owes you.|Niemand schuldet dir etwas.|Senki sem tartozik neked.
+Nikome ne duguješ.|You owe nobody.|Du schuldest niemandem etwas.|Senkinek sem tartozol.
+{0}: garancija je istekla {1} {2}.|{0}: the warranty ended {1} {2}.|{0}: die Garantie endete am {1} {2}.|{0}: a garancia lejárt, {1} {2}.
+{0}: garancija važi do {1} {2}.|{0}: the warranty lasts until {1} {2}.|{0}: die Garantie gilt bis {1} {2}.|{0}: a garancia eddig él: {1} {2}.
+Račun: {0}.|Receipt: {0}.|Beleg: {0}.|Számla: {0}.
+{0}: rok je prošao, {1}.|{0}: overdue since {1}.|{0}: abgelaufen am {1}.|{0}: lejárt, {1}.
+{0}: {1}, {2}.|{0}: {1}, {2}.|{0}: {1}, {2}.|{0}: {1}, {2}.
+{0}: polazak {1}, {2}.|{0}: leaving {1}, {2}.|{0}: Abreise {1}, {2}.|{0}: indulás {1}, {2}.
+dan {0} od {1}|day {0} of {1}|Tag {0} von {1}|{1}/{0}. nap
+{0}: prosek {1}.|{0}: average {1}.|{0}: Schnitt {1}.|{0}: átlag {1}.
+Ukupan prosek je {0}.|Your overall average is {0}.|Dein Gesamtschnitt ist {0}.|Az összesített átlagod {0}.
+{0}: ispit je {1}, {2}.|{0}: the exam is {1}, {2}.|{0}: die Prüfung ist {1}, {2}.|{0}: a vizsga {1}, {2}.
+Poslednje merenje: {0}, {1}.|Last reading: {0}, {1}.|Letzte Messung: {0}, {1}.|Utolsó mérés: {0}, {1}.
+Duguje ti: {0}.|They owe you: {0}.|Dir schulden: {0}.|Neked tartozik: {0}.
+Duguješ: {0}.|You owe: {0}.|Du schuldest: {0}.|Te tartozol: {0}.
+Godišnje na sve račune i pretplate: {0}.|All bills and subscriptions per year: {0}.|Alle Rechnungen und Abos pro Jahr: {0}.|Minden számla és előfizetés évente: {0}.
+Prvo potroši: {0}.|Use first: {0}.|Zuerst verbrauchen: {0}.|Ezt fogyaszd el előbb: {0}.
+Ima: {0}, rok je {1}.|Yes: {0}, use by {1}.|Ja: {0}, haltbar bis {1}.|Van: {0}, lejárat: {1}.
+Ima: {0}.|Yes: {0}.|Ja: {0}.|Van: {0}.
+Na tvom spisku: {0}.|On your list: {0}.|Auf deiner Liste: {0}.|A listádon: {0}.
+Danas na meniju: {0}.|On the menu today: {0}.|Heute auf dem Speiseplan: {0}.|Ma az étlapon: {0}.
+do {0} {1}.|until {0} {1}|bis {0} {1}|eddig: {0} {1}
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

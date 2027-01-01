@@ -96,6 +96,7 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Lista želja**: kupovina sačeka 7 do 60 dana, pa se vidi da li je stvarno potrebna i koliko nije potrošeno.
 - **Godina u brojevima**: sve što je stalo u jednu godinu, sa porukom za prijatelje u koju ne ulaze novac i raspoloženje.
 - **Značke**: bronza, srebro i zlato za 14 stvari koje aplikacija broji.
+- **Pitanja o alatima**: „ko mi duguje”, „šta ima u frižideru”, „do kada važi garancija za telefon”, „koliki mi je prosek”. Odgovara telefon, bez AI-ja i bez interneta. Jednom rečenicom se upisuje i „pritisak 130/85 72” i „poklon za Anu: šal”, a *Pretraga* vidi i putovanja, poklone, ostavu, garancije, želje i naslove.
 - **Putovanja**: plan po danima, budžet i trošak puta, adrese i rezervacije. Stavke sa vremenom se vide i u danu, a podsetnik stiže veče pre polaska.
 - **Pokloni**: ideje po ljudima („Ana: šal 2000”), vezane za rođendane iz *Datuma*. Podsetnik stiže deset dana ranije, ako poklon još nije kupljen.
 - **Merenja**: pritisak, šećer i temperatura jednim redom („128/82 70”), proseci i spisak za lekara. Upozorava samo na vrednosti zbog kojih se ne čeka. Ne ide na server ni AI-ju.

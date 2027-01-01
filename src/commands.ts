@@ -19,6 +19,13 @@ import { askNotify, timerEnd } from './notify';
 import { mark as markThing, NO_THINGS, POSLEDNJI, type Things } from './poslednji';
 import { addTimer, face, NO_TIMERS, TAJMERI, type Timers } from './tajmeri';
 import { addWish, NO_WISHES, type Wishes, ZELJE } from './zelje';
+import { addReading, MERENJA, NO_READINGS, type Readings, show as showReading, urgent } from './merenja';
+import { toolAnswer, type Tools } from './odgovori';
+import { addGift, type Gifts, NO_GIFTS, POKLONI } from './pokloni';
+import { NO_TRIPS, PUTOVANJA, type Trips } from './putovanja';
+import { GARANCIJE, NO_WARRANTIES, type Warranties } from './garancije';
+import { GLEDAM, NO_TITLES, type Titles } from './gledam';
+import { MENI, type Menu, NO_MENU } from './meni';
 import { addDebt, type Debts, DUGOVI, NO_DEBTS, sameWho } from './dugovi';
 import { inLanguage, low, plural, speechCode, tr } from './i18n';
 import { alarmSupported, askModel, openCalculator } from './phone';
@@ -27,7 +34,7 @@ import type { Line } from './screens/Assistant';
 import { addItems, type Buy } from './shop';
 import { change, loadStored, type Settings } from './store';
 import { addSpend, parseSpend, type Spend, spendAnswer, SPENDS } from './troskovi';
-import { money } from './racuni';
+import { type Bill, money } from './racuni';
 import { addRun, allMoves, type Log, nameOf, NO_LOG, putSets, sayHow, sayTempo, setsOn, tempo, TRENING } from './trening';
 import { entries, type Entry } from './upis';
 import { drink, glasses, NO_WATER, VODA, type Water } from './voda';
@@ -47,6 +54,10 @@ export function noted(t: Omit<Task, 'id'>, n: Date): string {
   const on = t.date, at = t.time ? tr` u ${t.time}` : '';
   if (repeating(t)) return tr`Zapisano: ${t.title}, ${low(repeatLabel(t))}${at}.`;
   return tr`Zapisano: ${t.title}, ${on === dayKey(n) ? tr('danas') : on === dayKey(addDays(n, 1)) ? tr('sutra') : on === dayKey(addDays(n, 2)) ? tr('prekosutra') : on > dayKey(addDays(n, 7)) ? dayMonth(on) : low(dayName(on))}${at}.`;
+}
+async function loadTools(dates: Special[]): Promise<Tools> {
+  const [warranties, car, gifts, travels, pantry, readings, grades, debts, things, bills, titles, menu] = await Promise.all([loadStored<Warranties>(GARANCIJE, NO_WARRANTIES), loadStored<Car>(AUTO, NO_CAR), loadStored<Gifts>(POKLONI, NO_GIFTS), loadStored<Trips>(PUTOVANJA, NO_TRIPS), loadStored<Pantry>(OSTAVA, NO_PANTRY), loadStored<Readings>(MERENJA, NO_READINGS), loadStored<Grades>(OCENE, NO_GRADES), loadStored<Debts>(DUGOVI, NO_DEBTS), loadStored<Things>(POSLEDNJI, NO_THINGS), loadStored<Bill[]>('racuni', []), loadStored<Titles>(GLEDAM, NO_TITLES), loadStored<Menu>(MENI, NO_MENU)]);
+  return { warranties, car, gifts, dates, travels, pantry, readings, grades, debts, things, bills, titles, menu };
 }
 export function commands(d: Deps) {
   const act = async (a: Action): Promise<string> => {
@@ -124,6 +135,8 @@ export function commands(d: Deps) {
       else if (e.kind === 'ocena') { let said = tr('Ta ocena nije u tvojoj skali.'); await change<Grades>(OCENE, NO_GRADES, v => { const q = v.list.find(s => s.id === e.id); if (!q || !SCALES[v.scale].all.includes(e.n)) return v; said = tr`${q.title}: ocena ${e.n}.`; return grade(v, e.id, s => ({ ...s, marks: [...s.marks, { id: `${n.getTime()}-${i}`, n: e.n, d: k }].slice(-200) })); }); out.push(said); }
       else if (e.kind === 'gorivo') { let ok = false; await change<Car>(AUTO, NO_CAR, v => { ok = fits(v, e.f.km); return ok ? addFill(v, e.f, n) : v; }); out.push(ok ? tr`Sipanje: ${String(e.f.l).replace('.', ',')} l na ${e.f.km} km.` : tr('Kilometraža je manja od prošle. Proveri broj.')); }
       else if (e.kind === 'poslednji') { let name = ''; await change<Things>(POSLEDNJI, NO_THINGS, v => { const q = v.list.find(t => t.id === e.id); name = q?.title ?? ''; return q && !q.log.includes(k) ? markThing(v, e.id, k) : v; }); out.push(tr`${name}: upisano za danas.`); }
+      else if (e.kind === 'merenje') { await change<Readings>(MERENJA, NO_READINGS, v => addReading(v, e.r, new Date(n.getTime() + i))); out.push([tr`Upisano merenje: ${showReading(e.r)}.`, urgent({ ...e.r, at: n.getTime() }) ?? ''].filter(Boolean).join(' ')); }
+      else if (e.kind === 'poklon') { const v = await change<Gifts>(POKLONI, NO_GIFTS, v => addGift(v, e.g, new Date(n.getTime() + i))); out.push(tr`Ideja za poklon, ${v.list.at(-1)!.who}: ${e.g.what}.`); }
       else if (e.kind === 'brojac') await change<Counter[]>(BROJACI, [], l => l.map(c => { if (c.id !== e.id) return c; const v = bump(c, e.n, n); out.push(`${c.title}: ${v.days[k] ?? 0} / ${c.goal} ${c.unit}.`); return v; }));
       else await change<Goal[]>(CILJEVI, [], l => l.map(g => { if (g.id !== e.id) return g; out.push(`${g.title}: ${g.month ? '+' : ''}${show(e.v)} ${g.unit}.`); return enter(g, e.v, n); }));
     }
@@ -134,6 +147,8 @@ export function commands(d: Deps) {
     const [goals, log, counters, grades, things] = await Promise.all([loadStored<Goal[]>(CILJEVI, []), loadStored<Log>(TRENING, NO_LOG), loadStored<Counter[]>(BROJACI, []), loadStored<Grades>(OCENE, NO_GRADES), loadStored<Things>(POSLEDNJI, NO_THINGS)]), many = entries(text, new Date(), dayKey(new Date()), { goals, log, counters, subjects: grades.list, things: things.list });
     if (many && (many.length > 1 || many[0].kind !== 'radnja')) return record(many);
     const size = parseMeasure(text); if (size?.to) return `${pretty(size.n)} ${tr(size.from)} = ${pretty(convert(size.g, size.n, size.from, size.to))} ${tr(size.to)}.`;
+    // Odgovor iz alata je ličan, pa ne ide AI-ju ni kao deo razgovora.
+    const known = toolAnswer(text, await loadTools(d.dates), new Date()); if (known) { d.own.current = true; return known; }
     const a = understand(text, new Date(), dayKey(new Date()));
     if (a) return act(a);
     await loadAI();

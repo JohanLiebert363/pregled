@@ -7,6 +7,12 @@ import { findTools } from './alati.ts';
 import type { Debts } from './dugovi.ts';
 import type { Decks } from './kartice.ts';
 import type { Menu } from './meni.ts';
+import { until, type Warranties } from './garancije.ts';
+import type { Titles } from './gledam.ts';
+import type { Pantry } from './ostava.ts';
+import type { Gifts } from './pokloni.ts';
+import type { Trips } from './putovanja.ts';
+import type { Wishes } from './zelje.ts';
 import type { Things } from './poslednji.ts';
 import type { Habit } from './navike';
 import { type Bill, billSub, money } from './racuni.ts';
@@ -15,10 +21,10 @@ import type { Buy } from './shop';
 import type { Spend } from './troskovi';
 import { matches, parts, sorted, type Zapis } from './zapisi.ts';
 
-export type Kind = 'obaveza' | 'dogadjaj' | 'beleska' | 'datum' | 'kupovina' | 'racun' | 'trosak' | 'navika' | 'dnevnik' | 'recept' | 'kartica' | 'dug' | 'poslednji' | 'alat';
+export type Kind = 'obaveza' | 'dogadjaj' | 'beleska' | 'datum' | 'kupovina' | 'racun' | 'trosak' | 'navika' | 'dnevnik' | 'recept' | 'kartica' | 'dug' | 'poslednji' | 'put' | 'poklon' | 'ostava' | 'garancija' | 'zelja' | 'naslov' | 'alat';
 export type Hit = { kind: Kind; id: string; title: string; sub?: string };
-export type Pile = { tasks: Task[]; events: CalEvent[]; notes: Zapis[]; dates: Special[]; shop: Buy[]; bills: Bill[]; spends: Spend[]; habits: Habit[]; journal: Journal; menu?: Menu; decks?: Decks; debts?: Debts; things?: Things };
-export const NAMES: Record<Kind, string> = { obaveza: 'Obaveze', dogadjaj: 'Kalendar', beleska: 'Beleške', datum: 'Datumi', kupovina: 'Kupovina', racun: 'Računi', trosak: 'Troškovi', navika: 'Navike', dnevnik: 'Dnevnik', recept: 'Recepti', kartica: 'Kartice', dug: 'Ko kome duguje', poslednji: 'Poslednji put', alat: 'Alati' };
+export type Pile = { tasks: Task[]; events: CalEvent[]; notes: Zapis[]; dates: Special[]; shop: Buy[]; bills: Bill[]; spends: Spend[]; habits: Habit[]; journal: Journal; menu?: Menu; decks?: Decks; debts?: Debts; things?: Things; travels?: Trips; gifts?: Gifts; pantry?: Pantry; warranties?: Warranties; wishes?: Wishes; titles?: Titles };
+export const NAMES: Record<Kind, string> = { obaveza: 'Obaveze', dogadjaj: 'Kalendar', beleska: 'Beleške', datum: 'Datumi', kupovina: 'Kupovina', racun: 'Računi', trosak: 'Troškovi', navika: 'Navike', dnevnik: 'Dnevnik', recept: 'Recepti', kartica: 'Kartice', dug: 'Ko kome duguje', poslednji: 'Poslednji put', put: 'Putovanja', poklon: 'Pokloni', ostava: 'Ostava', garancija: 'Garancije', zelja: 'Lista želja', naslov: 'Čitam i gledam', alat: 'Alati' };
 export const PER_KIND = 8;
 
 /** Grupe redom kojim se najčešće traži. `more` je koliko ih se ne vidi. */
@@ -39,6 +45,12 @@ export function search(p: Pile, query: string): { kind: Kind; hits: Hit[]; more:
     kartica: (p.decks?.decks ?? []).flatMap(d => d.cards.filter(c => has(c.q, c.a)).map(c => ({ kind: 'kartica' as const, id: `${d.id}/${c.id}`, title: c.q, sub: `${c.a}, ${d.name}` }))),
     dug: (p.debts?.list ?? []).filter(d => has(d.who, d.what)).slice().reverse().map(d => ({ kind: 'dug', id: d.id, title: d.who, sub: [money(Math.abs(d.n), d.cur), d.what, dayMonth(d.d)].filter(Boolean).join(', ') })),
     poslednji: (p.things?.list ?? []).filter(t => has(t.title)).map(t => ({ kind: 'poslednji', id: t.id, title: t.title, sub: t.log.length ? dayMonth(t.log.at(-1)!) : undefined })),
+    put: (p.travels?.list ?? []).flatMap(t => [...(has(t.title, t.note) ? [{ kind: 'put' as const, id: t.id, title: t.title, sub: `${dayMonth(t.from)} – ${dayMonth(t.to)}` }] : []), ...t.plan.filter(s => has(s.t)).map(s => ({ kind: 'put' as const, id: `${t.id}/${s.id}`, title: s.t, sub: [t.title, dayMonth(s.d), s.time].filter(Boolean).join(', ') }))]),
+    poklon: (p.gifts?.list ?? []).filter(g => has(g.who, g.what)).map(g => ({ kind: 'poklon', id: g.id, title: g.what, sub: [g.who, g.y && `${g.y}.`].filter(Boolean).join(', ') })),
+    ostava: (p.pantry?.list ?? []).filter(x => has(x.title)).map(x => ({ kind: 'ostava', id: x.id, title: x.title, sub: x.until && tr`do ${dayMonth(x.until)}` })),
+    garancija: (p.warranties?.list ?? []).filter(w => has(w.title, w.note)).map(w => ({ kind: 'garancija', id: w.id, title: w.title, sub: [tr`do ${dayMonth(until(w))} ${until(w).slice(0, 4)}.`, w.note].filter(Boolean).join(', ') })),
+    zelja: (p.wishes?.list ?? []).filter(w => has(w.title)).map(w => ({ kind: 'zelja', id: w.id, title: w.title, sub: w.sum ? money(w.sum, w.cur!) : undefined })),
+    naslov: (p.titles?.list ?? []).filter(t => has(t.name)).map(t => ({ kind: 'naslov', id: t.id, title: t.name, sub: t.done ? tr('Završeno') : undefined })),
     alat: findTools(q).filter(t => has(tr(t[1]), t[1])).map(t => ({ kind: 'alat', id: t[0], title: tr(t[1]), sub: tr(t[3]) })),
   };
   return (Object.keys(NAMES) as Kind[]).filter(k => all[k].length).map(kind => ({ kind, hits: all[kind].slice(0, PER_KIND), more: Math.max(0, all[kind].length - PER_KIND) }));

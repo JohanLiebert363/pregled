@@ -212,6 +212,11 @@ def rilsovi():
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
 # Godina, značke, pretplate i pretvarač mera.
+def noc12():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('ostava'); upisi('^Nova namirnica$|^Dodaj: mleko', 'sir'); shot('p1_ostava')
+    otvori('asistent'); pitaj('sta%sima%su%sfrizideru'); time.sleep(3); ima('Odgovor iz ostave', '^U ostavi: .*Sir'); shot('p2_odgovor')
+
 def noc11():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('merenja'); upisi('^Novo merenje$|^Upiši: 128', '134/86%s70'); ima('Pritisak', '^134/86'); upisi('^Novo merenje$|^Upiši: 128', '126/80'); ima('Prosek', '^130/83$'); shot('o1_merenja')
@@ -358,8 +363,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc12': # kratka proba pitanja o alatima
+    noc12(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc11': # kratka proba putovanja, poklona i merenja
     noc11(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc10': # kratka proba plana nedelje
