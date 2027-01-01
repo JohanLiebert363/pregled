@@ -87,6 +87,10 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Meni i recepti**: jela po danima, a sastojci za celu nedelju odu na spisak za kupovinu, sabrani.
 - **Poslednji put**: kad je zamenjen filter ili bio zubar, i kad je opet vreme.
 - **Alati na dohvat ruke**: omiljeni stoje gore i među prečicama, pretraga ih nađe i po opisu, a asistent razume „otvori smene”. Kartica „Čeka te” kaže šta je danas na redu.
+- **Pakovanje**: kaže se gde i na koliko dana, a spisak se sastavi sam, i za zimu, more, dete ili ljubimca.
+- **Auto**: `45 l 8500 din 123450 km` upiše sipanje i izračuna potrošnju, a servis, registracija i osiguranje imaju podsetnik.
+- **Garancije**: do kada važe i gde je račun, sa podsetnikom mesec dana ranije.
+- **Disanje**: krug koji vodi udah i izdah od jednog do pet minuta.
 - **Post**: broji sate bez jela, najviše 18, i javi kad je gotovo.
 - **Horoskop**: za zabavu, uz prave mesečeve mene.
 - **Igre za glavu**: brzi račun i pamćenje broja. **Mapa beleški** (Pro) pokazuje kako su povezane.

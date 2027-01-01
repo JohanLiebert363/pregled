@@ -12,7 +12,7 @@ import { award, EMPTY, POENI, type Score, streakNow } from './poeni';
 import { loadStored, type Settings } from './store';
 import { updateBar } from './telefon';
 import { updateWidgets } from './widget';
-import { NO_THINGS, POSLEDNJI, type Things } from './poslednji';
+import { loadDues } from './rokoviStore';
 import { widgetEntries } from './widgetData';
 import { weatherWidget } from './widgetWeather';
 
@@ -25,5 +25,5 @@ export function refreshOutside(s: Settings, w: Weather | null, events: CalEvent[
   updateBar(s.bar && s.started ? barEntries(entries, accentOf(s.look.accent).fill) : null);
   updateAssistantWidget(s, w); void updateDayWidget({ s, w, entries });
   updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look), habitsWidget(habits, look));
-  void Promise.all([streakFor(tasks, now), loadStored<Things>(POSLEDNJI, NO_THINGS).catch(() => NO_THINGS)]).then(([n, things]) => reschedule(s.notify ? plan(s, w, events, tasks, now, dates, bills, n, things) : []));
+  void Promise.all([streakFor(tasks, now), loadDues().catch(() => undefined)]).then(([n, dues]) => reschedule(s.notify ? plan(s, w, events, tasks, now, dates, bills, n, dues) : []));
 }

@@ -42,7 +42,7 @@ test('čeka te: post, jelo, ono što kasni i kartice', () => {
 });
 test('podsetnik stiže na dan kad je opet vreme i može da se isključi', () => {
   const S = { on: {}, times: {}, cards: {}, tell: {} } as unknown as Settings, things = { list: [{ id: 'p', title: 'Posteljina', every: 14, log: ['2026-12-23'] }, { id: 'x', title: 'Bez roka', every: 0, log: ['2026-12-23'] }, { id: 'n', title: 'Nikad', every: 7, log: [] }] };
-  const go = (s: Settings) => plan(s, null, [], [], now, [], [], undefined, things); const [p, ...rest] = go(S);
+  const go = (s: Settings) => plan(s, null, [], [], now, [], [], undefined, { things }); const [p, ...rest] = go(S);
   assert.equal(rest.length, 0); assert.equal(p.at, new Date('2027-01-06T10:00:00').getTime()); assert.equal(p.body, 'Prošlo je 14 dana od poslednjeg puta.'); assert.equal(p.url, 'pregled://poslednji');
   assert.deepEqual(go({ ...S, tell: { poslednji: false } } as unknown as Settings), []);
 });

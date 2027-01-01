@@ -208,6 +208,14 @@ def rilsovi():
     ugasi(); otvori('lekovi'); ima('Vitamin posle gašenja', '^Uzeto u '); otvori('danas'); ima('Moj dan', '^Tri najvažnije$'); shot('r15_danas')
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
+# Pakovanje, auto, garancije i disanje.
+def noc4():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('pakovanje'); tap('^Nov put$', last=True); time.sleep(1); tap('^Zima$'); shot('p1_put'); tap('^Napravi spisak$'); time.sleep(1); ima('Spisak za put', '^Lična karta$'); tap('^Lična karta$'); time.sleep(1); ima('Spakovano', '^Spakovano 1 od'); shot('p2_spisak')
+    otvori('auto'); upisi('^Novo sipanje$|^Dodaj: 45', '45%sl%s8500%sdin%s1000%skm'); upisi('^Novo sipanje$|^Dodaj: 45', '35%sl%s7000%sdin%s1500%skm'); ima('Potrošnja', '^7,0 l na 100'); shot('p3_auto')
+    otvori('garancije'); tap('^Nova garancija$', last=True); time.sleep(1); tap('^Šta je kupljeno$', last=True); shell("input text 'Fen'"); sakrij(); shot('p4_garancija'); tap('^Sačuvaj$'); time.sleep(1); ima('Garancija upisana', '^Fen$')
+    otvori('disanje'); tap('^Kreni$'); time.sleep(3); shot('p5_disanje') # krug se kreće, pa se čita samo slika
+
 # Omiljeni alati, pretraga alata, kartica „Čeka te” i „otvori …” asistentu.
 def noc3():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -291,6 +299,8 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
     greska(); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc4': # kratka proba pakovanja, auta, garancija i disanja
+    noc4(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc3': # kratka proba omiljenih alata i kartice „Čeka te”
     noc3(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc2': # kratka proba smena, časova, menija i „Poslednji put”

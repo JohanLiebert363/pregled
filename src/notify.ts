@@ -3,7 +3,7 @@ import { dateOf, type Special } from './dates.ts';
 import type { Settings } from './store.ts';
 import { mapsUrl } from './put.ts';
 import { type Bill, money } from './racuni.ts';
-import { nextDay, NO_THINGS, type Things } from './poslednji.ts';
+import { type Dues, soon } from './rokovi.ts';
 import { warnings } from './sadrzaj.ts';
 import type { Slot } from './theme';
 import { plural, tr } from './i18n.ts';
@@ -28,7 +28,7 @@ const before = (min: number) => (min >= 1440 ? tr('sutra') : min >= 60 ? tr`za $
 /** Minuti posle zakazanog vremena u kojima podsetnik koji ne odustaje stiže ponovo. */
 export const NAG = [10, 30, 60, 120, 240];
 /** Pregledi za narednih 7 dana i podsetnici za obaveze sa vremenom. */
-export function plan(s: Settings, w: Weather | null, events: CalEvent[], tasks: Task[], now: Date, dates: Special[] = [], bills: Bill[] = [], streak?: { n: number; done: boolean }, things: Things = NO_THINGS): Planned[] {
+export function plan(s: Settings, w: Weather | null, events: CalEvent[], tasks: Task[], now: Date, dates: Special[] = [], bills: Bill[] = [], streak?: { n: number; done: boolean }, extra: Dues = {}): Planned[] {
   const out: Planned[] = [];
   for (let i = 0; i < 7; i++) for (const slot of ['jutro', 'dan', 'vece'] as Slot[]) {
     if (!s.on[slot]) continue;
@@ -53,7 +53,7 @@ export function plan(s: Settings, w: Weather | null, events: CalEvent[], tasks: 
   if (s.tell?.racuni !== false) for (const b of bills) for (const [key, title] of [[dayKey(addDays(new Date(atTime(b.due, '10:00')), -1)), tr`Sutra je rok: ${b.title}`], [b.due, tr`Danas je rok: ${b.title}`]]) {
     const at = atTime(key, '10:00'); if (at > now.getTime() && at - now.getTime() < 40 * 864e5) out.push({ at, title, body: b.amount ? money(b.amount, b.cur) : tr('Proveri iznos.'), url: 'pregled://racuni' });
   }
-  if (s.tell?.poslednji !== false) for (const t of things.list) if (t.every && t.log.length) { const day = nextDay(t, now), at = atTime(day, '10:00'); if (at > now.getTime() && at - now.getTime() < 40 * 864e5) out.push({ at, title: t.title, body: tr`Prošlo je ${plural(Math.round((atTime(day, '12:00') - atTime(t.log.at(-1)!, '12:00')) / 864e5), 'dan', 'dana', 'dana')} od poslednjeg puta.`, url: 'pregled://poslednji' }); }
+  out.push(...soon(extra, now, s.tell ?? {}));
   // Jedno veče unapred: danas ako još ništa nije završeno, inače sutra. Svaka kvačica zakazuje ponovo.
   if (streak && streak.n > 0 && s.cards.niz && s.tell?.niz !== false) { const at = atTime(dayKey(addDays(now, streak.done ? 1 : 0)), '20:30'); if (at > now.getTime()) out.push({ at, title: tr`Tvoj niz: ${plural(streak.n, 'dan', 'dana', 'dana')}`, body: tr('Završi jednu obavezu do ponoći da ga sačuvaš.'), url: 'pregled://obaveze' }); }
   if (s.cards.upozorenje) for (const v of warnings(w, now)) { const at = v.from - 2 * 3600e3; if (at > now.getTime()) out.push({ at, title: v.title, body: v.text, url: 'pregled://vreme' }); }
