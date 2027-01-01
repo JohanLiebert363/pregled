@@ -65,6 +65,20 @@ Iznad obaveza je red sa dugmadima:
 - **Niz i poeni** broji dane zaredom u kojima je završena bar jedna obaveza. Svaka završena obaveza donosi 10 poena, a u izmeni obaveze sam biraš 5, 10, 20 ili 50. Skinuta kvačica vraća poene. Prva završena obaveza dana prikaže proslavu, a u 20:30 stiže podsetnik ako niz ističe. Propušten dan možeš da oživiš: jednom mesečno besplatno, a tri puta uz Pro i Business. Zbir ostaje na telefonu.
 - **Dnevnik** uveče pita kakav je bio dan: jedan dodir i, ako hoćeš, rečenica. Uz Pro vidiš mesec i celu godinu u bojama i koje navike, obaveze i dani idu uz bolje raspoloženje.
 
+Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
+
+- **Moj dan**: četiri kruga (obaveze, san, koraci, fokus), do tri najvažnije stvari i biljka koja raste sa svakom kvačicom. Dan u kom su urađene sve dnevne navike dobija medalju.
+- **Raspored**: dan po satima. Obavezu uhvatiš za ručicu i prevučeš na drugo vreme, a preklapanja se označe. Uz Pro i cela nedelja.
+- **Energija**: prevučeš bateriju ili upišeš `umoran sam`, a Pregled predloži šta može na sutra. Zakazano i tri najvažnije stvari ne dira. Tu su i tri mirna minuta i procena sna prema vremenu kad ležeš.
+- **Pomeri dan**: kad dan krene bez tebe, sve što čeka kreće od sada, istim redom.
+- **Trening**: `čučanj 60x8`, `sklekovi 3x15` ili `trčanje 5 km 27 min`. Vidiš prošli put i rekorde, a uz Pro i mapu mišića.
+- **Kofein**: dodirneš piće i vidiš koliko ga ostaje kad legneš. **Vitamini i lekovi**: šta je uzeto i kada. Oba samo beleže i procenjuju, to nisu medicinski saveti.
+- **Ciljevi**: zarada, štednja, težina ili bilo koji broj. **Brojači**: strane, proteini, šetnja, a kad držiš plus, broj ide brže. Besplatno su dva cilja i tri brojača.
+- **Igre za glavu**: brzi račun i pamćenje broja. **Mapa beleški** (Pro) pokazuje kako su povezane.
+- **Po meri**: tri pitanja, pa predlog šta da uključiš.
+
+Više stvari može odjednom, u jednom redu: `umoran sam, čitanje 12, nazovi mamu`. Sve iz ovog dela ostaje na telefonu i AI ga ne vidi.
+
 Uz obavezu sa vremenom možeš da uključiš *Dok ne završim*: podsetnik se ponavlja posle 10 i 30 minuta, pa posle 1, 2 i 4 sata, dok je ne štikliraš. Završava se i dugmetom u samom obaveštenju.
 
 Obaveza može da ima do 20 **koraka**, na primer `spakuj se` pa pasoš, punjač i lekove. Upisuju se u izmeni obaveze, a štikliraju pravo sa spiska, dodirom na `0/3`. Kod ponavljanja svaki dan kreće ispočetka.
@@ -270,6 +284,10 @@ Nalog brišeš u aplikaciji. Sa njim se brišu beleške, klijenti i plan.
 | Nedeljni izveštaj | broj završenih po danima | ceo | ceo |
 | Završi dan | sve na sutra | dan za svaku obavezu | isto kao Pro |
 | Šabloni | 1 | 30 | 30 |
+| Raspored po satima | dan | i nedelja | isto kao Pro |
+| Trening | upis, rekordi, trčanje | i mapa mišića | isto kao Pro |
+| Ciljevi i brojači | 2 cilja, 3 brojača | više | isto kao Pro |
+| Mapa beleški | | da | da |
 | Navike | kvačice i niz | i statistika za 26 nedelja | isto kao Pro |
 | [Troškovi](#obaveze) | upis i zbir za mesec | limit za mesec i po grupama, poređenje, PDF, plaćanja karticom | isto kao Pro |
 | Fokus | 25 minuta | 15 do 90 minuta, pauze, nedelja | isto kao Pro |
@@ -465,6 +483,9 @@ Drugi workflow, `Emulator`, instalira aplikaciju na Android emulator, prođe kro
 | `src/repeat.ts`, `src/TaskSheet.tsx`, `src/Mesec.tsx` | ponavljanje i izmena obaveza |
 | `src/zapisi.ts`, `src/koraci.ts`, `src/voda.ts`, `src/trazi.ts` | beleške, koraci u obavezi, voda i pretraga |
 | `src/kraj.ts`, `src/sabloni.ts`, `src/statistika.ts` | završi dan, šabloni i statistika navika |
+| `src/AlatiSheet.tsx`, `src/danas.ts`, `src/raspored.ts`, `src/energija.ts`, `src/pomeri.ts`, `src/upis.ts` | alati, moj dan, raspored, energija i više upisa u jednom redu |
+| `src/trening.ts`, `src/kofein.ts`, `src/lekovi.ts`, `src/ciljevi.ts`, `src/brojaci.ts`, `src/igre.ts`, `src/veze.ts` | trening, kofein, vitamini, ciljevi, brojači, igre i veze beleški |
+| `src/posaoBrojke.ts` | brojke za firmu |
 | `src/dates.ts`, `src/shop.ts`, `src/screens/Lists.tsx` | datumi i kupovina |
 | `src/city.ts`, `src/PlaceSheet.tsx` | više gradova |
 | `src/backup.ts`, `src/backupFile.ts` | rezervna kopija |

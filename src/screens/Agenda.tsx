@@ -18,9 +18,10 @@ import { repeating, repeatLabel } from '../repeat';
 
 const VIEWS = [['obaveze', 'Obaveze'], ['kupovina', 'Kupovina'], ['beleske', 'Beleške'], ['navike', 'Navike'], ['troskovi', 'Troškovi'], ['racuni', 'Računi'], ['datumi', 'Datumi']] as const;
 export type ListView = (typeof VIEWS)[number][0];
-export type ProWin = 'slozi' | 'cilj' | 'izvestaj' | 'fokus' | 'dnevnik' | 'niz' | 'voda' | 'kraj' | 'sabloni';
-const FREE: ProWin[] = ['niz', 'fokus', 'dnevnik', 'voda', 'kraj', 'sabloni'];
-const PRO: [ProWin, string, keyof typeof UI][] = [['niz', 'Niz i poeni', 'vatra'], ['slozi', 'Složi mi dan', 'sat'], ['cilj', 'Cilj u plan', 'iskra'], ['kraj', 'Završi dan', 'san'], ['sabloni', 'Šabloni', 'kopiraj'], ['fokus', 'Fokus', 'meta'], ['dnevnik', 'Dnevnik', 'knjiga'], ['voda', 'Voda', 'kap'], ['izvestaj', 'Tvoja nedelja', 'kvaka']];
+export type ProWin = 'slozi' | 'cilj' | 'izvestaj' | 'fokus' | 'dnevnik' | 'niz' | 'voda' | 'kraj' | 'sabloni' | 'alati' | 'danas' | 'raspored' | 'energija' | 'trening' | 'kofein' | 'lekovi' | 'brojaci' | 'ciljevi' | 'pomeri' | 'igre' | 'mapa';
+/** Zaključano na besplatnom planu. Ostalo radi, bar u osnovnom obimu. */
+const LOCKED: ProWin[] = ['slozi', 'cilj', 'izvestaj'];
+const PRO: [ProWin, string, keyof typeof UI][] = [['alati', 'Svi alati', 'alati'], ['raspored', 'Raspored#dan', 'raspored'], ['danas', 'Moj dan', 'biljka'], ['energija', 'Energija', 'baterija'], ['trening', 'Trening', 'teg'], ['niz', 'Niz i poeni', 'vatra'], ['slozi', 'Složi mi dan', 'sat'], ['cilj', 'Cilj u plan', 'iskra'], ['kraj', 'Završi dan', 'san'], ['sabloni', 'Šabloni', 'kopiraj'], ['fokus', 'Fokus', 'meta'], ['dnevnik', 'Dnevnik', 'knjiga'], ['voda', 'Voda', 'kap'], ['izvestaj', 'Tvoja nedelja', 'kvaka']];
 
 export function Agenda({ now, events, tasks, add, connect, toggle, remove, edit, step, find, notes, shop, setShop, dates, addDate, editDate, photo, view, setView, act, aiAuto, pro, plus, habits, setHabits, bills, setBills, editBill, paid, spends, stats }: TaskActions & { stats: (h: Habit) => void; /** Pretraga svega. */ find: () => void; notes: ReactNode; spends: ReactNode; /** Složi dan, cilj u plan i nedeljni izveštaj. */ pro: (w: ProWin) => void; plus: boolean; photo: () => void; act: (command: string) => Promise<string>; aiAuto: boolean; now: Date; events: CalEvent[]; tasks: Task[]; add: (t: string) => boolean; connect?: () => void;
   shop: Buy[]; setShop: (f: (l: Buy[]) => Buy[]) => void; dates: Special[]; addDate: (d: Omit<Special, 'id'>) => void; editDate: (d: Special) => void; habits: Habit[]; setHabits: (f: (l: Habit[]) => Habit[]) => void; bills: Bill[]; setBills: (f: (l: Bill[]) => Bill[]) => void; editBill: (b: Bill) => void; paid: (b: Bill) => void; view: ListView; setView: (v: ListView) => void }) {
@@ -38,7 +39,7 @@ export function Agenda({ now, events, tasks, add, connect, toggle, remove, edit,
       {view === 'racuni' && <Bills list={bills} now={now} set={setBills} edit={editBill} paid={paid} />}
       {view === 'datumi' && <Dates list={dates} now={now} add={addDate} edit={editDate} />}
       {view === 'obaveze' && <><Rise><AddBar onAdd={add} photo={photo} /></Rise>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[x.bleed, { marginTop: 12, marginBottom: 2 }]} contentContainerStyle={x.chips} keyboardShouldPersistTaps="handled">{PRO.map(([k, l, i]) => <Pressable key={k} onPress={() => pro(k)} style={x.pro} accessibilityRole="button"><Icon name={i} size={18} color={C.accent} /><Text style={x.proText}>{tr(l)}</Text>{!plus && !FREE.includes(k) && <View style={x.tag}><Text style={x.tagText}>Pro</Text></View>}</Pressable>)}</ScrollView>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[x.bleed, { marginTop: 12, marginBottom: 2 }]} contentContainerStyle={x.chips} keyboardShouldPersistTaps="handled">{PRO.map(([k, l, i]) => <Pressable key={k} onPress={() => pro(k)} style={x.pro} accessibilityRole="button"><Icon name={i} size={18} color={C.accent} /><Text style={x.proText}>{tr(l)}</Text>{!plus && LOCKED.includes(k) && <View style={x.tag}><Text style={x.tagText}>Pro</Text></View>}</Pressable>)}</ScrollView>
       {connect && <Pressable onPress={connect} accessibilityRole="button"><Text style={s.warn}>{tr('Poveži kalendar telefona')}</Text></Pressable>}
       <AiTip name="plan" id={`${today} ${slotFor(now)}`} title={tr('Predlog plana')} auto={aiAuto} act={act} ask="Kako da rasporedim ostatak dana i sutra prema obavezama, vremenu i onome što znaš o meni?" />
       {days.filter((d, i) => i < 2 || d.rows.length).map(d => (

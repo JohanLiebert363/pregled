@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { dayKey, dayName, shortDay } from './brief';
 import { dayMonth, MONTHS } from './dates';
-import { grid } from './dnevnik';
+import { grid, yearGrid } from './dnevnik';
 import { plural, tr } from './i18n';
 import { Icon } from './icons';
 import { Modal } from './Modal';
@@ -48,6 +48,12 @@ function Month({ score, now }: { score: Score; now: Date }) {
     <View style={x.week}>{g.weeks[1].map(k => <Text key={k} style={x.name}>{shortDay(k!)}</Text>)}</View>
     {g.weeks.map((w, i) => <View key={`${g.m}-${i}`} style={x.week}>{w.map((k, j) => { const on = !!k && did(score, k), fixed = !!k && !on && !!score.fix[k]; return <View key={j} style={[x.cell, on ? { backgroundColor: FIRE } : fixed && { backgroundColor: SAVED }, k === today && !on && x.wait]} accessible={!!k} accessibilityLabel={k ? `${dayMonth(k)}: ${points(pointsOn(score, k))}` : undefined}>{k && <Text style={[x.num, (on || fixed) && { color: ON }]}>{+k.slice(8)}</Text>}</View>; })}</View>)}</Card>;
 }
+/** Cela godina: kolone su meseci, redovi dani. */
+function Year({ score, now }: { score: Score; now: Date }) {
+  const y = now.getFullYear(), today = dayKey(now), rows = yearGrid(y), all = rows.flat().filter((k): k is string => !!k), on = all.filter(k => did(score, k)).length;
+  return <Card><Text style={s.title}>{tr`${y}. godina`}</Text><Text style={s.text}>{on ? tr`Dana sa završenom obavezom: ${on}` : tr('Svaki kvadratić je jedan dan. Prvi čeka tebe.')}</Text>
+    <View style={{ marginTop: 10 }} accessible accessibilityLabel={tr`Dana sa završenom obavezom: ${on}`}><View style={x.line2}>{MONTHS.map(m => <Text key={m} style={x.mon}>{tr(m).slice(0, 1).toUpperCase()}</Text>)}</View>{rows.map((l, d) => <View key={d} style={x.line2}>{l.map((k, m) => { const p = k ? pointsOn(score, k) : 0; return <View key={m} style={[x.pixel, !k && { backgroundColor: 'transparent' }, !!k && k > today && { opacity: 0.4 }, !!k && did(score, k) && { backgroundColor: FIRE, opacity: p >= 50 ? 1 : p >= 30 ? 0.8 : 0.6 }, !!k && !!score.fix[k] && !did(score, k) && { backgroundColor: SAVED }]} />; })}</View>)}</View></Card>;
+}
 export function NizSheet({ open, close, ...niz }: Niz & { open: boolean; close: () => void }) {
   const { score, now, plus, plans } = niz, n = streakOf(score, now), today = did(score, dayKey(now)), best = bestStreak(score), goal = nextGoal(n), from = [...GOALS].reverse().find(g => g <= n) ?? 0, left = revivesLeft(score, plus, now), all = REVIVES[plus ? 'plus' : 'free'];
   const facts: [string, string][] = [[`${weekPoints(score, now)}`, tr('ove nedelje')], [`${allPoints(score)}`, tr('ukupno')], [`${best}`, tr('najduži niz')]];
@@ -61,6 +67,7 @@ export function NizSheet({ open, close, ...niz }: Niz & { open: boolean; close: 
       <Card><Text style={s.title}>{tr`Sledeća prekretnica: ${daysOf(goal)}`}</Text><View style={x.track}><Fill style={x.fill} part={(n - from) / (goal - from)} /></View>
         <View style={x.goals}>{GOALS.map(g => <View key={g} style={x.goal} accessible accessibilityLabel={daysOf(g)} accessibilityState={{ checked: best >= g }}><Flame size={34} on={best >= g} /><Text style={[x.p, best >= g && { color: C.text }]}>{g}</Text></View>)}</View></Card>
       <Month score={score} now={now} />
+      <Year score={score} now={now} />
       <Card><Text style={s.title}>{tr('Oživljavanje niza')}</Text><Text style={s.text}>{tr`Ostalo ovog meseca: ${left} od ${all}`}</Text><Text style={s.text}>{tr('Jedno oživljavanje pokriva jedan propušten dan. Prvog u mesecu ih opet imaš sve.')}</Text>
         {!plus && <View style={{ flexDirection: 'row', marginTop: 12 }}><Lime label={tr('Uz Pro imaš 3 mesečno')} onPress={plans} /></View>}</Card>
       <Text style={f.h}>{tr('Kako radi')}</Text>
@@ -86,6 +93,7 @@ export function Proslava({ open, close, score, now }: { open: boolean; close: ()
       <Lime wide label={tr('Dalje')} onPress={close} /><Party at={party} /></SafeAreaView></Modal>);
 }
 const x = sheet(() => ({
+  line2: { flexDirection: 'row', gap: 3, marginBottom: 3 }, pixel: { flex: 1, height: 9, borderRadius: 3, backgroundColor: C.high }, mon: { flex: 1, textAlign: 'center', color: C.soft, fontFamily: F.strong, fontSize: 11 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 14 }, big: { color: C.text, fontFamily: F.head, fontSize: 72, lineHeight: 78 }, what: { color: C.text, fontFamily: F.head, fontSize: 20 },
   days: { flexDirection: 'row', gap: 4, marginTop: 16 }, day: { flex: 1, alignItems: 'center', gap: 6 }, dot: { width: 38, height: 38, borderRadius: 19, backgroundColor: C.high, alignItems: 'center', justifyContent: 'center' }, wait: { borderWidth: 2, borderColor: FIRE }, p: { color: C.soft, fontFamily: F.strong, fontSize: 13, minHeight: 17 },
   facts: { flexDirection: 'row', gap: 10, marginTop: 12 }, fact: { flex: 1, backgroundColor: C.raised, borderRadius: 26, padding: 16 }, factV: { color: C.text, fontFamily: F.head, fontSize: 26 },

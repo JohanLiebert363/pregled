@@ -61,6 +61,16 @@ export const UI = {
   trazi: '<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/>',
   igla: '<path d="M9 4h6l-.8 5.500L17 12.500H7l2.800-3z" fill="C"/><path d="M12 12.500V20"/>',
   sat: '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.5V12l3 2"/>',
+  biljka: '<path d="M12 21v-9"/><path d="M12 13c0-4-2.500-6.500-7.500-6.500C4.500 10.500 7 13 12 13z" fill="C"/><path d="M12 11c0-4 2.500-6.500 7.500-7.500 0 4.500-2.500 7.500-7.500 7.500z" fill="C"/>',
+  teg: '<path d="M8 12h8M6 7.500v9M18 7.500v9M3 10v4M21 10v4"/>',
+  igra: '<rect x="3" y="7.500" width="18" height="10" rx="5"/><path d="M7.500 11v3M6 12.500h3"/><circle cx="15.500" cy="11.800" r=".8" fill="C"/><circle cx="17.800" cy="13.600" r=".8" fill="C"/>',
+  mreza: '<path d="M7 8l5 7M17 7l-5 8M7 8l10-1"/><circle cx="6.500" cy="7.500" r="2.500" fill="C"/><circle cx="17.500" cy="6.500" r="2.500" fill="C"/><circle cx="12" cy="16.500" r="3" fill="C"/>',
+  pilula: '<g transform="rotate(-45 12 12)"><rect x="3.500" y="8" width="17" height="8" rx="4"/><path d="M12 8h4.500a4 4 0 0 1 0 8H12z" fill="C"/></g>',
+  solja: '<path d="M5 9h12v6a4.500 4.500 0 0 1-4.500 4.500h-3A4.500 4.500 0 0 1 5 15z" fill="C"/><path d="M17 10.500h1a2.500 2.500 0 0 1 0 5h-1M9 3.500v2.500M13 3.500v2.500"/>',
+  zbir: '<path d="M8.500 4 7 20M17 4l-1.500 16M4.500 9h16M3.500 15h16"/>',
+  alati: '<rect x="4" y="4" width="6.500" height="6.500" rx="2" fill="C"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="2" fill="C"/>',
+  raspored: '<path d="M7 4v3M17 4v3M5.500 5.500h13a1.500 1.500 0 0 1 1.500 1.500v11.500a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18.500V7a1.500 1.500 0 0 1 1.500-1.500zM4 10h16M8 14h4"/>',
+  cilj: '<path d="M6 21V4M6 5h11l-2.500 3.500L17 12H6" fill="C"/>',
 };
 export const svg = (body: string, color: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body.replaceAll('"C"', `"${color}"`)}</svg>`;

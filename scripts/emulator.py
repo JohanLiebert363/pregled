@@ -187,6 +187,27 @@ def dodatno():
     vrh = shell('dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity"').strip()[:300]; print('Deljenje izveštaja:', vrh, flush=True); 'hooser' in vrh or 'esolver' in vrh or propust('Izveštaj u PDF-u nije otvorio deljenje'); shell('input keyevent BACK')
     otvori('dnevnik'); nadji('^Godina u bojama$'); shell('input swipe 540 1600 540 800 400'); time.sleep(1); shot('k8_godina')
 
+# Alati po uzoru na druge aplikacije: moj dan, raspored, energija, trening, kofein, vitamini, brojači, ciljevi, igre i više upisa u jednom redu.
+def rilsovi():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    danas = shell('date +%H:%M').strip(); print('Vreme na telefonu:', danas, flush=True)
+    otvori('alati'); ima('Alati', '^Moj dan'); shot('r1_alati')
+    otvori('lekovi'); upisi('^Nov vitamin ili lek$|^Dodaj: vitamin D', 'Magnezijum'); tap('^Magnezijum$', last=True); ima('Vitamin uzet, sa vremenom', '^Uzeto u '); shot('r2_lekovi')
+    otvori('trening'); upisi('^Nova serija$|^Dodaj: čučanj', 'cucanj%s60x8'); ima('Serija upisana', '60 kg'); upisi('^Nova serija$|^Dodaj: čučanj', 'trcanje%s5%skm%s27%smin'); shot('r3_trening'); nadji('^Trčanje$', mora=False); shell('input swipe 540 1700 540 700 400'); time.sleep(1); ima('Trčanje upisano', '5 km, 27 min'); shot('r4_misici')
+    otvori('kofein'); tap('^Kafa', last=True); time.sleep(1); ima('Kofein posle kafe', 'u telu kad legneš|^Kofein u telu'); shot('r5_kofein')
+    otvori('brojaci'); tap('^Čitanje'); time.sleep(1); ima('Brojač napravljen', '^Obriši'); shot('r6_brojaci')
+    otvori('obaveze'); tap('^Obaveze$', tries=2); shell('input swipe 540 700 540 1900 200'); time.sleep(1); upisi('^Nova obaveza$|^Dodaj: sutra', 'umoran%ssam,%scitanje%s12,%snazovi%smamu'); time.sleep(1); ima('Obaveza iz reda sa više upisa', '(?i)^nazovi mamu$'); shot('r7_vise')
+    otvori('energija'); ima('Energija posle „umoran sam”', '^Malo snage'); shot('r8_energija'); otvori('brojaci'); ima('Brojač posle reda', '12'); shot('r9_brojac')
+    otvori('raspored'); ima('Obaveza bez vremena', '(?i)^nazovi mamu, '); tap('(?i)^nazovi mamu, ', last=True); time.sleep(1); shot('r10_raspored'); rucica = find('(?i)^Pomeri: nazovi mamu', tries=2)
+    if rucica is None: print('Ručica se ne vidi, možda danas nema mesta', flush=True)
+    else:
+        x, y = mid(rucica)
+        if y > 1900: shell('input swipe 540 1700 540 900 400'); time.sleep(1); x, y = mid(find('(?i)^Pomeri: nazovi mamu'))
+        pre = tekstovi('(?i)nazovi mamu'); shell(f'input swipe {x} {y} {x} {y - 250} 900'); time.sleep(2); posle = tekstovi('(?i)nazovi mamu'); print('Prevlačenje:', pre, '->', posle, flush=True); pre != posle or propust('Prevlačenje u rasporedu'); shot('r11_prevuceno')
+    otvori('ciljevi'); shot('r12_ciljevi'); otvori('pomeri'); ima('Po meri', '^Šta ti je važno'); shot('r13_pomeri'); otvori('igre'); tap('^Igraj$'); time.sleep(3); shot('r14_igra')
+    ugasi(); otvori('lekovi'); ima('Vitamin posle gašenja', '^Uzeto u '); otvori('danas'); ima('Moj dan', '^Tri najvažnije$'); shot('r15_danas')
+    otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
+
 # Baza se prekopira i pročita ovde, jer `grep` na telefonu ne prihvata svaki obrazac, a greška mu se ne vidi.
 def prijave():
     os.makedirs('/tmp/baza', exist_ok=True); put = f'/data/data/{PKG}/databases'; print('Baza na telefonu:', shell(f'id -u; ls -l {put} 2>&1').split(), flush=True)
@@ -207,6 +228,8 @@ def greska():
     if not (ekran and radi): propust('Ekran za greške ne radi')
 if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
     greska(); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
+    rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'dodatno': # kratka proba za kraj dana, šablone, statistiku i izveštaj
     dodatno(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'novo': # kratka proba beleški, koraka, pretrage i vode

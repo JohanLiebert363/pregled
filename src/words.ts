@@ -1774,10 +1774,335 @@ Usisaj|Vacuum|Staubsaugen|Porszívózás
 Kupatilo|Bathroom|Badezimmer|Fürdőszoba
 Kuhinja|Kitchen|Küche|Konyha
 Izbaci smeće|Take out the trash|Müll rausbringen|Szemét kivitele
+Alati|Tools|Werkzeuge|Eszközök
+Svi alati|All tools|Alle Werkzeuge|Minden eszköz
+Telo|Body|Körper|Test
+Napredak|Progress|Fortschritt|Haladás
+Glava|Mind|Kopf|Fej
+Moj dan|My day|Mein Tag|Napom
+Krugovi, tri najvažnije i bašta|Rings, top three and your garden|Ringe, die wichtigsten drei und dein Garten|Körök, a három legfontosabb és a kert
+Krugovi, tri najvažnije stvari i biljka|Rings, your top three things and a plant|Ringe, die drei wichtigsten Dinge und eine Pflanze|Körök, a három legfontosabb dolog és egy növény
+Dan po satima, prevlačenjem|Your day by the hour, drag to move|Dein Tag nach Stunden, zum Ziehen|A nap óráról órára, húzással
+Energija|Energy|Energie|Energia
+Lakši dan kad nemaš snage|A lighter day when you are low|Ein leichterer Tag, wenn die Kraft fehlt|Könnyebb nap, ha nincs erőd
+Obaveze u slobodno vreme|To-dos into your free time|Aufgaben in die freie Zeit|Teendők a szabadidődbe
+Šta ostaje za sutra|What is left for tomorrow|Was für morgen bleibt|Mi marad holnapra
+Spiskovi koje ponavljaš|Lists you use again and again|Listen, die du oft brauchst|Listák, amiket ismételsz
+Trening|Workout|Training|Edzés
+Serije, mišići i trčanje|Sets, muscles and runs|Sätze, Muskeln und Läufe|Sorozatok, izmok és futás
+Čaše za danas|Glasses for today|Gläser für heute|A mai poharak
+Kofein|Caffeine|Koffein|Koffein
+Koliko ga ostaje pred san|How much is left at bedtime|Wie viel zur Schlafenszeit bleibt|Mennyi marad lefekvéskor
+Vitamini i lekovi|Vitamins and medicine|Vitamine und Medikamente|Vitaminok és gyógyszerek
+Vitamini i lekovi, {0} od {1}|Vitamins and medicine, {0} of {1}|Vitamine und Medikamente, {0} von {1}|Vitaminok és gyógyszerek, {0} / {1}
+Uzeto, i u koliko sati|Taken, and at what time|Genommen, und um wie viel Uhr|Bevéve, és hány órakor
+Šta je danas uzeto|What was taken today|Was heute genommen wurde|Mit vettél be ma
+Brojači|Counters|Zähler|Számlálók
+Strane, proteini, šetnja|Pages, protein, walking|Seiten, Protein, Spazieren|Oldalak, fehérje, séta
+Strane, proteini i ostalo što brojiš|Pages, protein and whatever else you count|Seiten, Protein und was du sonst zählst|Oldalak, fehérje és amit még számolsz
+Ciljevi|Goals|Ziele|Célok
+Zarada, štednja, težina|Earnings, savings, weight|Einkommen, Sparen, Gewicht|Kereset, megtakarítás, súly
+Dani zaredom i godina|Days in a row and your year|Tage in Folge und dein Jahr|Egymást követő napok és az éved
+AI ga podeli na korake|AI splits it into steps|KI teilt es in Schritte|Az AI lépésekre bontja
+Šta je urađeno|What got done|Was geschafft wurde|Mi készült el
+Po meri|Made for you|Auf dich zugeschnitten|Rád szabva
+Tri pitanja, pa predlog|Three questions, then a suggestion|Drei Fragen, dann ein Vorschlag|Három kérdés, aztán egy javaslat
+Odbrojavanje za jednu stvar|A countdown for one thing|Ein Countdown für eine Sache|Visszaszámlálás egy dologra
+Kakav je bio dan|How your day was|Wie dein Tag war|Milyen volt a nap
+Igre za glavu|Brain games|Denkspiele|Agyjátékok
+Račun i pamćenje|Maths and memory|Rechnen und Gedächtnis|Számolás és memória
+Mapa beleški|Map of notes|Notizkarte|Jegyzettérkép
+Kako su povezane|How they connect|Wie sie zusammenhängen|Hogyan kapcsolódnak
+Nedelja|Week|Woche|Hét
+Nedelja uz Pro|Week with Pro|Woche mit Pro|Hét a Próval
+Dan je krenuo bez tebe?|Did the day start without you?|Hat der Tag ohne dich angefangen?|Nélküled indult a nap?
+Pomeri sve što čeka od sada, istim redom.|Move everything that is waiting to start from now, in the same order.|Verschiebe alles Offene ab jetzt, in derselben Reihenfolge.|Minden várakozót mostantól kezdve tol el, ugyanabban a sorrendben.
+Pomeri dan|Shift my day|Tag verschieben|Nap eltolása
+Novi raspored|New schedule|Neuer Plan|Új beosztás
+Ne staje danas, prelazi na sutra: {0}|Does not fit today, moves to tomorrow: {0}|Passt heute nicht, geht auf morgen: {0}|Ma nem fér bele, holnapra kerül: {0}
+Pomeri|Move|Verschieben|Áthelyezés
+Dan je pomeren.|Your day has been shifted.|Der Tag ist verschoben.|A nap eltolva.
+Tog dana više nema slobodnog mesta.|There is no free time left that day.|An dem Tag ist nichts mehr frei.|Aznap már nincs szabad hely.
+Preklapa se {0}|Overlaps by {0}|Überschneidet sich um {0}|Átfedés: {0}
+preklapa {0}|{0} clash|{0} Konflikt|{0} ütközés
+Preklapa se sa: {0}.|Clashes with: {0}.|Überschneidet sich mit: {0}.|Ütközik ezzel: {0}.
+Nađi slobodno vreme|Find a free time|Freie Zeit finden|Szabad idő keresése
+Dodirni da stane u prvo slobodno mesto.|Tap to drop it into the first free slot.|Tippe, um es in die erste freie Lücke zu setzen.|Koppints, és az első szabad helyre kerül.
+Uhvati obavezu za ručicu desno i prevuci je. Dodir na nju otvara izmenu. Ono iz kalendara telefona se ne pomera.|Hold a to-do by the handle on the right and drag it. Tap it to edit. Phone calendar events do not move.|Zieh eine Aufgabe am Griff rechts. Tippen öffnet sie. Termine aus dem Handykalender bleiben stehen.|Fogd meg a teendőt a jobb oldali fogantyúnál, és húzd. Koppintásra szerkeszthető. A telefon naptárának eseményei nem mozdulnak.
+Pomeri: {0}|Move: {0}|Verschieben: {0}|Áthelyezés: {0}
+Prebaci na: {0}|Move to: {0}|Verschieben auf: {0}|Áthelyezés ide: {0}
+{0}: dodirni dan na koji ide.|{0}: tap the day it goes to.|{0}: tippe den neuen Tag an.|{0}: koppints az új napra.
+Dodirni obavezu, pa dan na koji ide. Dodir na dan otvara njegov raspored.|Tap a to-do, then the day it goes to. Tapping a day opens its schedule.|Tippe eine Aufgabe an, dann den neuen Tag. Tippen auf einen Tag öffnet seinen Plan.|Koppints egy teendőre, aztán az új napra. A napra koppintva megnyílik a beosztása.
+Ukupno zakazano, {0} – {1}: {2}|Booked in total, {0} – {1}: {2}|Insgesamt geplant, {0} – {1}: {2}|Összesen beütemezve, {0} – {1}: {2}
+Lakši dan|Lighter day|Leichterer Tag|Könnyebb nap
+Ciljevi za danas su upola manji, osim sna.|Today's goals are halved, except sleep.|Die Ziele für heute sind halbiert, außer Schlaf.|A mai célok feleződnek, az alvás kivételével.
+Tri najvažnije|Top three|Die wichtigsten drei|A három legfontosabb
+Skini: {0}|Remove: {0}|Entfernen: {0}|Levétel: {0}
+Izaberi do tri stvari zbog kojih bi dan bio dobar.|Pick up to three things that would make today a good day.|Wähle bis zu drei Dinge, die den Tag gut machen würden.|Válassz legfeljebb három dolgot, amitől jó lenne a nap.
+Dodaj obaveze za danas, pa izaberi najvažnije.|Add to-dos for today, then pick the most important.|Füge Aufgaben für heute hinzu und wähle die wichtigsten.|Adj hozzá mai teendőket, aztán válaszd ki a legfontosabbakat.
+Bašta|Garden|Garten|Kert
+Do cveta još: {0}|Until it blooms: {0}|Bis zur Blüte: {0}|Virágzásig: {0}
+U bašti: {0}|In the garden: {0}|Im Garten: {0}|A kertben: {0}
+Svaka završena obaveza i svaka navika je jedna kvačica. Propušten dan ništa ne oduzima.|Every finished to-do and every habit is one tick. A missed day takes nothing away.|Jede erledigte Aufgabe und jede Gewohnheit ist ein Haken. Ein verpasster Tag nimmt nichts weg.|Minden kész teendő és minden szokás egy pipa. A kihagyott nap semmit sem vesz el.
+Medalje za navike|Habit medals|Medaillen für Gewohnheiten|Szokásérmek
+Ove nedelje: {0}|This week: {0}|Diese Woche: {0}|Ezen a héten: {0}
+Obeleži sve dnevne navike i dan dobija medalju.|Tick all daily habits and the day earns a medal.|Hake alle täglichen Gewohnheiten ab, dann bekommt der Tag eine Medaille.|Pipáld ki az összes napi szokást, és a nap érmet kap.
+Cilj za fokus, minuta dnevno|Focus goal, minutes a day|Fokusziel, Minuten am Tag|Fókuszcél, perc naponta
+Cilj za san, sati|Sleep goal, hours|Schlafziel, Stunden|Alvási cél, óra
+San i koraci se pojave kad ih povežeš na kartici Koraci i san. Sve ostaje na telefonu.|Sleep and steps appear once you connect them on the Steps and sleep card. Everything stays on your phone.|Schlaf und Schritte erscheinen, sobald du sie auf der Karte Schritte und Schlaf verbindest. Alles bleibt auf dem Handy.|Az alvás és a lépések megjelennek, ha összekapcsolod őket a Lépések és alvás kártyán. Minden a telefonon marad.
+Sve ostaje na telefonu.|Everything stays on your phone.|Alles bleibt auf dem Handy.|Minden a telefonon marad.
+Svi krugovi su zatvoreni|All rings are closed|Alle Ringe sind geschlossen|Minden kör bezárult
+Zatvoreno: {0} od {1}|Closed: {0} of {1}|Geschlossen: {0} von {1}|Bezárva: {0} / {1}
+{0}: do cveta još {1}|{0}: {1} ticks to bloom|{0}: noch {1} bis zur Blüte|{0}: még {1} a virágzásig
+{0} od {1} h|{0} of {1} h|{0} von {1} Std.|{0} / {1} óra
+{0} od {1} min|{0} of {1} min|{0} von {1} Min.|{0} / {1} perc
+Tratinčica|Daisy|Gänseblümchen|Százszorszép
+Lala|Tulip|Tulpe|Tulipán
+Suncokret|Sunflower|Sonnenblume|Napraforgó
+Lavanda|Lavender|Lavendel|Levendula
+Ruža|Rose|Rose|Rózsa
+Seme čeka prvu kvačicu.|The seed is waiting for its first tick.|Der Samen wartet auf den ersten Haken.|A mag az első pipára vár.
+Nikla je prva stabljika.|The first sprout is up.|Der erste Trieb ist da.|Kibújt az első hajtás.
+Dobila je prve listove.|It has its first leaves.|Sie hat die ersten Blätter.|Megjöttek az első levelek.
+Raste i jača.|Growing stronger.|Sie wächst und wird kräftiger.|Nő és erősödik.
+Pojavio se pupoljak.|A bud has appeared.|Eine Knospe ist da.|Megjelent egy bimbó.
+Samo što nije procvetala.|Almost in bloom.|Kurz vor der Blüte.|Mindjárt virágzik.
+Koliko energije imaš danas|How much energy you have today|Wie viel Energie du heute hast|Mennyi energiád van ma
+Koliko energije imaš danas?|How much energy do you have today?|Wie viel Energie hast du heute?|Mennyi energiád van ma?
+Energija: {0}%|Energy: {0}%|Energie: {0}%|Energia: {0}%
+Malo snage. Dve stvari, pa odmor.|Low power. Two things, then rest.|Wenig Kraft. Zwei Dinge, dann Pause.|Kevés erő. Két dolog, aztán pihenés.
+Pola dana. Ostaje ono što je važno.|Half a day. What matters stays.|Halber Tag. Was wichtig ist, bleibt.|Fél nap. Marad, ami fontos.
+Pun dan. Sve staje.|A full day. Everything fits.|Ein voller Tag. Alles passt.|Teljes nap. Minden belefér.
+Prevuci bateriju. Možeš i da upišeš „umoran sam” kao obavezu.|Drag the battery. You can also type “tired” as a to-do.|Zieh die Batterie. Du kannst auch „müde” als Aufgabe eintippen.|Húzd az akkumulátort. Teendőként is beírhatod: „fáradt vagyok”.
+Lakši plan za danas|A lighter plan for today|Ein leichterer Plan für heute|Könnyebb terv mára
+Ostaje: {0}|Stays: {0}|Bleibt: {0}|Marad: {0}
+Za danas ne ostaje ništa.|Nothing stays for today.|Für heute bleibt nichts.|Mára nem marad semmi.
+Ostaje danas|Stays today|Bleibt heute|Ma marad
+Prebaci ({0})|Move ({0})|Verschieben ({0})|Áthelyezés ({0})
+Zakazano, ponavljano i tvoje tri najvažnije stvari se ne diraju.|Timed and repeating to-dos and your top three are left alone.|Termine, Wiederholungen und deine wichtigsten drei bleiben unberührt.|Az időponthoz kötött, az ismétlődő és a három legfontosabb teendő marad.
+Prebačeno: {0}. Danas ti je lakše.|Moved: {0}. Today is lighter.|Verschoben: {0}. Heute ist es leichter.|Áthelyezve: {0}. Könnyebb a mai nap.
+Odmor|Rest|Pause|Pihenés
+Tri mirna minuta|Three quiet minutes|Drei ruhige Minuten|Három csendes perc
+Prati krug: udahni dok raste, izdahni dok se smanjuje.|Follow the circle: breathe in as it grows, out as it shrinks.|Folge dem Kreis: einatmen, wenn er wächst, ausatmen, wenn er schrumpft.|Kövesd a kört: lélegezz be, amíg nő, ki, amíg kisebb lesz.
+Udahni|Breathe in|Einatmen|Belégzés
+Izdahni|Breathe out|Ausatmen|Kilégzés
+Gotovo. Polako dalje.|Done. Take it easy.|Fertig. Ganz in Ruhe weiter.|Kész. Nyugodtan tovább.
+Večeras|Tonight|Heute Abend|Ma este
+Ležeš u|In bed at|Ins Bett um|Lefekvés
+Spavaš oko|You sleep about|Du schläfst etwa|Alvás kb.
+Kad ležeš|Your bedtime|Deine Schlafenszeit|Mikor fekszel le
+Sutra nemaš ništa zakazano, pa računam buđenje u {0}.|Nothing is booked tomorrow, so I count on waking up at {0}.|Morgen ist nichts geplant, also rechne ich mit Aufstehen um {0}.|Holnapra nincs semmi, ezért {0}-kor ébredéssel számolok.
+Buđenje u {0}, a prva obaveza je u {1}.|Wake up at {0}, first thing is at {1}.|Aufstehen um {0}, das Erste ist um {1}.|Ébredés: {0}, az első program: {1}.
+Ovo ostaje na telefonu i AI ga ne vidi.|This stays on your phone and AI does not see it.|Das bleibt auf dem Handy, die KI sieht es nicht.|Ez a telefonon marad, az AI nem látja.
+Energija je na {0}%.|Energy is at {0}%.|Energie steht bei {0}%.|Az energia {0}%.
+Energija je na {0}%. Otvori Energija da rasteretiš dan.|Energy is at {0}%. Open Energy to lighten your day.|Energie steht bei {0}%. Öffne Energie, um den Tag zu entlasten.|Az energia {0}%. Nyisd meg az Energiát, hogy könnyebb legyen a napod.
+Trčanje: {0} km, {1}.|Run: {0} km, {1}.|Lauf: {0} km, {1}.|Futás: {0} km, {1}.
+još je u telu kad legneš u {0}|still in your body when you go to bed at {0}|noch im Körper, wenn du um {0} ins Bett gehst|van még a szervezetedben, amikor {0}-kor lefekszel
+Dodirni piće i vidi kako se troši.|Tap a drink and see how it wears off.|Tippe ein Getränk an und sieh, wie es nachlässt.|Koppints egy italra, és nézd, hogyan ürül ki.
+Ne bi trebalo da smeta snu.|It should not disturb your sleep.|Das sollte den Schlaf nicht stören.|Nem zavarhatja az alvást.
+Može da odloži san.|It may keep you awake.|Das kann dich wach halten.|Ébren tarthat.
+Kofein u telu, kad legneš: {0} mg|Caffeine in your body at bedtime: {0} mg|Koffein im Körper zur Schlafenszeit: {0} mg|Koffein a szervezetben lefekvéskor: {0} mg
+krevet|bed|Bett|ágy
+Kada|When|Wann|Mikor
+pre {0} min|{0} min ago|vor {0} Min.|{0} perce
+pre {0} h|{0} h ago|vor {0} Std.|{0} órája
+Danas još ništa.|Nothing yet today.|Heute noch nichts.|Ma még semmi.
+Za danas je dosta, ako hoćeš da zaspiš na vreme.|That is enough for today if you want to fall asleep on time.|Für heute reicht es, wenn du pünktlich einschlafen willst.|Mára elég, ha időben el akarsz aludni.
+Poslednja kafa koja ne bi trebalo da smeta: do {0}.|Last coffee that should not get in the way: by {0}.|Letzter Kaffee, der nicht stören sollte: bis {0}.|Az utolsó kávé, ami nem zavarhat: {0}-ig.
+Procena: polovina kofeina nestane za oko pet sati, a to se razlikuje od osobe do osobe. Nije medicinski savet. Ostaje na telefonu i AI ga ne vidi.|An estimate: half the caffeine is gone in about five hours, and that differs from person to person. Not medical advice. It stays on your phone and AI does not see it.|Eine Schätzung: Die Hälfte des Koffeins ist nach etwa fünf Stunden abgebaut, das ist bei jedem anders. Kein medizinischer Rat. Es bleibt auf dem Handy, die KI sieht es nicht.|Becslés: a koffein fele kb. öt óra alatt ürül ki, ez személyenként eltér. Nem orvosi tanács. A telefonon marad, az AI nem látja.
+Kafa|Coffee|Kaffee|Kávé
+Espreso|Espresso|Espresso|Eszpresszó
+Crni čaj|Black tea|Schwarztee|Fekete tea
+Energetsko piće|Energy drink|Energydrink|Energiaital
+Kola|Cola|Cola|Kóla
+Nov vitamin ili lek|New vitamin or medicine|Neues Vitamin oder Medikament|Új vitamin vagy gyógyszer
+Dodaj: vitamin D|Add: vitamin D|Hinzufügen: Vitamin D|Hozzáadás: D-vitamin
+To je već na spisku.|That is already on the list.|Das steht schon auf der Liste.|Ez már a listán van.
+Upiši šta uzimaš svaki dan, pa samo štikliraj.|Write down what you take every day, then just tick it.|Trag ein, was du täglich nimmst, und hake es nur ab.|Írd fel, mit szedsz naponta, aztán csak pipáld.
+Uzeto u {0}, dodirni da poništiš|Taken at {0}, tap to undo|Genommen um {0}, tippen zum Rückgängigmachen|Bevéve: {0}, koppints a visszavonáshoz
+Pregled samo beleži šta je uzeto. Za doze i kombinacije pitaj lekara ili farmaceuta. Ostaje na telefonu i AI ga ne vidi.|Pregled only records what was taken. Ask a doctor or pharmacist about doses and combinations. It stays on your phone and AI does not see it.|Pregled notiert nur, was genommen wurde. Zu Dosis und Kombinationen frag Arzt oder Apotheke. Es bleibt auf dem Handy, die KI sieht es nicht.|A Pregled csak feljegyzi, mit vettél be. Az adagokról és kombinációkról kérdezz orvost vagy gyógyszerészt. A telefonon marad, az AI nem látja.
+Pojavi se kad upišeš prvi vitamin ili lek, u Alatima.|Appears once you add the first vitamin or medicine, in Tools.|Erscheint, sobald du das erste Vitamin oder Medikament einträgst, unter Werkzeuge.|Akkor jelenik meg, ha felveszed az első vitamint vagy gyógyszert az Eszközökben.
+Pojavi se kad dodaš prvi brojač, u Alatima.|Appears once you add the first counter, in Tools.|Erscheint, sobald du den ersten Zähler anlegst, unter Werkzeuge.|Akkor jelenik meg, ha felveszed az első számlálót az Eszközökben.
+Nova serija|New set|Neuer Satz|Új sorozat
+Dodaj: čučanj 60x8|Add: squat 60x8|Hinzufügen: Kniebeuge 60x8|Hozzáadás: guggolás 60x8
+Napiši vežbu i brojeve: „čučanj 60x8”, „sklekovi 3x15” ili „trčanje 5 km 27 min”.|Write the exercise and the numbers: “squat 60x8”, “push-ups 3x15” or “run 5 km 27 min”.|Schreib Übung und Zahlen: „Kniebeuge 60x8”, „Liegestütze 3x15” oder „laufen 5 km 27 min”.|Írd be a gyakorlatot és a számokat: „guggolás 60x8”, „fekvőtámasz 3x15” vagy „futás 5 km 27 min”.
+dana sa treningom|days with a workout|Tage mit Training|edzésnap
+Vežba|Exercise|Übung|Gyakorlat
+Nova vežba|New exercise|Neue Übung|Új gyakorlat
+Naziv vežbe|Exercise name|Name der Übung|A gyakorlat neve
+Šta radi|What it works|Was sie trainiert|Mit dolgoztat meg
+Obriši vežbu|Delete exercise|Übung löschen|Gyakorlat törlése
+Obriši seriju {0}|Delete set {0}|Satz {0} löschen|{0}. sorozat törlése
+Upiši {0}. seriju|Log set {0}|Satz {0} eintragen|{0}. sorozat beírása
+Prošli put, {0}: {1}|Last time, {0}: {1}|Letztes Mal, {0}: {1}|Legutóbb, {0}: {1}
+Prvi put. Kreni lagano.|First time. Start easy.|Das erste Mal. Fang leicht an.|Első alkalom. Kezdd könnyedén.
+bolje|better|besser|jobb
+puta|reps|Wdh.|ismétlés
+Mišići|Muscles|Muskeln|Izmok
+Mapa mišića|Muscle map|Muskelkarte|Izomtérkép
+Napred i pozadi: šta je radilo danas, šta pre dan ili dva, a šta čeka.|Front and back: what worked today, a day or two ago, and what is waiting.|Vorne und hinten: was heute dran war, was vor ein, zwei Tagen und was wartet.|Elöl és hátul: mi dolgozott ma, mi egy-két napja, és mi vár.
+Vidi uz Pro|See it with Pro|Mit Pro ansehen|Megnézem a Próval
+pre 1 do 2 dana|1 to 2 days ago|vor 1 bis 2 Tagen|1-2 napja
+Upiši prvu seriju i vidi koji mišići su radili.|Log your first set and see which muscles worked.|Trag den ersten Satz ein und sieh, welche Muskeln gearbeitet haben.|Írd be az első sorozatot, és nézd meg, mely izmok dolgoztak.
+Ove nedelje još ništa: {0}|Nothing yet this week: {0}|Diese Woche noch nichts: {0}|Ezen a héten még semmi: {0}
+Celo telo je radilo ove nedelje.|Your whole body worked this week.|Diese Woche war der ganze Körper dran.|Ezen a héten az egész tested dolgozott.
+Trčanje|Running|Laufen|Futás
+najbrže|fastest|schnellster|leggyorsabb
+najduže|longest|längster|leghosszabb
+Upiši gore, na primer: trčanje 5 km 27 min.|Type it above, for example: run 5 km 27 min.|Oben eintippen, zum Beispiel: laufen 5 km 27 min.|Írd be fent, például: futás 5 km 27 min.
+Trening ostaje na telefonu i AI ga ne vidi.|Workouts stay on your phone and AI does not see them.|Trainings bleiben auf dem Handy, die KI sieht sie nicht.|Az edzések a telefonon maradnak, az AI nem látja őket.
+Grudi|Chest|Brust|Mell
+Ramena|Shoulders|Schultern|Váll
+Biceps|Biceps|Bizeps|Bicepsz
+Triceps|Triceps|Trizeps|Tricepsz
+Stomak|Abs|Bauch|Has
+Leđa|Back|Rücken|Hát
+Donja leđa|Lower back|Unterer Rücken|Alsó hát
+Zadnjica|Glutes|Gesäß|Farizom
+Butine|Quads|Oberschenkel vorn|Comb
+Zadnja loža|Hamstrings|Oberschenkel hinten|Combhajlító
+Listovi|Calves|Waden|Vádli
+Čučanj|Squat|Kniebeuge|Guggolás
+Potisak sa klupe|Bench press|Bankdrücken|Fekvenyomás
+Mrtvo dizanje|Deadlift|Kreuzheben|Felhúzás
+Zgibovi|Pull-ups|Klimmzüge|Húzódzkodás
+Sklekovi|Push-ups|Liegestütze|Fekvőtámasz
+Veslanje|Rowing|Rudern|Evezés
+Potisak iznad glave|Overhead press|Schulterdrücken|Vállból nyomás
+Bočno podizanje|Lateral raise|Seitheben|Oldalemelés
+Pregib za biceps|Biceps curl|Bizepscurl|Bicepszhajlítás
+Ekstenzija za triceps|Triceps extension|Trizepsstrecken|Tricepsznyújtás
+Iskorak|Lunge|Ausfallschritt|Kitörés
+Nožna presa|Leg press|Beinpresse|Lábtoló
+Pregib za zadnju ložu|Leg curl|Beincurl|Lábhajlítás
+Podizanje kukova|Hip thrust|Hüftheben|Csípőemelés
+Podizanje na prste|Calf raise|Wadenheben|Vádliemelés
+Trbušnjaci|Crunches|Crunches|Felülés
+Podizanje nogu|Leg raise|Beinheben|Lábemelés
+Propadanja|Dips|Dips|Tolódzkodás
+Cilj je ispunjen.|Goal reached.|Ziel erreicht.|A cél teljesült.
+ od {0} {1}| of {0} {1}| von {0} {1}| / {0} {1}
+Još {0} {1} za {2}, oko {3} dnevno.|{0} {1} to go in {2}, about {3} a day.|Noch {0} {1} in {2}, etwa {3} am Tag.|Még {0} {1}, hátravan {2}, kb. {3} naponta.
+Fali još {0} {1}.|{0} {1} to go.|Es fehlen noch {0} {1}.|Még {0} {1} hiányzik.
+Dodaj iznos|Add an amount|Betrag hinzufügen|Összeg hozzáadása
+Novo stanje|New value|Neuer Stand|Új érték
+Poništi poslednje|Undo last entry|Letzten Eintrag zurücknehmen|Utolsó visszavonása
+Poslednji upis: {0}, {1}|Last entry: {0}, {1}|Letzter Eintrag: {0}, {1}|Utolsó bejegyzés: {0}, {1}
+Zarada, štednja, težina, pratioci: upiši broj do kog hoćeš i prati dokle si.|Earnings, savings, weight, followers: set the number you want and watch how far you are.|Einkommen, Sparen, Gewicht, Follower: Trag deine Zielzahl ein und sieh, wie weit du bist.|Kereset, megtakarítás, súly, követők: írd be a célszámot, és kövesd, hol tartasz.
+Nov cilj|New goal|Neues Ziel|Új cél
+Više ciljeva uz Pro|More goals with Pro|Mehr Ziele mit Pro|Több cél a Próval
+Spisak je pun|The list is full|Die Liste ist voll|A lista tele van
+Cilj|Goal|Ziel|Cél
+Jedinica|Unit|Einheit|Mértékegység
+Jednom do kraja|One finish line|Einmaliges Ziel|Egyszeri cél
+Odakle krećeš|Where you start|Dein Startwert|Honnan indulsz
+Novo stanje možeš da upišeš i kao obavezu, na primer „zarada 5000”. Ciljevi ostaju na telefonu i AI ih ne vidi.|You can also type a new value as a to-do, for example “earnings 5000”. Goals stay on your phone and AI does not see them.|Du kannst den Stand auch als Aufgabe eintippen, zum Beispiel „Einkommen 5000”. Ziele bleiben auf dem Handy, die KI sieht sie nicht.|Az új értéket teendőként is beírhatod, például „kereset 5000”. A célok a telefonon maradnak, az AI nem látja őket.
+Zarada|Earnings|Einkommen|Kereset
+Štednja|Savings|Sparen|Megtakarítás
+Težina|Weight|Gewicht|Súly
+Pratioci|Followers|Follower|Követők
+Knjige ove godine|Books this year|Bücher dieses Jahr|Könyvek idén
+Čitanje|Reading|Lesen|Olvasás
+Proteini|Protein|Protein|Fehérje
+Šetnja|Walking|Spazieren|Séta
+Učenje|Studying|Lernen|Tanulás
+Voće i povrće|Fruit and veg|Obst und Gemüse|Gyümölcs és zöldség
+strana|pages|Seiten|oldal
+porcija|portions|Portionen|adag
+min|min|Min.|perc
+g|g|g|g
+Cilj je ispunjen {0}|Goal reached {0}|Ziel erreicht: {0}|A cél teljesült: {0}
+Drži plus da ide brže.|Hold plus to go faster.|Halte Plus gedrückt, dann geht es schneller.|Tartsd nyomva a pluszt, és gyorsabb lesz.
+Dodaj još|Add more|Mehr hinzufügen|Még több
+Šta hoćeš da brojiš?|What do you want to count?|Was möchtest du zählen?|Mit szeretnél számolni?
+Cilj dnevno|Daily goal|Tagesziel|Napi cél
+Po dodiru|Per tap|Pro Tippen|Koppintásonként
+Napravi svoj|Make your own|Eigenen anlegen|Saját létrehozása
+Više brojača uz Pro|More counters with Pro|Mehr Zähler mit Pro|Több számláló a Próval
+Možeš i da upišeš „čitanje 12” kao obavezu. Brojači ostaju na telefonu i AI ih ne vidi.|You can also type “reading 12” as a to-do. Counters stay on your phone and AI does not see them.|Du kannst auch „Lesen 12” als Aufgabe eintippen. Zähler bleiben auf dem Handy, die KI sieht sie nicht.|Teendőként is beírhatod: „olvasás 12”. A számlálók a telefonon maradnak, az AI nem látja őket.
+Nov rekord!|New record!|Neuer Rekord!|Új rekord!
+Vreme je isteklo|Time is up|Die Zeit ist um|Lejárt az idő
+Tačnih: {0}, talas {1}. Najbolje: {2}|Correct: {0}, wave {1}. Best: {2}|Richtig: {0}, Welle {1}. Bestwert: {2}|Helyes: {0}, {1}. hullám. Legjobb: {2}
+Talas {0}|Wave {0}|Welle {0}|{0}. hullám
+Ovaj put nije|Not this time|Diesmal nicht|Most nem sikerült
+Broj je bio {0}, a upisano je {1}.|The number was {0}, you typed {1}.|Die Zahl war {0}, eingegeben wurde {1}.|A szám {0} volt, te ezt írtad: {1}.
+cifara zapamćeno. Najbolje: {0}|digits remembered. Best: {0}|Ziffern gemerkt. Bestwert: {0}|megjegyzett számjegy. Legjobb: {0}
+Zapamti broj|Remember the number|Merk dir die Zahl|Jegyezd meg a számot
+Koji je bio broj?|What was the number?|Wie war die Zahl?|Mi volt a szám?
+Proveri|Check|Prüfen|Ellenőrzés
+Brzi račun|Quick maths|Schnellrechnen|Gyors számolás
+Minut vremena i četiri ponuđena odgovora. Brži odgovor vredi više, a svaki peti diže talas.|One minute and four answers to choose from. Faster is worth more, and every fifth raises the wave.|Eine Minute und vier Antworten zur Wahl. Schneller zählt mehr, und jede fünfte hebt die Welle.|Egy perc és négy válaszlehetőség. A gyorsabb többet ér, és minden ötödik emeli a hullámot.
+Broj se pokaže na trenutak, pa ga upišeš. Svaki put je za cifru duži.|A number shows for a moment, then you type it. Each one is a digit longer.|Eine Zahl erscheint kurz, dann tippst du sie ein. Jede ist eine Ziffer länger.|Egy szám felvillan, aztán beírod. Mindegyik egy számjeggyel hosszabb.
+Igraj|Play|Spielen|Játék
+Igraj#broj|Play|Spielen|Játék
+Najbolje: {0}|Best: {0}|Bestwert: {0}|Legjobb: {0}
+Pauza od minut dva, bez interneta i bez reklama.|A break of a minute or two, no internet and no ads.|Eine Pause von ein, zwei Minuten, ohne Internet und ohne Werbung.|Egy-két perc szünet, internet és reklám nélkül.
+Ovde će se pojaviti tvoje beleške. Napiši prvu u kartici Obaveze.|Your notes will appear here. Write the first one in the To-dos tab.|Hier erscheinen deine Notizen. Schreib die erste im Tab Aufgaben.|Itt jelennek meg a jegyzeteid. Írd meg az elsőt a Teendők fülön.
+Dodirni tačku da otvoriš belešku.|Tap a dot to open the note.|Tippe auf einen Punkt, um die Notiz zu öffnen.|Koppints egy pontra a jegyzet megnyitásához.
+Beleške se povežu kad jedna pomene naslov druge. Vezu možeš da dodaš i kad otvoriš belešku.|Notes connect when one mentions the title of another. You can also add a link when you open a note.|Notizen verbinden sich, wenn eine den Titel der anderen erwähnt. In der geöffneten Notiz kannst du auch selbst verknüpfen.|A jegyzetek összekapcsolódnak, ha az egyik említi a másik címét. Megnyitott jegyzetnél te is hozzáadhatsz kapcsolatot.
+Povezane beleške|Linked notes|Verknüpfte Notizen|Kapcsolt jegyzetek
+Šta ti je važno?|What matters to you?|Was ist dir wichtig?|Mi fontos neked?
+Kojim tempom?|At what pace?|In welchem Tempo?|Milyen tempóban?
+Predlog za tebe|A suggestion for you|Ein Vorschlag für dich|Javaslat neked
+Uključi ({0})|Turn on ({0})|Einschalten ({0})|Bekapcsolás ({0})
+Uključeno: {0}|Turned on: {0}|Eingeschaltet: {0}|Bekapcsolva: {0}
+Izaberi koliko hoćeš. Ništa se ne uključuje dok ne potvrdiš.|Pick as many as you like. Nothing turns on until you confirm.|Wähle so viele du willst. Nichts wird eingeschaltet, bevor du bestätigst.|Válassz, amennyit szeretnél. Semmi sem kapcsol be, amíg meg nem erősíted.
+Koliko hoćeš da zaradiš mesečno, {0}|How much you want to earn a month, {0}|Wie viel du im Monat verdienen willst, {0}|Mennyit szeretnél keresni havonta, {0}
+Vrati se i izaberi bar jednu stvar.|Go back and pick at least one thing.|Geh zurück und wähle mindestens eine Sache.|Menj vissza, és válassz legalább egyet.
+Sve možeš kasnije da promeniš. Odgovori se ne čuvaju i nikome se ne šalju.|You can change everything later. Your answers are not stored or sent to anyone.|Du kannst alles später ändern. Die Antworten werden weder gespeichert noch verschickt.|Később mindent megváltoztathatsz. A válaszokat nem tároljuk, és senkinek sem küldjük el.
+Više vode|More water|Mehr Wasser|Több víz
+Redovan trening|Regular workouts|Regelmäßig trainieren|Rendszeres edzés
+Manje odlaganja|Less putting off|Weniger aufschieben|Kevesebb halogatás
+Bolji san|Better sleep|Besser schlafen|Jobb alvás
+Manje trošenja|Spending less|Weniger ausgeben|Kevesebb költés
+Veća zarada|Earning more|Mehr verdienen|Több kereset
+Više čitanja|Reading more|Mehr lesen|Több olvasás
+Mirnija glava|A calmer mind|Ein ruhigerer Kopf|Nyugodtabb fej
+Lagano|Easy|Locker|Lazán
+Redovno|Steady|Regelmäßig|Rendszeresen
+Jako|Hard|Intensiv|Erősen
+Mali koraci, lako za držanje.|Small steps, easy to keep up.|Kleine Schritte, leicht durchzuhalten.|Kis lépések, könnyű tartani.
+Nešto svaki dan.|Something every day.|Jeden Tag etwas.|Minden nap valami.
+Za one koji baš hoće.|For those who really want it.|Für alle, die es wirklich wollen.|Azoknak, akik nagyon akarják.
+Navika: {0}|Habit: {0}|Gewohnheit: {0}|Szokás: {0}
+Cilj: {0} čaša vode dnevno|Goal: {0} glasses of water a day|Ziel: {0} Gläser Wasser am Tag|Cél: napi {0} pohár víz
+Cilj: {0} min fokusa dnevno|Goal: {0} min of focus a day|Ziel: {0} Min. Fokus am Tag|Cél: napi {0} perc fókusz
+Mesečna zarada: {0}|Monthly earnings: {0}|Monatliches Einkommen: {0}|Havi kereset: {0}
+U krevetu do 23h|In bed by 11 pm|Bis 23 Uhr im Bett|Ágyban 23 óráig
+Dan bez nepotrebne kupovine|A day without needless shopping|Ein Tag ohne unnötige Käufe|Felesleges vásárlás nélküli nap
+Pročitaj 5 strana|Read 5 pages|5 Seiten lesen|Olvass 5 oldalt
+Pročitaj 10 strana|Read 10 pages|10 Seiten lesen|Olvass 10 oldalt
+Pročitaj 20 strana|Read 20 pages|20 Seiten lesen|Olvass 20 oldalt
+Pet minuta tišine|Five quiet minutes|Fünf Minuten Stille|Öt perc csend
+Deset minuta tišine|Ten quiet minutes|Zehn Minuten Stille|Tíz perc csend
+Dvadeset minuta tišine|Twenty quiet minutes|Zwanzig Minuten Stille|Húsz perc csend
+{0}. godina|{0}|{0}|{0}
+Dana sa završenom obavezom: {0}|Days with a finished to-do: {0}|Tage mit erledigter Aufgabe: {0}|Napok kész teendővel: {0}
+Svaki kvadratić je jedan dan. Prvi čeka tebe.|Each square is one day. The first is waiting for you.|Jedes Kästchen ist ein Tag. Das erste wartet auf dich.|Minden kocka egy nap. Az első rád vár.
+Brojke|Numbers|Zahlen|Számok
+Period|Period|Zeitraum|Időszak
+Naplaćeno|Collected|Eingenommen|Befolyt
+Uspešnost|Win rate|Erfolgsquote|Nyerési arány
+Novi upiti|New leads|Neue Anfragen|Új megkeresések
+Od upita do posla|From lead to job|Von Anfrage bis Auftrag|Megkereséstől a munkáig
+Još nema zatvorenih upita.|No closed leads yet.|Noch keine abgeschlossenen Anfragen.|Még nincs lezárt megkeresés.
+{0} dobijeno, {1} izgubljeno|{0} won, {1} lost|{0} gewonnen, {1} verloren|{0} nyert, {1} elvesztett
+{0}% prema periodu pre|{0}% against the period before|{0}% zum Zeitraum davor|{0}% az előző időszakhoz képest
+Naplata po mesecima|Collected by month|Einnahmen nach Monat|Bevétel havonta
+Gde stoje upiti|Where leads stand|Wo Anfragen stehen|Hol tartanak a megkeresések
+Ko je koliko uradio|Who did how much|Wer wie viel geschafft hat|Ki mennyit végzett
+, cilj {0} {1}|, goal {0} {1}|, Ziel {0} {1}|, cél {0} {1}
+Raspored#dan|Schedule|Tagesplan|Napirend
+RSD|RSD|RSD|RSD
+Moj dan, raspored po satima, energija, trening, kofein i vitamini|My day, schedule by the hour, energy, workouts, caffeine and vitamins|Mein Tag, Plan nach Stunden, Energie, Training, Koffein und Vitamine|Napom, óránkénti beosztás, energia, edzés, koffein és vitaminok
+Dva cilja, tri brojača i igre za glavu|Two goals, three counters and brain games|Zwei Ziele, drei Zähler und Denkspiele|Két cél, három számláló és agyjátékok
+Raspored za celu nedelju, mapa mišića i mapa beleški|Schedule for the whole week, muscle map and map of notes|Plan für die ganze Woche, Muskelkarte und Notizkarte|Beosztás egész hétre, izomtérkép és jegyzettérkép
+Više ciljeva i brojača|More goals and counters|Mehr Ziele und Zähler|Több cél és számláló
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
   šablon: [['template', 'templates'], ['Vorlage', 'Vorlagen'], ['sablon', 'sablon']],
+  kvačica: [['tick', 'ticks'], ['Haken', 'Haken'], ['pipa', 'pipa']], cvet: [['flower', 'flowers'], ['Blume', 'Blumen'], ['virág', 'virág']], medalja: [['medal', 'medals'], ['Medaille', 'Medaillen'], ['érem', 'érem']], cifra: [['digit', 'digits'], ['Ziffer', 'Ziffern'], ['számjegy', 'számjegy']], posao: [['job', 'jobs'], ['Auftrag', 'Aufträge'], ['munka', 'munka']],
   čaša: [['glass', 'glasses'], ['Glas', 'Gläser'], ['pohár', 'pohár']],
   korak: [['step', 'steps'], ['Schritt', 'Schritte'], ['lépés', 'lépés']], obaveza: [['to-do', 'to-dos'], ['Aufgabe', 'Aufgaben'], ['teendő', 'teendő']], stavka: [['item', 'items'], ['Eintrag', 'Einträge'], ['tétel', 'tétel']], dan: [['day', 'days'], ['Tag', 'Tagen'], ['nap', 'nap']],
   godinu: [['', ''], ['', ''], ['', '']], godina: [['year', 'years'], ['Jahr', 'Jahre'], ['év', 'év']], događaj: [['event', 'events'], ['Termin', 'Termine'], ['esemény', 'esemény']], mesec: [['month', 'months'], ['Monat', 'Monaten'], ['hónap', 'hónap']], nedelju: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], nedelja: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], vest: [['story', 'stories'], ['Nachricht', 'Nachrichten'], ['hír', 'hír']], razgovor: [['chat', 'chats'], ['Chat', 'Chats'], ['beszélgetés', 'beszélgetés']],

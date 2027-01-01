@@ -17,12 +17,12 @@ import { Pressable } from '../press';
 import { C, F, sheet } from '../theme';
 import { Card, Heading, Lime, s } from '../ui';
 import { tr } from '../i18n';
-import { type AutoTab, Automations, Chances, Home, Money, Schedule } from './PosaoDelovi';
+import { type AutoTab, Automations, Chances, Home, Money, Numbers, Schedule } from './PosaoDelovi';
 
-const VIEWS = [['pocetna', 'Početna'], ['raspored', 'Raspored'], ['prilike', 'Prilike'], ['upiti', 'Upiti'], ['klijenti', 'Klijenti'], ['novac', 'Novac'], ['automatika', 'Automatika'], ['posta', 'Pošta']] as const;
+const VIEWS = [['pocetna', 'Početna'], ['raspored', 'Raspored'], ['prilike', 'Prilike'], ['upiti', 'Upiti'], ['klijenti', 'Klijenti'], ['novac', 'Novac'], ['brojke', 'Brojke'], ['automatika', 'Automatika'], ['posta', 'Pošta']] as const;
 type View_ = (typeof VIEWS)[number][0];
 /** Ovo stoji u bazi koja je stigla sa rasporedom i računima. */
-const MORE: View_[] = ['raspored', 'prilike', 'novac', 'automatika'];
+const MORE: View_[] = ['raspored', 'prilike', 'novac', 'brojke', 'automatika'];
 const why = (l: Lead, w: 'podsetnik' | 'nov', now: Date) => (w === 'podsetnik' ? l.podseti_sta || tr`Podsetnik za ${dayMonth(l.podseti!)}` : tr`Čeka tvoj odgovor ${waited(l.napravljeno, now.getTime())}`);
 
 export function Posao({ now }: { now: Date }) {
@@ -58,7 +58,7 @@ export function Posao({ now }: { now: Date }) {
 
       {view === 'pocetna' && firms.length > 0 && (ready ? <Home {...part} chances={found} waiting={waiting} /> : waiting)}
       {view === 'pocetna' && firms.length > 0 && <Block title={firms.length > 1 ? tr('Tvoje firme') : tr('Tvoja firma')} link={tr('Dodaj firmu')} onLink={() => setFirm({})}>{firms.map(q => <Pressable key={q.id} onPress={() => setFirm(q)} style={w.row} accessibilityRole="button"><View style={{ flex: 1 }}><Text style={w.strong}>{q.naziv}</Text><Text style={w.sub} numberOfLines={1}>{[q.telefon, q.mejl].filter(Boolean).join(', ') || tr('Dodaj telefon, mejl i račun za uplatu')}</Text></View><Icon name="strelica" size={16} color={C.soft} /></Pressable>)}</Block>}
-      {ready && view === 'raspored' && <Schedule {...part} />}{ready && view === 'prilike' && <Chances {...part} chances={found} />}{ready && view === 'novac' && <Money {...part} firm={home} />}{ready && view === 'automatika' && <Automations {...part} firm={home} first={first} />}
+      {ready && view === 'raspored' && <Schedule {...part} />}{ready && view === 'prilike' && <Chances {...part} chances={found} />}{ready && view === 'novac' && <Money {...part} firm={home} />}{ready && view === 'brojke' && <Numbers {...part} />}{ready && view === 'automatika' && <Automations {...part} firm={home} first={first} />}
 
       {view === 'upiti' && firms.length > 0 && <><Seg label={tr('Dokle je stiglo')} on={stage} pick={setStage} items={(['otvoreni', ...STAGES] as const).map(k => ({ k, label: k === 'otvoreni' ? tr('Otvoreni') : stageName(k), n: leads.filter(l => (k === 'otvoreni' ? isOpen(l) : l.faza === k)).length }))} />
         <Card>{shown.slice(0, 100).map(l => line(l, l.podseti && isOpen(l) ? tr`Podsetnik za ${dayMonth(l.podseti)}` : stageName(l.faza)))}{!shown.length && <Text style={w.sub}>{tr('Ovde još nema upita.')}</Text>}</Card></>}
