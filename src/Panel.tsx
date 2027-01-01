@@ -21,6 +21,7 @@ import { person } from './osoba';
 import { home, refreshOutside } from './outside';
 import type { Habit } from './navike';
 import { type Bill, billEvents } from './racuni';
+import { NO_TRIPS, PUTOVANJA, tripEvents, type Trips } from './putovanja';
 import { CASOVI, NO_SCHOOL, NO_SHIFTS, type School, type Shifts, SMENE, workEvents } from './smene';
 import { setAlarm, setVoice } from './phone';
 import { Pressable } from './press';
@@ -48,10 +49,10 @@ function Window({ nacin, upit }: Props) {
   setVoice(settings.glas); setLang(settings.lang);
   const [stored, setTasks, r2] = useStored<Task[]>('tasks', []), [wx, setWx, r3] = useStored<{ id: string; at: number; v: Weather } | null>('weather', null), [lines, setLines, r4] = useStored<Line[]>('razgovor', []);
   const [bills] = useStored<Bill[]>('racuni', []), [habits] = useStored<Habit[]>('navike', []), [dates, setDates, r5] = useStored<Special[]>('datumi', []), [shop, setShop, r6] = useStored<Buy[]>('kupovina', []), [, setAlarmAt, r7] = useStored<number | null>('alarm', null);
-  const [shifts] = useStored<Shifts>(SMENE, NO_SHIFTS), [school] = useStored<School>(CASOVI, NO_SCHOOL);
+  const [shifts] = useStored<Shifts>(SMENE, NO_SHIFTS), [school] = useStored<School>(CASOVI, NO_SCHOOL), [travels] = useStored<Trips>(PUTOVANJA, NO_TRIPS);
   const [events, setEvents] = useState<CalEvent[] | null>(null), ready = r1 && r2 && r3 && r4 && r5 && r6 && r7 && events !== null;
   const placeId = `${settings.place.lat},${settings.place.lon}`, weather = wx?.id === placeId ? wx.v : null;
-  const tasks = useMemo(() => expand(stored, now), [stored, now]), allEvents = useMemo(() => [...(events ?? []), ...dateEvents(dates, now), ...billEvents(bills, now), ...workEvents(shifts, school, now)], [events, dates, bills, shifts, school, now, settings.lang]);
+  const tasks = useMemo(() => expand(stored, now), [stored, now]), allEvents = useMemo(() => [...(events ?? []), ...dateEvents(dates, now), ...billEvents(bills, now), ...workEvents(shifts, school, now), ...tripEvents(travels, now)], [events, dates, bills, shifts, school, travels, now, settings.lang]);
   const health = useHealth(ready, settings.health, on => setSettings(s => ({ ...s, health: on })));
 
   // Temu i sve van aplikacije vodi glavni ekran, ako je napravljen. Ako nije, radi to ovaj prozor.

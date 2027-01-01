@@ -145,6 +145,7 @@ def spusti(): # Escape bi zatvorio i prozor za prijavu, a Nazad prvo spusti samo
 # Troškovi, fokus i dnevnik. Probna verzija ima sve iz plana Pro. Plaćanje stiže kao pravi SMS i kao obaveštenje neke druge aplikacije, i kad Pregled nije u memoriji.
 def otvori(sta): shell(f'am start -a android.intent.action.VIEW -d pregled://{sta} {PKG}'); time.sleep(4)
 def tekstovi(rx): return [t for n in nodes() for t in {n.get('text') or '', n.get('content-desc') or ''} if t and re.search(rx, t)][:14]
+def nase(): return shell(f"dumpsys notification --noredact | grep -A60 'pkg={PKG}' | grep -E 'android.title=|android.text='")
 def obavestenja(): return shell(f"dumpsys notification --noredact | grep -A60 'pkg={PKG}' | grep -E 'android.(title|text)=.*(limit|Limit|Potro|Fokus|Pauza)'").strip()[:500]
 def ugasi(): # uključeno čitanje obaveštenja drži proces, pa `am kill` ne uspe
     p = shell(f'pidof {PKG}').strip(); shell(f'kill -9 {p}') if p else None; time.sleep(1); print('Ugašen proces:', p, '-> sada:', shell(f'pidof {PKG}').strip() or 'nema', flush=True)
@@ -211,6 +212,20 @@ def rilsovi():
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
 # Godina, značke, pretplate i pretvarač mera.
+def noc11():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('merenja'); upisi('^Novo merenje$|^Upiši: 128', '134/86%s70'); ima('Pritisak', '^134/86'); upisi('^Novo merenje$|^Upiši: 128', '126/80'); ima('Prosek', '^130/83$'); shot('o1_merenja')
+    otvori('pokloni'); upisi('^Nova ideja za poklon$|^Ana: ', 'Ana:%ssal%s2000'); ima('Poklon', '^Sal$'); tap('^Ideja$'); time.sleep(1); ima('Kupljen', '^Kupljen$'); shot('o2_pokloni')
+    otvori('putovanja'); tap('^Novi put$'); time.sleep(1); upisi('^Kuda ideš$', 'Bec'); tap('^Sačuvaj$'); time.sleep(1); upisi('^Dodaj u plan$|^Dodaj: u 10h', 'u%s10h%smuzej'); ima('Stavka puta', '^Muzej$'); shot('o3_put')
+    otvori('putovanja'); ima('Put sačuvan', '^Bec'); shot('o4_putovanja')
+
+def noc10():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('nedelja'); shot('n1_nedelja'); tap('^Isplaniraj nedelju$'); time.sleep(1)
+    if find('^Šta je ostalo[?]$', tries=2) is not None: shot('n2_ostalo'); tap('^Dalje$'); time.sleep(1)
+    ima('Puni dani', '^Koliko je koji dan pun[?]$'); shot('n3_dani'); tap('^Dalje$'); time.sleep(1); upisi('^Cilj 1$', 'Knjiga'); shot('n4_ciljevi'); tap('^Sačuvaj plan$'); time.sleep(1); ima('Cilj sačuvan', '^Knjiga$'); shot('n5_plan')
+    otvori('alati'); shot('n6_skorije')
+
 def noc9():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('racuni'); upisi('^Novi račun$|^Dodaj: ', 'Film%s10%seur%s20.'); otvori('pretplate'); ima('Pretplata godišnje', '^120 EUR$'); tap('^Ne koristim$'); time.sleep(1); ima('Otkazivanje', '^Podseti me da otkažem$'); shot('v1_pretplate')
@@ -343,8 +358,12 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc11': # kratka proba putovanja, poklona i merenja
+    noc11(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc10': # kratka proba plana nedelje
+    noc10(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc9': # kratka proba godine, znački, pretplata i mera
     noc9(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc8': # kratka proba rutina, podsetnika za naviku i upisa u alate
@@ -448,7 +467,6 @@ tap('^Obaveze$', last=True); spisak('Kupovina'); time.sleep(1); shot('a9_vraceno
 open('proba/kopija.txt', 'w').write(shell('cat /sdcard/Download/pregled-*.json /sdcard/Documents/pregled-*.json 2>&1'))
 
 # Dogovori iz poruka: pravi SMS na emulatoru stigne kao obaveštenje aplikacije za poruke, a Pregled od njega napravi obavezu sa podsetnikom. Drugi put aplikacija nije u memoriji.
-def nase(): return shell(f"dumpsys notification --noredact | grep -A60 'pkg={PKG}' | grep -E 'android.title=|android.text='")
 def poruke():
     ime = f'{PKG}/rs.mrrobot.telefon.PorukeSlusalac'; print('Poruke, dozvola:', shell(f'cmd notification allow_listener {ime}').strip() or 'ok'); time.sleep(2)
     tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); nadji('^Dogovori iz poruka'); time.sleep(1); shot('p1_poruke'); tap('^Upisuj dogovore iz poruka$', last=True); time.sleep(3); shot('p2_ukljuceno'); print('Poruke uključene:', find('^Uključeno\\. Jasan', tries=2) is not None)

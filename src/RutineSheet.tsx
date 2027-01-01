@@ -34,7 +34,7 @@ export function RutineSheet({ open, close, now, value, set }: { open: boolean; c
     </Page>); }
   if (live) { const { r, run, step } = live, left = leftNow(run, at), late = left < 0, after = r.steps[run.i + 1]; return (
     <Page open={open} close={close} title={r.name}>
-      <Card key="korak"><Text style={s.sub}>{tr`Korak ${run.i + 1} od ${r.steps.length}`}</Text><Text style={x.step}>{step.t}</Text><Text style={[x.big, late && { color: '#FFC22E' }]}>{late ? `+${face(-left)}` : face(left)}</Text>
+      <Card key="korak"><Text style={s.sub}>{tr`Korak ${run.i + 1} od ${r.steps.length}`}</Text><Text style={x.step}>{step.t}</Text><Text style={[x.big, late && { color: C.warn }]}>{late ? `+${face(-left)}` : face(left)}</Text>
         <View style={x.track}><Fill style={x.fill} part={Math.max(0, Math.min(1, left / (step.min * 60e3)))} /></View><Text style={[s.sub, { marginTop: 10 }]}>{[after ? tr`Posle: ${after.t}` : tr('Ovo je poslednji korak'), tr`kraj oko ${hhmm(endsAt(r, run, at))}`].join(', ')}</Text>
         <View style={{ marginTop: 18 }}><Lime wide label={after ? tr('Gotovo, dalje') : tr('Završi rutinu')} onPress={() => on(false)} /></View>
         <View style={f.row}><Btn inset label={moving ? tr('Pauza') : tr('Nastavi')} onPress={() => act(v => (moving ? pause(v, Date.now()) : go(v, Date.now())))} /><Btn inset label={tr('Preskoči')} onPress={() => on(true)} /><Btn inset red label={tr('Prekini')} onPress={() => act(v => ({ ...v, now: null }))} /></View></Card>

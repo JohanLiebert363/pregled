@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { addDays, dayKey, shortDay } from './brief';
 import { dayMonth, MONTHS } from './dates';
-import { average, erase, findings, grid, inYear, type Journal, type Mood, MOODS, needed, NOTE, row, write, yearGrid } from './dnevnik';
+import { asks, average, erase, findings, grid, inYear, type Journal, type Mood, MOODS, needed, NOTE, row, write, yearGrid } from './dnevnik';
 import type { Focus } from './fokus';
 import type { History } from './istorija';
 import type { Habit } from './navike';
@@ -31,7 +31,7 @@ export function DnevnikSheet({ first, open, close, journal, set, history, habits
       <Text style={f.text}>{day === today ? tr('Kakav je bio dan?') : tr`Kakav je bio dan, ${dayMonth(day)}?`}</Text>
       <Faces value={e?.m} pick={m => set(j => write(j, day, { m }))} />
       <View style={f.row}>{[[today, tr('Danas')], [yesterday, tr('Juče')]].map(([k, l]) => <Chip key={k} label={l} on={day === k} onPress={() => setDay(k)} />)}</View>
-      {e && <><Field key={day} tall label={tr('Rečenica o danu')} defaultValue={e.t ?? ''} onChangeText={t => set(j => write(j, day, { t }))} maxLength={NOTE} placeholder={tr('Ne mora')} /><View style={f.row}><Btn red label={tr('Obriši ovaj dan')} onPress={() => set(j => erase(j, day))} /></View></>}
+      {e && <><Field key={day} tall label={tr('Rečenica o danu')} defaultValue={e.t ?? ''} onChangeText={t => set(j => write(j, day, { t }))} maxLength={NOTE} placeholder={tr(asks(day))} /><View style={f.row}><Btn red label={tr('Obriši ovaj dan')} onPress={() => set(j => erase(j, day))} /></View></>}
       {n > 1 && <Text style={f.note}>{tr`Upisuješ ${plural(n, 'dan', 'dana', 'dana')} zaredom.`}</Text>}
       {plus ? <>
         <Text style={f.h}>{tr('Mesec u bojama')}</Text>

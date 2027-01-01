@@ -24,4 +24,4 @@ export function PretplateSheet({ open, close, now, bills, value, set, task, add 
       <Text key="nota" style={f.note}>{tr('Podsetnik za otkazivanje stoji tri dana pre naplate. Ocene ostaju na telefonu.')}</Text>
     </Page>);
 }
-const x = sheet(() => ({ big: { color: C.text, fontFamily: F.head, fontSize: 30, lineHeight: 38 }, save: { color: '#5FCFA2', fontFamily: F.strong, fontSize: 16, lineHeight: 22, marginTop: 8 }, top: { flexDirection: 'row', alignItems: 'center', gap: 12 }, sum: { color: C.accent, fontFamily: F.head, fontSize: 17 }, wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 } }));
+const x = sheet(() => ({ big: { color: C.text, fontFamily: F.head, fontSize: 30, lineHeight: 38 }, save: { color: C.good, fontFamily: F.strong, fontSize: 16, lineHeight: 22, marginTop: 8 }, top: { flexDirection: 'row', alignItems: 'center', gap: 12 }, sum: { color: C.accent, fontFamily: F.head, fontSize: 17 }, wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 } }));

@@ -4,12 +4,13 @@ import { Text, View } from 'react-native';
 import { findTools, GROUPS, MOST_PINS, pin, pinned, type ProWin, type Tool } from './alati';
 import { tr } from './i18n';
 import { Icon } from './icons';
+import { Chip } from './ui';
 import { Btn, f, Field, Page } from './Page';
 import { Pressable } from './press';
 import { C, F, sheet } from './theme';
 import { Heading, s } from './ui';
 
-export function AlatiSheet({ open, close, go, plus, pins, setPins }: { open: boolean; close: () => void; go: (w: ProWin) => void; plus: boolean; pins: ProWin[]; setPins: (f: (l: ProWin[]) => ProWin[]) => void }) {
+export function AlatiSheet({ open, close, go, plus, pins, setPins, recent }: { /** Skorije otvarani. */ recent: ProWin[]; open: boolean; close: () => void; go: (w: ProWin) => void; plus: boolean; pins: ProWin[]; setPins: (f: (l: ProWin[]) => ProWin[]) => void }) {
   const [q, setQ] = useState(''), [pick, setPick] = useState(false); useEffect(() => { if (open) { setQ(''); setPick(false); } }, [open]);
   const mine = pinned(pins), found = findTools(q);
   const grid = (list: Tool[]) => <View style={x.grid}>{list.map(([k, l, i, t, pro]) => { const on = pins.includes(k); return (
@@ -19,10 +20,11 @@ export function AlatiSheet({ open, close, go, plus, pins, setPins }: { open: boo
     <Page open={open} close={close} title={tr('Alati')}>
       <Field label={tr('Nađi alat')} value={q} onChangeText={setQ} autoCorrect={false} returnKeyType="search" maxLength={40} placeholder={tr('Na primer: trčanje')} />
       {q.trim() ? <View>{found.length ? grid(found) : <Text style={f.note} accessibilityLiveRegion="polite">{tr('Ništa nije nađeno. Probaj kraću reč.')}</Text>}</View> : <>
+        {!pick && recent.length > 0 && <View style={x.recent}><Text style={[s.sub, { width: '100%' }]}>{tr('Skorije')}</Text>{pinned(recent).map(([k, l, i]) => <Chip key={k} label={tr(l)} on={false} onPress={() => go(k)} icon={<Icon name={i} size={18} color={C.accent} />} />)}</View>}
         {!pick && mine.length > 0 && <View><Heading title={tr('Omiljeni')} />{grid(mine)}</View>}
         {pick && <Text style={f.note}>{tr`Dodirni do ${MOST_PINS} alata. Stoje na vrhu i među prečicama u Obavezama.`}</Text>}
         <View style={f.row}><Btn label={pick ? tr('Sačuvaj') : mine.length ? tr('Izmeni omiljene') : tr('Izaberi omiljene')} onPress={() => setPick(p => !p)} /></View>
         {GROUPS.map(([g, list]) => <View key={g}><Heading title={tr(g)} />{grid(list)}</View>)}</>}
     </Page>);
 }
-const x = sheet(() => ({ grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 }, tool: { flexGrow: 1, flexBasis: '45%', minHeight: 116, borderRadius: 24, backgroundColor: C.raised, padding: 16 }, on: { backgroundColor: C.high }, top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, minHeight: 24 }, name: { color: C.text, fontFamily: F.head, fontSize: 17 }, tag: { height: 22, borderRadius: 11, paddingHorizontal: 8, backgroundColor: C.lime, justifyContent: 'center' }, tagText: { color: C.ink, fontFamily: F.strong, fontSize: 12 } }));
+const x = sheet(() => ({ recent: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }, grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 }, tool: { flexGrow: 1, flexBasis: '45%', minHeight: 116, borderRadius: 24, backgroundColor: C.raised, padding: 16 }, on: { backgroundColor: C.high }, top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, minHeight: 24 }, name: { color: C.text, fontFamily: F.head, fontSize: 17 }, tag: { height: 22, borderRadius: 11, paddingHorizontal: 8, backgroundColor: C.lime, justifyContent: 'center' }, tagText: { color: C.ink, fontFamily: F.strong, fontSize: 12 } }));
