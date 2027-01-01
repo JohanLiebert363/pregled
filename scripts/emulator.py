@@ -216,6 +216,13 @@ def rilsovi():
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
 # Godina, značke, pretplate i pretvarač mera.
+# Klub kartice, QR kod i jedna rečenica za tablu i goste.
+def noc24():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('klub'); tap('^Dodaj karticu$'); time.sleep(1); popuni('^Prodavnica$', 'Apoteka'); popuni('^Broj ispod barkoda$', '4006381333931'); shot('h1_nova'); nadji('^Sačuvaj$'); time.sleep(1); ima('Barkod', '^Barkod$'); shot('h2_kartica'); otvori('klub'); ima('Spisak kartica', '^Apoteka$'); shot('h3_spisak')
+    otvori('qr'); popuni('^Ime mreže$', 'Kuca'); popuni('^Lozinka mreže$', 'tajna12345'); time.sleep(1); ima('QR kod', '^QR kod$'); shot('h4_wifi'); nadji('^Sačuvaj za kasnije$'); time.sleep(1); ima('Sačuvan kod', '^Kuca$'); shot('h5_sacuvan')
+    otvori('tabla'); popuni('^Nova tabla$', 'kupatilo'); tap('^Dodaj$', last=True); time.sleep(1); otvori('asistent'); pitaj('na%stablu%skupatilo:%skupi%slepak'); time.sleep(3); ima('Upis na tablu', '^Kupatilo: dodato'); shot('h6_upis')
+
 # Tabla i proslava.
 def noc23():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -431,8 +438,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc24': # kratka proba kartica i kodova
+    noc24(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc23': # kratka proba table i proslave
     noc23(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc22': # kratka proba godišnjeg odmora

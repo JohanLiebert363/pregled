@@ -19,7 +19,7 @@ import { type Log, parseRun, parseSet } from './trening.ts';
 
 export type Entry = { kind: 'radnja'; a: Action } | { kind: 'serija'; id: string; sets: { kg: number; n: number }[] } | { kind: 'cilj'; id: string; v: number } | { kind: 'brojac'; id: string; n: number } | { kind: 'energija'; n: number } | { kind: 'trcanje'; km: number; min: number } | { kind: 'hrana'; title: string; m: Macro } | { kind: 'dug'; d: Omit<Debt, 'id' | 'd'> }
   | { kind: 'tajmer'; t: { name: string; ms: number } } | { kind: 'ostava'; q: Omit<Food, 'id'> } | { kind: 'zelja'; w: Pick<Wish, 'title' | 'sum' | 'cur'> } | { kind: 'ocena'; id: string; n: number } | { kind: 'gorivo'; f: Omit<Fill, 'id' | 'd'> } | { kind: 'poslednji'; id: string } | { kind: 'merenje'; r: Omit<Reading, 'at'> } | { kind: 'poklon'; g: Omit<Gift, 'id'> } | Quick;
-export type Known = { goals: Goal[]; log: Log; counters: Counter[]; subjects?: { id: string; title: string }[]; things?: { id: string; title: string }[]; pets?: Pets; /** Ime bebe. */ baby?: string; chores?: { id: string; title: string }[] };
+export type Known = { goals: Goal[]; log: Log; counters: Counter[]; subjects?: { id: string; title: string }[]; things?: { id: string; title: string }[]; pets?: Pets; /** Ime bebe. */ baby?: string; chores?: { id: string; title: string }[]; boards?: { id: string; title: string }[]; parties?: { id: string; title: string }[] };
 /** Jelo se upisuje samo kad je sve sa tanjira u tablici. */
 const meal = (text: string): Entry | null => { const t = eaten(text), m = t && estimate(t); return t && m ? { kind: 'hrana', title: t, m } : null; };
 /** „Matematike”, „matematici”: poslednji glasovi smeju da se promene. */

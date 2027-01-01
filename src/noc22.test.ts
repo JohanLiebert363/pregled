@@ -30,7 +30,7 @@ test('svoj dan, događaji, odgovor i stanje', () => {
   for (const [l, t] of [['sr', 'slava 19. decembra'], ['en', 'company day 19 December'], ['de', 'Betriebsfeier 19. Dezember'], ['hu', 'céges nap december 19.']] as const) { setLang(l); const q = findDate(` ${toSerbian(t)} `); assert.ok(q && q.d === 19 && q.m === 12, t); } setLang('sr');
   assert.equal(keyFor(2, 1, undefined, now), '2028-01-02'); const v = book(ownDay(rs, { date: '2027-01-06', name: 'Firma' }), { id: 'a', from: '2027-01-05', to: '2027-01-08' });
   assert.deepEqual(leaveEvents(v, now).map(e => e.title), ['Godišnji odmor', 'Firma', 'Božić', 'Godišnji odmor']); assert.deepEqual(leaveEvents(NO_LEAVE, now), []); assert.equal(used(v, 2027), 2); assert.deepEqual(ahead(v, now, 2).map(h => h.name), ['Firma', 'Božić']);
-  const more = { leave: v, papers: { list: [] }, pets: { list: [] }, work: { list: [] }, loans: { list: [] }, savers: { list: [] }, home: { list: [] }, baby: { list: [] }, urgent: { people: [] } } as never;
+  const more = { leave: v, papers: { list: [] }, pets: { list: [] }, work: { list: [] }, loans: { list: [] }, savers: { list: [] }, home: { list: [] }, baby: { list: [] }, urgent: { people: [] }, parties: { list: [] }, boards: { list: [] }, cur: 'RSD' } as never;
   assert.equal(moreAnswer('koliko imam dana godisnjeg odmora', more, now), 'Odmora ostalo: 18 dana. Sledeći odmor je 5. januar.'); assert.match(moreAnswer('koji je sledeci praznik', more, now)!, /^Firma, 6\. januar; Božić, 7\. januar/); assert.equal(moreAnswer('kad mi je odmor na moru, hotel', more, now), null);
   assert.equal(glance('odmor', { leave: v } as never, now), 'Odmor sutra'); assert.equal(glance('odmor', { leave: rs } as never, now), 'Božić, za 3 dana');
 });

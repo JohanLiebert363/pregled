@@ -101,6 +101,8 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Beba**: dojenje, flašica, san i pelene jednim dodirom, sa vremenom od poslednjeg obroka.
 - **Brz upis** (Android): pločica Nova obaveza u brzim podešavanjima, prečice kad se drži ikona aplikacije, i „Dodaj u Pregled” u meniju označenog teksta.
 - **Godišnji odmor**: koliko je dana ostalo, praznici za šest zemalja i gde se sa jednim danom dobija četiri ili više. Praznik i odmor se vide i u rasporedu.
+- **Klub kartice**: barkod ili QR kod kartice popusta, nacrtan od broja, pa se pokaže na kasi.
+- **QR kod**: Wi-Fi za goste, kontakt, veza ili tekst, bez interneta.
 - **Tabla**: veći posao u tri kolone, čeka, radi se i gotovo.
 - **Proslava**: gosti i ko je potvrdio, poslovi sa rokovima, troškovi i gruba mera koliko hrane treba.
 - **Preseli se**: obaveze iz Todoista, TickTicka, Google Tasks, Trella, Keepa, ICS kalendara ili CSV tabele. Fajl se čita na telefonu.
