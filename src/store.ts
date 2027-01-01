@@ -31,6 +31,8 @@ export type Settings = {
   tell: { racuni: boolean; datumi: boolean; niz: boolean; poslednji?: boolean; auto?: boolean; garancije?: boolean; ostava?: boolean; ocene?: boolean; pismo?: boolean; navike?: boolean; rutine?: boolean; putovanja?: boolean; pokloni?: boolean; dokumenta?: boolean; ljubimci?: boolean; biljke?: boolean; krug?: boolean; pozajmljeno?: boolean; rok?: boolean };
   /** Redosled kartica na pregledu, kad ga korisnik promeni. */
   red?: string[];
+  /** Do koje verzije je pročitano „Šta je novo”: 2.70 je 70. */
+  novo?: number;
   /** Do kog dana, zajedno sa njim, ćute podsetnici aplikacije. Obaveze sa vremenom i opasno vreme i dalje stižu. */
   predah?: string;
   /** Na koliko minuta se odlaže dugmetom na podsetniku. Bez ovoga deset. */
