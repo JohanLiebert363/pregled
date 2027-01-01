@@ -30,15 +30,15 @@ export const Heading = ({ title, link, onLink }: { title: string; link?: string;
     {link && <Pressable onPress={onLink} hitSlop={14} accessibilityRole="button"><Text style={s.link}>{link}</Text></Pressable>}</Rise>);
 export const Chip = ({ label, on, onPress, icon, raised }: { label: string; on: boolean; onPress: () => void; icon?: ReactNode; /** Na podignutoj površini. */ raised?: boolean }) => (
   <Pressable onPress={onPress} style={[s.chip, raised && { backgroundColor: C.high }]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
-    <Pill on={on} />{icon}<Text style={[s.chipText, on && { color: C.ink }]}>{label}</Text></Pressable>);
+    <Pill on={on} />{icon && <View>{icon}</View>}<Text style={[s.chipText, on && { color: C.ink }]}>{label}</Text></Pressable>);
 /** Boja izabranog dugmeta naraste iz sredine. */
 function Pill({ on }: { on: boolean }) {
   const [v] = useState(() => new Animated.Value(on ? 1 : 0));
   useEffect(() => { if (!moves()) return v.setValue(on ? 1 : 0); Animated.spring(v, { toValue: on ? 1 : 0, speed: 20, bounciness: on ? 9 : 0, useNativeDriver: true }).start(); }, [on, v]);
   return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 22, backgroundColor: C.lime, opacity: v.interpolate({ inputRange: [0, 0.6], outputRange: [0, 1], extrapolate: 'clamp' }), transform: [{ scaleX: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }, { scaleY: v.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }] }]} />;
 }
-export const Lime = ({ label, onPress, wide }: { label: string; onPress: () => void; wide?: boolean }) => (
-  <Pressable onPress={onPress} style={[s.lime, wide && { height: 56, borderRadius: 28 }]} accessibilityRole="button"><Text style={[s.limeText, wide && { fontSize: 17 }]}>{label}</Text></Pressable>);
+export const Lime = ({ label, onPress, wide, tip }: { /** Šta čitač ekrana kaže kad je natpis samo broj. */ tip?: string; label: string; onPress: () => void; wide?: boolean }) => (
+  <Pressable onPress={onPress} style={[s.lime, wide && { height: 56, borderRadius: 28 }]} accessibilityRole="button" accessibilityLabel={tip}><Text style={[s.limeText, wide && { fontSize: 17 }]}>{label}</Text></Pressable>);
 
 /** Prekidač. iPhone crta svoje belo dugme, a ostali boju iz teme. */
 export const Toggle = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => (
