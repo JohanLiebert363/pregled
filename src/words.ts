@@ -4371,6 +4371,32 @@ Po mesecima|By month|Nach Monaten|Havonta
 Statistika je uz Pro|Statistics come with Pro|Statistik gibt es mit Pro|A statisztika a Pro része
 Najduži niz, koliko držiš cilj, poređenje meseci i poslednjih 26 nedelja.|Your longest streak, how well you keep the goal, months compared and the last 26 weeks.|Längste Serie, wie gut du das Ziel hältst, Monate im Vergleich und die letzten 26 Wochen.|A leghosszabb sorozat, mennyire tartod a célt, hónapok összehasonlítva és az utolsó 26 hét.
 Ovo piše i u podsetniku za naviku.|This also appears in the habit reminder.|Das steht auch in der Erinnerung an die Gewohnheit.|Ez a szokás emlékeztetőjében is megjelenik.
+Šta je novo|What's new|Was ist neu|Újdonságok
+Novine i alati koji su stigli|New things and tools that have arrived|Neues und neue Werkzeuge|Újdonságok és új eszközök
+Novi alati|New tools|Neue Werkzeuge|Új eszközök
+Ovu stranu uvek možeš da nađeš među alatima.|You can always find this page among the tools.|Diese Seite findest du immer bei den Werkzeugen.|Ezt az oldalt mindig megtalálod az eszközök között.
+Istorija navike|Habit history|Verlauf einer Gewohnheit|Szokás előzményei
+Ispravi bilo koji dan unazad godinu dana i zapiši zašto ti je navika važna.|Correct any day of the past year and note why the habit matters to you.|Korrigiere jeden Tag des letzten Jahres und notiere, warum dir die Gewohnheit wichtig ist.|Javítsd az elmúlt év bármely napját, és jegyezd fel, miért fontos neked a szokás.
+Ponavljanje kako god treba|Repeat any way you need|Wiederholen, wie du es brauchst|Ismétlés, ahogy kell
+Svakog prvog ponedeljka u mesecu, ili svaki dan do datuma koji izabereš.|Every first Monday of the month, or daily until a date you choose.|Jeden ersten Montag im Monat oder täglich bis zu einem Datum deiner Wahl.|Minden hónap első hétfőjén, vagy naponta egy általad választott dátumig.
+Tvoj redosled kartica|Your card order|Deine Kartenreihenfolge|A kártyák saját sorrendje
+Složi pregled tako da prvo vidiš ono što ti je važno.|Arrange the overview so you see what matters first.|Ordne die Übersicht so, dass du zuerst siehst, was dir wichtig ist.|Rendezd úgy az áttekintést, hogy először a fontosat lásd.
+Utišaj sve podsetnike do dana koji izabereš, na primer na odmoru.|Silence all reminders until a day you choose, for example on holiday.|Schalte alle Erinnerungen bis zu einem Tag deiner Wahl stumm, zum Beispiel im Urlaub.|Némíts el minden emlékeztetőt egy választott napig, például nyaraláskor.
+Kvačice na početnom ekranu|Ticks on the home screen|Häkchen auf dem Startbildschirm|Pipák a kezdőképernyőn
+Obaveze, navike i kupovina se čekiraju sa widgeta, bez otvaranja aplikacije.|Tick off to-dos, habits and shopping from the widget, without opening the app.|Hake Aufgaben, Gewohnheiten und Einkäufe im Widget ab, ohne die App zu öffnen.|Pipáld ki a teendőket, szokásokat és a bevásárlást a widgetről, az app megnyitása nélkül.
+Dugmad na podsetniku|Buttons on reminders|Knöpfe an der Erinnerung|Gombok az emlékeztetőn
+Završeno, Za 10 min ili Sutra, pravo sa obaveštenja.|Done, In 10 min or Tomorrow, straight from the notification.|Erledigt, In 10 Min. oder Morgen, direkt aus der Benachrichtigung.|Kész, 10 perc múlva vagy Holnap, közvetlenül az értesítésről.
+Navike sa količinom|Habits with an amount|Gewohnheiten mit Menge|Szokások mennyiséggel
+Na primer 20 strana ili 2 litra, i samo danima koje izabereš.|For example 20 pages or 2 litres, and only on the days you choose.|Zum Beispiel 20 Seiten oder 2 Liter, und nur an den Tagen deiner Wahl.|Például 20 oldal vagy 2 liter, és csak az általad választott napokon.
+Odvojen od dana kad planiraš da radiš. Dodaj ga u izmeni obaveze.|Separate from the day you plan to work on it. Add it when editing a to-do.|Getrennt von dem Tag, an dem du daran arbeiten willst. Füge sie beim Bearbeiten der Aufgabe hinzu.|Külön a naptól, amikor dolgozni tervezel rajta. A teendő szerkesztésekor add meg.
+Kupovina po policama|Shopping by aisle|Einkauf nach Regalen|Bevásárlás polcok szerint
+Spisak se sam složi redom kojim ideš kroz prodavnicu.|The list sorts itself the way you walk through the store.|Die Liste ordnet sich so, wie du durch den Laden gehst.|A lista abban a sorrendben áll össze, ahogy a boltban haladsz.
+Pločica u brzim podešavanjima telefona, prečice na ikoni i „Dodaj u Pregled” za označen tekst.|A tile in the phone's quick settings, shortcuts on the icon and “Add to Pregled” for selected text.|Eine Kachel in den Schnelleinstellungen, Kurzbefehle am Symbol und „Zu Pregled hinzufügen“ für markierten Text.|Csempe a telefon gyorsbeállításaiban, gyorsparancsok az ikonon és „Hozzáadás: Pregled” a kijelölt szöveghez.
+Pitaj za svoje stvari|Ask about your own things|Frag nach deinen Sachen|Kérdezz a saját dolgaidról
+„Kad ističe pasoš?” ili „Ko mi duguje?” Asistent odgovara iz alata na telefonu.|“When does my passport expire?” or “Who owes me?” The assistant answers from the tools on your phone.|„Wann läuft mein Reisepass ab?“ oder „Wer schuldet mir Geld?“ Der Assistent antwortet aus den Werkzeugen auf dem Handy.|„Mikor jár le az útlevelem?” vagy „Ki tartozik nekem?” Az asszisztens a telefonon lévő eszközökből válaszol.
+Jedna rečenica je dosta|One sentence is enough|Ein Satz genügt|Elég egy mondat
+„Marko mi duguje 1500” ide pravo u Ko kome duguje.|“Marko owes me 1500” goes straight to Who owes whom.|„Marko schuldet mir 1500“ landet direkt bei Wer schuldet wem.|„Marko tartozik nekem 1500-zal” egyenesen a Ki kinek tartozik közé kerül.
+Novina: {0}|New things: {0}|Neuerungen: {0}|Újdonságok: {0}
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

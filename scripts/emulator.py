@@ -256,6 +256,10 @@ def noc41():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('obaveze'); tap('^Obaveze$', tries=2); shell('input swipe 540 700 540 1900 200'); time.sleep(1); upisi('^Nova obaveza$|^Dodaj: sutra', 'platiti%sstruju%sdanas'); time.sleep(5); otvori('pametne'); tap('^[+] Danas bez vremena$'); time.sleep(1); ima('Broj', '^Otvori Danas bez vremena'); tap('^Danas bez vremena$'); time.sleep(1); shot('pa1_pravila'); tap('^Otvori Danas bez vremena'); time.sleep(2); ima('U listi', '^Platiti struju$'); ima('Slanje', '^Pošalji spisak$'); shot('pa2_lista')
 
+# Strana „Šta je novo”.
+def noc46():
+    otvori('novo'); time.sleep(1); find('^Istorija navike', tries=3) is not None or propust('Novine'); shot('ad1_novo'); nadji('^Novi alati$'); time.sleep(1); shot('ad2_alati'); nadji('^Kad mogu$') or propust('Novi alat'); time.sleep(2); find('^Gotovo$', tries=3) is not None or propust('Alat se nije otvorio'); shot('ad3_otvoren')
+
 # Istorija navike: ispravka starog dana i razlog.
 def noc45():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -613,8 +617,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, noc38, noc39, noc40, noc41, noc42, noc43, noc44, noc45, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, noc38, noc39, noc40, noc41, noc42, noc43, noc44, noc45, noc46, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc46': # kratka proba novina
+    noc46(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc45': # kratka proba istorije navike
     noc45(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc44': # kratka proba ponavljanja
