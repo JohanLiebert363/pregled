@@ -4,7 +4,8 @@ import { Animated, Easing, Text, View } from 'react-native';
 import { dayKey, shortDay, addDays } from './brief';
 import { at, type Breaths, keep, lengthOf, MINUTES, type Pace, PACE_NAMES, PACES, STEPS } from './disanje';
 import { mmss } from './fokus';
-import { plural, tr } from './i18n';
+import { low, plural, tr } from './i18n';
+import { Icon } from './icons';
 import { Fill, moves } from './motion';
 import { f, Page } from './Page';
 import { tap } from './etcode/components/haptics';
@@ -22,8 +23,8 @@ export function DisanjeSheet({ open, close, now, value, set }: { open: boolean; 
   useEffect(() => { if (!from) { Animated.timing(size, { toValue: SMALL, duration: 400, useNativeDriver: true }).start(); return; } void tap(); if (!moves()) return; const a = Animated.timing(size, { toValue: q.big ? 1 : SMALL, duration: PACES[value.pace][q.step] * 1000, easing: Easing.inOut(Easing.quad), useNativeDriver: true }); a.start(); return () => a.stop(); }, [from, q.step]);
   return (
     <Page open={open} close={close} title={tr('Disanje')}>
-      <Card key="krug"><View style={x.box}><View style={x.ring} /><Animated.View style={[x.disc, { transform: [{ scale: size }] }]} /><View style={x.middle}>{from ? <><Text style={x.step}>{tr(STEPS[q.step])}</Text><Text style={x.num}>{q.left}</Text></> : <Text style={x.step}>{tr(PACE_NAMES[value.pace][0])}</Text>}</View></View>
-        <Text style={[s.text, { textAlign: 'center' }]}>{from ? tr`Još ${mmss(Math.ceil((all - gone) / 1000))}` : tr(PACE_NAMES[value.pace][1])}</Text>
+      <Card key="krug"><View style={x.box}><View style={x.ring} /><Animated.View style={[x.disc, { transform: [{ scale: size }] }]} /><View style={x.middle}>{from ? <><Text style={x.step}>{tr(STEPS[q.step])}</Text><Text style={x.num}>{q.left}</Text></> : <Icon name="vetar" size={44} color="#FFFFFF" />}</View></View>
+        <Text style={[s.text, { textAlign: 'center' }]}>{from ? tr`Još ${mmss(Math.ceil((all - gone) / 1000))}` : `${tr(PACE_NAMES[value.pace][0])}: ${low(tr(PACE_NAMES[value.pace][1]))}`}</Text>
         <View style={{ marginTop: 16 }}><Lime wide label={from ? tr('Prekini') : tr('Kreni')} onPress={() => (from ? stop(Date.now() - from) : setFrom(Date.now()))} /></View></Card>
       {!from && <View key="izbor"><Text style={f.label}>{tr('Kako')}</Text><View style={x.wrap}>{(Object.keys(PACES) as Pace[]).map(p => <Chip key={p} label={tr(PACE_NAMES[p][0])} on={p === value.pace} onPress={() => set(v => ({ ...v, pace: p }))} />)}</View><Text style={f.label}>{tr('Koliko dugo')}</Text><View style={x.wrap}>{MINUTES.map(m => <Chip key={m} label={`${m} min`} on={m === value.min} onPress={() => set(v => ({ ...v, min: m }))} />)}</View></View>}
       {!from && week.some(k => value.days[k]) && <Card key="nedelja"><Text style={s.title}>{today ? tr`Danas ${plural(Math.max(1, Math.round(today / 60)), 'minut', 'minuta', 'minuta')}` : tr('Poslednjih 7 dana')}</Text><View style={x.chart}>{week.map(k => <View key={k} style={x.col}><Fill style={x.bar} part={(value.days[k] ?? 0) / most} tall={60} /><Text style={s.sub}>{shortDay(k)}</Text></View>)}</View></Card>}

@@ -10,6 +10,9 @@ export type Entry = { m: Mood; t?: string };
 export type Journal = Record<string, Entry>;
 export const JOURNAL = 'dnevnik', NOTE = 500;
 export const MOODS: [Mood, string, string][] = [[1, '😣', 'Loš'], [2, '😕', 'Slab'], [3, '😐', 'Onako'], [4, '🙂', 'Dobar'], [5, '😄', 'Odličan']];
+/** Jedno pitanje dnevno, za onoga ko ne zna odakle da počne. */
+export const QUESTIONS = ['Šta te je danas nasmejalo?', 'Za šta ti je danas drago?', 'Šta je danas bilo teže nego što je trebalo?', 'Ko je danas kome pomogao?', 'Šta bi sutra drugačije?', 'Koji trenutak vredi ponoviti?', 'Šta te je danas umorilo?', 'Šta je danas bilo novo?', 'Gde je danas trebalo hrabrosti?', 'Ko ti danas nedostaje?', 'Šta je danas prošlo bolje od očekivanog?', 'Šta možeš da ostaviš za sutra bez griže savesti?', 'Kakav je bio najbolji zalogaj danas?', 'Šta je danas bilo samo za tebe?', 'Koja misao ti se danas vraćala?'];
+export const asks = (key: string): string => QUESTIONS[Math.round(Date.parse(`${key}T00:00:00Z`) / 864e5) % QUESTIONS.length];
 const KEEP = 1100;
 /** Upis za dan. Prazna beleška se ne čuva. */
 export function write(j: Journal, key: string, p: Partial<Entry>): Journal {

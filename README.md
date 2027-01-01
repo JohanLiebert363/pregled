@@ -96,6 +96,8 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Lista želja**: kupovina sačeka 7 do 60 dana, pa se vidi da li je stvarno potrebna i koliko nije potrošeno.
 - **Godina u brojevima**: sve što je stalo u jednu godinu, sa porukom za prijatelje u koju ne ulaze novac i raspoloženje.
 - **Značke**: bronza, srebro i zlato za 14 stvari koje aplikacija broji.
+- **Plan nedelje**: u tri koraka prebaciš ono što je ostalo, vidiš koliko je koji dan pun i upišeš do tri cilja. Nedeljom posle podne podseti onoga ko ga je već pravio. Ciljevi ostaju na telefonu.
+- **Skorije** u *Alatima*: četiri poslednja otvorena alata. Dnevnik uz rečenicu nudi pitanje dana.
 - **Pretplate**: koliko računi koštaju godišnje, šta se ne koristi i podsetnik za otkazivanje.
 - **Pretvarač mera**: dužina, težina, kuhinja, temperatura i još tri grupe, bez interneta. Asistent razume i `5 milja u km`.
 - **Rutine**: jutro ili veče korak po korak, sa odbrojavanjem, zvukom za sledeći korak i podsetnikom.

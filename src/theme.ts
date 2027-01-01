@@ -2,8 +2,8 @@ import { useSyncExternalStore } from 'react';
 import { StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 import { accentColors, ACCENTS, type AccentId } from './look';
 
-const DARK = { ground: '#0C0C0D', raised: '#1B1B1D', high: '#2A2A2D', line: '#2A2A2D', text: '#FFFFFF', soft: '#A6A6AB', red: '#FF8A7A', nav: 'rgba(42,42,45,0.96)' };
-const LIGHT: typeof DARK = { ground: '#EEF0F3', raised: '#FFFFFF', high: '#E3E6EA', line: '#D3D7DD', text: '#121214', soft: '#595C63', red: '#B3261E', nav: 'rgba(255,255,255,0.97)' };
+const DARK = { ground: '#0C0C0D', raised: '#1B1B1D', high: '#2A2A2D', line: '#2A2A2D', text: '#FFFFFF', soft: '#A6A6AB', red: '#FF8A7A', /** Tekst koji upozorava, hvali ili kaže koliko se duguje. */ warn: '#FFC22E', good: '#5FCFA2', owe: '#FF9B62', nav: 'rgba(42,42,45,0.96)' };
+const LIGHT: typeof DARK = { ground: '#EEF0F3', raised: '#FFFFFF', high: '#E3E6EA', line: '#D3D7DD', text: '#121214', soft: '#595C63', red: '#B3261E', warn: '#875800', good: '#0F6B4A', owe: '#A3430C', nav: 'rgba(255,255,255,0.97)' };
 
 /** Važeće boje. Menjaju se u `applyTheme`, zato se čitaju pri crtanju, a stilovi prave kroz `sheet`. */
 export const C = {

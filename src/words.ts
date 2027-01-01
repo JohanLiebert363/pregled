@@ -3004,6 +3004,48 @@ g ulja|g of oil|g Öl|g olaj
 oko 0,53 g u mililitru|about 0.53 g per millilitre|etwa 0,53 g pro Milliliter|kb. 0,53 g milliliterenként
 oko 0,85 g u mililitru|about 0.85 g per millilitre|etwa 0,85 g pro Milliliter|kb. 0,85 g milliliterenként
 oko 0,92 g u mililitru|about 0.92 g per millilitre|etwa 0,92 g pro Milliliter|kb. 0,92 g milliliterenként
+Besplatno sve ide u jedan dan: {0}. Uz Pro za svaku obavezu biraš dan.|For free everything goes to one day: {0}. With Pro you pick a day for each to-do.|Kostenlos geht alles auf einen Tag: {0}. Mit Pro wählst du für jede Aufgabe einen Tag.|Ingyen minden egy napra kerül: {0}. Próval minden teendőhöz külön napot választasz.
+Cilj {0}|Goal {0}|Ziel {0}|{0}. cél
+Ciljevi ostaju na telefonu.|Goals stay on your phone.|Ziele bleiben auf dem Handy.|A célok a telefonodon maradnak.
+Dodirni dan, pa upiši šta ide u njega. Crveno znači više od osam sati posla.|Tap a day, then type what goes into it. Red means more than eight hours of work.|Tippe auf einen Tag und schreib, was hineinkommt. Rot heißt mehr als acht Stunden Arbeit.|Koppints egy napra, és írd be, mi kerül bele. A piros nyolc óránál több munkát jelent.
+I bez ovog|This one too|Dieses auch|Ez is elhagyható
+Koliko je koji dan pun|How full each day is|Wie voll jeder Tag ist|Melyik nap mennyire tele
+Koliko je koji dan pun?|How full is each day?|Wie voll ist jeder Tag?|Melyik nap mennyire van tele?
+Manje je bolje. I jedan cilj je plan.|Less is more. One goal is a plan too.|Weniger ist mehr. Auch ein Ziel ist ein Plan.|A kevesebb több. Egy cél is terv.
+Može i bez ovog|You can skip this one|Kann auch leer bleiben|Ez kihagyható
+Nova obaveza: {0}|New to-do: {0}|Neue Aufgabe: {0}|Új teendő: {0}
+Od {0}, ispunjeno {1} od {2}|From {0}, {1} of {2} reached|Ab {0}, {1} von {2} erreicht|{0} óta, {2}-ból {1} teljesült
+Ostalo je nezavršeno: {0}. Plan ide u tri koraka i traje par minuta.|Left unfinished: {0}. Planning takes three steps and a couple of minutes.|Noch offen: {0}. Die Planung hat drei Schritte und dauert ein paar Minuten.|Befejezetlen: {0}. A tervezés három lépés, pár perc.
+Plan ide u tri koraka i traje par minuta.|Planning takes three steps and a couple of minutes.|Die Planung hat drei Schritte und dauert ein paar Minuten.|A tervezés három lépés, pár perc.
+Plan nedelje|Weekly plan|Wochenplan|Heti terv
+Planiraj ponovo|Plan again|Neu planen|Újratervezés
+Ranije nedelje|Earlier weeks|Frühere Wochen|Korábbi hetek
+Sačuvaj plan|Save the plan|Plan speichern|Terv mentése
+Sledeća nedelja|Next week|Nächste Woche|Jövő hét
+Tri cilja za nedelju|Three goals for the week|Drei Ziele für die Woche|Három cél a hétre
+prazno|empty|leer|üres
+{0}: u 18h trening|{0}: workout at 6 pm|{0}: um 18 Uhr Training|{0}: 18 órakor edzés
+Šta bi nedelju učinilo dobrom?|What would make it a good week?|Was würde die Woche gut machen?|Mitől lenne jó a hét?
+Šta je ostalo?|What is left over?|Was ist übrig?|Mi maradt?
+Cilj ove nedelje|This week's goal|Ziel dieser Woche|E heti cél
+Ostalo, puni dani i tri cilja|Leftovers, full days and three goals|Offenes, volle Tage und drei Ziele|Maradék, teli napok és három cél
+Par minuta, pa ponedeljak kreće lakše|A couple of minutes and Monday starts easier|Ein paar Minuten und der Montag startet leichter|Pár perc, és könnyebben indul a hétfő
+Gde je danas trebalo hrabrosti?|Where did you need courage today?|Wo brauchte es heute Mut?|Mihez kellett ma bátorság?
+Kakav je bio najbolji zalogaj danas?|What was the best bite today?|Was war heute der beste Bissen?|Mi volt ma a legjobb falat?
+Ko je danas kome pomogao?|Who helped whom today?|Wer hat heute wem geholfen?|Ki kinek segített ma?
+Ko ti danas nedostaje?|Who do you miss today?|Wer fehlt dir heute?|Ki hiányzik ma neked?
+Koja misao ti se danas vraćala?|Which thought kept coming back today?|Welcher Gedanke kam heute immer wieder?|Melyik gondolat tért vissza ma?
+Koji trenutak vredi ponoviti?|Which moment is worth repeating?|Welcher Moment ist es wert, wiederholt zu werden?|Melyik pillanatot érdemes megismételni?
+Za šta ti je danas drago?|What are you glad about today?|Worüber freust du dich heute?|Minek örülsz ma?
+Šta bi sutra drugačije?|What would you do differently tomorrow?|Was würdest du morgen anders machen?|Mit csinálnál holnap másképp?
+Šta je danas bilo novo?|What was new today?|Was war heute neu?|Mi volt ma új?
+Šta je danas bilo samo za tebe?|What was just for you today?|Was war heute nur für dich?|Mi volt ma csak a tiéd?
+Šta je danas bilo teže nego što je trebalo?|What was harder than it should have been?|Was war heute schwerer als nötig?|Mi volt ma nehezebb a kelleténél?
+Šta je danas prošlo bolje od očekivanog?|What went better than expected today?|Was lief heute besser als erwartet?|Mi ment ma jobban a vártnál?
+Šta možeš da ostaviš za sutra bez griže savesti?|What can you leave for tomorrow without guilt?|Was kannst du ohne schlechtes Gewissen auf morgen schieben?|Mit hagyhatsz holnapra bűntudat nélkül?
+Šta te je danas nasmejalo?|What made you laugh today?|Was hat dich heute zum Lachen gebracht?|Min nevettél ma?
+Šta te je danas umorilo?|What tired you out today?|Was hat dich heute müde gemacht?|Mi fárasztott el ma?
+Skorije|Recent|Zuletzt|Legutóbbi
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

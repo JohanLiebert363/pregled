@@ -41,6 +41,6 @@ export function CiljeviSheet({ open, close, list, set, now, plus, plans }: { ope
 }
 const x = sheet(() => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 }, pct: { color: C.accent, fontFamily: F.head, fontSize: 18 }, now: { color: C.text, fontFamily: F.head, fontSize: 34, marginTop: 4 }, of: { color: C.soft, fontFamily: F.body, fontSize: 17 }, track: { height: 14, borderRadius: 7, backgroundColor: C.high, overflow: 'hidden', marginTop: 8, marginBottom: 8 }, fill: { height: 14, borderRadius: 7, backgroundColor: C.accent },
-  enter: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }, input: { flex: 1, height: 46, borderRadius: 23, backgroundColor: C.high, paddingHorizontal: 18, color: C.text, fontFamily: F.body, fontSize: 16 }, two: { flexDirection: 'row', gap: 10 }, wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  enter: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 }, input: { flex: 1, minWidth: 0, height: 46, borderRadius: 23, backgroundColor: C.high, paddingHorizontal: 18, color: C.text, fontFamily: F.body, fontSize: 16 }, two: { flexDirection: 'row', gap: 10 }, wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   chart: { flexDirection: 'row', alignItems: 'flex-end', height: 106, marginTop: 14 }, col: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' }, bar: { width: 22, borderTopLeftRadius: 5, borderTopRightRadius: 5 }, tiny: { color: C.text, fontFamily: F.strong, fontSize: 11, marginBottom: 3 },
 }));

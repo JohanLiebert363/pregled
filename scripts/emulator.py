@@ -211,6 +211,13 @@ def rilsovi():
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
 # Godina, značke, pretplate i pretvarač mera.
+def noc10():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('nedelja'); shot('n1_nedelja'); tap('^Isplaniraj nedelju$'); time.sleep(1)
+    if find('^Šta je ostalo[?]$', tries=2) is not None: shot('n2_ostalo'); tap('^Dalje$'); time.sleep(1)
+    ima('Puni dani', '^Koliko je koji dan pun[?]$'); shot('n3_dani'); tap('^Dalje$'); time.sleep(1); upisi('^Cilj 1$', 'Knjiga'); shot('n4_ciljevi'); tap('^Sačuvaj plan$'); time.sleep(1); ima('Cilj sačuvan', '^Knjiga$'); shot('n5_plan')
+    otvori('alati'); shot('n6_skorije')
+
 def noc9():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('racuni'); upisi('^Novi račun$|^Dodaj: ', 'Film%s10%seur%s20.'); otvori('pretplate'); ima('Pretplata godišnje', '^120 EUR$'); tap('^Ne koristim$'); time.sleep(1); ima('Otkazivanje', '^Podseti me da otkažem$'); shot('v1_pretplate')
@@ -343,8 +350,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc10': # kratka proba plana nedelje
+    noc10(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc9': # kratka proba godine, znački, pretplata i mera
     noc9(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc8': # kratka proba rutina, podsetnika za naviku i upisa u alate
