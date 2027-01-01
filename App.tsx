@@ -408,7 +408,7 @@ function Home() {
   /** „umoran sam, čučanj 60x8, zubar u 10”: svaka stvar ide na svoje mesto, a Vrati vraća sve odjednom. */
   const spread = (text: string): boolean => {
     const list = entries(text, new Date(), tab === 'obaveze' ? today : key, { goals: aims, log: gym, counters }); if (!list) return false;
-    const was = stored, back = () => { setTasks(ts => undo(ts, was, ts)); setWater(water); setSpends(spends); setGym(gym); setAims(aims); setCounters(counters); setEnergy(energy); };
+    const was = stored, back = () => { setTasks(ts => undo(ts, was, ts)); setWater(water); setSpends(spends); setGym(gym); setAims(aims); setCounters(counters); setEnergy(energy); setFood(food); };
     void recordAll(list).then(t => { toastUndo(t, back); if (list.some(e => e.kind === 'energija' && e.n < 50)) setWin('energija'); }, () => toast(tr('Nije uspelo. Pokušaj ponovo.'))); return true;
   };
   const add = (text: string) => { if (spread(text)) return true; if (isSpecial(text)) { const d = parseSpecial(text, new Date()); if (d) { addDate(d); return true; } } const t = parseTask(text, new Date(), tab === 'obaveze' ? today : key); if (t) { const id = `${Date.now()}`; setTasks(ts => [...ts, { ...t, id }]); const at = t.time ? +t.time.slice(0, 2) * 60 + +t.time.slice(3) : 0, hit = t.time ? clashes({ id: '', from: at, to: at + lengthOf(t) }, blocksOf(allEvents, tasks, t.date))[0] : undefined; toastUndo(`${noted(t, new Date())}${hit ? ` ${tr`Preklapa se sa: ${hit.title}.`}` : ''}`, () => drop(id)); } return !!t; };

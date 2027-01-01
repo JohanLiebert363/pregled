@@ -2275,6 +2275,7 @@ Telo traži lakši dan.|Your body asks for a lighter day.|Dein Körper braucht e
 Uobičajen dan. Drži svoj tempo.|A usual day. Keep your pace.|Ein normaler Tag. Halte dein Tempo.|Átlagos nap. Tartsd a tempód.
 Mesec#nebo|Moon|Mond|Hold
 Pauza#dugme|Pause|Pause|Szünet
+Spremnost kroz poslednjih 14 dana|Readiness over the last 14 days|Bereitschaft der letzten 14 Tage|Készenlét az utolsó 14 napban
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

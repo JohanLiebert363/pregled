@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
+import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.metadata.Metadata
@@ -35,6 +37,7 @@ class ProbaZdravlje : BroadcastReceiver() {
           val stages = parts.map { (k, min) -> val e = t.plusSeconds(min * 60); SleepSessionRecord.Stage(t, e, k).also { t = e } }
           records += SleepSessionRecord(a.toInstant(), a.offset, b.toInstant(), b.offset, meta, null, null, stages)
         }
+        for (d in 0L..13L) { val t = at(d, 0, 20); records += RestingHeartRateRecord(t.toInstant(), t.offset, 54 + d % 5, meta); records += HeartRateVariabilityRmssdRecord(t.toInstant(), t.offset, 44.0 + d * 3 % 11, meta) }
         hc.insertRecords(records)
         Log.i("ProbaZdravlje", "upisano ${records.size}")
       } catch (e: Throwable) {
