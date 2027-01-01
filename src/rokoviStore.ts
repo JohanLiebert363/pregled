@@ -1,6 +1,7 @@
 // Rokovi iz alata, sa telefona. Čita ih i glavni ekran i osvežavanje u pozadini.
 import { AUTO, type Car, NO_CAR } from './auto';
 import { DOKUMENTA, NO_PAPERS, type Papers } from './dokumenta';
+import { LJUBIMCI, NO_PETS, type Pets } from './ljubimci';
 import { GARANCIJE, NO_WARRANTIES, type Warranties } from './garancije';
 import { type Grades, NO_GRADES, OCENE } from './ocene';
 import { NO_PANTRY, OSTAVA, type Pantry } from './ostava';
@@ -14,4 +15,4 @@ import { type Gifts, NO_GIFTS, POKLONI } from './pokloni';
 import { NO_TRIPS, PUTOVANJA, type Trips } from './putovanja';
 import { loadStored } from './store';
 
-export const loadDues = async (): Promise<Dues> => { const [things, car, warranties, pantry, grades, letters, habits, routines, gifts, dates, travels, papers] = await Promise.all([loadStored<Things>(POSLEDNJI, NO_THINGS), loadStored<Car>(AUTO, NO_CAR), loadStored<Warranties>(GARANCIJE, NO_WARRANTIES), loadStored<Pantry>(OSTAVA, NO_PANTRY), loadStored<Grades>(OCENE, NO_GRADES), loadStored<Letters>(PISMO, NO_LETTERS), loadStored<Habit[]>('navike', []), loadStored<Routines>(RUTINE, NO_ROUTINES), loadStored<Gifts>(POKLONI, NO_GIFTS), loadStored<Special[]>('datumi', []), loadStored<Trips>(PUTOVANJA, NO_TRIPS), loadStored<Papers>(DOKUMENTA, NO_PAPERS)]); return { things, car, warranties, pantry, grades, letters, habits, routines, gifts, dates, travels, papers }; };
+export const loadDues = async (): Promise<Dues> => { const [things, car, warranties, pantry, grades, letters, habits, routines, gifts, dates, travels, papers, pets] = await Promise.all([loadStored<Things>(POSLEDNJI, NO_THINGS), loadStored<Car>(AUTO, NO_CAR), loadStored<Warranties>(GARANCIJE, NO_WARRANTIES), loadStored<Pantry>(OSTAVA, NO_PANTRY), loadStored<Grades>(OCENE, NO_GRADES), loadStored<Letters>(PISMO, NO_LETTERS), loadStored<Habit[]>('navike', []), loadStored<Routines>(RUTINE, NO_ROUTINES), loadStored<Gifts>(POKLONI, NO_GIFTS), loadStored<Special[]>('datumi', []), loadStored<Trips>(PUTOVANJA, NO_TRIPS), loadStored<Papers>(DOKUMENTA, NO_PAPERS), loadStored<Pets>(LJUBIMCI, NO_PETS)]); return { things, car, warranties, pantry, grades, letters, habits, routines, gifts, dates, travels, papers, pets }; };
