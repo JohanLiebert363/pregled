@@ -241,6 +241,15 @@ def noc38():
     otvori('kupovina'); time.sleep(4); shot('x3_kupovina'); stik = lambda rx: any(re.search(rx, n.get('content-desc') or '') and n.get('checked') == 'true' for n in nodes()); print('Hleb kupljen u aplikaciji:', stik('Hleb'), flush=True); stik('Hleb') or propust('Hleb nije prenet')
     otvori('navike'); time.sleep(2); shot('x4_navike'); print('Šetnja urađena u aplikaciji:', stik('Setnja'), flush=True); stik('^Setnja$') or propust('Navika nije preneta')
 
+# Obaveza koja se javlja posle završetka, i predah od podsetnika.
+def noc40():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('obaveze'); tap('^Obaveze$', tries=2); shell('input swipe 540 700 540 1900 200'); time.sleep(1); upisi('^Nova obaveza$|^Dodaj: sutra', 'filter%sza%svodu%s30%sdana%sposle%szavrsetka'); time.sleep(6); nadji('^Filter za vodu$', last=False); time.sleep(2); nadji('^Posle završetka$'); ima('Pravilo', '^30 dana posle završetka$'); shot('z1_izmena'); nadji('^Sačuvaj$'); time.sleep(1)
+    kv = [n for n in nodes() if 'Filter za vodu' in (n.get('content-desc') or '') and n.get('checkable') == 'true']; print('Kvačica:', len(kv), flush=True)
+    if kv: x, y = mid(kv[0]); shell(f'input tap {x} {y}'); time.sleep(3)
+    else: propust('Nema kvačice')
+    shot('z2_zavrseno'); shell('input swipe 540 1800 540 300 200'); time.sleep(1); nadji('^Kasnije$'); shot('z3_kasnije')
+
 # Widget Obaveze: kvačica dok aplikacija nije u memoriji.
 def noc39():
     def kvadrat(ime): n = find(f'^{ime}$', tries=3); b = list(map(int, re.findall(r'\d+', n.get('bounds')))) if n is not None else None; return b and shell(f'input tap {b[0] - 60} {(b[1] + b[3]) // 2}') is not None
@@ -300,7 +309,7 @@ def noc36():
 # Navika sa brojem i samo izabranim danima.
 def noc35():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
-    otvori('navike'); upisi('^Nova navika$|^Dodaj: čitanje', 'citanje'); time.sleep(1); tap('^Citanje$'); time.sleep(1); popuni('^Koliko dnevno$', '20%sstrana'); nadji('^Ponedeljak$'); shot('t1_cilj'); nadji('^Citanje, dodaj 5$', last=False); time.sleep(1); ima('Upisano', '^5/20$'); shot('t2_upisano')
+    otvori('navike'); upisi('^Nova navika$|^Dodaj: čitanje', 'citanje'); time.sleep(1); tap('^Citanje$'); time.sleep(1); popuni('^Koliko dnevno$', '20%sstrana'); nadji('^Ponedeljak$'); shot('t1_cilj'); nadji('^Citanje, dodaj 5', last=False); time.sleep(1); ima('Upisano', '(^|, )5/20'); shot('t2_upisano')
 
 # Biljke, „Bez toga” i grupe alata.
 def noc33():
@@ -573,8 +582,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, noc38, noc39, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, noc38, noc39, noc40, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc40': # kratka proba obaveze posle završetka
+    noc40(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc39': # kratka proba widgeta Obaveze
     noc39(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc38': # kratka proba kvačica na widgetima

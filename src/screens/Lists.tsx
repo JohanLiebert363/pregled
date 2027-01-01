@@ -12,7 +12,7 @@ import { lang, tr } from '../i18n';
 import { Icon } from '../icons';
 import { askNotify } from '../notify';
 import { Clock } from '../TaskSheet';
-import { addGot, doneOn, dueOn, gotOn, type Habit, lastSeven, mark, needText, patchHabit, progress, readNeed, stepOf } from '../navike';
+import { addGot, doneOn, dueOn, gotOn, type Habit, lastSeven, mark, needText, patchHabit, progress, readNeed, stepOf, streak } from '../navike';
 import { WEEK } from '../repeat';
 import { bought, type Bought, byShelf, KUPLJENO, NO_BOUGHT, suggest, unbought } from '../police';
 import { useStored } from '../store';
@@ -56,7 +56,7 @@ export function HabitRow({ h, now, set, drop, stats }: { h: Habit; now: Date; se
   const today = dayKey(now), on = doneOn(h, today), [open, setOpen] = useState(false), goal = h.on?.length ? 0 : h.goal ?? 7, [want, setWant] = useState(h.need ? `${String(h.need).replace('.', ',')}${h.unit ? ` ${h.unit}` : ''}` : ''), step = h.need ? stepOf(h.need) : 1, add = (n: number) => set(l => addGot(l, h.id, today, n));
   return (
     <View style={{ paddingVertical: open ? 8 : 0 }}><View style={x.habit}>
-      <View style={{ flex: 1 }}><Pressable disabled={!drop} onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }}><Text style={s.itemText}>{h.title}</Text><Text style={s.sub}>{[progress(h, now), !dueOn(h, today) && !on && tr('danas nije na redu')].filter(Boolean).join(', ')}</Text></Pressable>
+      <View style={{ flex: 1 }}><Pressable disabled={!drop} onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }}><Text style={s.itemText}>{h.title}</Text><Text style={s.sub}>{!dueOn(h, today) && !on ? (streak(h, now) ? `${progress(h, now)}, ${tr('danas nije na redu')}` : tr('Danas nije na redu')) : progress(h, now)}</Text></Pressable>
         <View style={x.week}>{lastSeven(h, now).map(d => (drop ? <Pressable key={d.key} style={x.past} onPress={() => set(l => mark(l, h.id, d.key))} accessibilityRole="checkbox" accessibilityState={{ checked: d.on }} accessibilityLabel={`${h.title}, ${dayMonth(d.key)}`}><View style={[x.dot, x.big, d.on && { backgroundColor: C.accent }]} /><Text style={x.letter}>{weekdayName(new Date(`${d.key}T12:00:00`).getDay())[0]}</Text></Pressable> : <View key={d.key} style={[x.dot, d.on && { backgroundColor: C.accent }]} />))}</View></View>
       {h.need && !on ? <Pressable onPress={() => add(step)} style={x.need} accessibilityRole="button" accessibilityLabel={tr`${h.title}, dodaj ${step}`} accessibilityValue={{ text: needText(h, today) }}><Text style={x.needText} numberOfLines={1}>{needText({ ...h, unit: undefined }, today)}</Text><Icon name="plus" size={16} color={C.accent} /></Pressable> : <Pressable onPress={() => set(l => mark(l, h.id, today))} style={s.hit} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={h.title}><Check on={on} /></Pressable>}</View>
       {open && drop && <><Text style={s.sub}>{tr('Koliko puta nedeljno')}</Text><View style={x.goals}>{[1, 2, 3, 4, 5, 6, 7].map(n => <Pressable key={n} style={[x.goal, goal === n && { backgroundColor: C.lime }]} onPress={() => set(l => patchHabit(l, h.id, { goal: n === 7 ? undefined : n, on: undefined }))} accessibilityRole="radio" accessibilityState={{ checked: goal === n }} accessibilityLabel={n === 7 ? tr('Svaki dan') : `${n}`}><Text style={[s.itemText, goal === n && { color: C.ink }]}>{n}</Text></Pressable>)}</View>

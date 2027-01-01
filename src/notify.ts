@@ -1,4 +1,4 @@
-import { keyOf } from './dugmad.ts';
+import { keyOf, SNOOZE } from './dugmad.ts';
 import { repeating } from './repeat.ts';
 import { rokPings } from './rok.ts';
 import { addDays, agenda, agendaLine, atTime, type CalEvent, dayKey, greeting, targetDate, type Task, type Weather, weatherLine } from './brief.ts';
@@ -68,7 +68,7 @@ export function plan(s: Settings, w: Weather | null, events: CalEvent[], tasks: 
     if (eve > now.getTime()) out.push({ at: eve, title: tr`Sutra: ${d.title}`, body: tr('Još imaš vremena da se spremiš.') });
     if (day.getTime() > now.getTime()) out.push({ at: day.getTime(), title: tr`Danas: ${d.title}`, body: d.yearly ? tr('Ne zaboravi da se javiš.') : tr('Stigao je dan koji čekaš.') });
   }
-  return gather(out);
+  return gather(s.predah ? out.filter(p => p.task || p.url === 'pregled://vreme' || dayKey(new Date(p.at)) > s.predah!) : out);
 }
 /** Više obaveštenja u istom minutu je jedno, da ujutru ne stigne gomila. */
 export function gather(items: Planned[]): Planned[] {
@@ -82,17 +82,17 @@ export const MOST = { android: 400, ios: 60 };
 export const nearest = (items: Planned[], most: number): Planned[] => [...items].sort((a, b) => a.at - b.at).slice(0, most);
 let queue = Promise.resolve();
 const TEST = 'proba', FOCUS_END = 'fokus', FAST_END = 'post', TIMER = 'tajmeri', STEP_END = 'rutina', KEPT: string[] = [TEST, FOCUS_END, FAST_END, STEP_END, ...[0, 1, 2, 3, 4].map(i => `${TIMER}-${i}`)];
-export function reschedule(items: Planned[]): Promise<void> {
+export function reschedule(items: Planned[], later: number = SNOOZE.kasnije): Promise<void> {
   if (web()) return queue;
   queue = queue.then(async () => {
     const N = lib();
     const old = await N.getAllScheduledNotificationsAsync(); // proba i kraj fokusa ostaju, da ih izmena podešavanja ne otkaže
     if (old.some(r => KEPT.includes(r.identifier))) await Promise.all(old.filter(r => !KEPT.includes(r.identifier)).map(r => N.cancelScheduledNotificationAsync(r.identifier))); else await N.cancelAllScheduledNotificationsAsync();
     // Na Androidu dugmad rade u pozadini, bez otvaranja aplikacije. Nazivi prate izabrani jezik.
-    if (items.some(p => p.task)) { const b = (identifier: string, buttonTitle: string) => ({ identifier, buttonTitle, options: { opensAppToForeground: ios() } }), two = [b('zavrseno', tr('Završeno')), b('kasnije', tr('Za 10 min'))]; await N.setNotificationCategoryAsync('obaveza', [...two, b('sutra', tr('Sutra'))]); await N.setNotificationCategoryAsync('ponavlja', [...two, b('sat', tr('Za 1 h'))]); }
+    if (items.some(p => p.task)) { const b = (identifier: string, buttonTitle: string) => ({ identifier, buttonTitle, options: { opensAppToForeground: ios() } }), two = [b('zavrseno', tr('Završeno')), b('kasnije', later === 60 ? tr('Za 1 h') : tr`Za ${later} min`)]; await N.setNotificationCategoryAsync('obaveza', [...two, b('sutra', tr('Sutra'))]); await N.setNotificationCategoryAsync('ponavlja', [...two, ...(later === 60 ? [] : [b('sat', tr('Za 1 h'))])]); }
     let failed = 0; // jedno odbijeno obaveštenje ne sme da odnese i sva posle njega
     for (const p of nearest(items, MOST[ios() ? 'ios' : 'android'])) await N.scheduleNotificationAsync({
-      content: { title: p.title, body: p.body, ...(p.url && { data: { url: p.url } }), ...(p.task && { categoryIdentifier: p.task.rep ? 'ponavlja' : 'obaveza', data: { url: 'pregled://obaveze', obaveza: p.task.id, dan: p.task.date } }) },
+      content: { title: p.title, body: p.body, ...(p.url && { data: { url: p.url } }), ...(p.task && { categoryIdentifier: p.task.rep ? 'ponavlja' : 'obaveza', data: { url: 'pregled://obaveze', obaveza: p.task.id, dan: p.task.date, za: later } }) },
       trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: new Date(p.at), channelId: 'pregled' },
     }).catch(() => { failed++; });
     if (failed) console.warn('Nije zakazano obaveštenja:', failed);

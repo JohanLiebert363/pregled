@@ -1,7 +1,7 @@
 // Više obaveza odjednom, i „Jednog dana” za ono što još nema datum. Čista logika.
 import { addDays, dayKey, type Task } from './brief.ts';
 import { inTag } from './liste.ts';
-import { repeating } from './repeat.ts';
+import { nextId, repeating, toggleTask } from './repeat.ts';
 
 /** Sve što je otvoreno, po danima. Ponavljane imaju svoj raspored, pa ih nema ovde. */
 export const openOnes = (tasks: Task[]): Task[] => tasks.filter(t => !t.done && !repeating(t)).sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '99').localeCompare(b.time ?? '99'));
@@ -10,9 +10,9 @@ export const pickFrom = (l: Task[], w: Which, today: string): Task[] => (w === '
 export type Do = { do: 'dan'; d: string } | { do: 'lista'; tag: string } | { do: 'gotovo'; today: string } | { do: 'brisi' };
 /** „Kupatilo i hodnik” postaje „kupatilo-i-hodnik”, jer lista u nazivu nema razmak. */
 export const tagName = (t: string): string | null => { const q = t.trim().replace(/^#/, '').replace(/\s+/g, '-').replace(/[^\p{L}\d_-]/gu, '').slice(0, 24); return /\p{L}/u.test(q) ? q : null; };
-export const applyTo = (tasks: Task[], ids: string[], a: Do): Task[] => { const on = new Set(ids); return tasks.flatMap(t => (!on.has(t.id) ? [t] : a.do === 'brisi' ? [] : a.do === 'dan' ? [{ ...t, date: a.d }] : a.do === 'gotovo' ? [{ ...t, done: true, date: t.date < a.today ? a.today : t.date }] : [inTag(t.title, a.tag) ? t : { ...t, title: `${t.title} #${a.tag}` }])); };
+export const applyTo = (tasks: Task[], ids: string[], a: Do): Task[] => { const on = new Set(ids); if (a.do === 'gotovo') return tasks.reduce((l, t) => (on.has(t.id) && !t.done ? toggleTask(l, t, a.today) : l), tasks); return tasks.flatMap(t => (!on.has(t.id) ? [t] : a.do === 'brisi' ? [] : a.do === 'dan' ? [{ ...t, date: a.d }] : [inTag(t.title, a.tag) ? t : { ...t, title: `${t.title} #${a.tag}` }])); };
 /** Vraća samo ove obaveze na staro, a ono što je u međuvremenu dodato ostaje. */
-export const revert = (tasks: Task[], was: Task[]): Task[] => { const old = new Map(was.map(t => [t.id, t])), here = new Set(tasks.map(t => t.id)); return [...tasks.map(t => old.get(t.id) ?? t), ...was.filter(t => !here.has(t.id))]; };
+export const revert = (tasks: Task[], was: Task[]): Task[] => { const old = new Map(was.map(t => [t.id, t])), here = new Set(tasks.map(t => t.id)); const extra = new Set(was.flatMap(t => (t.posle && !t.done ? [nextId(t.id)] : []))); return [...tasks.filter(t => old.has(t.id) || t.done || !extra.has(t.id)).map(t => old.get(t.id) ?? t), ...was.filter(t => !here.has(t.id))]; };
 export const nextMonday = (now: Date) => dayKey(addDays(now, (8 - now.getDay()) % 7 || 7));
 
 export type Someday = { list: { id: string; t: string; at: number }[] };
