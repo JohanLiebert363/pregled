@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { addDays, dayKey } from '../src/brief.ts';
 import { weatherWidget } from '../src/widgetWeather.ts';
 import { widgetEntries } from '../src/widgetData.ts';
-import { payWidget, shopWidget } from '../src/alatiWidget.ts';
+import { payWidget, shopWidget, todoWidget } from '../src/alatiWidget.ts';
 import { habitsWidget } from '../src/navike.ts';
 import { setLang } from '../src/i18n.ts';
 import { DEFAULT_LOOK, DEFAULT_WIDGET, widgetLook } from '../src/look.ts';
@@ -25,6 +25,7 @@ const S = { name: '', place: { name: 'Beograd' } };
 const wx = weatherWidget(w, 'Beograd', now), brief = { entries: widgetEntries(S, w, ev, [{ id: 'a', title: 'Kupi hleb i mleko', date: dayKey(now), done: false }], now) };
 
 const shop = (look, l = ['Jabuke', 'Hleb', 'Mleko', 'Jaja', 'Pirinač', 'Sapun']) => shopWidget(l.map((title, i) => ({ id: `${i}`, title, done: false })), false, look), pay = (look, sum = 46000, spent = 0) => payWidget({ day: 15, sum, cur: 'RSD' }, spent ? [{ id: '1', title: 'x', amount: spent, cur: 'RSD', date: dayKey(now), cat: 'hrana' }] : [], [], now, look);
+const todos = look => todoWidget([['Frizer', '14:00'], ['Kupi hleb i mleko'], ['Poziv sa klijentom', '16:30'], ['Složi ormar'], ['Plati internet']].map(([title, time], i) => ({ id: `${i}`, title, time, date: dayKey(now), done: false })), now, look);
 
 function render(name, props, width, height) {
   class D extends Date { constructor(...a) { a.length ? super(...a) : super(now); } static now() { return now.getTime(); } }
@@ -74,6 +75,8 @@ if (process.argv[3]) { // sve veličine na izabranom jeziku: node … scripts/wi
   for (const [n, f] of [['KupovinaWidget', shop], ['PlataWidget', pay]]) for (const [W, H] of [[110, 50], [110, 110], [165, 72], [165, 165], [350, 72], [350, 260]]) await shot(path.join(out, `${n}_${W}x${H}.png`), n, f(look), W, H);
   for (const [n, p] of [['KupovinaWidget', shop(look, [])], ['PlataWidget', pay(look, 1000, 5000)], ['PlataWidget', pay(look, 46000, 9000)], ['PlataWidget', payWidget({ cur: 'RSD' }, [], [], now, look)]]) await shot(path.join(out, `x_${n}_${Math.random().toString(36).slice(2, 6)}.png`), n, p, 165, 110);
   const today = Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5), nav = { ...habitsWidget([['Čitanje pred spavanje', 9], ['Šetnja', 4], ['Voda', 0]].map(([title, n], i) => ({ id: `${i}`, title, days: Array.from({ length: n }, (_, q) => dayKey(addDays(now, -q))).reverse() })), look), tap: { 2: [today, 1, 1] } };
+  const todo = { ...todos(look), done: { [`2 ${dayKey(now)}`]: 1 } };
+  for (const [W, H] of [[110, 50], [110, 110], [165, 72], [165, 165], [250, 165], [350, 110], [350, 260]]) await shot(path.join(out, `ObavezeWidget_${W}x${H}.png`), 'ObavezeWidget', todo, W, H); await shot(path.join(out, 'ObavezeWidget_x.png'), 'ObavezeWidget', todoWidget([], now, look), 250, 165);
   for (const [W, H] of [[110, 50], [110, 110], [165, 72], [165, 165], [350, 110], [350, 165]]) { await shot(path.join(out, `NavikeWidget_${W}x${H}.png`), 'NavikeWidget', nav, W, H); await shot(path.join(out, `Dodir_${W}x${H}.png`), 'KupovinaWidget', { ...shop(look), done: { 2: 1 } }, W, H); }
   for (const [n, list] of Object.entries(sizes)) for (const [W, H] of list) await shot(path.join(out, `${n}_${W}x${H}.png`), n, all[n] ?? weatherWidget(w, 'Beograd', now, look), W, H);
 } else if (out) {
@@ -88,6 +91,7 @@ if (process.argv[3]) { // sve veličine na izabranom jeziku: node … scripts/wi
   await shot(path.join(out, 'tema_mini_usko.png'), 'VremeMini', wx, 110, 50); await shot(path.join(out, 'tema_mini_prazno.png'), 'VremeMini', none, 165, 72);
 } else {
   await shot('assets/widget/preview_navike_widget.png', 'NavikeWidget', habitsWidget([['Čitanje', 9], ['Šetnja', 4], ['Voda', 2]].map(([title, n], i) => ({ id: `${i}`, title, days: Array.from({ length: n }, (_, q) => dayKey(addDays(now, -q))).reverse() }))), 165, 165);
+  await shot('assets/widget/preview_obaveze_widget.png', 'ObavezeWidget', todos(), 250, 165);
   await shot('assets/widget/preview_kupovina_widget.png', 'KupovinaWidget', shop(), 165, 165); await shot('assets/widget/preview_plata_widget.png', 'PlataWidget', pay(), 165, 72);
   await shot('assets/widget/preview_vreme_mini.png', 'VremeMini', wx, 165, 72);
   await shot('assets/widget/preview_vreme_sada.png', 'VremeSada', wx, 165, 165); await shot('assets/widget/preview_vreme_sati.png', 'VremeSati', wx, 350, 165);

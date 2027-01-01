@@ -7,14 +7,12 @@ import { fetchEvents, fetchWeather } from './data';
 import { dateEvents, type Special } from './dates';
 import { barEntries } from './bar';
 import { plan, reschedule } from './notify';
-import { refreshTools } from './alatiWidgetStore';
+import { refreshTools, takeTaps } from './alatiWidgetStore';
 import { home, streakFor } from './outside';
 import { dismissNotificationAsync, type NotificationResponse, type NotificationTaskPayload, registerTaskAsync } from 'expo-notifications';
 import { Platform } from 'react-native';
 import { pressOf } from './dugmad';
-import { press } from './dugmadStore';
-import { type History, record } from './istorija';
-import { award, EMPTY, POENI, type Score } from './poeni';
+import { credit, press } from './dugmadStore';
 import { type Bill, billEvents } from './racuni';
 import { NO_TRIPS, PUTOVANJA, tripEvents, type Trips } from './putovanja';
 import { type Leave, leaveEvents, NO_LEAVE, ODMOR } from './odmor';
@@ -22,7 +20,7 @@ import { CASOVI, NO_SCHOOL, NO_SHIFTS, type School, type Shifts, SMENE, workEven
 import { expand } from './repeat';
 import { accentOf, widgetLook } from './look';
 import { setLang } from './i18n';
-import { change, DEFAULTS, loadStored, Settings } from './store';
+import { DEFAULTS, loadStored, Settings } from './store';
 import { getAccount, refresh } from './account';
 import { checkMail, getInbox, openInbox } from './posta';
 import { mailFacts } from './rezime';
@@ -40,6 +38,7 @@ import { weatherWidget } from './widgetWeather';
 const TASK = 'pregled-osvezi', EVERY = 'pozadina', LAST = 'pozadina.vreme';
 /** Widgeti, traka i zakazana obaveštenja iz onoga što je na telefonu. Bez `net` ne čita ni prognozu ni kalendar. */
 async function draw(net: boolean, mail?: Promise<unknown>, more?: (s: Settings, w: Weather | null, ev: CalEvent[], tasks: Task[], now: Date) => Promise<void>): Promise<boolean> {
+  await takeTaps().catch(() => {}); // kvačice sa widgeta pre nego što se išta pročita
   const s = await loadStored<Settings>('settings', DEFAULTS), tasks = expand(await loadStored<Task[]>('tasks', []), new Date());
   const id = `${s.place.lat},${s.place.lon}`;
   setLang(s.lang);
@@ -96,8 +95,7 @@ TaskManager.defineTask<NotificationTaskPayload>(BUTTON, async ({ data }) => {
   try {
     await dismissNotificationAsync((data as NotificationResponse).notification.request.identifier).catch(() => {});
     if (!(await press(p)) || home.on) return;
-    const now = new Date(), tasks = expand(await loadStored<Task[]>('tasks', []), now), past = await loadStored<History>('istorija', {});
-    await change<Score>(POENI, EMPTY, v => award(v, tasks, past, now)); await change<History>('istorija', {}, h => record(h, tasks, now)); // poeni pre istorije, kao u aplikaciji
+    await credit(new Date());
     await draw(false);
   } catch (e) { console.warn('Dugme na podsetniku', e instanceof Error ? e.message : e); }
 });

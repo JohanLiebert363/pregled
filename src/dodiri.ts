@@ -1,5 +1,7 @@
-// Kvačice stavljene na widgetima Navike i Kupovina dok aplikacija ne radi. Widget ih pamti u svojim podacima, a Pregled ih odavde prenese u spiskove. Čista logika.
+// Kvačice stavljene na widgetima Obaveze, Navike i Kupovina dok aplikacija ne radi. Widget ih pamti u svojim podacima, a Pregled ih odavde prenese u spiskove. Čista logika.
 import { mark, type Habit } from './navike.ts';
+import { dayKey, type Task } from './brief.ts';
+import { baseId, repeating, toggleTask } from './repeat.ts';
 import type { Buy } from './shop.ts';
 
 /** Stavka i vreme dodira. Negativno vreme je skinuta kvačica. */
@@ -17,3 +19,10 @@ export const tickShop = (l: Buy[], t: ShopTaps): Buy[] => (l.some(b => off(b, t)
 export const tickHabits = (l: Habit[], t: HabitTaps): Habit[] => l.reduce((a, h) => { const q = t[h.id], k = q && keyFrom(q[0]); return q && h.days.includes(k) !== !!q[1] ? mark(a, h.id, k) : a; }, l);
 /** Samo dodiri koji još nisu preneti. Podaci widgeta se menjaju tek kad se on ponovo nacrta, pa bi se isti dodir inače preneo dvaput. */
 export function fresh<T>(t: Record<string, T>, seen: Set<string>, kind: string): Record<string, T> { return Object.fromEntries(Object.entries(t).filter(([id, v]) => { const k = `${kind} ${id} ${JSON.stringify(v)}`; if (seen.has(k)) return false; seen.add(k); return true; })); }
+/** Obaveze: ključ je obaveza i dan. Skinuta kvačica vraća obavezu na spisak. */
+export function tickTasks(l: Task[], t: ShopTaps, now: Date): Task[] {
+  return Object.entries(t).reduce((a, [k, at]) => {
+    const cut = k.lastIndexOf(' '), id = k.slice(0, cut), day = k.slice(cut + 1), q = a.find(x => x.id === baseId(id)); if (!q) return a; const done = repeating(q) ? !!q.doneOn?.includes(day) : q.done;
+    return done === at > 0 ? a : toggleTask(a, { ...q, id, date: repeating(q) ? day : q.date, done }, dayKey(now));
+  }, l);
+}

@@ -508,7 +508,7 @@ function Home() {
     }, 800);
     return () => clearTimeout(id);
   }, [ready, settings, wx, allEvents, tasks, dates, bills, habits, redo, me.uid, score, things, car, warranties, pantry, grades, letters, routines, plants, lents, circle, snoozed]);
-  useEffect(() => { if (!ready || DEMO) return; const id = setTimeout(() => { void refreshTools(widgetLook(settings)).catch(() => {}); }, 900); return () => clearTimeout(id); }, [ready, shop, wage, spends, habits]);
+  useEffect(() => { if (!ready || DEMO) return; const id = setTimeout(() => { void refreshTools(widgetLook(settings)).catch(() => {}); }, 900); return () => clearTimeout(id); }, [ready, shop, wage, spends, habits, stored, today]);
   useEffect(() => (ready && !DEMO ? onWidgetTap(() => { void takeTaps(); }) : undefined), [ready]); // kvačica sa widgeta se odmah vidi i u aplikaciji // spisak i „Do plate” na početnom ekranu
   useNewNotes(ready && !DEMO && me.ready, settings.poruke, settings.banka && plus);
   const [people] = useStored<Person[]>(PEOPLE, []);
@@ -592,7 +592,8 @@ function Home() {
   const drop = (id: string) => setTasks(ts => ts.filter(t => t.id !== id));
   const removeTask = (id: string) => { const t = stored.find(q => q.id === id); drop(id); if (t) toastUndo(tr`Obrisano: ${t.title}`, () => setTasks(ts => [...ts, t])); };
   const remove = (r: Row) => { if (r.task) removeTask(r.task.id); };
-  const edit = (r: Row) => { setEditDay(r.task?.date); setEditing(stored.find(t => r.task && t.id === baseId(r.task.id)) ?? null); };
+  const edit = (r: Row) => { Keyboard.dismiss(); // da se posle čuvanja tastatura ne otvori sama
+    setEditDay(r.task?.date); setEditing(stored.find(t => r.task && t.id === baseId(r.task.id)) ?? null); };
   const dropDay = (t: Task, date: string) => { setTasks(ts => skipDay(ts, t.id, date)); toastUndo(tr`Obrisano: ${t.title}`, () => setTasks(ts => ts.map(q => (q.id === t.id ? { ...q, skip: q.skip?.filter(d => d !== date) } : q)))); };
   const move = (list: Task[]) => { const next = dayKey(addDays(new Date(), 1)), ids = new Set(list.map(t => t.id)); setTasks(ts => ts.map(t => (ids.has(t.id) ? { ...t, date: next } : t))); };
   const connect = async () => { try { setEvents(await fetchEvents(true)); } catch { setEvents(null); } };
