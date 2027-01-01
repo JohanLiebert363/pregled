@@ -8,6 +8,7 @@ import type { Trips } from './putovanja.ts';
 import { CARE, type Pets, upcoming } from './ljubimci.ts';
 import { type Papers, WARN } from './dokumenta.ts';
 import { type Warranties, until } from './garancije.ts';
+import type { Later } from './dugmad.ts';
 import { byTurn, callDay, type Circle } from './krug.ts';
 import { type Lents, outNow } from './pozajmljeno.ts';
 import { plural, tr } from './i18n.ts';
@@ -18,7 +19,7 @@ import type { Letters } from './pismo.ts';
 import { nextDay, type Things } from './poslednji.ts';
 import { type Routines, total } from './rutine.ts';
 
-export type Dues = { things?: Things; car?: Car; warranties?: Warranties; pantry?: Pantry; grades?: Grades; letters?: Letters; habits?: Habit[]; routines?: Routines; gifts?: Gifts; dates?: Special[]; travels?: Trips; papers?: Papers; pets?: Pets; plants?: Plants; lents?: Lents; circle?: Circle };
+export type Dues = { things?: Things; car?: Car; warranties?: Warranties; pantry?: Pantry; grades?: Grades; letters?: Letters; habits?: Habit[]; routines?: Routines; gifts?: Gifts; dates?: Special[]; travels?: Trips; papers?: Papers; pets?: Pets; plants?: Plants; lents?: Lents; circle?: Circle; /** Podsećanja odložena dugmetom na obaveštenju. */ later?: Later };
 type Soon = { at: number; title: string; body: string; url: string };
 const AHEAD = 40 * 864e5, before = (day: string, n: number) => atTime(dayKey(addDays(new Date(atTime(day, '12:00')), -n)), '10:00');
 export function soon({ things, car, warranties, pantry, grades, letters, habits, routines, gifts, dates, travels, papers, pets, plants, lents, circle }: Dues, now: Date, on: { poslednji?: boolean; auto?: boolean; garancije?: boolean; ostava?: boolean; ocene?: boolean; pismo?: boolean; navike?: boolean; rutine?: boolean; putovanja?: boolean; pokloni?: boolean; dokumenta?: boolean; ljubimci?: boolean; biljke?: boolean; krug?: boolean; pozajmljeno?: boolean } = {}): Soon[] {

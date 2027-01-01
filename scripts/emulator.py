@@ -239,6 +239,31 @@ def noc34():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('obaveze'); tap('^Obaveze$', tries=2); shell('input swipe 540 700 540 1900 200'); time.sleep(1); upisi('^Nova obaveza$|^Dodaj: sutra', 'seminarski%ssutra%srok%sza%s3%sdana'); time.sleep(1); ima('Bliži se rok', '^Bliži se rok$'); ima('Rok', '^rok je za 3 dana$'); shot('s1_rok'); tap('^Seminarski$'); time.sleep(2); nadji('^Krajnji rok$'); shot('s2_izmena'); nadji('^1 h$'); nadji('^Sačuvaj$'); time.sleep(1); shot('s3_spisak')
 
+# Dugmad na podsetniku dok aplikacija nije u memoriji: odlaganje za 10 minuta, pa završavanje.
+def noc37():
+    def sat(n): return shell(f"date -d @$(( $(date +%s) + {n} )) +%H:%M").strip()
+    def ceka(sta):
+        for _ in range(20):
+            if sta in nase(): return True
+            time.sleep(6)
+        return False
+    def dugme(rx, slika): shell('cmd statusbar expand-notifications'); time.sleep(3); tap('^Expand$', tries=1); time.sleep(1); shot(slika); ok = tap(rx, tries=3, last=True); time.sleep(12); shell('cmd statusbar collapse'); return ok
+    vrh = lambda: (re.findall(r'topResumedActivity=.*?/(\S+)', shell('dumpsys activity activities')) or ['?'])[0]
+    otvori('obaveze'); t = sat(150); upisi('^Nova obaveza$|^Dodaj: sutra', f'zubar%sdanas%su%s{t}'); u = sat(210); upisi('^Nova obaveza$|^Dodaj: sutra', f'lekar%sdanas%su%s{u}'); time.sleep(4); shot('w1_obaveze'); print('Zakazano za', t, u, flush=True)
+    shell('input keyevent HOME'); time.sleep(3); shell(f'am kill {PKG}'); time.sleep(2); print('Ugašena (pid):', shell(f'pidof {PKG}').strip() or 'da', flush=True)
+    if not ceka('Zubar'): propust('Podsetnik nije stigao')
+    if not dugme('^Za 10 min$', 'w2_dugmad'): propust('Dugme Za 10 min')
+    print('Posle odlaganja, na vrhu je:', vrh(), '| ', nase()[:200], flush=True); budi = shell(f'dumpsys alarm | grep -c "{PKG}"').strip(); print('Zakazano buđenja, redova:', budi, flush=True)
+    if 'MainActivity' in vrh(): propust('Odlaganje je otvorilo aplikaciju')
+    shell(f'am kill {PKG}')
+    if not ceka('Lekar'): propust('Drugi podsetnik nije stigao')
+    if not dugme('^Završeno$', 'w3_zavrseno'): propust('Dugme Završeno')
+    if 'MainActivity' in vrh(): propust('Završavanje je otvorilo aplikaciju')
+    otvori('obaveze'); time.sleep(2); shot('w4_posle'); gotovo = [n.get('content-desc') for n in nodes() if n.get('checkable') == 'true' and n.get('checked') == 'true']; print('Štiklirano:', gotovo, flush=True)
+    if not any('Lekar' in (g or '') for g in gotovo): propust('Lekar nije završen')
+    for _ in range(9): time.sleep(60) if 'Zubar' not in nase() else None
+    print('Odloženi podsetnik stigao ponovo:', 'Zubar' in nase(), flush=True); 'Zubar' in nase() or propust('Odloženi podsetnik'); shell('cmd statusbar expand-notifications'); time.sleep(3); shot('w5_ponovo'); shell('cmd statusbar collapse')
+
 # Pozajmljene stvari i „Ostani u kontaktu”.
 def noc36():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -270,7 +295,7 @@ def noc31():
     open('proba/kontakti.vcf', 'w').write('BEGIN:VCARD\nVERSION:3.0\nFN:Ana Anić\nBDAY:1998-03-12\nEND:VCARD\nBEGIN:VCARD\nVERSION:3.0\nFN:Marko Savić\nBDAY:--0605\nEND:VCARD\n')
     subprocess.run(['adb', 'push', 'proba/kontakti.vcf', '/sdcard/Download/kontakti.vcf']); otvori('rodjendani'); tap('^Izaberi fajl$'); time.sleep(5); shot('o3_izbor')
     if find('^kontakti.*vcf', tries=1) is None: tap('^Show roots$', tries=2); time.sleep(1); tap('^Downloads$', last=True, tries=2); time.sleep(2)
-    tap('^kontakti.*vcf'); time.sleep(4); ima('Pročitani kontakti', '^Ana Anić'); shot('o4_nadjeno'); nadji('^Dodaj .2.$'); time.sleep(2); otvori('obaveze'); tap('^Obaveze$', tries=2); nadji('^Rođendan: Ana Anić', last=False); ima('Rođendan upisan', '^Rođendan: Ana Anić'); shot('o5_datumi')
+    tap('^kontakti.*vcf'); time.sleep(4); ima('Pročitani kontakti', '^Ana Anić'); shot('o4_nadjeno'); nadji('^Dodaj .2.$'); time.sleep(2); otvori('datumi'); ima('Rođendan upisan', '^Rođendan: Ana Anić'); shot('o5_datumi')
 
 # Više obaveza odjednom i „Jednog dana”.
 def noc29():
@@ -521,8 +546,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc37': # kratka proba dugmadi na podsetniku
+    noc37(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc36': # kratka proba pozajmljenog i kontakata
     noc36(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc35': # kratka proba navika sa brojem
