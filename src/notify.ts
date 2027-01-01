@@ -57,7 +57,7 @@ export function plan(s: Settings, w: Weather | null, events: CalEvent[], tasks: 
   if (s.tell?.racuni !== false) for (const b of bills) for (const [key, title] of [[dayKey(addDays(new Date(atTime(b.due, '10:00')), -1)), tr`Sutra je rok: ${b.title}`], [b.due, tr`Danas je rok: ${b.title}`]]) {
     const at = atTime(key, '10:00'); if (at > now.getTime() && at - now.getTime() < 40 * 864e5) out.push({ at, title, body: b.amount ? money(b.amount, b.cur) : tr('Proveri iznos.'), url: 'pregled://racuni' });
   }
-  out.push(...soon(extra, now, s.tell ?? {}));
+  out.push(...soon(extra, now, { ...s.tell, dnevnik: s.dnevnikAt }));
   if (s.tell?.rok !== false) out.push(...rokPings(tasks, now));
   // Jedno veče unapred: danas ako još ništa nije završeno, inače sutra. Svaka kvačica zakazuje ponovo.
   if (streak && streak.n > 0 && s.cards.niz && s.tell?.niz !== false) { const at = atTime(dayKey(addDays(now, streak.done ? 1 : 0)), '20:30'); if (at > now.getTime()) out.push({ at, title: tr`Tvoj niz: ${plural(streak.n, 'dan', 'dana', 'dana')}`, body: tr('Završi jednu obavezu do ponoći da ga sačuvaš.'), url: 'pregled://obaveze' }); }

@@ -4397,6 +4397,26 @@ Pitaj za svoje stvari|Ask about your own things|Frag nach deinen Sachen|Kérdezz
 Jedna rečenica je dosta|One sentence is enough|Ein Satz genügt|Elég egy mondat
 „Marko mi duguje 1500” ide pravo u Ko kome duguje.|“Marko owes me 1500” goes straight to Who owes whom.|„Marko schuldet mir 1500“ landet direkt bei Wer schuldet wem.|„Marko tartozik nekem 1500-zal” egyenesen a Ki kinek tartozik közé kerül.
 Novina: {0}|New things: {0}|Neuerungen: {0}|Újdonságok: {0}
+Škola|School|Schule|Iskola
+Prijatelji|Friends|Freunde|Barátok
+Sport|Sport|Sport|Sport
+Priroda|Nature|Natur|Természet
+Film i serije|Films and series|Filme und Serien|Filmek és sorozatok
+Dobra hrana|Good food|Gutes Essen|Jó étel
+Gužva|Rush|Hektik|Rohanás
+Stres|Stress|Stress|Stressz
+Bolest|Illness|Krankheit|Betegség
+Šta je bilo tog dana|What the day was about|Was an dem Tag war|Mi történt aznap
+Dodaj svoje|Add your own|Eigenes hinzufügen|Saját hozzáadása
+Dodaj: pecanje|Add: fishing|Neu: Angeln|Hozzáadás: horgászat
+Nekad na ovaj dan|This day in the past|Dieser Tag früher|Ezen a napon régen
+Najčešće, {0}|Most often, {0}|Am häufigsten, {0}|Leggyakrabban, {0}
+Podseti me uveče da upišem dan|Remind me in the evening to log the day|Erinnere mich abends, den Tag einzutragen|Este emlékeztess, hogy beírjam a napot
+Ne podsećaj me|Don't remind me|Nicht erinnern|Ne emlékeztess
+Jedan dodir je dosta. Dnevnik ostaje na telefonu.|One tap is enough. The diary stays on your phone.|Ein Tippen genügt. Das Tagebuch bleibt auf dem Handy.|Egy koppintás elég. A napló a telefonon marad.
+Lošiji su ti dani kad je tu: {0}.|Your days are worse with: {0}.|Deine Tage sind schlechter mit: {0}.|Rosszabbak a napjaid, ha ott van: {0}.
+Dnevnik zna šta je bilo|The diary knows what happened|Das Tagebuch weiß, was war|A napló tudja, mi történt
+Označi šetnju, prijatelje ili gužvu, pa vidi uz šta su ti dani bolji.|Mark a walk, friends or a rush and see what goes with your better days.|Markiere Spaziergang, Freunde oder Hektik und sieh, was zu deinen besseren Tagen gehört.|Jelöld meg a sétát, a barátokat vagy a rohanást, és lásd, mihez kötődnek a jobb napjaid.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

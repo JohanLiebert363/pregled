@@ -63,7 +63,7 @@ Iznad obaveza je red sa dugmadima:
 - **Šabloni** čuvaju spisak koji ti stalno treba, na primer pakovanje za put, i upišu ga jednim dodirom u izabrani dan. Red `18:00 trening` dobija i vreme. Besplatno je jedan, a uz Pro 30.
 - **Fokus** odbrojava za jednu obavezu. Zvuk na kraju stiže i kad je aplikacija zatvorena, a obavezu odmah možeš da štikliraš. Besplatno je 25 minuta, a uz Pro 15 do 90, pauze i sati po nedelji.
 - **Niz i poeni** broji dane zaredom u kojima je završena bar jedna obaveza. Svaka završena obaveza donosi 10 poena, a u izmeni obaveze sam biraš 5, 10, 20 ili 50. Skinuta kvačica vraća poene. Prva završena obaveza dana prikaže proslavu, a u 20:30 stiže podsetnik ako niz ističe. Propušten dan možeš da oživiš: jednom mesečno besplatno, a tri puta uz Pro i Business. Zbir ostaje na telefonu.
-- **Dnevnik** uveče pita kakav je bio dan: jedan dodir i, ako hoćeš, rečenica. Uz Pro vidiš mesec i celu godinu u bojama i koje navike, obaveze i dani idu uz bolje raspoloženje.
+- **Dnevnik** uveče pita kakav je bio dan: jedan dodir, pa čega je tog dana bilo (šetnja, prijatelji, gužva ili tvoja reč) i, ako hoćeš, rečenica. Pokazuje čega je u mesecu najviše bilo, upise od pre mesec dana i ranijih godina, a podsetnik stiže u vreme koje izabereš. Uz Pro vidiš mesec i celu godinu u bojama i koje navike, obaveze i dani idu uz bolje raspoloženje.
 
 Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 

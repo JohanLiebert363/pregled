@@ -514,7 +514,7 @@ function Home() {
       refreshOutside(settings, weather, allEvents, tasks, dates, bills);
     }, 800);
     return () => clearTimeout(id);
-  }, [ready, settings, wx, allEvents, tasks, dates, bills, habits, redo, me.uid, score, things, car, warranties, pantry, grades, letters, routines, plants, lents, circle, snoozed]);
+  }, [ready, settings, wx, allEvents, tasks, dates, bills, habits, redo, me.uid, score, things, car, warranties, pantry, grades, letters, routines, plants, lents, circle, snoozed, !!journal[dayKey(now)]]);
   useEffect(() => { if (!ready || DEMO) return; const id = setTimeout(() => { void refreshTools(widgetLook(settings)).catch(() => {}); }, 900); return () => clearTimeout(id); }, [ready, shop, wage, spends, habits, stored, today]);
   useEffect(() => (ready && !DEMO ? onWidgetTap(() => { void takeTaps(); }) : undefined), [ready]); // kvačica sa widgeta se odmah vidi i u aplikaciji // spisak i „Do plate” na početnom ekranu
   useNewNotes(ready && !DEMO && me.ready, settings.poruke, settings.banka && plus);
@@ -695,7 +695,7 @@ function Home() {
       <Lazy open={!!spend}>{() => <SpendSheet value={spend} now={now} close={() => setSpend(null)} save={q => setSpends(l => l.map(v => (v.id === q.id ? q : v)))} remove={q => dropSpend(setSpends, q)} />}</Lazy>
       <Lazy open={win === 'limit'}>{() => <LimitSheet open={win === 'limit'} close={() => setWin(null)} value={settings} set={setSettings} cur={spends.at(-1)?.cur ?? homeCur()} />}</Lazy>
       <Lazy open={win === 'fokus'}>{() => <FokusSheet open={win === 'fokus'} close={() => setWin(null)} api={fokus} tasks={tasks} now={now} plus={plus} plans={() => setWin('planovi')} finish={t => { const mine = tasks.find(q => q.id === t.id && q.date === t.date); if (mine && !mine.done) { setTasks(ts => toggleTask(ts, mine, today)); toast(tr('Završeno')); } }} />}</Lazy>
-      <Lazy open={win === 'dnevnik'}>{() => <DnevnikSheet first={diaryDay} open={win === 'dnevnik'} close={() => { setWin(null); setDiaryDay(undefined); }} journal={journal} set={setJournal} history={past} habits={habits} focus={fokus.focus} now={now} plus={plus} plans={() => setWin('planovi')} />}</Lazy>
+      <Lazy open={win === 'dnevnik'}>{() => <DnevnikSheet first={diaryDay} open={win === 'dnevnik'} close={() => { setWin(null); setDiaryDay(undefined); }} journal={journal} set={setJournal} history={past} habits={habits} focus={fokus.focus} now={now} plus={plus} plans={() => setWin('planovi')} at={settings.dnevnikAt} setAt={dnevnikAt => setSettings(s => ({ ...s, dnevnikAt }))} />}</Lazy>
       <Lazy open={!!note}>{() => <ZapisSheet value={note} list={notes} close={() => setNote(null)} set={setNotes} task={title => { if (!add(title)) toast(tr('Od ovoga ne umem da napravim obavezu. Upiši je ručno.')); }} />}</Lazy>
       <Lazy open={win === 'voda'}>{() => <VodaSheet open={win === 'voda'} close={() => setWin(null)} water={water} set={setWater} now={now} />}</Lazy>
       <Lazy open={win === 'alati'}>{() => <AlatiSheet tried={tried.l} now={now} recent={recent} open={win === 'alati'} close={() => setWin(null)} go={tools} plus={plus} pins={pins} setPins={f => setPinned(v => ({ l: f(v.l) }))} />}</Lazy>
