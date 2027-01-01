@@ -9,7 +9,7 @@ type Note = { text: string; undo?: () => void };
 /** Prozor preko celog ekrana pokriva poruku ispod sebe, pa je crta onaj koji je poslednji otvoren. Kad se zatvori, poruka pređe na onog ispod. */
 let hosts: ((n: Note | null) => void)[] = [], last: Note | null = null, timer: ReturnType<typeof setTimeout> | undefined;
 const top = () => hosts[hosts.length - 1], hide = () => { clearTimeout(timer); last = null; top()?.(null); };
-function show(n: Note) { clearTimeout(timer); last = n; top()?.(n); AccessibilityInfo.announceForAccessibility(n.text); timer = setTimeout(hide, n.undo ? 6000 : 3500); }
+function show(n: Note) { clearTimeout(timer); last = n; top()?.(n); AccessibilityInfo.announceForAccessibility(n.text); timer = setTimeout(hide, n.undo ? 9000 : 3500); }
 export function toast(message: string) { if (!message) return; if (Platform.OS === 'android') ToastAndroid.show(message, ToastAndroid.LONG); else show({ text: message }); }
 /** Posle brisanja. „Vrati" ostaje šest sekundi. */
 export const toastUndo = (text: string, undo: () => void) => show({ text, undo });
