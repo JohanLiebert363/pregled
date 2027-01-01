@@ -2625,6 +2625,91 @@ Zimske cipele|Winter shoes|Winterschuhe|Téli cipő
 Garancija: {0}|Warranty: {0}|Garantie: {0}|Garancia: {0}
 Ističe {0}, za {1}.|Expires {0}, in {1}.|Läuft am {0} ab, in {1}.|Lejár: {0}, {1} múlva.
 Ističe {0}. Ako nešto nije u redu, sad je vreme za servis.|Expires {0}. If something is wrong, now is the time for repair.|Läuft am {0} ab. Wenn etwas nicht stimmt, ist jetzt Zeit für die Reparatur.|Lejár: {0}. Ha valami nincs rendben, most vidd szervizbe.
++1 min|+1 min|+1 Min.|+1 perc
+Bez kupovine na brzinu|No impulse buying|Keine Spontankäufe|Nincs hirtelen vásárlás
+Bez slatkiša|No sweets|Keine Süßigkeiten|Édesség nélkül
+Bez telefona u krevetu|No phone in bed|Kein Handy im Bett|Nincs telefon az ágyban
+10 minuta čitanja|10 minutes of reading|10 Minuten lesen|10 perc olvasás
+5 novih reči stranog jezika|5 new foreign words|5 neue Fremdwörter|5 új idegen szó
+Broj na kraju je broj epizoda, ali ne mora.|The number at the end is the number of episodes, but it is optional.|Die Zahl am Ende ist die Anzahl der Folgen, muss aber nicht sein.|A végén lévő szám az epizódok száma, de nem kötelező.
+Broj na kraju je broj strana, ali ne mora.|The number at the end is the number of pages, but it is optional.|Die Zahl am Ende ist die Seitenzahl, muss aber nicht sein.|A végén lévő szám az oldalak száma, de nem kötelező.
+Da li ti još treba?|Do you still need it?|Brauchst du es noch?|Még mindig kell?
+Dan {0} od {1}|Day {0} of {1}|Tag {0} von {1}|{0}. nap / {1}
+Danas jesam|Did it today|Heute geschafft|Ma megvolt
+Dodaj: 10 minuta čitanja|Add: 10 minutes of reading|Neu: 10 Minuten lesen|Új: 10 perc olvasás
+Dodaj: Dark 26|Add: Dark 26|Neu: Dark 26|Új: Dark 26
+Dodaj: Na Drini ćuprija 320|Add: The Little Prince 96|Neu: Der kleine Prinz 96|Új: A kis herceg 96
+Dodaj: naslov filma|Add: film title|Neu: Filmtitel|Új: filmcím
+Dodaj: slušalice 15000 din|Add: headphones 120 eur|Neu: Kopfhörer 120 Euro|Új: fejhallgató 40000 ft
+Dodaj: testenina 9 min|Add: pasta 9 min|Neu: Nudeln 9 Min|Új: tészta 9 perc
+Dodirni naslov da upišeš dokle si, oceniš ili završiš. Ostaje na telefonu.|Tap a title to enter where you are, rate it or finish it. It stays on the phone.|Tippe auf einen Titel, um den Stand einzutragen, zu bewerten oder abzuschließen. Alles bleibt auf dem Handy.|Koppints egy címre, hogy beírd, hol tartasz, értékeld vagy befejezd. A telefonon marad.
+Dodirni raniji dan da ga ispraviš. Ostaje na telefonu.|Tap an earlier day to correct it. It stays on the phone.|Tippe auf einen früheren Tag, um ihn zu ändern. Alles bleibt auf dem Handy.|Koppints egy korábbi napra a javításhoz. A telefonon marad.
+Epizoda {0}|Episode {0}|Folge {0}|{0}. epizód
+Epizoda {0} od {1}|Episode {0} of {1}|Folge {0} von {1}|{0}. epizód / {1}
+Filmovi|Films|Filme|Filmek
+Hladan tuš|Cold shower|Kalte Dusche|Hideg zuhany
+I ovoliko se računa. Probaj ponovo, kraće.|This counts too. Try again, a shorter one.|Auch das zählt. Versuch es noch einmal, kürzer.|Ez is számít. Próbáld újra, rövidebben.
+Ipak ne treba|I don't need it after all|Brauche ich doch nicht|Mégsem kell
+Ipak nije gotovo|Not finished after all|Doch nicht fertig|Mégsincs kész
+Izazovi|Challenges|Herausforderungen|Kihívások
+Jedna mala stvar, svaki dan, određen broj dana. Propušten dan se ne briše, samo nastaviš.|One small thing, every day, for a set number of days. A missed day is not erased, you just carry on.|Eine kleine Sache, jeden Tag, eine feste Zahl von Tagen. Ein verpasster Tag wird nicht gelöscht, du machst einfach weiter.|Egy apróság, minden nap, adott számú napig. A kihagyott nap nem törlődik, csak folytatod.
+Jedna stvar manje u kući|One thing less at home|Ein Ding weniger im Haus|Eggyel kevesebb tárgy otthon
+Jedna stvar svaki dan, 7 do 100 dana|One thing every day, 7 to 100 days|Jeden Tag eine Sache, 7 bis 100 Tage|Minden nap egy dolog, 7-100 napig
+Knjige|Books|Bücher|Könyvek
+Knjige, serije i filmovi|Books, shows and films|Bücher, Serien und Filme|Könyvek, sorozatok és filmek
+Koliko nove želje čekaju|How long new wishes wait|Wie lange neue Wünsche warten|Meddig várnak az új kívánságok
+Kratak odmor|Short rest|Kurze Pause|Rövid pihenő
+Kupljeno i upisano u troškove: {0}|Bought and added to spending: {0}|Gekauft und bei Ausgaben eingetragen: {0}|Megvéve és a kiadásokhoz írva: {0}
+Kupljeno: {0}|Bought: {0}|Gekauft: {0}|Megvéve: {0}
+Lista želja|Wishlist|Wunschliste|Kívánságlista
+Meko kuvano jaje|Soft-boiled egg|Weiches Ei|Lágy tojás
+Na jedan dodir|One tap|Mit einem Tipp|Egy koppintás
+Na kojoj si epizodi|Which episode you are on|Bei welcher Folge du bist|Hányadik epizódnál tartasz
+Na kojoj si strani|Which page you are on|Auf welcher Seite du bist|Hányadik oldalon tartasz
+Na redu|Up next|Als Nächstes|Következő
+Napiši koliko, na primer: testenina 9 min, 1 h 20 min ili samo 9.|Write how long, for example: pasta 9 min, 1 h 20 min or just 9.|Schreib wie lange, zum Beispiel: Nudeln 9 Min, 1 h 20 min oder nur 9.|Írd be, mennyi, például: tészta 9 perc, 1 h 20 min vagy csak 9.
+Nedavno|Recent|Zuletzt|Legutóbbi
+Nije kupljeno|Not bought|Nicht gekauft|Nem vetted meg
+Nije potrošeno, jer je želja prošla|Not spent, because the wish passed|Nicht ausgegeben, weil der Wunsch verging|Nem költötted el, mert elmúlt a vágy
+Nov izazov|New challenge|Neue Herausforderung|Új kihívás
+Nov naslov|New title|Neuer Titel|Új cím
+Nov tajmer|New timer|Neuer Timer|Új időzítő
+Nova želja|New wish|Neuer Wunsch|Új kívánság
+Ocena {0}|Rating {0}|Bewertung {0}|Értékelés: {0}
+Odgledano|Watched|Gesehen|Megnézve
+Odluka za {0}|Decide in {0}|Entscheidung in {0}|Döntés {0} múlva
+Odlučeno|Decided|Entschieden|Eldöntve
+Pauzirano|Paused|Pausiert|Szünetel
+Pet odjednom, svaki sa imenom|Five at once, each with a name|Fünf gleichzeitig, jeder mit Namen|Öt egyszerre, mind névvel
+Pet tajmera već radi. Skloni jedan, pa dodaj nov.|Five timers are already running. Remove one, then add a new one.|Es laufen schon fünf Timer. Entferne einen und füge dann einen neuen hinzu.|Már öt időzítő fut. Törölj egyet, majd adj hozzá újat.
+Pirinač|Rice|Reis|Rizs
+Ponovo|Again|Nochmal|Újra
+Pročitano|Read|Gelesen|Elolvasva
+Prošlo je dovoljno vremena. Da li ti još treba?|Enough time has passed. Do you still need it?|Es ist genug Zeit vergangen. Brauchst du es noch?|Elég idő telt el. Még mindig kell?
+Prošlo je: {0}|It passed: {0}|Vergangen: {0}|Elmúlt: {0}
+Sačekaj, pa odluči da li ti treba|Wait, then decide if you need it|Warte ab, dann entscheide|Várj, aztán döntsd el, kell-e
+Serije|Shows|Serien|Sorozatok
+Skoro svaki dan. To je već navika.|Almost every day. That is a habit now.|Fast jeden Tag. Das ist schon eine Gewohnheit.|Szinte minden nap. Ez már szokás.
+Strana {0}|Page {0}|Seite {0}|{0}. oldal
+Strana {0} od {1}|Page {0} of {1}|Seite {0} von {1}|{0}. oldal / {1}
+Svaki dan, bez izuzetka. Svaka čast!|Every single day. Well done!|Jeden einzelnen Tag. Hut ab!|Minden egyes nap. Szép munka!
+Tajmer|Timer|Timer|Időzítő
+Tajmeri|Timers|Timer|Időzítők
+Testenina|Pasta|Nudeln|Tészta
+Upiši film, a kad ga odgledaš, oceni ga.|Add a film, and rate it once you have watched it.|Trag einen Film ein und bewerte ihn, wenn du ihn gesehen hast.|Írj be egy filmet, és értékeld, ha megnézted.
+Upiši ono što bi odmah da kupiš i sačekaj. Ako ti i posle toga treba, kupi bez griže savesti.|Write down what you want to buy right away, and wait. If you still need it after that, buy it with a clear conscience.|Schreib auf, was du sofort kaufen möchtest, und warte. Brauchst du es danach noch, kauf es mit gutem Gewissen.|Írd fel, amit azonnal megvennél, és várj. Ha utána is kell, vedd meg nyugodt szívvel.
+Urađeno|Done|Erledigt|Kész
+Urađeno {0} od {1}|Done {0} of {1}|{0} von {1} geschafft|Teljesítve: {0} / {1}
+Veš mašina|Washing machine|Waschmaschine|Mosógép
+Vreme je isteklo.|Time is up.|Die Zeit ist um.|Lejárt az idő.
+Završeni|Finished|Abgeschlossen|Befejezettek
+Završeno {0}. godine|Finished in {0}|Abgeschlossen {0}|Befejezve: {0}
+Zvoni u {0}|Rings at {0}|Klingelt um {0}|Csörög: {0}
+Zvonio u {0}|Rang at {0}|Hat um {0} geklingelt|Csörgött: {0}
+Zvuk stiže kao obaveštenje, i kad je aplikacija zatvorena.|The sound comes as a notification, even when the app is closed.|Der Ton kommt als Benachrichtigung, auch bei geschlossener App.|A hang értesítésként érkezik, zárt alkalmazásnál is.
+Čaj|Tea|Tee|Tea
+Čitam i gledam|Reading and watching|Lesen und Schauen|Olvasok és nézek
+Šetnja od 20 minuta|20-minute walk|20 Minuten spazieren|20 perc séta
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

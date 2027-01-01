@@ -3,19 +3,21 @@ import type { UI } from './glyphs.ts';
 import { plain } from './assistant.ts';
 import { dayKey } from './brief.ts';
 import { plural, tr } from './i18n.ts';
+import { active, type Challenges, stateOf } from './izazovi.ts';
 import { type Decks, dueOf } from './kartice.ts';
 import { mealsFor, type Menu } from './meni.ts';
 import { dueThings, type Things } from './poslednji.ts';
 import { clockOf, type Fasts } from './post.ts';
+import { open as openWishes, type Wishes } from './zelje.ts';
 
-export type ProWin = 'slozi' | 'cilj' | 'izvestaj' | 'fokus' | 'dnevnik' | 'niz' | 'voda' | 'kraj' | 'sabloni' | 'alati' | 'danas' | 'raspored' | 'energija' | 'trening' | 'kofein' | 'lekovi' | 'brojaci' | 'ciljevi' | 'pomeri' | 'igre' | 'mapa' | 'horoskop' | 'ciklus' | 'hrana' | 'trka' | 'spremnost' | 'matrica' | 'dugovi' | 'kartice' | 'post' | 'smene' | 'casovi' | 'meni' | 'poslednji' | 'pakovanje' | 'auto' | 'garancije' | 'disanje';
+export type ProWin = 'slozi' | 'cilj' | 'izvestaj' | 'fokus' | 'dnevnik' | 'niz' | 'voda' | 'kraj' | 'sabloni' | 'alati' | 'danas' | 'raspored' | 'energija' | 'trening' | 'kofein' | 'lekovi' | 'brojaci' | 'ciljevi' | 'pomeri' | 'igre' | 'mapa' | 'horoskop' | 'ciklus' | 'hrana' | 'trka' | 'spremnost' | 'matrica' | 'dugovi' | 'kartice' | 'post' | 'smene' | 'casovi' | 'meni' | 'poslednji' | 'pakovanje' | 'auto' | 'garancije' | 'disanje' | 'izazovi' | 'tajmeri' | 'zelje' | 'gledam';
 export type Tool = [ProWin, string, keyof typeof UI, string, boolean?];
 export const GROUPS: [string, Tool[]][] = [
   ['Dan', [['danas', 'Moj dan', 'biljka', 'Krugovi, tri najvažnije i bašta'], ['raspored', 'Raspored#dan', 'raspored', 'Dan po satima, prevlačenjem'], ['energija', 'Energija', 'baterija', 'Lakši dan kad nemaš snage'], ['matrica', 'Matrica', 'matrica', 'Hitno, važno i ono što može da čeka'], ['slozi', 'Složi mi dan', 'sat', 'Obaveze u slobodno vreme', true], ['kraj', 'Završi dan', 'san', 'Šta ostaje za sutra'], ['sabloni', 'Šabloni', 'kopiraj', 'Spiskovi koje ponavljaš'], ['smene', 'Smene', 'smena', 'Obrazac, zamene i sati'], ['casovi', 'Raspored časova', 'skola', 'Škola i fakultet, A i B nedelja']]],
-  ['Kuća i put', [['meni', 'Meni i recepti', 'lonac', 'Jela za nedelju i spisak'], ['poslednji', 'Poslednji put', 'vraceno', 'Filter, zubar, posteljina'], ['pakovanje', 'Pakovanje', 'kofer', 'Spisak za put koji se sam sastavi'], ['auto', 'Auto', 'auto', 'Gorivo, servis i registracija'], ['garancije', 'Garancije', 'stit', 'Do kada važe i gde je račun']]],
+  ['Kuća i put', [['tajmeri', 'Tajmeri', 'alarm', 'Pet odjednom, svaki sa imenom'], ['zelje', 'Lista želja', 'poklon', 'Sačekaj, pa odluči da li ti treba'], ['meni', 'Meni i recepti', 'lonac', 'Jela za nedelju i spisak'], ['poslednji', 'Poslednji put', 'vraceno', 'Filter, zubar, posteljina'], ['pakovanje', 'Pakovanje', 'kofer', 'Spisak za put koji se sam sastavi'], ['auto', 'Auto', 'auto', 'Gorivo, servis i registracija'], ['garancije', 'Garancije', 'stit', 'Do kada važe i gde je račun']]],
   ['Telo', [['spremnost', 'Spremnost', 'srce', 'Koliko si danas za napor'], ['trka', 'Trčanje', 'ruta', 'GPS put, tempo i kilometri'], ['trening', 'Trening', 'teg', 'Serije, mišići i rekordi'], ['hrana', 'Hrana', 'hrana', 'Kalorije, proteini i trener'], ['post', 'Post', 'pesak', 'Koliko sati bez jela'], ['voda', 'Voda', 'kap', 'Čaše za danas'], ['kofein', 'Kofein', 'solja', 'Koliko ga ostaje pred san'], ['lekovi', 'Vitamini i lekovi', 'pilula', 'Uzeto, i u koliko sati'], ['ciklus', 'Ciklus', 'ciklus', 'Kalendar, procena i simptomi'], ['brojaci', 'Brojači', 'zbir', 'Strane, proteini, šetnja']]],
-  ['Napredak', [['ciljevi', 'Ciljevi', 'cilj', 'Zarada, štednja, težina'], ['dugovi', 'Ko kome duguje', 'dug', 'I deljenje računa'], ['niz', 'Niz i poeni', 'vatra', 'Dani zaredom i godina'], ['cilj', 'Cilj u plan', 'iskra', 'AI ga podeli na korake', true], ['izvestaj', 'Tvoja nedelja', 'kvaka', 'Šta je urađeno', true], ['pomeri', 'Po meri', 'podesi', 'Tri pitanja, pa predlog']]],
-  ['Glava', [['fokus', 'Fokus', 'meta', 'Odbrojavanje za jednu stvar'], ['dnevnik', 'Dnevnik', 'knjiga', 'Kakav je bio dan'], ['disanje', 'Disanje', 'vetar', 'Par minuta da se smiriš'], ['kartice', 'Kartice', 'spil', 'Učenje reči i ispita'], ['igre', 'Igre za glavu', 'igra', 'Račun i pamćenje'], ['mapa', 'Mapa beleški', 'mreza', 'Kako su povezane', true], ['horoskop', 'Horoskop', 'zvezda', 'Tvoj znak i mesečeve mene']]],
+  ['Napredak', [['ciljevi', 'Ciljevi', 'cilj', 'Zarada, štednja, težina'], ['dugovi', 'Ko kome duguje', 'dug', 'I deljenje računa'], ['niz', 'Niz i poeni', 'vatra', 'Dani zaredom i godina'], ['izazovi', 'Izazovi', 'zastava', 'Jedna stvar svaki dan, 7 do 100 dana'], ['cilj', 'Cilj u plan', 'iskra', 'AI ga podeli na korake', true], ['izvestaj', 'Tvoja nedelja', 'kvaka', 'Šta je urađeno', true], ['pomeri', 'Po meri', 'podesi', 'Tri pitanja, pa predlog']]],
+  ['Glava', [['fokus', 'Fokus', 'meta', 'Odbrojavanje za jednu stvar'], ['dnevnik', 'Dnevnik', 'knjiga', 'Kakav je bio dan'], ['disanje', 'Disanje', 'vetar', 'Par minuta da se smiriš'], ['kartice', 'Kartice', 'spil', 'Učenje reči i ispita'], ['gledam', 'Čitam i gledam', 'polica', 'Knjige, serije i filmovi'], ['igre', 'Igre za glavu', 'igra', 'Račun i pamćenje'], ['mapa', 'Mapa beleški', 'mreza', 'Kako su povezane', true], ['horoskop', 'Horoskop', 'zvezda', 'Tvoj znak i mesečeve mene']]],
 ];
 export const TOOLS: Tool[] = GROUPS.flatMap(g => g[1]);
 export const PINS = 'alati', NO_PINS: { l: ProWin[] } = { l: [] }, MOST_PINS = 6;
@@ -24,7 +26,7 @@ export const pin = (l: ProWin[], k: ProWin): ProWin[] => (l.includes(k) ? l.filt
 export const pinned = (l: ProWin[]): Tool[] => l.flatMap(k => TOOLS.filter(t => t[0] === k));
 const flat = (s: string) => plain(s).replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
 /** Reči po kojima se alat traži, pored naziva i opisa. */
-const ALSO: Partial<Record<ProWin, string>> = { dugovi: 'dugovi, pozajmice', trening: 'teretana, vežbe', hrana: 'kalorije, dijeta', kofein: 'kafa', lekovi: 'lekovi, vitamini', igre: 'igre', ciklus: 'menstruacija, period', voda: 'čaše', meni: 'recepti, kuvanje, ručak', casovi: 'škola, časovi, fakultet', smene: 'posao, noćna', kartice: 'učenje, flashcards', fokus: 'pomodoro', poslednji: 'održavanje', niz: 'niz, poeni', pakovanje: 'kofer, putovanje', auto: 'kola, gorivo, benzin', garancije: 'račun, kvar', disanje: 'meditacija, opuštanje, stres' };
+const ALSO: Partial<Record<ProWin, string>> = { dugovi: 'dugovi, pozajmice', trening: 'teretana, vežbe', hrana: 'kalorije, dijeta', kofein: 'kafa', lekovi: 'lekovi, vitamini', igre: 'igre', ciklus: 'menstruacija, period', voda: 'čaše', meni: 'recepti, kuvanje, ručak', casovi: 'škola, časovi, fakultet', smene: 'posao, noćna', kartice: 'učenje, flashcards', fokus: 'pomodoro', poslednji: 'održavanje', niz: 'niz, poeni', pakovanje: 'kofer, putovanje', auto: 'kola, gorivo, benzin', garancije: 'račun, kvar', disanje: 'meditacija, opuštanje, stres', izazovi: 'navika', tajmeri: 'tajmer, štoperica, kuhinja', zelje: 'želje, štednja, kupovina', gledam: 'knjige, filmovi, serije' };
 /** Svaka reč mora da se nađe u nazivu, opisu ili dodatnim rečima, na izabranom jeziku ili na srpskom. */
 export function findTools(q: string): Tool[] {
   const w = flat(q).split(' ').filter(Boolean); if (!w.length) return [];
@@ -54,11 +56,14 @@ export function toolCommand(text: string): { win: string; name: string } | null 
 
 export type Wait = { win: ProWin; icon: keyof typeof UI; title: string; sub: string };
 /** Šta danas čeka u alatima, da ne mora da se otvara jedan po jedan. Ciklus i dugovi namerno nisu ovde. */
-export function waiting(v: { decks: Decks; things: Things; fasts: Fasts; menu: Menu }, now: Date): Wait[] {
+export function waiting(v: { decks: Decks; things: Things; fasts: Fasts; menu: Menu; challenges?: Challenges; wishes?: Wishes }, now: Date): Wait[] {
   const today = dayKey(now), out: Wait[] = [], n = v.decks.decks.reduce((a, d) => a + dueOf(d, today).length, 0), meals = mealsFor(v.menu, today), f = v.fasts.now;
   if (f) out.push({ win: 'post', icon: 'pesak', title: tr`Post traje ${clockOf(now.getTime() - f.from)}`, sub: tr`Cilj je ${f.goal} h` });
   if (meals.length) out.push({ win: 'meni', icon: 'lonac', title: meals.map(r => r.name).join(', '), sub: tr('Danas na meniju') });
   for (const { t, s } of dueThings(v.things, now).slice(0, 2)) out.push({ win: 'poslednji', icon: 'vraceno', title: t.title, sub: s.left ? tr`Kasni ${plural(-s.left, 'dan', 'dana', 'dana')}` : tr('Danas je vreme') });
+  const todo = active(v.challenges ?? { list: [] }, now).filter(c => !c.done.includes(today)), ripe = openWishes(v.wishes ?? { list: [], wait: 30 }, now).filter(q => q.left <= 0);
+  for (const c of todo.slice(0, 2)) out.push({ win: 'izazovi', icon: 'zastava', title: c.title, sub: tr`Dan ${stateOf(c, now).day} od ${c.len}` });
+  for (const { w } of ripe.slice(0, 1)) out.push({ win: 'zelje', icon: 'poklon', title: w.title, sub: tr('Da li ti još treba?') });
   if (n) out.push({ win: 'kartice', icon: 'spil', title: plural(n, 'kartica', 'kartice', 'kartica'), sub: tr('Za ponavljanje danas') });
   return out;
 }

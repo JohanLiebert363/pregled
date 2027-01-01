@@ -91,6 +91,10 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Auto**: `45 l 8500 din 123450 km` upiše sipanje i izračuna potrošnju, a servis, registracija i osiguranje imaju podsetnik.
 - **Garancije**: do kada važe i gde je račun, sa podsetnikom mesec dana ranije.
 - **Disanje**: krug koji vodi udah i izdah od jednog do pet minuta.
+- **Izazovi**: jedna stvar svaki dan, 7 do 100 dana, na jedan dodir.
+- **Tajmeri**: do pet odjednom, `testenina 9 min`, a zvuk stiže i kad je aplikacija zatvorena.
+- **Lista želja**: kupovina sačeka 7 do 60 dana, pa se vidi da li je stvarno potrebna i koliko nije potrošeno.
+- **Čitam i gledam**: knjige, serije i filmovi, dokle se stiglo i ocena.
 - **Post**: broji sate bez jela, najviše 18, i javi kad je gotovo.
 - **Horoskop**: za zabavu, uz prave mesečeve mene.
 - **Igre za glavu**: brzi račun i pamćenje broja. **Mapa beleški** (Pro) pokazuje kako su povezane.

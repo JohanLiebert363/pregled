@@ -208,12 +208,22 @@ def rilsovi():
     ugasi(); otvori('lekovi'); ima('Vitamin posle gašenja', '^Uzeto u '); otvori('danas'); ima('Moj dan', '^Tri najvažnije$'); shot('r15_danas')
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
+# Izazovi, tajmeri, lista želja, knjige i serije.
+def noc5():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('izazovi'); tap('Hladan tuš$'); time.sleep(1); tap('^Danas jesam$'); time.sleep(1); ima('Izazov', '^Urađeno$'); shot('r1_izazovi')
+    shell(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS'); otvori('tajmeri'); upisi('^Nov tajmer$|^Dodaj: test', '20%ssek%sproba'); shot('r2_tajmeri'); shell('input keyevent 3'); time.sleep(30)
+    print('Tajmer zvoni:', 'Vreme je isteklo' in nase(), flush=True); 'Vreme je isteklo' in nase() or propust('Tajmer ne zvoni kad je aplikacija zatvorena')
+    otvori('tajmeri'); ima('Tajmer gotov', '^Gotovo$'); shot('r3_tajmer_gotov')
+    otvori('zelje'); upisi('^Nova želja$|^Dodaj: slu', 'sat%s9500%sdin'); ima('Želja', '^Odluka za 30 dana'); shot('r4_zelje')
+    otvori('gledam'); upisi('^Nov naslov$|^Dodaj: Na', 'Derviš%s400'.replace('š', 's')); tap('^.10$'); time.sleep(1); ima('Knjiga', '^Strana 10 od 400'); shot('r5_knjige')
+
 # Pakovanje, auto, garancije i disanje.
 def noc4():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('pakovanje'); tap('^Nov put$', last=True); time.sleep(1); tap('^Zima$'); shot('p1_put'); tap('^Napravi spisak$'); time.sleep(1); ima('Spisak za put', '^Lična karta$'); tap('^Lična karta$'); time.sleep(1); ima('Spakovano', '^Spakovano 1 od'); shot('p2_spisak')
     otvori('auto'); upisi('^Novo sipanje$|^Dodaj: 45', '45%sl%s8500%sdin%s1000%skm'); upisi('^Novo sipanje$|^Dodaj: 45', '35%sl%s7000%sdin%s1500%skm'); ima('Potrošnja', '^7,0 l na 100'); shot('p3_auto')
-    otvori('garancije'); tap('^Nova garancija$', last=True); time.sleep(1); tap('^Šta je kupljeno$', last=True); shell("input text 'Fen'"); sakrij(); shot('p4_garancija'); tap('^Sačuvaj$'); time.sleep(1); ima('Garancija upisana', '^Fen$')
+    otvori('garancije'); tap('^Nova garancija$', last=True); time.sleep(1); tap('^Šta je kupljeno$', last=True); shell("input text 'Fen'"); spusti(); shot('p4_garancija'); tap('^Sačuvaj$'); time.sleep(1); ima('Garancija upisana', '^Fen$')
     otvori('disanje'); tap('^Kreni$'); time.sleep(3); shot('p5_disanje') # krug se kreće, pa se čita samo slika
 
 # Omiljeni alati, pretraga alata, kartica „Čeka te” i „otvori …” asistentu.
@@ -230,7 +240,7 @@ def noc2():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('smene'); tap('^Dve smene'); time.sleep(1); ima('Smene', '^u mesecu$'); shot('m1_smene')
     otvori('casovi'); upisi('^Nov čas$|^Dodaj: pon', 'pon%s8:00-8:45%smatematika'); ima('Čas upisan', '^Matematika$'); shot('m2_casovi')
-    otvori('meni'); tap('^Nov recept$', last=True); time.sleep(1); tap('^Naziv jela$', last=True); shell("input text 'Palacinke'"); tap('^Sastojci', last=True); shell("input text '2%sjaja'"); sakrij(); shot('m3_recept'); tap('^Sačuvaj$'); time.sleep(1); tap('Palacinke$'); time.sleep(1); shot('m4_meni'); tap('^Stavi na spisak$'); time.sleep(1)
+    otvori('meni'); tap('^Nov recept$', last=True); time.sleep(1); tap('^Naziv jela$', last=True); shell("input text 'Palacinke'"); tap('^Sastojci', last=True); shell("input text '2%sjaja'"); spusti(); shot('m3_recept'); tap('^Sačuvaj$'); time.sleep(1); tap('Palacinke$'); time.sleep(1); shot('m4_meni'); tap('^Stavi na spisak$'); time.sleep(1)
     otvori('kupovina'); ima('Sastojak na spisku', '2 jaja'); shot('m5_kupovina')
     otvori('poslednji'); tap('Zubar$'); time.sleep(1); tap('^Sada$'); time.sleep(1); ima('Poslednji put', '^Upisano$'); shot('m6_poslednji')
     otvori('obaveze'); time.sleep(1); shot('m7_obaveze')
@@ -241,7 +251,7 @@ def noc():
     otvori('obaveze'); upisi('^Nova obaveza$|^Dodaj: sutra', 'platiti%sporez%s#posao'); ima('Lista iznad spiska', '^#posao 1$'); shot('n1_liste')
     upisi('^Nova obaveza$|^Dodaj: sutra', 'Ana%smi%sduguje%s500%sdin'); otvori('dugovi'); ima('Dug iz reda', '^Ana$|duguje ti 500 RSD'); shot('n2_dugovi')
     otvori('matrica'); ima('Obaveza u matrici', '(?i)^platiti porez'); shot('n3_matrica')
-    otvori('kartice'); upisi('^Nov špil', 'reci'); time.sleep(1); ima('Špil napravljen', '^Svaki red'); upisi('^Svaki red: pitanje - odgovor$', 'pas%s-%sHund'); tap('^Dodaj$', last=True); time.sleep(1); tap('^Uči$'); time.sleep(1); tap('^Pokaži odgovor$'); time.sleep(1); ima('Odgovor na kartici', 'Hund'); shot('n4_kartice'); tap('^Znam'); time.sleep(1); ima('Kartice gotove', '^Gotovo za danas$')
+    otvori('kartice'); upisi('^Nov špil', 'reci'); time.sleep(1); ima('Špil napravljen', '^Svaki red'); tap('^Svaki red: pitanje - odgovor$'); shell("input text 'pas%s-%sHund'"); spusti(); tap('^Dodaj$', last=True); time.sleep(1); tap('^Uči$'); time.sleep(1); tap('^Pokaži odgovor$'); time.sleep(1); ima('Odgovor na kartici', 'Hund'); shot('n4_kartice'); tap('^Znam'); time.sleep(1); ima('Kartice gotove', '^Gotovo za danas$')
     otvori('post'); tap('^Kreni$'); time.sleep(3); tap('^Allow$', tries=2); time.sleep(1); ima('Post traje', '^Završi post$'); shot('n5_post'); print('Kraj posta zakazan:', 'pregled' in shell(f'dumpsys alarm | grep -i {PKG} | head -5'), flush=True)
     ugasi(); otvori('post'); ima('Post posle gašenja', '^Završi post$'); otvori('raspored'); time.sleep(1); shot('n6_raspored')
 
@@ -299,6 +309,11 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
     greska(); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
+    for proba in (noc, noc2, noc3, noc4, noc5, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc5': # kratka proba izazova, tajmera, želja i knjiga
+    noc5(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc4': # kratka proba pakovanja, auta, garancija i disanja
     noc4(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc3': # kratka proba omiljenih alata i kartice „Čeka te”
