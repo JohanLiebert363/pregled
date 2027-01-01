@@ -4252,6 +4252,20 @@ Za 10 min|In 10 min|In 10 Min.|10 perc múlva
 Za 1 h|In 1 h|In 1 Std.|1 óra múlva
 Podsetiću te kasnije|I will remind you later|Ich erinnere dich später|Később emlékeztetlek
 Pomereno za sutra|Moved to tomorrow|Auf morgen verschoben|Holnapra áthelyezve
+Danas nije na redu|Not due today|Heute nicht dran|Ma nincs soron
+Za {0} min|In {0} min|In {0} Min.|{0} perc múlva
+3 dana|3 days|3 Tage|3 nap
+14 dana|14 days|14 Tage|14 nap
+{0} posle završetka|{0} after completion|{0} nach dem Erledigen|{0} a befejezés után
+Posle završetka|After completion|Nach dem Erledigen|Befejezés után
+Ponovo {0}.|Again {0}.|Erneut {0}.|Újra {0}.
+Broji se od dana kad štikliraš, pa kašnjenje ne pravi gužvu.|It counts from the day you tick it, so being late does not pile things up.|Gezählt wird ab dem Tag, an dem du abhakst. So staut sich bei Verspätung nichts an.|A kipipálás napjától számol, így a késés nem torlódik fel.
+Predah|Quiet time|Ruhepause|Csendes időszak
+Podsetnici ćute. Poslednji tih dan: {0}. Obaveze sa vremenom i opasno vreme i dalje stižu.|Reminders are silent. Last quiet day: {0}. To-dos with a time and dangerous weather still come through.|Erinnerungen schweigen. Letzter ruhiger Tag: {0}. Aufgaben mit Uhrzeit und Unwetter kommen weiterhin.|Az emlékeztetők hallgatnak. Az utolsó csendes nap: {0}. Az időponttal rendelkező teendők és a veszélyes időjárás továbbra is megérkezik.
+Za odmor i mirne dane: ćuti sve osim obaveza sa vremenom i opasnog vremena.|For holidays and calm days: everything is silent except to-dos with a time and dangerous weather.|Für Urlaub und ruhige Tage: Alles schweigt außer Aufgaben mit Uhrzeit und Unwetter.|Nyaralásra és nyugodt napokra: minden hallgat, kivéve az időponttal rendelkező teendőket és a veszélyes időjárást.
+Prekini predah|End quiet time|Ruhepause beenden|Csendes időszak vége
+Dugme za odlaganje|Snooze button|Schlummertaste|Halasztás gomb
+Koliko da sačeka podsetnik kad ga odložiš iz obaveštenja.|How long a reminder waits when you snooze it from the notification.|Wie lange eine Erinnerung wartet, wenn du sie in der Mitteilung verschiebst.|Mennyit várjon az emlékeztető, ha az értesítésből elhalasztod.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

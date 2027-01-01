@@ -51,7 +51,7 @@ import { MENI, type Menu, NO_MENU } from './meni';
 import { addDebt, type Debts, DUGOVI, NO_DEBTS, sameWho } from './dugovi';
 import { inLanguage, low, plural, speechCode, tr } from './i18n';
 import { alarmSupported, askModel, openCalculator } from './phone';
-import { repeating, repeatLabel } from './repeat';
+import { posleLabel, repeating, repeatLabel } from './repeat';
 import type { Line } from './screens/Assistant';
 import { addItems, type Buy } from './shop';
 import { change, loadStored, type Settings } from './store';
@@ -75,7 +75,8 @@ const unknown = () => tr`To još ne umem. ${tr(CAN)} Za sva druga pitanja se pri
 export function noted(t: Omit<Task, 'id'>, n: Date): string {
   const on = t.date, at = t.time ? tr` u ${t.time}` : '';
   if (repeating(t)) return tr`Zapisano: ${t.title}, ${low(repeatLabel(t))}${at}.`;
-  return tr`Zapisano: ${t.title}, ${on === dayKey(n) ? tr('danas') : on === dayKey(addDays(n, 1)) ? tr('sutra') : on === dayKey(addDays(n, 2)) ? tr('prekosutra') : on > dayKey(addDays(n, 7)) ? dayMonth(on) : low(dayName(on))}${at}.`;
+  const again = t.posle ? ` ${tr`Ponovo ${posleLabel(t.posle)}.`}` : '';
+  return tr`Zapisano: ${t.title}, ${on === dayKey(n) ? tr('danas') : on === dayKey(addDays(n, 1)) ? tr('sutra') : on === dayKey(addDays(n, 2)) ? tr('prekosutra') : on > dayKey(addDays(n, 7)) ? dayMonth(on) : low(dayName(on))}${at}.` + again;
 }
 async function loadMore(): Promise<More> { const [papers, pets, baby, work, loans, savers, home, urgent, leave, boards, parties, pay, spends, bills, times, body, church, incomes, plants, lents, circle] = await Promise.all([loadStored<Papers>(DOKUMENTA, NO_PAPERS), loadStored<Pets>(LJUBIMCI, NO_PETS), loadStored<Baby>(BEBA, NO_BABY), loadStored<Work>(RADNO, NO_WORK), loadStored<Loans>(KREDIT, NO_LOANS), loadStored<Savers>(STEDNJA, NO_SAVERS), loadStored<Home>(KUCNI, NO_HOME), loadStored<Urgent>(HITNO, NO_URGENT), loadStored<Leave>(ODMOR, NO_LEAVE), loadStored<Boards>(TABLA, NO_BOARDS), loadStored<Parties>(PROSLAVA, NO_PARTIES), loadStored<Pay>(PLATA, NO_PAY), loadStored<Spend[]>(SPENDS, []), loadStored<Bill[]>('racuni', []), loadStored<Times>(PROJEKTI, NO_TIMES), loadStored<Body>(TELO, NO_BODY), loadStored<Church>(CRKVA, NO_CHURCH), loadStored<Incomes>(PRIHODI, NO_INCOMES), loadStored<Plants>(BILJKE, NO_PLANTS), loadStored<Lents>(POZAJMLJENO, NO_LENTS), loadStored<Circle>(KRUG, NO_CIRCLE)]); return { papers, pets, baby, work, loans, savers, home, urgent, leave, boards, parties, cur: homeCur(), pay, spends, bills, times, body, church, incomes, plants, lents, circle }; }
 async function loadTools(dates: Special[]): Promise<Tools> {

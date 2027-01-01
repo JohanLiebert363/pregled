@@ -2,11 +2,11 @@
 import { addDays, dayKey, pad, type Task } from './brief.ts';
 import { MOST_STEPS, STEP_LEN } from './koraci.ts';
 import { MOST_INFO } from './detalji.ts';
-import { MAX_N, occurs, type Rep } from './repeat.ts';
+import { MAX_N, MAX_POSLE, occurs, type Rep } from './repeat.ts';
 import { cleanText } from './unos.ts';
 import { LONGEST } from './zapisi.ts';
 
-export type Rule = { every?: number[]; rep?: Rep; /** Poslednji dan, kad ponavljanje ima kraj. */ until?: string; count?: number; /** Dani koji su izbačeni iz ponavljanja. */ skip?: string[] };
+export type Rule = { every?: number[]; rep?: Rep; /** Poslednji dan, kad ponavljanje ima kraj. */ until?: string; count?: number; /** Dana posle završetka, „every!” u Todoistu. */ posle?: number; /** Dani koji su izbačeni iz ponavljanja. */ skip?: string[] };
 export type Item = { title: string; list?: string; date?: string; time?: string; steps?: { t: string; done: boolean }[]; text?: string; rule?: Rule; /** Događaj iz kalendara: prošli se ne prenosi. */ event?: boolean; /** Datum ili ponavljanje koje nije pročitano. */ lost?: string };
 export type Moved = { from: string; items: Item[]; notes: { title: string; text: string }[]; /** Završeno u staroj aplikaciji, ne prenosi se. */ done: number };
 export const MOST = 500, MAX_TITLE = 200;
@@ -65,6 +65,7 @@ export function todoistDate(s: string, now: Date): Pick<Item, 'date' | 'time' | 
   const every = t.match(/^(?:every!?|ev!?|jede[nrsm]?!?|alle!?)\s+(.+)$/)?.[1] ?? (/^(daily|täglich)$/.test(t) ? 'day' : /^(weekly|wöchentlich)$/.test(t) ? '1 week' : /^(monthly|monatlich)$/.test(t) ? 'month' : /^(yearly|jährlich)$/.test(t) ? 'year' : undefined);
   if (every) {
     const span = every.match(/^(?:(\d+|other|zweiten?)\s+)?(days?|tage?|weeks?|wochen?|months?|monate?|years?|jahre?)$/);
+    if (span && /^(?:every|ev|jede[nrsm]?|alle)!/.test(t)) { const k = (/^\D/.test(span[1] ?? '') ? 2 : +(span[1] ?? 1)) * ({ d: 1, t: 1, w: 7, m: 30, y: 365, j: 365 } as Record<string, number>)[span[2][0]]; if (k <= MAX_POSLE) return withTime({ date: today, rule: { posle: k } }); }
     if (span) { const n = /^\D/.test(span[1] ?? '') ? 2 : +(span[1] ?? 1), u = span[2][0];
       const rule = u === 'd' || u === 't' ? rrule(`FREQ=DAILY;INTERVAL=${n}`, today) : u === 'w' ? rrule(`FREQ=WEEKLY;INTERVAL=${n}`, today) : u === 'm' ? rrule(`FREQ=MONTHLY;INTERVAL=${n}`, today) : rrule(`FREQ=YEARLY;INTERVAL=${n}`, today);
       return rule ? withTime({ date: today, rule }) : { lost: s.trim() }; }
@@ -185,6 +186,7 @@ export function ready(m: Moved, have: Pick<Task, 'title' | 'date'>[], notes: str
     const tag = withLists && i.list ? slug(i.list) : '', title = line(tag && /\p{L}/u.test(tag) ? `${i.title.slice(0, MAX_TITLE - tag.length - 2)} #${tag}` : i.title), steps = i.steps?.slice(0, MOST_STEPS).map(s => ({ t: s.t.slice(0, STEP_LEN), ...(s.done && { on: today }) })), rest = { title, time: i.time, done: false, ...(steps?.length && { steps }), ...(i.text && i.text.length <= MOST_INFO && { info: i.text }) };
     if (!i.date) { if (i.lost) r.lost++; const k = i.list ?? ''; loose.set(k, [...(loose.get(k) ?? []), `[ ] ${i.title}${i.lost ? ` (${i.lost})` : ''}`, ...(i.steps ?? []).map(s => `[${s.done ? 'x' : ' '}] ${s.t}`)]); continue; }
     const { rule } = i;
+    if (rule?.posle) { put({ ...rest, date: i.date, posle: rule.posle }); continue; }
     if (rule) { const base = { ...rest, date: i.date, every: rule.every, rep: rule.rep, ...(rule.skip?.length && { skip: rule.skip.filter(x => x >= today).slice(0, 60) }) };
       if (!rule.until && !rule.count) { put(base); continue; }
       // Ponavljanje sa krajem: svaki preostali dan je svoja obaveza, najviše 60, jer Pregled nema kraj ponavljanja.

@@ -103,6 +103,8 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Godišnji odmor**: koliko je dana ostalo, praznici za šest zemalja i gde se sa jednim danom dobija četiri ili više. Praznik i odmor se vide i u rasporedu.
 - **Kupovina po policama**: spisak od pet i više stavki se složi redom kao u prodavnici, a ono što se često kupuje predloži se samo.
 - **Do plate**: koliko danas može da se potroši, kad se odvoje računi i štednja.
+- **Posle završetka**: obaveza se javi ponovo toliko dana od kad je štiklirana, na primer „filter za vodu 30 dana posle završetka”.
+- **Predah**: za odmor ćute svi podsetnici osim obaveza sa vremenom i opasnog vremena. Bira se i na koliko se podsetnik odlaže.
 - **Widget Obaveze**: današnji spisak na početnom ekranu, sa vremenom, dugmetom za novu obavezu i kvačicom na dodir.
 - **Kvačice na widgetima**: Obaveze, Navike i Kupovina se štikliraju sa početnog ekrana, i kad aplikacija ne radi.
 - **Dugmad na podsetniku**: Završeno, Za 10 min i Sutra, bez otvaranja aplikacije.

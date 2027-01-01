@@ -9,7 +9,7 @@ import { addDays, dayKey, dayName, pad, shortDay, type Task, weekdayName } from 
 import { dayMonth } from './dates';
 import { Icon } from './icons';
 import { pointsOf, USUAL, WORTH } from './poeni';
-import { firstDay, MAX_N, type Rep, repeating, repeatLabel, WEEK } from './repeat';
+import { firstDay, MAX_N, MAX_POSLE, posleLabel, type Rep, repeating, repeatLabel, WEEK } from './repeat';
 import { Mesec } from './Mesec';
 import { C, F, sheet } from './theme';
 import { Chip, Lime } from './ui';
@@ -34,7 +34,7 @@ export function TaskSheet({ task, date, close, save, remove, only, skip, nag, co
   const [one, setOne] = useState(false), [cal, setCal] = useState(false), [late, setLate] = useState(false), [korak, setKorak] = useState('');
   useEffect(() => { if (task) { setT(task); setOne(false); setCal(false); setLate(false); setKorak(''); } }, [task]);
   if (!t) return null;
-  const now = new Date(), every = t.every ?? [], mode = one ? '' : t.rep?.u ?? (every.length ? 'n' : ''), n = t.rep?.n ?? 1, both = !!task && repeating(task) && !!date, patch = (p: Partial<Task>) => setT({ ...t, ...p });
+  const now = new Date(), every = t.every ?? [], after = one ? 0 : t.posle ?? 0, mode = one ? '' : t.rep?.u ?? (every.length ? 'n' : ''), n = t.rep?.n ?? 1, both = !!task && repeating(task) && !!date, patch = (p: Partial<Task>) => setT({ ...t, ...p });
   const days = Array.from({ length: 8 }, (_, i) => dayKey(addDays(now, i)));
   if (!days.includes(t.date)) days.unshift(t.date); // daleki ili prošli dan
   const min = t.time ? +t.time.slice(0, 2) * 60 + +t.time.slice(3) : 0;
@@ -43,8 +43,10 @@ export function TaskSheet({ task, date, close, save, remove, only, skip, nag, co
   const day = (d: number) => { const on = every.includes(d); return (
     <Pressable key={d} onPress={() => patch({ every: on && every.length > 1 ? every.filter(e => e !== d) : on ? every : [...every, d] })} style={[x.dayBtn, on && { backgroundColor: C.lime }]} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={weekdayName(d)}>
       <Text style={[x.dayText, on && { color: C.ink }]}>{weekdayName(d)[0]}</Text></Pressable>); };
-  const turn = (u: Rep['u'] | '') => patch(u === '' ? { every: undefined, rep: undefined } : u === 'n' ? { every: every.length ? every : [new Date(`${t.date}T12:00:00`).getDay()], rep: undefined } : { every: undefined, rep: { u, n: u === 'd' ? 2 : 1 } });
+  const turn = (u: Rep['u'] | '') => patch(u === '' ? { posle: undefined, every: undefined, rep: undefined } : u === 'n' ? { posle: undefined, every: every.length ? every : [new Date(`${t.date}T12:00:00`).getDay()], rep: undefined } : { posle: undefined, every: undefined, rep: { u, n: u === 'd' ? 2 : 1 } });
   const count = (by: number) => { const u = mode as Rep['u'], next = Math.min(MAX_N[u], Math.max(u === 'd' ? 2 : 1, n + by)); patch({ rep: { ...t.rep, u, n: next } }); };
+  /** Do dve nedelje dan po dan, pa po nedelju. */
+  const afterBy = (by: number) => patch({ posle: Math.min(MAX_POSLE, Math.max(1, after + by * (after + Math.min(by, 0) >= 14 ? 7 : 1))) });
   const pickOne = (v: boolean) => { if (v === one || !task || !date) return; setOne(v); setCal(false); setT({ ...t, date: v ? date : task.date }); };
   const addStep = () => { if (!korak.trim()) return; patch({ steps: cleanSteps([...(t.steps ?? []), { t: korak }]) }); setKorak(''); };
   const done = () => {
@@ -107,7 +109,9 @@ export function TaskSheet({ task, date, close, save, remove, only, skip, nag, co
           <Trip t={t} patch={patch} />
 
           {!one && <><Text style={x.label}>{tr('Ponavljanje')}</Text>
-            <View style={x.wrap} accessibilityRole="tablist">{([['', 'Ne ponavlja se'], ['n', 'Nedeljno'], ['m', 'Svakog meseca'], ['d', 'Na više dana']] as const).map(([u, l]) => <Chip key={u} raised label={tr(l)} on={mode === u} onPress={() => { if (mode !== u) turn(u); }} />)}</View>
+            <View style={x.wrap} accessibilityRole="tablist">{([['', 'Ne ponavlja se'], ['n', 'Nedeljno'], ['m', 'Svakog meseca'], ['d', 'Na više dana']] as const).map(([u, l]) => <Chip key={u} raised label={tr(l)} on={!after && mode === u} onPress={() => { if (after || mode !== u) turn(u); }} />)}<Chip raised label={tr('Posle završetka')} on={!!after} onPress={() => { if (!after) patch({ every: undefined, rep: undefined, posle: 7 }); }} /></View>
+            {!!after && <><View style={[x.time, { marginTop: 12 }]}><Pressable style={x.step} onPress={() => afterBy(-1)} accessibilityRole="button" accessibilityLabel={tr('Češće')}><Text style={x.stepText}>−</Text></Pressable><Text style={x.rule}>{posleLabel(after)}</Text><Pressable style={x.step} onPress={() => afterBy(1)} accessibilityRole="button" accessibilityLabel={tr('Ređe')}><Text style={x.stepText}>+</Text></Pressable></View>
+              <Text style={[x.note, { marginBottom: 0 }]}>{tr('Broji se od dana kad štikliraš, pa kašnjenje ne pravi gužvu.')}</Text></>}
             {mode === 'n' && <View style={[x.week, { marginTop: 12 }]}>{WEEK.map(day)}</View>}
             {mode === 'm' && <View style={[x.wrap, { marginTop: 10 }]}><Chip raised label={tr`${+t.date.slice(8)}. u mesecu`} on={!t.rep?.last} onPress={() => patch({ rep: { u: 'm', n } })} /><Chip raised label={tr('Poslednji dan')} on={!!t.rep?.last} onPress={() => patch({ rep: { u: 'm', n, last: true } })} /></View>}
             {!!mode && <View style={[x.time, { marginTop: 12 }]}><Pressable style={x.step} onPress={() => count(-1)} accessibilityRole="button" accessibilityLabel={tr('Češće')}><Text style={x.stepText}>−</Text></Pressable><Text style={x.rule}>{repeatLabel(t)}</Text><Pressable style={x.step} onPress={() => count(1)} accessibilityRole="button" accessibilityLabel={tr('Ređe')}><Text style={x.stepText}>+</Text></Pressable></View>}</>}

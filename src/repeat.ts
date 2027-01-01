@@ -50,7 +50,22 @@ export function onlyDay(tasks: Task[], id: string, date: string, edited: Task, n
   return [...skipDay(tasks, id, date), { ...one, ...(steps && { steps: steps.map(s => (s.on === date ? s : { t: s.t })) }), id: newId, done: false }];
 }
 
+export const MAX_POSLE = 180;
+export const posleLabel = (n: number) => tr`${plural(n, 'dan', 'dana', 'dana')} posle završetka`;
+const AGAIN = /(?:^|\s)(?:(?:na\s+)?(?:svak(?:ih|i|a)\s+)?(\d{1,3})\s+dana?\s+(?:posle|nakon|od)\s+zavr[šs]etka|(?:every\s+)?(\d{1,3})\s+days?\s+after\s+(?:completion|finishing|it's\s+done)|(?:alle\s+)?(\d{1,3})\s+tage?\s+nach\s+(?:erledigung|abschluss)|(\d{1,3})\s+nappal\s+(?:a\s+)?(?:befejezés|elvégzés)\s+után)(?=$|[\s,.])/i;
+/** „filter za vodu 30 dana posle završetka” */
+export function readPosle(s: string): { n: number; rest: string } | null { const m = s.match(AGAIN), n = m ? +(m[1] ?? m[2] ?? m[3] ?? m[4]) : 0; return m && n > 0 && n <= MAX_POSLE ? { n, rest: s.replace(m[0], ' ').trim() } : null; }
+/** Sledeći put ima isti naziv oznake na svakom telefonu, da ga usklađivanje ne udvostruči. */
+export const nextId = (id: string) => { const m = id.match(/^(.*)_p(\d+)$/); return m ? `${m[1]}_p${+m[2] + 1}` : `${id}_p1`; };
+/** Obaveza koja se javlja posle završetka: završena ostaje u urađenom, a nova čeka svoj dan. Skinuta kvačica sklanja tu novu. */
+function again(tasks: Task[], t: Task, today: string): Task[] {
+  const id = nextId(t.id), old = tasks.find(q => q.id === id); if (t.done) return old && !old.done ? tasks.filter(q => q !== old) : tasks; if (old) return tasks;
+  const { rok, skip, doneOn, slozeno, steps, ...rest } = t, [y, m, d] = today.split('-').map(Number);
+  return [...tasks, { ...rest, ...(steps && { steps: steps.map(s => ({ t: s.t })) }), id, done: false, date: dayKey(new Date(y, m - 1, d + t.posle!)) }];
+}
+
 export function toggleTask(tasks: Task[], row: Task, today: string): Task[] {
+  const own = tasks.find(t => t.id === baseId(row.id)); if (own?.posle && !repeating(own)) tasks = again(tasks, own, today);
   return tasks.map(t => {
     if (t.id !== baseId(row.id)) return t;
     if (repeating(t)) return { ...t, doneOn: row.done ? t.doneOn?.filter(d => d !== row.date) : [...(t.doneOn ?? []), row.date] };
