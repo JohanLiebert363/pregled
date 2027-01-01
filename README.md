@@ -94,6 +94,9 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Izazovi**: jedna stvar svaki dan, 7 do 100 dana, na jedan dodir.
 - **Tajmeri**: do pet odjednom, `testenina 9 min`, a zvuk stiže i kad je aplikacija zatvorena.
 - **Lista želja**: kupovina sačeka 7 do 60 dana, pa se vidi da li je stvarno potrebna i koliko nije potrošeno.
+- **Rutine**: jutro ili veče korak po korak, sa odbrojavanjem, zvukom za sledeći korak i podsetnikom.
+- Navika može da ima **podsetnik** u izabrano vreme, a ćuti kad je za taj dan ili nedelju već gotova.
+- **Jedna rečenica u pravi alat**: `tajmer 9 min testenina`, `mleko do petka u frižider`, `želim slušalice 15000 din`, `ocena 5 iz matematike`, `sipao sam 45 l 8500 din 123450 km`, `urađeno: zamena filtera`.
 - **Ostava**: šta je u frižideru i do kada traje, šta potrošiti prvo i koliko je bačeno.
 - **Ocene i ispiti**: prosek, koliko fali do cilja i dani za učenje pred ispit, u tri skale ocena.
 - **Pismo sebi**: zatvoreno do izabranog dana.

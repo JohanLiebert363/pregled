@@ -3,7 +3,7 @@ import { addDays, dayKey } from './brief.ts';
 import { plural, tr } from './i18n.ts';
 import type { WidgetLook } from './look';
 
-export type Habit = { id: string; title: string; /** Dani kad je urađena, "2026-12-29". */ days: string[]; /** Koliko puta nedeljno je dosta. Bez ovoga, svaki dan. */ goal?: number };
+export type Habit = { id: string; title: string; /** Dani kad je urađena, "2026-12-29". */ days: string[]; /** Koliko puta nedeljno je dosta. Bez ovoga, svaki dan. */ goal?: number; /** Kad stiže podsetnik, "21:00". */ at?: string };
 const KEEP = 400;
 const back = (now: Date, n: number) => dayKey(addDays(now, -n));
 

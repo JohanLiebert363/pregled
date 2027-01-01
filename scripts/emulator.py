@@ -210,6 +210,15 @@ def rilsovi():
     ugasi(); otvori('lekovi'); ima('Vitamin posle gašenja', '^Uzeto u '); otvori('danas'); ima('Moj dan', '^Tri najvažnije$'); shot('r15_danas')
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
+# Rutine, podsetnik za naviku i upis u alate jednom rečenicom.
+def noc8():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    shell(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS'); otvori('rutine'); upisi('^Nova rutina$|^Dodaj: jutro', 'Jutro:voda%s1,zubi%s2'); ima('Rutina', '^Jutro$'); shot('u1_rutine')
+    tap('^Kreni$'); time.sleep(2); shot('u2_korak'); shell('input keyevent 3'); time.sleep(65); print('Korak zvoni:', 'Sledeće: Zubi' in nase(), flush=True); 'Sledeće: Zubi' in nase() or propust('Kraj koraka ne zvoni kad je aplikacija zatvorena')
+    otvori('rutine'); shot('u3_kasni'); tap('^Gotovo, dalje$'); time.sleep(1); tap('^Završi rutinu$'); time.sleep(1); ima('Rutina gotova', '^Danas je gotovo$'); shot('u4_gotova')
+    otvori('asistent'); pitaj('tajmer%s9%smin%stest'); time.sleep(3); otvori('tajmeri'); ima('Tajmer iz rečenice', '^Test$'); shot('u5_tajmer')
+    otvori('navike'); upisi('^Nova navika$|^Dodaj: čit', 'Setnja'); tap('^Setnja$', last=False); time.sleep(1); tap('^Dodaj vreme$', last=True); time.sleep(1); ima('Podsetnik za naviku', '^Vreme$|^20:00$'); shot('u6_navika')
+
 # Ostava, ocene, pismo sebi i točak.
 def noc7():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -327,8 +336,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc8': # kratka proba rutina, podsetnika za naviku i upisa u alate
+    noc8(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc7': # kratka proba ostave, ocena, pisma i točka
     noc7(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc6': # kratka proba meseca i istorije

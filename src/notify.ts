@@ -76,7 +76,7 @@ export function gather(items: Planned[]): Planned[] {
 export const MOST = { android: 400, ios: 60 };
 export const nearest = (items: Planned[], most: number): Planned[] => [...items].sort((a, b) => a.at - b.at).slice(0, most);
 let queue = Promise.resolve();
-const TEST = 'proba', FOCUS_END = 'fokus', FAST_END = 'post', TIMER = 'tajmeri', KEPT: string[] = [TEST, FOCUS_END, FAST_END, ...[0, 1, 2, 3, 4].map(i => `${TIMER}-${i}`)];
+const TEST = 'proba', FOCUS_END = 'fokus', FAST_END = 'post', TIMER = 'tajmeri', STEP_END = 'rutina', KEPT: string[] = [TEST, FOCUS_END, FAST_END, STEP_END, ...[0, 1, 2, 3, 4].map(i => `${TIMER}-${i}`)];
 export function reschedule(items: Planned[]): Promise<void> {
   if (web()) return queue;
   queue = queue.then(async () => {
@@ -108,6 +108,8 @@ export const focusEnd = (p: End): Promise<void> => ends(FOCUS_END, p);
 export const fastEnd = (p: End): Promise<void> => ends(FAST_END, p);
 /** Tajmer na svom mestu, od 0 do 4. Više njih može da zvoni nezavisno. */
 export const timerEnd = (slot: number, p: End): Promise<void> => ends(`${TIMER}-${slot}`, p);
+/** Kraj koraka u rutini. */
+export const stepEnd = (p: End): Promise<void> => ends(STEP_END, p);
 type End = { at: number; title: string; body: string } | null;
 function ends(id: string, p: End): Promise<void> {
   if (web()) return queue;
