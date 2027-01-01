@@ -10,6 +10,7 @@ import { askOnce, describe, getState, load as loadAI, updateSettings } from './e
 import { BROJACI, bump, type Counter } from './brojaci';
 import { CILJEVI, enter, type Goal, show } from './ciljevi';
 import { ENERGIJA, type Energy, NO_ENERGY, setEnergy } from './energija';
+import { addMeal, type Food, HRANA, NO_FOOD, totalOn } from './hrana';
 import { inLanguage, low, plural, speechCode, tr } from './i18n';
 import { alarmSupported, askModel, openCalculator } from './phone';
 import { repeating, repeatLabel } from './repeat';
@@ -105,6 +106,7 @@ export function commands(d: Deps) {
       if (e.kind === 'energija') { await change<Energy>(ENERGIJA, NO_ENERGY, v => setEnergy(v, e.n, n)); out.push(e.n < 50 ? tr`Energija je na ${e.n}%. Otvori Energija da rasteretiš dan.` : tr`Energija je na ${e.n}%.`); }
       else if (e.kind === 'serija') { let name = ''; await change<Log>(TRENING, NO_LOG, l => { const m = allMoves(l).find(q => q.id === e.id); if (!m) return l; name = nameOf(m); return putSets(l, k, e.id, [...setsOn(l, k, e.id), ...e.sets]); }); out.push(`${name}: ${e.sets.map(sayHow).join(', ')}.`); }
       else if (e.kind === 'trcanje') { await change<Log>(TRENING, NO_LOG, l => addRun(l, { id: `${n.getTime()}-${i}`, d: k, km: e.km, min: e.min })); const km = String(e.km).replace('.', ','); out.push(tr`Trčanje: ${km} km, ${sayTempo(tempo(e))}.`); }
+      else if (e.kind === 'hrana') { const v = await change<Food>(HRANA, NO_FOOD, q => addMeal(q, e.title, e.m, n)), all = Math.round(totalOn(v, k).kcal); out.push(tr`${e.title}: oko ${Math.round(e.m.kcal)} kcal. Danas ukupno ${all}.`); }
       else if (e.kind === 'brojac') await change<Counter[]>(BROJACI, [], l => l.map(c => { if (c.id !== e.id) return c; const v = bump(c, e.n, n); out.push(`${c.title}: ${v.days[k] ?? 0} / ${c.goal} ${c.unit}.`); return v; }));
       else await change<Goal[]>(CILJEVI, [], l => l.map(g => { if (g.id !== e.id) return g; out.push(`${g.title}: ${g.month ? '+' : ''}${show(e.v)} ${g.unit}.`); return enter(g, e.v, n); }));
     }

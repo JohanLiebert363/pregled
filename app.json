@@ -2,7 +2,7 @@
   "expo": {
     "name": "Pregled",
     "slug": "pregled",
-    "version": "2.24.0",
+    "version": "2.25.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -22,7 +22,7 @@
         "POST_NOTIFICATIONS",
         "com.android.alarm.permission.SET_ALARM"
       ],
-      "versionCode": 61,
+      "versionCode": 62,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -57,7 +57,8 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Pregled koristi lokaciju za vremensku prognozu."
+          "locationWhenInUsePermission": "Pregled koristi lokaciju za vremensku prognozu i za put dok trčiš.",
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       [

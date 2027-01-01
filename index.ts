@@ -1,6 +1,8 @@
 import { registerRootComponent } from 'expo';
 
 import './src/background';
+// Praćenje trčanja, na Androidu i sa zaključanim ekranom.
+import './src/gps';
 import { AppRegistry, Platform } from 'react-native';
 import App from './App';
 import { watchCrashes } from './src/dojave';

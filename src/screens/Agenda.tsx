@@ -18,7 +18,7 @@ import { repeating, repeatLabel } from '../repeat';
 
 const VIEWS = [['obaveze', 'Obaveze'], ['kupovina', 'Kupovina'], ['beleske', 'Beleške'], ['navike', 'Navike'], ['troskovi', 'Troškovi'], ['racuni', 'Računi'], ['datumi', 'Datumi']] as const;
 export type ListView = (typeof VIEWS)[number][0];
-export type ProWin = 'slozi' | 'cilj' | 'izvestaj' | 'fokus' | 'dnevnik' | 'niz' | 'voda' | 'kraj' | 'sabloni' | 'alati' | 'danas' | 'raspored' | 'energija' | 'trening' | 'kofein' | 'lekovi' | 'brojaci' | 'ciljevi' | 'pomeri' | 'igre' | 'mapa';
+export type ProWin = 'slozi' | 'cilj' | 'izvestaj' | 'fokus' | 'dnevnik' | 'niz' | 'voda' | 'kraj' | 'sabloni' | 'alati' | 'danas' | 'raspored' | 'energija' | 'trening' | 'kofein' | 'lekovi' | 'brojaci' | 'ciljevi' | 'pomeri' | 'igre' | 'mapa' | 'horoskop' | 'ciklus' | 'hrana' | 'trka' | 'spremnost';
 /** Zaključano na besplatnom planu. Ostalo radi, bar u osnovnom obimu. */
 const LOCKED: ProWin[] = ['slozi', 'cilj', 'izvestaj'];
 const PRO: [ProWin, string, keyof typeof UI][] = [['alati', 'Svi alati', 'alati'], ['raspored', 'Raspored#dan', 'raspored'], ['danas', 'Moj dan', 'biljka'], ['energija', 'Energija', 'baterija'], ['trening', 'Trening', 'teg'], ['niz', 'Niz i poeni', 'vatra'], ['slozi', 'Složi mi dan', 'sat'], ['cilj', 'Cilj u plan', 'iskra'], ['kraj', 'Završi dan', 'san'], ['sabloni', 'Šabloni', 'kopiraj'], ['fokus', 'Fokus', 'meta'], ['dnevnik', 'Dnevnik', 'knjiga'], ['voda', 'Voda', 'kap'], ['izvestaj', 'Tvoja nedelja', 'kvaka']];
