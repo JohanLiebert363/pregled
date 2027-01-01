@@ -24,9 +24,11 @@ const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replac
 /** Red duži od 75 bajtova se po pravilu prelama, a nastavak počinje razmakom. */
 export function fold(s: string): string { let out = '', n = 0; for (const c of s) { const p = c.codePointAt(0)!, w = p < 0x80 ? 1 : p < 0x800 ? 2 : p < 0x10000 ? 3 : 4; if (n + w > 73) { out += '\r\n '; n = 1; } out += c; n += w; } return out; }
 const DAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
-function ruleOf(t: Task): string | null {
+const ruleOf = (t: Task): string | null => { const r = ruleBody(t); return r && t.kraj ? `${r};UNTIL=${t.kraj.replace(/-/g, '')}${t.time ? 'T235959' : ''}` : r; };
+function ruleBody(t: Task): string | null {
   const { rep, every } = t, n = Math.max(1, rep?.n ?? 1), by = n > 1 ? `;INTERVAL=${n}` : '', d = +t.date.slice(8);
   if (rep?.u === 'd') return `FREQ=DAILY${by}`;
+  if (rep?.u === 'm' && rep.nth) return `FREQ=MONTHLY${by};BYDAY=${rep.nth}${DAY[new Date(`${t.date}T12:00:00`).getDay()]}`;
   if (rep?.u === 'm') return `FREQ=MONTHLY${by};BYMONTHDAY=${rep.last || d === 31 ? -1 : d}`;
   return every?.length ? `FREQ=WEEKLY${by};WKST=MO;BYDAY=${[1, 2, 3, 4, 5, 6, 0].filter(x => every.includes(x)).map(x => DAY[x]).join(',')}` : null;
 }

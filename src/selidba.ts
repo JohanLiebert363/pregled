@@ -2,7 +2,7 @@
 import { addDays, dayKey, pad, type Task } from './brief.ts';
 import { MOST_STEPS, STEP_LEN } from './koraci.ts';
 import { MOST_INFO } from './detalji.ts';
-import { MAX_N, MAX_POSLE, occurs, type Rep } from './repeat.ts';
+import { isNth, lives, MAX_N, MAX_POSLE, occurs, type Rep } from './repeat.ts';
 import { cleanText } from './unos.ts';
 import { LONGEST } from './zapisi.ts';
 
@@ -36,9 +36,11 @@ export function csv(text: string): string[][] {
 }
 
 const DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
-/** RRULE iz kalendara. null: ponavljanje koje Pregled nema, na primer „prvog ponedeljka u mesecu”. */
+/** RRULE iz kalendara. null: ponavljanje koje Pregled nema, na primer „prvog radnog dana u mesecu”. */
 export function rrule(s: string, date: string): Rule | null {
   const p = Object.fromEntries(s.replace(/^RRULE:/i, '').split(';').map(q => q.split('=').map(x => x.trim().toUpperCase()))) as Record<string, string | undefined>, n = Math.max(1, +(p.INTERVAL ?? 1) || 1), by = p.BYDAY?.split(','), d = +date.slice(8);
+  const nth = p.FREQ === 'MONTHLY' || p.FREQ === 'YEARLY' ? `${p.BYSETPOS ?? ''}${p.BYDAY ?? ''}`.match(/^(-1|\+?[1-4])(SU|MO|TU|WE|TH|FR|SA)$/) : null;
+  if (nth) { const w = +nth[1] as NonNullable<Rep['nth']>, on = new Date(+date.slice(0, 4), +date.slice(5, 7) - 1, d), m = p.FREQ === 'YEARLY' ? n * 12 : n, e = p.UNTIL?.match(/^(\d{4})(\d\d)(\d\d)/); return m > MAX_N.m || p.BYMONTHDAY || (p.BYMONTH && (p.FREQ !== 'YEARLY' || +p.BYMONTH !== +date.slice(5, 7))) || on.getDay() !== DAYS.indexOf(nth[2]) || !isNth(on, w) ? null : { rep: { u: 'm', n: m, nth: w }, ...(e && { until: `${e[1]}-${e[2]}-${e[3]}` }), ...(+(p.COUNT ?? 0) > 0 && { count: +p.COUNT! }) }; }
   if (p.BYSETPOS || p.BYWEEKNO || p.BYYEARDAY || p.BYHOUR || (p.BYMONTH && p.FREQ !== 'YEARLY')) return null;
   const end = p.UNTIL?.match(/^(\d{4})(\d\d)(\d\d)/), tail = { ...(end && { until: `${end[1]}-${end[2]}-${end[3]}` }), ...(+(p.COUNT ?? 0) > 0 && { count: +p.COUNT! }) };
   if (by?.some(x => !DAYS.includes(x))) return null;
@@ -189,9 +191,9 @@ export function ready(m: Moved, have: Pick<Task, 'title' | 'date'>[], notes: str
     if (rule?.posle) { put({ ...rest, date: i.date, posle: rule.posle }); continue; }
     if (rule) { const base = { ...rest, date: i.date, every: rule.every, rep: rule.rep, ...(rule.skip?.length && { skip: rule.skip.filter(x => x >= today).slice(0, 60) }) };
       if (!rule.until && !rule.count) { put(base); continue; }
-      // Ponavljanje sa krajem: svaki preostali dan je svoja obaveza, najviše 60, jer Pregled nema kraj ponavljanja.
-      const [y, mo, d] = i.date.split('-').map(Number); let hit = 0, added = 0; for (let n = 0; n < 3660 && added < 60; n++) { const date = dayKey(new Date(y, mo - 1, d + n)); if (rule.until && date > rule.until) break; if (!occurs({ ...base, skip: undefined, id: '' }, date)) continue; if (rule.count && ++hit > rule.count) break; if (date >= today) { if (!rule.skip?.includes(date)) put({ ...rest, date }); added++; } }
-      if (!added) r.past++; continue; }
+      // Kraj po broju ponavljanja postaje dan na koji padne poslednje.
+      let kraj = rule.until; if (rule.count) { const [y, mo, d] = i.date.split('-').map(Number); let hit = 0; for (let n = 0; n < 3660 && hit < rule.count; n++) { const date = dayKey(new Date(y, mo - 1, d + n)); if (kraj && date > kraj) break; if (occurs({ ...base, skip: undefined, id: '' }, date) && ++hit === rule.count) kraj = date; } }
+      if (lives({ ...base, kraj, id: '' }, today)) put({ ...base, kraj }); else r.past++; continue; }
     if (i.lost) r.lost++;
     if (i.date < today && i.event) { r.past++; continue; }
     if (i.date < today) r.late++;
