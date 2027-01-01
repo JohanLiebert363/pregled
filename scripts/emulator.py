@@ -226,6 +226,21 @@ def noc27():
         shell('input swipe 900 1100 150 1100 200'); time.sleep(2)
     ima('Spisak na widgetu', '^Kupovina 3$'); ima('Iznos na widgetu', '^Danas još$|RSD$'); shot('k2_strana'); tap('^Mleko$'); time.sleep(5); ima('Dodir otvara spisak', '^Nova stavka$|^Dodaj: mleko'); shot('k3_otvoreno')
 
+# Kvačica na widgetu dok aplikacija nije u memoriji, pa ista u aplikaciji.
+def noc38():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    def kvadrat(ime): n = find(f'^{ime}$', tries=3); b = list(map(int, re.findall(r'\d+', n.get('bounds')))) if n is not None else None; return b and shell(f'input tap {b[0] - 60} {(b[1] + b[3]) // 2}') is not None
+    otvori('kupovina'); upisi('^Nova stavka$|^Dodaj: mleko', 'mleko,hleb,jabuke'); otvori('navike'); upisi('^Nova navika$|^Dodaj: čit', 'Setnja'); time.sleep(4)
+    dodaj(0, 'Kupovina') or propust('Widget Kupovina'); dodaj(1, 'Navike') or propust('Widget Navike'); shell('input keyevent HOME'); time.sleep(4)
+    for ime, glava in (('Hleb', 'Kupovina 2'), ('Setnja', 'Navike 1/1')):
+        for _ in range(4):
+            if find(f'^{ime}$', tries=1) is not None: break
+            shell('input swipe 900 1100 150 1100 200'); time.sleep(2)
+        shell(f'am kill {PKG}'); time.sleep(2); shot('x1_pre_' + ime.lower()); kvadrat(ime) or propust('Nema na widgetu: ' + ime); time.sleep(6); shot('x2_posle_' + ime.lower()); ima('Kvačica na widgetu, ' + ime, f'^{glava}$')
+    print('Ugašena posle dodira (pid):', shell(f'pidof {PKG}').strip() or 'da', flush=True)
+    otvori('kupovina'); time.sleep(4); shot('x3_kupovina'); stik = lambda rx: any(re.search(rx, n.get('content-desc') or '') and n.get('checked') == 'true' for n in nodes()); print('Hleb kupljen u aplikaciji:', stik('Hleb'), flush=True); stik('Hleb') or propust('Hleb nije prenet')
+    otvori('navike'); time.sleep(2); shot('x4_navike'); print('Šetnja urađena u aplikaciji:', stik('Setnja'), flush=True); stik('^Setnja$') or propust('Navika nije preneta')
+
 # Detalji uz obavezu i izvoz u fajl.
 def noc30():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -546,8 +561,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, noc38, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc38': # kratka proba kvačica na widgetima
+    noc38(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc37': # kratka proba dugmadi na podsetniku
     noc37(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc36': # kratka proba pozajmljenog i kontakata

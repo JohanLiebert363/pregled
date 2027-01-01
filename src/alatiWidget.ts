@@ -10,11 +10,11 @@ import { type Bill, money } from './racuni.ts';
 import type { Buy } from './shop.ts';
 import type { Spend } from './troskovi.ts';
 
-export type ShopWidget = { list: string[]; /** Koliko ih je ukupno. */ n: number; words: { title: string; empty: string }; look?: WidgetLook };
+export type ShopWidget = { list: string[]; /** Uz svaku stavku, da kvačica sa widgeta nađe svoju. */ ids: string[]; /** Koliko ih je ukupno. */ n: number; /** Šta je štiklirano na samom widgetu, i kad. Negativno je skinuta kvačica. */ done?: Record<string, number>; words: { title: string; empty: string }; look?: WidgetLook };
 /** Istim redom kao u aplikaciji: po policama kad ih je pet i više. */
 export function shopWidget(list: Buy[], flat: boolean, look?: WidgetLook): ShopWidget {
   const open = list.filter(b => !b.done), groups = byShelf(open), l = !flat && open.length >= 5 && groups.length > 1 ? groups.flatMap(g => g.items) : open;
-  return { list: l.slice(0, 20).map(b => b.title.slice(0, 60)), n: l.length, words: { title: tr('Kupovina'), empty: tr('Spisak je prazan.') }, look };
+  return { list: l.slice(0, 20).map(b => b.title.slice(0, 60)), ids: l.slice(0, 20).map(b => b.id), n: l.length, words: { title: tr('Kupovina'), empty: tr('Spisak je prazan.') }, look };
 }
 export type PayWidget = { /** Po danu: veliki broj, naslov iznad, red ispod i stanje. */ days: { d: number; n: string; top: string; sub: string; s: 'ok' | 'over' | 'bad' }[]; words: { title: string; empty: string }; look?: WidgetLook };
 /** Unapred za deset dana, kao da se u međuvremenu ništa ne potroši. */

@@ -41,7 +41,7 @@ function html(n) {
     case 'fillMaxSize': c.width = '100%'; c.flex = '1 1 0'; c['min-height'] = 0; c.height = '100%'; break; case 'fillMaxWidth': c.width = '100%'; break; case 'fillMaxHeight': c.height = '100%'; break;
     case 'width': c.width = `${m.width}px`; break; case 'height': c.height = `${m.height}px`; break; case 'size': c.width = `${m.width}px`; c.height = `${m.height}px`; break;
     case 'padding': c.padding = `${m.top}px ${m.end}px ${m.bottom}px ${m.start}px`; break; case 'background': c.background = m.color; break;
-    case 'cornerRadius': c['border-radius'] = `${m.radius}px`; c.overflow = 'hidden'; break; case 'openURL': break; default: known.add(m.$type);
+    case 'cornerRadius': c['border-radius'] = `${m.radius}px`; c.overflow = 'hidden'; break; case 'openURL': case 'clickable': break; default: known.add(m.$type);
   }
   const al = { start: 'flex-start', top: 'flex-start', center: 'center', end: 'flex-end', bottom: 'flex-end' }, kids = html(p.children);
   const st = () => Object.entries(c).map(([k, v]) => `${k}:${v}`).join(';');
@@ -49,7 +49,7 @@ function html(n) {
     case 'ColumnView': case 'RowView': c.display = 'flex'; c['flex-direction'] = n.type === 'RowView' ? 'row' : 'column';
       if (n.type === 'RowView') { c['align-items'] = al[p.verticalAlignment] ?? 'flex-start'; c['justify-content'] = al[p.horizontalArrangement] ?? 'flex-start'; } else { c['align-items'] = al[p.horizontalAlignment] ?? 'flex-start'; c['justify-content'] = al[p.verticalArrangement] ?? 'flex-start'; }
       return `<div style="${st()}">${kids}</div>`;
-    case 'BoxView': c.display = 'grid'; c['grid-template'] = '100% / 100%'; return `<div class="b" style="${st()}">${kids}</div>`;
+    case 'BoxView': c.display = 'grid'; c['grid-template'] = '100% / 100%'; if (p.contentAlignment) { c['align-items'] = 'center'; c['justify-items'] = p.contentAlignment === 'center' ? 'center' : 'start'; } return `<div class="b" style="${st()}">${kids}</div>`;
     case 'SpacerView': return `<div style="${st()}"></div>`;
     case 'ImageView': if (p.tint) { c['-webkit-mask'] = `url(${img(p.source.uri)}) center/contain no-repeat`; c.background = p.tint; return `<div style="${st()}"></div>`; }
       c['object-fit'] = p.contentScale === 'crop' ? 'cover' : 'contain'; return `<img src="${img(p.source.uri)}" style="${st()}">`;
@@ -73,6 +73,8 @@ if (process.argv[3]) { // sve veličine na izabranom jeziku: node … scripts/wi
     PregledWidget: [[110, 50], [110, 165], [165, 110], [250, 50], [250, 110], [350, 72], [350, 165], [350, 260], [350, 440], [560, 260]] };
   for (const [n, f] of [['KupovinaWidget', shop], ['PlataWidget', pay]]) for (const [W, H] of [[110, 50], [110, 110], [165, 72], [165, 165], [350, 72], [350, 260]]) await shot(path.join(out, `${n}_${W}x${H}.png`), n, f(look), W, H);
   for (const [n, p] of [['KupovinaWidget', shop(look, [])], ['PlataWidget', pay(look, 1000, 5000)], ['PlataWidget', pay(look, 46000, 9000)], ['PlataWidget', payWidget({ cur: 'RSD' }, [], [], now, look)]]) await shot(path.join(out, `x_${n}_${Math.random().toString(36).slice(2, 6)}.png`), n, p, 165, 110);
+  const today = Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5), nav = { ...habitsWidget([['Čitanje pred spavanje', 9], ['Šetnja', 4], ['Voda', 0]].map(([title, n], i) => ({ id: `${i}`, title, days: Array.from({ length: n }, (_, q) => dayKey(addDays(now, -q))).reverse() })), look), tap: { 2: [today, 1, 1] } };
+  for (const [W, H] of [[110, 50], [110, 110], [165, 72], [165, 165], [350, 110], [350, 165]]) { await shot(path.join(out, `NavikeWidget_${W}x${H}.png`), 'NavikeWidget', nav, W, H); await shot(path.join(out, `Dodir_${W}x${H}.png`), 'KupovinaWidget', { ...shop(look), done: { 2: 1 } }, W, H); }
   for (const [n, list] of Object.entries(sizes)) for (const [W, H] of list) await shot(path.join(out, `${n}_${W}x${H}.png`), n, all[n] ?? weatherWidget(w, 'Beograd', now, look), W, H);
 } else if (out) {
   fs.mkdirSync(out, { recursive: true });

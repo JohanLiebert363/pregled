@@ -64,7 +64,7 @@ function Window({ nacin, upit }: Props) {
   useEffect(() => { if (r1 && r3 && !(wx?.id === placeId && sameDay(wx.at))) fetchWeather(settings.place).then(v => setWx({ id: placeId, at: Date.now(), v })).catch(e => console.warn('Nije učitano:', e instanceof Error ? e.message : String(e))); }, [r1, r3, placeId]);
   useEffect(() => { if (ready) setPerson(person(settings.name, settings.place.name, weather, events, tasks, now, dateEvents(dates, now))); }, [ready, settings, wx, events, tasks, dates]);
   useEffect(() => setHealthFacts(healthFacts(health.data, settings.steps)), [health.data, settings.steps]);
-  useEffect(() => { if (!ready || home.on) return; const t = setTimeout(() => refreshOutside(settings, weather, allEvents, tasks, dates, bills, habits), 600); return () => clearTimeout(t); }, [ready, settings, wx, allEvents, tasks, dates]);
+  useEffect(() => { if (!ready || home.on) return; const t = setTimeout(() => refreshOutside(settings, weather, allEvents, tasks, dates, bills), 600); return () => clearTimeout(t); }, [ready, settings, wx, allEvents, tasks, dates]);
   // Tastatura nestane zajedno sa prozorom, pa glavni ekran ispod ne bi saznao da je spuštena.
   useEffect(() => () => { DeviceEventEmitter.emit('keyboardDidHide', { duration: 0, easing: 'keyboard', endCoordinates: { screenX: 0, screenY: 0, width: 0, height: 0 } }); }, []);
   useEffect(() => { if (r1 && !settings.started) open('pregled://pregled'); }, [r1, settings.started]); // aplikacija još nije podešena

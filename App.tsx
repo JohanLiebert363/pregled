@@ -157,6 +157,8 @@ import { type Clubs, type Codes, KLUB, NO_CLUBS, NO_CODES, QR } from './src/kodo
 import { addSomeday, applyTo, dropSomeday, JEDNOM, NO_SOMEDAY, revert, type Someday, toTask } from './src/vise';
 import { BEZ, NO_QUITS, type Quits } from './src/bez';
 import { BezSheet } from './src/BezSheet';
+import { takeTaps } from './src/alatiWidgetStore';
+import { onWidgetTap } from './src/widget';
 import { KASNIJE, type Later, NO_LATER, pressOf } from './src/dugmad';
 import { press } from './src/dugmadStore';
 import { KrugSheet } from './src/KrugSheet';
@@ -502,11 +504,12 @@ function Home() {
   useEffect(() => {
     if (!ready || DEMO) return;
     const id = setTimeout(() => {
-      refreshOutside(settings, weather, allEvents, tasks, dates, bills, habits);
+      refreshOutside(settings, weather, allEvents, tasks, dates, bills);
     }, 800);
     return () => clearTimeout(id);
   }, [ready, settings, wx, allEvents, tasks, dates, bills, habits, redo, me.uid, score, things, car, warranties, pantry, grades, letters, routines, plants, lents, circle, snoozed]);
-  useEffect(() => { if (!ready || DEMO) return; const id = setTimeout(() => { void refreshTools(widgetLook(settings)).catch(() => {}); }, 900); return () => clearTimeout(id); }, [ready, shop, wage, spends]); // spisak i „Do plate” na početnom ekranu
+  useEffect(() => { if (!ready || DEMO) return; const id = setTimeout(() => { void refreshTools(widgetLook(settings)).catch(() => {}); }, 900); return () => clearTimeout(id); }, [ready, shop, wage, spends, habits]);
+  useEffect(() => (ready && !DEMO ? onWidgetTap(() => { void takeTaps(); }) : undefined), [ready]); // kvačica sa widgeta se odmah vidi i u aplikaciji // spisak i „Do plate” na početnom ekranu
   useNewNotes(ready && !DEMO && me.ready, settings.poruke, settings.banka && plus);
   const [people] = useStored<Person[]>(PEOPLE, []);
   useSinhro(calm && me.ready, me.stage === 'prijavljen' ? me.uid : '', [stored, dates, shop, habits, bills, people]);
