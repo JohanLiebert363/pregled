@@ -96,6 +96,8 @@ export const UI = {
   odmor: '<path d="M12 20V9M4.500 12a7.500 7.500 0 0 1 15 0zM7 20h10"/>',
   tabla: '<path d="M4 5h4.500v14H4zM9.750 5h4.500v9h-4.500zM15.500 5H20v6h-4.500z"/>',
   novcanik: '<path d="M4 7.500h14a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 7.500L15.500 4v3.500M20 12h-4a1.750 1.750 0 0 0 0 3.500h4"/>',
+  stoperica: '<circle cx="12" cy="13.500" r="7.500"/><path d="M12 13.500V9.500M9.500 2.500h5M18 6l1.500 1.500"/>',
+  vaga: '<rect x="3.500" y="4" width="17" height="16.500" rx="4"/><path d="M8 11.500a4.200 4.200 0 0 1 8 0zM12 11.500l1.200-2"/>',
   brojilo: '<path d="M5 17a8 8 0 1 1 14 0zM12 14l3.500-4M8 20.500h8"/>',
   barkod: '<path d="M4 6v12M7 6v12M10.500 6v9M13 6v9M16.500 6v12M20 6v12M10 18h3.500"/>',
   qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500M20 14v3M14 20h2.500M20 20h-1.500"/>',

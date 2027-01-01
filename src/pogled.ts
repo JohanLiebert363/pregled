@@ -22,6 +22,8 @@ import { byUse, type Clubs } from './kodovi.ts';
 import { nextParty, type Parties, sum } from './proslava.ts';
 import { left as toPayday, type Pay, round } from './plata.ts';
 import { type Meters, num, uses } from './brojila.ts';
+import { live, type Times, week } from './projekti.ts';
+import { type Body, n1, trend } from './telo.ts';
 import { type Boards, inCol } from './tabla.ts';
 import { byDate, type Pantry } from './ostava.ts';
 import { type Fasts } from './post.ts';
@@ -36,7 +38,7 @@ import { there, TOWNS, type World } from './svet.ts';
 import { glasses, type Water } from './voda.ts';
 import type { Pills } from './lekovi.ts';
 
-export type Shown = { tasks: Task[]; water: Water; baby: Baby; work: Work; debts: Debts; savers: Savers; loans: Loans; pets: Pets; house: Home; papers: Papers; leave: Leave; boards: Boards; clubs: Clubs; pay: Pay; meters: Meters; spends: Spend[]; bills: Bill[]; parties: Parties; readings: Readings; grades: Grades; fasts: Fasts; challenges: Challenges; travels: Trips; pantry: Pantry; shifts: Shifts; school: School; world: World; menu: Menu; decks: Decks; food: Eaten; energy: Energy; pills: Pills; routines: Routines; counters: Counter[]; diary: boolean };
+export type Shown = { tasks: Task[]; water: Water; baby: Baby; work: Work; debts: Debts; savers: Savers; loans: Loans; pets: Pets; house: Home; papers: Papers; leave: Leave; boards: Boards; clubs: Clubs; pay: Pay; meters: Meters; times: Times; body: Body; spends: Spend[]; bills: Bill[]; parties: Parties; readings: Readings; grades: Grades; fasts: Fasts; challenges: Challenges; travels: Trips; pantry: Pantry; shifts: Shifts; school: School; world: World; menu: Menu; decks: Decks; food: Eaten; energy: Energy; pills: Pills; routines: Routines; counters: Counter[]; diary: boolean };
 const short = (min: number) => (min < 60 ? `${Math.max(0, Math.round(min))} min` : long(min)), two = (n: number) => String(n).padStart(2, '0');
 export function glance(k: ProWin, v: Shown, now: Date): string {
   const today = dayKey(now), at = now.getTime();
@@ -63,6 +65,8 @@ export function glance(k: ProWin, v: Shown, now: Date): string {
     case 'casovi': { const l = lessonsOn(v.school, today), q = l.find(x => x.to > hhmm(at)); return q ? `${q.title}, ${q.from}` : v.school.list.length ? tr('Nema više časova danas') : ''; }
     case 'plata': { const q = toPayday(v.pay, v.spends, v.bills, now); return q ? (q.left < 0 ? tr('nedostaje do plate') : tr`danas još ${money(Math.max(0, round(q.today, v.pay.cur)), v.pay.cur)}`) : ''; }
     case 'brojila': { const m = v.meters.list.find(x => uses(x).length), u = m && uses(m).at(-1); return m && u ? `${m.name}, ${num(u.month)} ${m.unit}` : ''; }
+    case 'projekti': { const on = live(v.times), p = on && v.times.list.find(q => q.id === on.p), w = week(v.times, now).all; return p ? `${p.name}, ${short((at - on!.from) / 6e4)}` : w ? tr`Ove nedelje ${short(w)}` : ''; }
+    case 'telo': { const q = trend(v.body, 'tezina').at(-1); return q ? `${n1(q.t)} kg` : ''; }
     case 'klub': return v.clubs.list.length ? byUse(v.clubs)[0].name : '';
     case 'svet': { const t = TOWNS.find(x => x.zone === v.world.list[0]), w = t && there(t.zone, at); return t && w ? `${tr(t.name)} ${two(w.h)}:${two(w.m)}` : ''; }
     case 'meni': return mealsFor(v.menu, today).map(r => r.name).join(', ');

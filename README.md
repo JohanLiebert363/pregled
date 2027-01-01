@@ -103,6 +103,8 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Godišnji odmor**: koliko je dana ostalo, praznici za šest zemalja i gde se sa jednim danom dobija četiri ili više. Praznik i odmor se vide i u rasporedu.
 - **Kupovina po policama**: spisak od pet i više stavki se složi redom kao u prodavnici, a ono što se često kupuje predloži se samo.
 - **Do plate**: koliko danas može da se potroši, kad se odvoje računi i štednja.
+- **Gde ide vreme**: merenje vremena po projektu jednim dodirom, cilj za nedelju i izveštaj.
+- **Težina i obimi**: dnevna merenja i ravnija linija kretanja, samo na telefonu.
 - **Brojila**: stanje struje, vode i gasa, mesečna potrošnja i okvirni iznos.
 - **Klub kartice**: barkod ili QR kod kartice popusta, nacrtan od broja, pa se pokaže na kasi.
 - **QR kod**: Wi-Fi za goste, kontakt, veza ili tekst, bez interneta.

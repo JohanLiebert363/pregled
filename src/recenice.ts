@@ -17,6 +17,8 @@ import { long, minutes, monthOf, running, type Work } from './radno.ts';
 import { nextParty, parseGuests, type Parties, sum as countOf } from './proslava.ts';
 import { goalOf, savedOf, type Savers } from './stednja.ts';
 import { there, TOWNS } from './svet.ts';
+import { type Times, today as inToday, week } from './projekti.ts';
+import { type Body, n1, shift, signed, trend } from './telo.ts';
 import { type Boards, inCol } from './tabla.ts';
 
 const words = (t: string) => plain(t).split(/[^a-z0-9]+/).filter(w => w.length > 2);
@@ -24,16 +26,20 @@ const words = (t: string) => plain(t).split(/[^a-z0-9]+/).filter(w => w.length >
 export const heard = (q: string, name: string) => { const said = words(q); return words(name).filter(w => { const stem = w.replace(/[aeiou]$/, ''); return said.some(s => s.startsWith(stem) && Math.abs(s.length - w.length) <= 2); }).length; };
 export const best = <T>(q: string, l: T[], name: (t: T) => string): T | undefined => l.map(t => ({ t, n: heard(q, name(t)) })).filter(x => x.n).sort((a, b) => b.n - a.n)[0]?.t;
 
-export type More = { papers: Papers; pets: Pets; baby: Baby; work: Work; loans: Loans; savers: Savers; home: Home; urgent: Urgent; leave: Leave; parties: Parties; boards: Boards; /** Valuta u kojoj se vode troškovi. */ cur: Currency; pay?: Pay; spends?: Spend[]; bills?: Bill[] };
-export type Quick = { kind: 'beba'; k: 'leva' | 'desna' | 'flasica' | 'mokra' | 'puna' | 'san' | 'budna'; ml?: number } | { kind: 'ljubimac'; id: string; kg?: number; care?: Care } | { kind: 'smena'; what: 'dolazak' | 'odlazak' | 'pauza' } | { kind: 'kuca'; id: string } | { kind: 'tabla'; id: string; t: string } | { kind: 'gost'; id: string; l: { name: string; n: number }[]; s: 'dolazi' | 'ne' };
+export type More = { papers: Papers; pets: Pets; baby: Baby; work: Work; loans: Loans; savers: Savers; home: Home; urgent: Urgent; leave: Leave; parties: Parties; boards: Boards; /** Valuta u kojoj se vode troškovi. */ cur: Currency; pay?: Pay; spends?: Spend[]; bills?: Bill[]; times?: Times; body?: Body };
+export type Quick = { kind: 'beba'; k: 'leva' | 'desna' | 'flasica' | 'mokra' | 'puna' | 'san' | 'budna'; ml?: number } | { kind: 'ljubimac'; id: string; kg?: number; care?: Care } | { kind: 'smena'; what: 'dolazak' | 'odlazak' | 'pauza' } | { kind: 'kuca'; id: string } | { kind: 'meri'; /** Bez ovoga se zaustavlja. */ id?: string } | { kind: 'tabla'; id: string; t: string } | { kind: 'gost'; id: string; l: { name: string; n: number }[]; s: 'dolazi' | 'ne' };
 const BABY: [RegExp, Exclude<Quick & { kind: 'beba' }, never>['k']][] = [[/\b(?:probudi\w*|budna|budan|woke|awake|wach|aufgewacht|felebredt)\b/, 'budna'], [/\b(?:zaspa\w*|spava|asleep|sleeping|eingeschlafen|schlaft|elaludt|alszik)\b/, 'san'], [/\b(?:puna|kaki\w*|dirty|poop\w*|volle)\b/, 'puna'], [/\b(?:mokra|pisk\w*|wet|nasse?|pisis)\b/, 'mokra'], [/\b(?:leva|levu|left|links|linke|bal)\b/, 'leva'], [/\b(?:desna|desnu|right|rechts|rechte|jobb)\b/, 'desna']];
 const NEED: [RegExp, Care][] = [[/vakcin|vaccin|impf|oltas/, 'vakcina'], [/buv|krpelj|flea|tick|floh|zeck|bolha|kullancs/, 'buve'], [/glist|worm|wurm|fereg/, 'gliste'], [/veterinar|\bvet\b|tierarzt|allatorvos/, 'veterinar'], [/nokt|nail|krall|karom/, 'nokti'], [/kupan|okupan|\bbath|gebadet|furd/, 'kupanje']];
 /** Samo cela rečenica. „Kraj posla u 16h” i „beba kod doktora u 10” ostaju obične obaveze. */
-export function quick(text: string, { pets, baby, chores, boards, parties }: { pets?: Pets; baby?: string; chores?: { id: string; title: string }[]; boards?: { id: string; title: string }[]; parties?: { id: string; title: string }[] }): Quick | null {
+export function quick(text: string, { pets, baby, chores, boards, parties, timed }: { timed?: { id: string; title: string }[]; pets?: Pets; baby?: string; chores?: { id: string; title: string }[]; boards?: { id: string; title: string }[]; parties?: { id: string; title: string }[] }): Quick | null {
   const t = text.trim().replace(/[.!]+$/, ''), q = plain(t);
   if (/^(?:(?:stigla?o?|dosao|dosla|dosla je|dosao je|evo me)(?: sam)?|pocinjem|krecem)(?: sa?)? (?:na posao|na poslu|da radim|poslom)$|^(?:dolazak na posao|clock in|clocked in|i'?m at work|einstempeln|ich bin (?:bei|auf) der arbeit|munkaba ertem|megerkeztem a munkaba)$/.test(q)) return { kind: 'smena', what: 'dolazak' };
   if (/^(?:kraj posla|gotov[ao]? (?:sam )?sa? posl(?:om|a)|(?:idem|odlazim|izasla?o? sam|izasao sam) s(?:a)? posla|clock out|clocked out|done with work|ausstempeln|feierabend|vegeztem a munkaval)$/.test(q)) return { kind: 'smena', what: 'odlazak' };
   if (/^(?:pauza na poslu|kraj pauze|work break|arbeitspause|munkaszunet)$/.test(q)) return { kind: 'smena', what: 'pauza' };
+  if (timed?.length) {
+    if (/^(?:stani|zaustavi|prekini|stop)(?: (?:merenje|vreme|stopericu|tracking|timing|messung|zeitmessung))$|^(?:zeit(?:messung)? stoppen|meres vege)$/.test(q)) return { kind: 'meri' };
+    const go = q.match(/^(?:meri|krecem sa?|pocinjem sa?|track|start tracking|miss|merd)\s+(.+)$/), on = go && timed.find(x => plain(x.title) === go[1].trim()) || go && !/\d/.test(go[1]) && best(go[1], timed, x => x.title); if (on) return { kind: 'meri', id: on.id };
+  }
   const name = baby && plain(baby).trim(), who = q.match(/^(?:beba|baby|baba)\b[\s:,]*/)?.[0] ?? (name && name.length > 1 && q.startsWith(`${name} `) ? `${name} ` : null);
   if (who && !/\bu \d|\d\s*h\b|:\d\d|sutra|danas u|tomorrow|morgen|holnap/.test(q.slice(who.length))) {
     const rest = q.slice(who.length), ml = rest.match(/^(?:(?:popi\w*|jela|jeo|pila|pio|flasica|bottle|flaschchen|cumisuveg|drank|trank|ivott)\s+)*(\d{1,3})\s*ml(?:\s+(?:mleka|milk|milch|tej))?$/); if (ml && +ml[1] >= 5 && +ml[1] <= 400) return { kind: 'beba', k: 'flasica', ml: +ml[1] };
@@ -65,6 +71,9 @@ export function moreAnswer(q: string, v: More, now: Date): string | null {
     const p = toPayday(v.pay, v.spends ?? [], v.bills ?? [], now), m = (n: number) => money(round(n, v.pay!.cur), v.pay!.cur);
     if (p) return p.left < 0 ? tr`Do plate nedostaje ${m(-p.left)}.` : `${p.today < 0 ? tr`Danas je otišlo ${m(-p.today)} više od današnjeg dela.` : tr`Danas još možeš ${m(p.today)}.`} ${tr`Do plate, ${dayMonth(p.next)}, ostaje ${m(p.left)}.`}`;
   }
+  if (v.times?.list.length && /kolik|how (?:much|long|many)|wie (?:viel|lange)|menny/.test(q) && !/kost|dinar|evr|\beur|cost|novc|duguj|money|geld/.test(q)) {
+    const p = best(q, v.times.list, x => x.name); if (p) { const day = /danas|today|heute|\bma\b/.test(q), w = day ? inToday(v.times, now) : week(v.times, now, /prosl|last|letzt|mult/.test(q) ? 1 : 0), n = h(w.list.find(x => x.p.id === p.id)?.min ?? 0); return day ? tr`${p.name}: danas ${n}.` : /prosl|last|letzt|mult/.test(q) ? tr`${p.name}: prošle nedelje ${n}.` : tr`${p.name}: ove nedelje ${n}.`; }
+  }
   const party = (best(q, v.parties.list.filter(p => p.date >= today), p => p.title) ?? (/\bgost|\bguests?\b|\bgaste?n?\b|vendeg|proslav|party|feier\b|zabav/.test(q) ? nextParty(v.parties, now) : undefined));
   if (party) {
     const c = countOf(party), wait = party.guests.filter(g => g.s === 'pozvan');
@@ -85,6 +94,7 @@ export function moreAnswer(q: string, v: More, now: Date): string | null {
   }
   const pet = best(q, v.pets.list, p => p.name);
   if (pet) { const all = upcoming({ list: [pet] }, now), need = NEED.find(([rx]) => rx.test(q)), l = need ? all.filter(x => x.k === need[1]) : all.slice(0, 3); if (/tezin|tesk|tezak|kg|kilogram|weigh|wieg|suly/.test(q) && pet.kg.length) return `${pet.name}: ${String(pet.kg.at(-1)!.v).replace('.', ',')} kg, ${dayMonth(pet.kg.at(-1)!.d)}.`; if (l.length) return `${pet.name}: ${l.map(x => `${tr(CARE[x.k][0])} ${x.left < 0 ? tr`kasni ${plural(-x.left, 'dan', 'dana', 'dana')}` : dayMonth(x.day)}`).join(', ')}.`; }
+  const kg = v.body && /tezin|kilaz|\bteska?k?\b|weigh|gewicht|wiege|suly/.test(q) ? trend(v.body, 'tezina').at(-1) : undefined; if (kg) { const m = shift(v.body!, 'tezina', 30, now); return [tr`Težina: ${n1(kg.v)} kg, ${dayMonth(kg.d)}.`, m !== null && tr`Za 30 dana: ${signed(m)} kg.`].filter(Boolean).join(' '); }
   if (/\bradi(?:o|la)\b|radnih sati|sati rada|hours .*work|work.* hours|gearbeitet|dolgoztam/.test(q) && v.work.list.length && !/vezb|trening/.test(q)) {
     if (/danas|today|heute|\bma\b/.test(q)) { const n = v.work.list.filter(t => dayKey(new Date(t.from)) === today).reduce((a, t) => a + minutes(t, now.getTime()), 0); return tr`Danas na poslu: ${h(n)}.`; }
     const m = monthOf(v.work, now, /prosl|last|letzt|mult/.test(q) ? 1 : 0), on = running(v.work); return `${tr`Na poslu: ${h(m.min)}, dana ${m.days}.`}${m.sum ? ` ${tr`Zarada: ${money(Math.round(m.sum), v.work.cur ?? 'RSD')}.`}` : ''}${on ? ` ${tr`Na poslu od ${hhmm(on.from)}`}.` : ''}`;
