@@ -28,7 +28,7 @@ export type Settings = {
   jutroGlas: boolean;
   times: Record<Slot, string>; on: Record<Slot, boolean>;
   /** O čemu još stižu obaveštenja. */
-  tell: { racuni: boolean; datumi: boolean; niz: boolean; poslednji?: boolean; auto?: boolean; garancije?: boolean; ostava?: boolean; ocene?: boolean; pismo?: boolean; navike?: boolean; rutine?: boolean; putovanja?: boolean; pokloni?: boolean; dokumenta?: boolean; ljubimci?: boolean; biljke?: boolean; rok?: boolean };
+  tell: { racuni: boolean; datumi: boolean; niz: boolean; poslednji?: boolean; auto?: boolean; garancije?: boolean; ostava?: boolean; ocene?: boolean; pismo?: boolean; navike?: boolean; rutine?: boolean; putovanja?: boolean; pokloni?: boolean; dokumenta?: boolean; ljubimci?: boolean; biljke?: boolean; krug?: boolean; pozajmljeno?: boolean; rok?: boolean };
   /** Vesti sa ovim rečima u naslovu se ne prikazuju. */
   bez: string[];
   /** Šta nov korisnik još nije pitan. Kod onih koji su aplikaciju podesili ranije sve je netačno. */

@@ -4191,6 +4191,62 @@ Ili samo ovih dana|Or only on these days|Oder nur an diesen Tagen|Vagy csak ezek
 Koliko dnevno|How much a day|Wie viel pro Tag|Mennyi naponta
 Na primer: 20 strana|For example: 20 pages|Zum Beispiel: 20 Seiten|Például: 20 oldal
 {0}, dodaj {1}|{0}, add {1}|{0}, {1} hinzufügen|{0}, {1} hozzáadása
+Dajem nekome|I lend it|Ich verleihe|Kölcsönadom
+Do kada|Until when|Bis wann|Meddig
+Dodaj ljude do kojih ti je stalo i na koliko želiš da se čujete. Pregled javi kad prođe previše vremena.|Add the people you care about and how often you want to talk. Pregled tells you when it has been too long.|Füge Menschen hinzu, die dir wichtig sind, und wie oft ihr sprechen wollt. Pregled meldet sich, wenn es zu lange her ist.|Add hozzá a számodra fontos embereket, és hogy milyen gyakran szeretnétek beszélni. A Pregled szól, ha túl sok idő telt el.
+Dodaj: baka|Add: grandma|Hinzufügen: Oma|Add hozzá: nagyi
+Dodaj: bušilica, Marko do petka|Add: drill, Marko until Friday|Hinzufügen: Bohrer, Marko bis Freitag|Add hozzá: fúró, Marko
+Dogovor je do danas|Agreed until today|Vereinbart bis heute|A megállapodás máig szól
+Dogovor je do sutra|Agreed until tomorrow|Vereinbart bis morgen|A megállapodás holnapig szól
+Dugo se niste čuli|It has been a while|Ihr habt lange nicht gesprochen|Rég beszéltetek
+Dugo se niste čuli. Dodirni da vidiš ko te čeka.|It has been a while. Tap to see who is waiting.|Ihr habt lange nicht gesprochen. Tippe, um zu sehen, wer wartet.|Rég beszéltetek. Koppints, hogy lásd, ki vár.
+Ipak nije|Not yet|Doch nicht|Mégsem
+Javi se|Get in touch|Melde dich|Jelentkezz
+Javi se nekom svom|Call someone close|Melde dich bei jemandem|Hívj fel valakit, aki közel áll
+Knjiga, alat, punjač. Upiši stvar i kod koga je, pa Pregled javi kad je vreme da se vrati.|A book, a tool, a charger. Enter the thing and who has it, and Pregled tells you when it is due back.|Buch, Werkzeug, Ladegerät. Trage ein, was es ist und wer es hat, und Pregled meldet, wann es zurück soll.|Könyv, szerszám, töltő. Írd be, mi az és kinél van, a Pregled pedig szól, mikor kell visszaadni.
+Kod drugih|With others|Bei anderen|Másoknál
+Kod koga je|Who has it|Wer hat es|Kinél van
+Kod mene|With me|Bei mir|Nálam
+Kome se dugo ne javljaš|Who you have not called in a while|Bei wem du dich lange nicht gemeldet hast|Kit nem hívtál már régóta
+Na koliko želiš da se čujete|How often you want to talk|Wie oft ihr sprechen wollt|Milyen gyakran szeretnétek beszélni
+Na primer: Marko|For example: Marko|Zum Beispiel: Marko|Például: Marko
+Na primer: kako je prošao ispit|For example: how the exam went|Zum Beispiel: wie die Prüfung lief|Például: hogy sikerült a vizsga
+Nije vraćeno: {0}|Not returned: {0}|Nicht zurück: {0}|Nincs visszaadva: {0}
+Novac je u „Ko kome duguje”|Money is in “Who owes whom”|Geld steht in „Wer schuldet wem“|A pénz a „Ki kinek tartozik” részben van
+Od koga je|Who it is from|Von wem es ist|Kitől van
+Ostani u kontaktu|Keep in touch|In Kontakt bleiben|Maradj kapcsolatban
+Podseti porukom|Remind by message|Per Nachricht erinnern|Emlékeztetés üzenetben
+Podsetnik stiže dan ranije i na dan vraćanja. Spisak ostaje na telefonu.|A reminder comes the day before and on the day it is due back. The list stays on your phone.|Eine Erinnerung kommt am Tag davor und am Tag der Rückgabe. Die Liste bleibt auf dem Handy.|Emlékeztető jön előző nap és a visszaadás napján. A lista a telefonon marad.
+Poruka: {0}|Message: {0}|Nachricht: {0}|Üzenet: {0}
+Pozajmljeno|Lent and borrowed|Verliehen und geliehen|Kölcsönadva
+Pozovi: {0}|Call: {0}|Anrufen: {0}|Hívás: {0}
+Pregled ne čita pozive, poruke ni imenik. Zna samo ono što ovde upišeš, i to ostaje na telefonu. Podsetnik stiže u 18h i ne piše ime.|Pregled does not read your calls, messages or contacts. It knows only what you enter here, and that stays on your phone. The reminder comes at 6 pm and shows no name.|Pregled liest keine Anrufe, Nachrichten oder Kontakte. Es kennt nur, was du hier einträgst, und das bleibt auf dem Handy. Die Erinnerung kommt um 18 Uhr und nennt keinen Namen.|A Pregled nem olvassa a hívásaidat, üzeneteidet vagy névjegyeidet. Csak azt tudja, amit ide beírsz, és az a telefonon marad. Az emlékeztető 18 órakor jön, és nem ír nevet.
+Sa svima si u toku|You are up to date with everyone|Du bist mit allen auf dem Laufenden|Mindenkivel naprakész vagy
+Sledeći razgovor: {0}, za {1}|Next call: {0}, in {1}|Nächstes Gespräch: {0}, in {1}|Következő beszélgetés: {0}, {1} múlva
+To ime je već na spisku.|That name is already on the list.|Dieser Name steht schon auf der Liste.|Ez a név már a listán van.
+Upisan razgovor: {0}|Call noted: {0}|Gespräch eingetragen: {0}|Beszélgetés beírva: {0}
+Uzimam od nekoga|I borrow it|Ich leihe es mir|Kölcsönkérem
+Vrati: {0}|Return: {0}|Zurückgeben: {0}|Add vissza: {0}
+Vraća se: {0}|Due back: {0}|Kommt zurück: {0}|Visszajár: {0}
+Vraćeno|Returned|Zurück|Visszaadva
+Vraćeno: {0}|Returned: {0}|Zurück: {0}|Visszaadva: {0}
+Vreme je da vratiš|Time to give it back|Zeit, es zurückzugeben|Ideje visszaadni
+Zdravo! Da te podsetim: {0}. Dogovor je bio do {1}.|Hi! A reminder: {0}. We agreed until {1}.|Hallo! Kurze Erinnerung: {0}. Vereinbart war bis {1}.|Szia! Emlékeztetőül: {0}. Eddig beszéltük meg: {1}.
+Zdravo! Da te podsetim: {0}. Kad ti odgovara da mi vratiš?|Hi! A reminder: {0}. When could you give it back?|Hallo! Kurze Erinnerung: {0}. Wann kannst du es mir zurückgeben?|Szia! Emlékeztetőül: {0}. Mikor tudnád visszaadni?
+danas se vraća|due back today|heute zurück|ma jár vissza
+još nema upisanog razgovora|no call noted yet|noch kein Gespräch eingetragen|még nincs beírt beszélgetés
+kod: {0}|with: {0}|bei: {0}|nála: {0}
+od danas|since today|seit heute|mától
+od: {0}|from: {0}|von: {0}|tőle: {0}
+poslednji razgovor pre {0}|last talked {0} ago|zuletzt gesprochen vor {0}|utoljára {0} ezelőtt beszéltetek
+razgovor je bio danas|you talked today|heute gesprochen|ma beszéltetek
+već {0}|for {0} already|schon {0}|már {0}
+Čuli smo se: {0}|We talked: {0}|Gesprochen: {0}|Beszéltünk: {0}
+Šta je kod koga i do kada|Who has what and until when|Wer hat was und bis wann|Kinél mi van és meddig
+Šta pitati sledeći put|What to ask next time|Was du nächstes Mal fragen willst|Mit kérdezz legközelebb
+Šta se pozajmljuje|What is being lent|Was wird verliehen|Mi a kölcsönadott dolog
+stvari: {0}|things: {0}|Dinge: {0}|dolgok: {0}
+javi se: {0}|get in touch: {0}|melde dich: {0}|jelentkezz: {0}
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

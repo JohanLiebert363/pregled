@@ -1,5 +1,7 @@
 // Rokovi iz alata, sa telefona. Čita ih i glavni ekran i osvežavanje u pozadini.
 import { AUTO, type Car, NO_CAR } from './auto';
+import { type Circle, KRUG, NO_CIRCLE } from './krug';
+import { type Lents, NO_LENTS, POZAJMLJENO } from './pozajmljeno';
 import { BILJKE, NO_PLANTS, type Plants } from './biljke';
 import { DOKUMENTA, NO_PAPERS, type Papers } from './dokumenta';
 import { LJUBIMCI, NO_PETS, type Pets } from './ljubimci';
@@ -16,4 +18,4 @@ import { type Gifts, NO_GIFTS, POKLONI } from './pokloni';
 import { NO_TRIPS, PUTOVANJA, type Trips } from './putovanja';
 import { loadStored } from './store';
 
-export const loadDues = async (): Promise<Dues> => { const [things, car, warranties, pantry, grades, letters, habits, routines, gifts, dates, travels, papers, pets, plants] = await Promise.all([loadStored<Things>(POSLEDNJI, NO_THINGS), loadStored<Car>(AUTO, NO_CAR), loadStored<Warranties>(GARANCIJE, NO_WARRANTIES), loadStored<Pantry>(OSTAVA, NO_PANTRY), loadStored<Grades>(OCENE, NO_GRADES), loadStored<Letters>(PISMO, NO_LETTERS), loadStored<Habit[]>('navike', []), loadStored<Routines>(RUTINE, NO_ROUTINES), loadStored<Gifts>(POKLONI, NO_GIFTS), loadStored<Special[]>('datumi', []), loadStored<Trips>(PUTOVANJA, NO_TRIPS), loadStored<Papers>(DOKUMENTA, NO_PAPERS), loadStored<Pets>(LJUBIMCI, NO_PETS), loadStored<Plants>(BILJKE, NO_PLANTS)]); return { things, car, warranties, pantry, grades, letters, habits, routines, gifts, dates, travels, papers, pets, plants }; };
+export const loadDues = async (): Promise<Dues> => { const [things, car, warranties, pantry, grades, letters, habits, routines, gifts, dates, travels, papers, pets, plants, lents, circle] = await Promise.all([loadStored<Things>(POSLEDNJI, NO_THINGS), loadStored<Car>(AUTO, NO_CAR), loadStored<Warranties>(GARANCIJE, NO_WARRANTIES), loadStored<Pantry>(OSTAVA, NO_PANTRY), loadStored<Grades>(OCENE, NO_GRADES), loadStored<Letters>(PISMO, NO_LETTERS), loadStored<Habit[]>('navike', []), loadStored<Routines>(RUTINE, NO_ROUTINES), loadStored<Gifts>(POKLONI, NO_GIFTS), loadStored<Special[]>('datumi', []), loadStored<Trips>(PUTOVANJA, NO_TRIPS), loadStored<Papers>(DOKUMENTA, NO_PAPERS), loadStored<Pets>(LJUBIMCI, NO_PETS), loadStored<Plants>(BILJKE, NO_PLANTS), loadStored<Lents>(POZAJMLJENO, NO_LENTS), loadStored<Circle>(KRUG, NO_CIRCLE)]); return { things, car, warranties, pantry, grades, letters, habits, routines, gifts, dates, travels, papers, pets, plants, lents, circle }; };

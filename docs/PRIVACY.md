@@ -84,7 +84,7 @@ Your cycle, symptoms and star sign stay on the phone only. They do not go to a s
 
 Shifts, the class timetable, recipes, the menu, “Last time”, packing lists, car details, warranties, breathing minutes, challenges, timers, the wishlist, the list of books and shows, the pantry, grades, routines, badges, subscription ratings, letters to yourself, weekly goals, trips, gifts, chores, work hours, savings, loans, documents (only the name and the expiry day), cities, pets, plants, the baby log (meals, sleep and nappies) and wheel choices stay on the phone. Blood pressure, sugar and temperature readings and the emergency card (blood type, allergies, medication, conditions and the numbers of people close to you) stay only on the phone and in a backup you make yourself, and are sent only when you tap “Send”. Shifts and classes are shown among your to-dos like calendar events, so the AI sees them only if you turn on letting it know your day. You can also turn that off on their own screens.
 
-Debts, flashcards, fasting hours and the matrix also stay on the phone only, and no AI sees them. The “Remind” button opens sharing with a ready message, and you choose who gets it.
+Debts, lent things, the people in “Keep in touch” (name, phone, note and the days you talked), flashcards, fasting hours and the matrix also stay on the phone only, and no AI sees them. Pregled does not read your contacts, calls or messages. The “Remind” button opens sharing with a ready message, and you choose who gets it.
 
 The food log stays on the phone, and calories are first estimated on it. The text of a meal goes to the AI only when you tap “Estimate with AI”, and today’s meals, your goal and your question only when you tap “Ask the coach”. Everything written under AI applies to that.
 
@@ -258,7 +258,7 @@ Ciklus, simptomi i horoskopski znak ostaju samo na telefonu. Ne idu na server, n
 
 Smene, raspored časova, recepti, meni, „Poslednji put”, spiskovi za put, podaci o autu, garancije, minuti disanja, izazovi, tajmeri, lista želja, spisak knjiga i serija, ostava, ocene, rutine, značke, ocene pretplata, pisma sebi, ciljevi nedelje, putovanja, pokloni, kućni poslovi, radno vreme, vreme po projektima, štednja, krediti, dokumenta (samo naziv i dan isteka), gradovi, ljubimci, biljke, dnevnik bebe (obroci, san i pelene) i izbori za točak ostaju na telefonu. Merenja pritiska, šećera i temperature, težina, obimi tela i kartica za hitne slučajeve (krvna grupa, alergije, lekovi, bolesti i brojevi bliskih) ostaju samo na telefonu i u rezervnoj kopiji koju ti praviš, a šalju se jedino kad dodirneš „Pošalji”. Smene i časovi se prikazuju među obavezama kao događaji iz kalendara, pa ih AI vidi samo ako uključiš „Da zna moj dan”. To gasiš i na njihovim ekranima.
 
-Dugovi, kartice za učenje, sati posta i matrica takođe ostaju samo na telefonu i nijedan AI ih ne vidi. Dugme „Podseti” otvara deljenje sa gotovom porukom, a ti biraš kome ide.
+Dugovi, pozajmljene stvari, ljudi iz „Ostani u kontaktu” (ime, telefon, beleška i dani razgovora), kartice za učenje, sati posta i matrica takođe ostaju samo na telefonu i nijedan AI ih ne vidi. Pregled ne čita imenik, pozive ni poruke. Dugme „Podseti” otvara deljenje sa gotovom porukom, a ti biraš kome ide.
 
 Dnevnik hrane ostaje na telefonu, a kalorije se prvo procenjuju na njemu. Tekst obroka ide AI-ju samo kad dodirneš „Proceni uz AI”, a današnji obroci, cilj i tvoje pitanje samo kad dodirneš „Pitaj trenera”. Za to važi sve što piše pod AI.
 
