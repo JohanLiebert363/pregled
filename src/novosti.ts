@@ -5,6 +5,7 @@ import { tr } from './i18n.ts';
 /** `n` je redni broj verzije: 2.70 je 70. `to` je prozor koji se otvara dodirom. */
 export type News = { n: number; icon: Tool[2]; title: string; text: string; to?: ProWin | 'sadrzaj' | 'podsetnici' };
 export const NEWS: News[] = [
+  { n: 75, icon: 'banka', title: 'Izvod iz banke', text: 'Izaberi CSV fajl, a Pregled upiše samo ono čega još nema i zapamti grupu za svako mesto.', to: 'izvod' },
   { n: 74, icon: 'kap', title: 'Widgeti Voda i Odbrojavanje', text: 'Dodaj čašu jednim dodirom sa početnog ekrana i vidi koliko je dana do onoga što čekaš.' },
   { n: 73, icon: 'teg', title: 'Trening po planu', text: 'Vežbe i serije redom, odmor koji se sam odbrojava i predlog težine.', to: 'trening' },
   { n: 72, icon: 'knjiga', title: 'Dnevnik zna šta je bilo', text: 'Označi šetnju, prijatelje ili gužvu, pa vidi uz šta su ti dani bolji.', to: 'dnevnik' },
@@ -23,7 +24,7 @@ export const NEWS: News[] = [
 ];
 /** Alati koji su stigli od 2.25, najnoviji prvi. */
 export const ARRIVED: [number, ProWin[]][] = [
-  [67, ['slobodan', 'napolju']], [66, ['pametne']], [61, ['krug', 'pozajmljeno']], [58, ['biljke', 'bez']], [57, ['bilans', 'uporedi']], [56, ['crkva', 'rodjendani']], [55, ['izvoz']], [54, ['vise', 'jednom']], [53, ['projekti', 'telo']], [50, ['plata', 'brojila']], [49, ['klub', 'qr']], [48, ['tabla', 'proslava']], [47, ['odmor']], [45, ['selidba']], [42, ['beba', 'ljubimci']], [41, ['dokumenta', 'hitno', 'svet']], [40, ['kredit']], [39, ['radno', 'stednja']], [38, ['kucni', 'sad']], [36, ['putovanja', 'pokloni', 'merenja']], [35, ['nedelja']], [34, ['godina', 'znacke', 'pretplate', 'mere']], [33, ['rutine']], [32, ['ostava', 'ocene', 'pismo', 'odluka']], [31, ['mesec', 'uradjeno']], [30, ['izazovi', 'tajmeri', 'zelje', 'gledam']], [29, ['pakovanje', 'auto', 'garancije', 'disanje']], [27, ['smene', 'casovi', 'meni', 'poslednji']], [26, ['matrica', 'dugovi', 'kartice', 'post']], [25, ['horoskop', 'ciklus', 'hrana', 'trka', 'spremnost']],
+  [75, ['izvod']], [67, ['slobodan', 'napolju']], [66, ['pametne']], [61, ['krug', 'pozajmljeno']], [58, ['biljke', 'bez']], [57, ['bilans', 'uporedi']], [56, ['crkva', 'rodjendani']], [55, ['izvoz']], [54, ['vise', 'jednom']], [53, ['projekti', 'telo']], [50, ['plata', 'brojila']], [49, ['klub', 'qr']], [48, ['tabla', 'proslava']], [47, ['odmor']], [45, ['selidba']], [42, ['beba', 'ljubimci']], [41, ['dokumenta', 'hitno', 'svet']], [40, ['kredit']], [39, ['radno', 'stednja']], [38, ['kucni', 'sad']], [36, ['putovanja', 'pokloni', 'merenja']], [35, ['nedelja']], [34, ['godina', 'znacke', 'pretplate', 'mere']], [33, ['rutine']], [32, ['ostava', 'ocene', 'pismo', 'odluka']], [31, ['mesec', 'uradjeno']], [30, ['izazovi', 'tajmeri', 'zelje', 'gledam']], [29, ['pakovanje', 'auto', 'garancije', 'disanje']], [27, ['smene', 'casovi', 'meni', 'poslednji']], [26, ['matrica', 'dugovi', 'kartice', 'post']], [25, ['horoskop', 'ciklus', 'hrana', 'trka', 'spremnost']],
 ];
 export const LATEST = Math.max(...NEWS.map(q => q.n), ...ARRIVED.map(q => q[0]));
 export const newTools = (since = 0): Tool[] => ARRIVED.filter(q => q[0] > since).flatMap(q => q[1]).flatMap(k => TOOLS.filter(t => t[0] === k));

@@ -266,6 +266,19 @@ def noc49():
     for _ in range(2): tap('^[+]$', tries=3) or propust('Dugme na widgetu'); time.sleep(4)
     shot('ag2_dve'); find('^2/8$', tries=3) is not None or propust('Čaše na widgetu'); otvori('voda'); time.sleep(4); shot('ag3_voda'); find('^2$|^2 (od|čaše)|2/8', tries=3) is not None or propust('Čaše u aplikaciji')
 
+# Izvod iz banke kao CSV u starom kodnom rasporedu.
+def noc50():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    import datetime; dan = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).strftime('%d.%m.%Y')
+    open('proba/izvod.csv', 'wb').write(f'Datum;Opis;Duguje;Potražuje;Valuta\r\n{dan(0)};ČUBURSKA PEKARA;250,00;;RSD\r\n{dan(0)};CVEĆARA RUŽA;1.800,00;;RSD\r\n{dan(0)};ZARADA;;95.000,00;RSD\r\n'.encode('cp1250'))
+    subprocess.run(['adb', 'push', 'proba/izvod.csv', '/sdcard/Download/izvod.csv'])
+    for n in (1, 2):
+        otvori('izvod'); tap('^Izaberi fajl$'); time.sleep(5)
+        if find('^izvod.*csv', tries=1) is None: tap('^Show roots$', tries=2); time.sleep(1); tap('^Downloads$', last=True, tries=2); time.sleep(2)
+        tap('^izvod.*csv'); time.sleep(4)
+        if n == 2: ima('Drugi put nema šta da upiše', '^Sve je već upisano$'); shot('ah3_opet'); return
+        ima('Naša slova iz starog fajla', '^Čuburska Pekara$'); shot('ah1_izvod'); tap('^Cvećara Ruža$'); time.sleep(1); tap('^Dom i računi$', last=True); time.sleep(1); nadji('^Upiši i prihode: 1$'); time.sleep(1); nadji('^Upiši .3.$'); time.sleep(3); otvori('troskovi'); time.sleep(2); ima('Trošak iz izvoda', '^Cvećara Ruža'); shot('ah2_troskovi')
+
 # Trening po planu sa odmorom između serija.
 def noc48():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -639,8 +652,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, noc38, noc39, noc40, noc41, noc42, noc43, noc44, noc45, noc46, noc47, noc48, noc49, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, noc38, noc39, noc40, noc41, noc42, noc43, noc44, noc45, noc46, noc47, noc48, noc49, noc50, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc50': # kratka proba izvoda iz banke
+    noc50(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc49': # kratka proba widgeta Voda i Odbrojavanje
     noc49(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc48': # kratka proba treninga po planu

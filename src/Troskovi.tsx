@@ -23,7 +23,7 @@ type SetSpends = (f: (l: Spend[]) => Spend[]) => void;
 const catName = (c: Spend['cat']) => tr(CATS.find(([k]) => k === c)![1]), monthName = (key: string) => tr(MONTHS[+key.slice(5) - 1]);
 const when = (key: string, now: Date) => (key === dayKey(now) ? tr('Danas') : key === dayKey(addDays(now, -1)) ? tr('Juče') : dayMonth(key));
 
-export function Spends({ list, set, now, limit, groups, plus, plans, edit, setup, older }: { older: () => void; list: Spend[]; set: SetSpends; now: Date; limit: Limit; groups: Groups; plus: boolean; plans: () => void; edit: (s: Spend) => void; setup: () => void }) {
+export function Spends({ list, set, now, limit, groups, plus, plans, edit, setup, older, bank }: { older: () => void; /** Uvoz izvoda iz banke. */ bank: () => void; list: Spend[]; set: SetSpends; now: Date; limit: Limit; groups: Groups; plus: boolean; plans: () => void; edit: (s: Spend) => void; setup: () => void }) {
   const [ago, setAgo] = useState(0), grouped = plus && Object.values(groups).some(n => n > 0), cur = limit.amount > 0 || grouped ? limit.cur : undefined, m = monthOf(list, now, ago, cur), left = plus && !ago ? leftOf(m, limit, now) : null, diff = Math.round(m.total - m.before), cats = groupsOf(m, plus ? groups : {}, limit.cur);
   const pdf = () => { const title = `${tr('Troškovi')}, ${monthName(m.key)} ${m.key.slice(0, 4)}`; sharePdf(reportHtml(list, m, title, catName), title).catch(e => { console.warn('PDF', e instanceof Error ? e.message : e); toast(tr('PDF nije napravljen. Probaj ponovo.')); }); };
   return (
@@ -41,6 +41,7 @@ export function Spends({ list, set, now, limit, groups, plus, plans, edit, setup
       {!plus && m.cats.length > 1 && <Card><Text style={s.title}>{tr('Vidi na šta ti ide novac')}</Text><Text style={s.text}>{tr('Pro deli troškove po grupama, čuva mesečni limit i sam upisuje plaćanja iz poruka banke.')}</Text><View style={{ flexDirection: 'row', marginTop: 14 }}><Lime label={tr('Pogledaj planove')} onPress={plans} /></View></Card>}
       {byDay(plus ? list.filter(q => q.date.startsWith(m.key)) : list).map(d => <View key={d.key}><Heading title={when(d.key, now)} /><Card>{d.rows.map(q => (
         <Pressable key={q.id} style={x.row} onPress={() => edit(q)} accessibilityRole="button" accessibilityHint={tr('Otvara izmenu')}><View style={{ flex: 1 }}><Text style={s.itemText}>{q.title}</Text><Text style={s.sub}>{[catName(q.cat), q.auto && low(tr('Iz poruke')), q.bill && low(tr('Račun'))].filter(Boolean).join(', ')}</Text></View><Text style={x.amount}>{money(q.amount, q.cur)}</Text></Pressable>))}</Card></View>)}
+      <View key="banka" style={{ flexDirection: 'row', marginTop: 16 }}><Btn label={tr('Uvezi izvod iz banke')} onPress={bank} /></View>
       {!list.length && <Card><Text style={s.note}>{tr('Upiši na šta je otišlo i koliko, na primer „gorivo 5000 juče“. Troškovi ostaju na telefonu.')}</Text></Card>}
     </View>);
 }

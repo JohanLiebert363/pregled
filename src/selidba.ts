@@ -24,9 +24,9 @@ function moment(s: unknown, allDay = false): { date?: string; time?: string } {
 }
 
 /** Redovi tabele: navodnici, zarez u polju i novi red u polju. */
-export function csv(text: string): string[][] {
+export function csv(text: string, by?: string): string[][] {
   const out: string[][] = []; let row: string[] = [], cell = '', inside = false;
-  const first = text.slice(0, text.indexOf('\n') < 0 ? undefined : text.indexOf('\n')), sep = (first.match(/;/g)?.length ?? 0) > (first.match(/,/g)?.length ?? 0) ? ';' : ',';
+  const first = text.slice(0, text.indexOf('\n') < 0 ? undefined : text.indexOf('\n')), sep = by ?? ((first.match(/;/g)?.length ?? 0) > (first.match(/,/g)?.length ?? 0) ? ';' : ',');
   for (let i = 0; i < text.length; i++) { const c = text[i];
     if (inside) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += '"'; i++; } else inside = false; }
     else if (c === '"' && !cell) inside = true; else if (c === sep) { row.push(cell); cell = ''; }
