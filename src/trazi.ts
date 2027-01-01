@@ -42,7 +42,7 @@ export function search(p: Pile, query: string): { kind: Kind; hits: Hit[]; more:
   const q = query.trim(); if (q.length < 2) return [];
   const has = (...t: (string | undefined)[]) => matches(t.filter(Boolean).join(' '), q);
   const all: Record<Kind, Hit[]> = {
-    obaveza: p.tasks.filter(t => has(t.title, t.place, ...(t.steps ?? []).map(s => s.t))).sort((a, b) => +a.done - +b.done || a.date.localeCompare(b.date)).map(t => ({ kind: 'obaveza', id: t.id, title: t.title, sub: [t.done ? tr('Završeno') : '', repeating(t) ? repeatLabel(t) : dayMonth(t.date), t.time].filter(Boolean).join(', ') })),
+    obaveza: p.tasks.filter(t => has(t.title, t.place, t.info, ...(t.steps ?? []).map(s => s.t))).sort((a, b) => +a.done - +b.done || a.date.localeCompare(b.date)).map(t => ({ kind: 'obaveza', id: t.id, title: t.title, sub: [t.done ? tr('Završeno') : '', repeating(t) ? repeatLabel(t) : dayMonth(t.date), t.time].filter(Boolean).join(', ') })),
     dogadjaj: p.events.filter(e => has(e.title, e.place)).sort((a, b) => a.start - b.start).map(e => ({ kind: 'dogadjaj', id: e.id, title: e.title, sub: [dayMonth(dayKey(new Date(e.start))), e.allDay ? low(tr('Ceo dan')) : hhmm(e.start)].join(', ') })),
     beleska: sorted(p.notes).filter(z => has(z.text)).map(z => { const { title, rest } = parts(z.text); return { kind: 'beleska', id: z.id, title, sub: rest }; }),
     datum: p.dates.filter(d => has(d.title)).map(d => ({ kind: 'datum', id: d.id, title: d.title, sub: dayMonth(`2028-${d.md}`) })),

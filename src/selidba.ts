@@ -1,6 +1,7 @@
 // Prelazak iz druge aplikacije: čita fajl koji je ona izvezla i pravi obaveze i beleške. Čista logika, sve ostaje na telefonu.
 import { addDays, dayKey, pad, type Task } from './brief.ts';
 import { MOST_STEPS, STEP_LEN } from './koraci.ts';
+import { MOST_INFO } from './detalji.ts';
 import { MAX_N, occurs, type Rep } from './repeat.ts';
 import { cleanText } from './unos.ts';
 import { LONGEST } from './zapisi.ts';
@@ -181,7 +182,7 @@ export function ready(m: Moved, have: Pick<Task, 'title' | 'date'>[], notes: str
   const today = dayKey(now), seen = new Set(have.map(t => `${t.date}|${t.title.toLowerCase()}`)), had = new Set(notes.map(n => n.trim())), r: Ready = { tasks: [], notes: [], late: 0, past: 0, twice: 0, lost: 0, over: 0 }, loose = new Map<string, string[]>();
   const put = (t: Omit<Task, 'id'>) => { const k = `${t.date}|${t.title.toLowerCase()}`; if (seen.has(k)) return void r.twice++; if (r.tasks.length >= MOST) return void r.over++; seen.add(k); r.tasks.push(t); };
   for (const i of m.items) {
-    const tag = withLists && i.list ? slug(i.list) : '', title = line(tag && /\p{L}/u.test(tag) ? `${i.title.slice(0, MAX_TITLE - tag.length - 2)} #${tag}` : i.title), steps = i.steps?.slice(0, MOST_STEPS).map(s => ({ t: s.t.slice(0, STEP_LEN), ...(s.done && { on: today }) })), rest = { title, time: i.time, done: false, ...(steps?.length && { steps }) };
+    const tag = withLists && i.list ? slug(i.list) : '', title = line(tag && /\p{L}/u.test(tag) ? `${i.title.slice(0, MAX_TITLE - tag.length - 2)} #${tag}` : i.title), steps = i.steps?.slice(0, MOST_STEPS).map(s => ({ t: s.t.slice(0, STEP_LEN), ...(s.done && { on: today }) })), rest = { title, time: i.time, done: false, ...(steps?.length && { steps }), ...(i.text && i.text.length <= MOST_INFO && { info: i.text }) };
     if (!i.date) { if (i.lost) r.lost++; const k = i.list ?? ''; loose.set(k, [...(loose.get(k) ?? []), `[ ] ${i.title}${i.lost ? ` (${i.lost})` : ''}`, ...(i.steps ?? []).map(s => `[${s.done ? 'x' : ' '}] ${s.t}`)]); continue; }
     const { rule } = i;
     if (rule) { const base = { ...rest, date: i.date, every: rule.every, rep: rule.rep, ...(rule.skip?.length && { skip: rule.skip.filter(x => x >= today).slice(0, 60) }) };
@@ -197,6 +198,6 @@ export function ready(m: Moved, have: Pick<Task, 'title' | 'date'>[], notes: str
   const note = (title: string, text: string) => { let part = title, first = true; const flush = () => { const t = part.trim(); if (t && t !== title.trim() || (first && !text)) { if (t) had.has(t) ? r.twice++ : (had.add(t), r.notes.push(t)); } first = false; }; for (const l of text.split('\n')) { if (part.length + l.length + 1 > LONGEST) { flush(); part = title; } part += `\n${l.slice(0, LONGEST - title.length - 2)}`; } flush(); };
   for (const [l, rows] of loose) note(l || m.from, rows.join('\n'));
   for (const n of m.notes) note(n.title, n.text);
-  for (const i of m.items) if (i.text && i.date) note(i.title, i.text);
+  for (const i of m.items) if (i.text && i.date && i.text.length > MOST_INFO) note(i.title, i.text);
   return r;
 }

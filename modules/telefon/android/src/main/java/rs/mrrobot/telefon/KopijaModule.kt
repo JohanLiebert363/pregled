@@ -15,13 +15,21 @@ class KopijaModule : Module() {
 
   private var waiting: Promise? = null
 
+  /** Uz pogrešnu vrstu sistem na naziv doda još jedan nastavak. */
+  private fun kindOf(name: String) = when (name.substringAfterLast('.')) {
+    "csv" -> "text/csv"
+    "ics" -> "text/calendar"
+    "txt" -> "text/plain"
+    else -> "application/json"
+  }
+
   override fun definition() = ModuleDefinition {
     Name("Kopija")
     // Vraća adresu izabranog fajla ili null ako je korisnik odustao. expo-intent-launcher ovde ne
     // pomaže: umesto adrese vraća ceo Intent kao tekst.
     AsyncFunction("choose") { title: String?, promise: Promise ->
       val intent = if (title != null)
-        Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE, title)
+        Intent(Intent.ACTION_CREATE_DOCUMENT).setType(kindOf(title)).putExtra(Intent.EXTRA_TITLE, title)
       else Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*") // neke aplikacije za fajlove ne prepoznaju .json
       waiting?.resolve(null)
       waiting = null

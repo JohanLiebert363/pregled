@@ -3889,6 +3889,30 @@ Na primer: naučiti gitaru|For example: learn the guitar|Zum Beispiel: Gitarre l
 Ovde idu stvari koje hoćeš, ali ne znaš kad. Ne podsećaju i ne kasne. Kad dođe vreme, daj im dan.|Things you want to do but don't know when go here. They never remind you and are never late. When the time comes, give them a day.|Hierher kommt, was du möchtest, aber noch ohne Termin. Nichts erinnert dich, nichts ist überfällig. Wenn es passt, gib ihm einen Tag.|Ide kerül, amit szeretnél, de nem tudod, mikor. Nem emlékeztet és nem jár le. Ha eljött az ideje, adj neki napot.
 I asistentu možeš da kažeš: jednog dana naučiti gitaru.|You can also tell the assistant: someday learn the guitar.|Du kannst auch dem Assistenten sagen: irgendwann Gitarre lernen.|Az asszisztensnek is mondhatod: egyszer gitározni tanulni.
 Jednog dana: {0}.|Someday: {0}.|Irgendwann: {0}.|Egyszer majd: {0}.
+Kopirano: {0}|Copied: {0}|Kopiert: {0}|Másolva: {0}
+Fajl je sačuvan.|The file is saved.|Die Datei ist gespeichert.|A fájl mentve.
+Fajl nije sačuvan. Pokušaj ponovo.|The file was not saved. Try again.|Die Datei wurde nicht gespeichert. Versuch es noch einmal.|A fájl nem lett mentve. Próbáld újra.
+Fajl nije zaključan. Čuvaj ga kao i druga lična dokumenta. Za prelazak na nov telefon koristi rezervnu kopiju u podešavanjima.|The file is not locked. Keep it as safe as other personal documents. To move to a new phone, use the backup in settings.|Die Datei ist nicht verschlüsselt. Bewahre sie auf wie andere persönliche Dokumente. Für den Wechsel auf ein neues Handy nimm die Sicherung in den Einstellungen.|A fájl nincs zárolva. Őrizd úgy, mint a többi személyes iratot. Új telefonra a beállításokban lévő biztonsági mentéssel költözz.
+Izvoz|Export|Export|Exportálás
+Još nema šta da se izveze.|Nothing to export yet.|Noch gibt es nichts zu exportieren.|Még nincs mit exportálni.
+Sačuvaj: {0}|Save: {0}|Speichern: {0}|Mentés: {0}
+Tvoji podaci su tvoji. Tabele otvara Excel ili Google Sheets, a obaveze može da primi svaki kalendar.|Your data is yours. Excel or Google Sheets open the tables, and any calendar can take the to-dos.|Deine Daten gehören dir. Excel oder Google Sheets öffnen die Tabellen, und jeder Kalender nimmt die Aufgaben an.|Az adataid a tieid. A táblázatokat az Excel vagy a Google Sheets nyitja meg, a teendőket bármelyik naptár átveszi.
+stavki: {0}|items: {0}|Einträge: {0}|tételek: {0}
+Detalji|Details|Details|Részletek
+Detalji: adresa, broj, šta poneti|Details: address, number, what to bring|Details: Adresse, Nummer, was mitnehmen|Részletek: cím, szám, mit vigyél
+Napravi kopiju|Make a copy|Kopie erstellen|Másolat készítése
+Nema aplikacije koja ovo otvara.|No app can open this.|Keine App kann das öffnen.|Nincs alkalmazás, amely ezt megnyitja.
+Piši na {0}|Email {0}|Mail an {0}|Írj ide: {0}
+Pozovi {0}|Call {0}|{0} anrufen|{0} hívása
+Excel, kalendar ili običan tekst|Excel, calendar or plain text|Excel, Kalender oder einfacher Text|Excel, naptár vagy sima szöveg
+Do|To|Bis|Eddig
+Od|From|Von|Ettől
+Liste|Lists|Listen|Listák
+Obaveze za kalendar|To-dos for a calendar|Aufgaben für den Kalender|Teendők a naptárba
+Obaveze#izvoz|To-dos|Aufgaben|Teendők
+Pauza, minuti|Break, minutes|Pause, Minuten|Szünet, perc
+Sledeći rok|Next due|Nächster Termin|Következő határidő
+Vrednost|Value|Wert|Érték
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

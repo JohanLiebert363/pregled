@@ -17,6 +17,8 @@ export async function saveBackup(): Promise<boolean> {
   if (await files!.read(uri) !== text) throw new Error('Kopija nije cela');
   return true;
 }
+/** Izvoz u fajl koji korisnik izabere. false: odustao. */
+export async function saveText(name: string, text: string): Promise<boolean> { const uri = await files!.choose(name); if (!uri) return false; await files!.write(uri, text); return true; }
 /** undefined: odustao. null: fajl nije kopija Pregleda. */
 export async function openBackup(): Promise<Backup | null | undefined> {
   const uri = await files!.choose(null);
