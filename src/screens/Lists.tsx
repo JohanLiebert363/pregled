@@ -4,10 +4,13 @@ import { dayMonth, inDays, parseSpecial, type Special, upcoming } from '../dates
 import { addItems, type Buy, splitItems } from '../shop';
 import { C, F, sheet } from '../theme';
 import { toastUndo } from '../toast';
-import { AddBar, Card, Check, Lime, s } from '../ui';
+import { AddBar, Card, Check, Chip, Lime, s } from '../ui';
 import { useState } from 'react';
 import { dayKey, weekdayName } from '../brief';
 import { lang, tr } from '../i18n';
+import { Icon } from '../icons';
+import { askNotify } from '../notify';
+import { Clock } from '../TaskSheet';
 import { doneOn, type Habit, lastSeven, mark, progress } from '../navike';
 import { type Bill, billFault, billSub, dueText, monthly, parseBill, sortBills } from '../racuni';
 
@@ -50,6 +53,7 @@ export function HabitRow({ h, now, set, drop, stats }: { h: Habit; now: Date; se
         <View style={x.week}>{lastSeven(h, now).map(d => (drop ? <Pressable key={d.key} style={x.past} onPress={() => set(l => mark(l, h.id, d.key))} accessibilityRole="checkbox" accessibilityState={{ checked: d.on }} accessibilityLabel={`${h.title}, ${dayMonth(d.key)}`}><View style={[x.dot, x.big, d.on && { backgroundColor: C.accent }]} /><Text style={x.letter}>{weekdayName(new Date(`${d.key}T12:00:00`).getDay())[0]}</Text></Pressable> : <View key={d.key} style={[x.dot, d.on && { backgroundColor: C.accent }]} />))}</View></View>
       <Pressable onPress={() => set(l => mark(l, h.id, today))} style={s.hit} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={h.title}><Check on={on} /></Pressable></View>
       {open && drop && <><Text style={s.sub}>{tr('Koliko puta nedeljno')}</Text><View style={x.goals}>{[1, 2, 3, 4, 5, 6, 7].map(n => <Pressable key={n} style={[x.goal, goal === n && { backgroundColor: C.lime }]} onPress={() => set(l => l.map(q => (q.id === h.id ? { ...q, goal: n === 7 ? undefined : n } : q)))} accessibilityRole="radio" accessibilityState={{ checked: goal === n }} accessibilityLabel={n === 7 ? tr('Svaki dan') : `${n}`}><Text style={[s.itemText, goal === n && { color: C.ink }]}>{n}</Text></Pressable>)}</View>
+        <Text style={[s.sub, { marginTop: 12 }]}>{tr('Podseti me')}</Text><View style={x.when}>{h.at ? <><Clock value={h.at} set={at => set(l => l.map(q => (q.id === h.id ? { ...q, at } : q)))} /><Pressable onPress={() => set(l => l.map(({ at, ...q }) => (q.id === h.id || !at ? q : { ...q, at })))} style={s.hit} accessibilityRole="button" accessibilityLabel={tr`Bez podsetnika: ${h.title}`}><Icon name="zatvori" size={16} color={C.soft} /></Pressable></> : <Chip raised label={tr('Dodaj vreme')} on={false} onPress={() => { void askNotify().catch(() => {}); set(l => l.map(q => (q.id === h.id ? { ...q, at: '20:00' } : q))); }} />}</View>
         <View style={x.under}>{stats && <Pressable onPress={stats} style={s.hit} accessibilityRole="button" accessibilityLabel={tr`Statistika: ${h.title}`}><Text style={s.warn}>{tr('Statistika')}</Text></Pressable>}
           <Pressable onPress={drop} style={s.hit} accessibilityRole="button" accessibilityLabel={tr`Obriši: ${h.title}`}><Text style={[s.warn, { color: C.red }]}>{tr('Obriši')}</Text></Pressable></View></>}
     </View>);
@@ -83,5 +87,5 @@ export function Bills({ list, now, set, edit, paid }: { list: Bill[]; now: Date;
         {!rows.length && <Text style={s.note}>{tr('Dodaj račun ili pretplatu sa iznosom i danom u mesecu, pa stiže podsetnik pred rok.')}</Text>}</Card>
     </View>);
 }
-const x = sheet(() => ({ under: { flexDirection: 'row', gap: 20 }, habit: { flexDirection: 'row', alignItems: 'center', minHeight: 68, gap: 4 }, week: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 5 }, dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: C.line }, big: { width: 18, height: 18, borderRadius: 9 }, past: { minWidth: 30, height: 46, alignItems: 'center', justifyContent: 'center', gap: 3 }, letter: { color: C.soft, fontFamily: F.body, fontSize: 12 }, goals: { flexDirection: 'row', gap: 6, marginTop: 8 }, goal: { flex: 1, maxWidth: 40, height: 40, borderRadius: 20, backgroundColor: C.high, alignItems: 'center', justifyContent: 'center' }, paid: { height: 40, borderRadius: 20, paddingHorizontal: 13, backgroundColor: C.high, justifyContent: 'center' }, paidText: { color: C.text, fontFamily: F.strong, fontSize: 14 }, sum: { color: C.accent, fontFamily: F.head, fontSize: 26, marginTop: 2 },
+const x = sheet(() => ({ when: { flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: 220, marginTop: 8 }, under: { flexDirection: 'row', gap: 20 }, habit: { flexDirection: 'row', alignItems: 'center', minHeight: 68, gap: 4 }, week: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 5 }, dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: C.line }, big: { width: 18, height: 18, borderRadius: 9 }, past: { minWidth: 30, height: 46, alignItems: 'center', justifyContent: 'center', gap: 3 }, letter: { color: C.soft, fontFamily: F.body, fontSize: 12 }, goals: { flexDirection: 'row', gap: 6, marginTop: 8 }, goal: { flex: 1, maxWidth: 40, height: 40, borderRadius: 20, backgroundColor: C.high, alignItems: 'center', justifyContent: 'center' }, paid: { height: 40, borderRadius: 20, paddingHorizontal: 13, backgroundColor: C.high, justifyContent: 'center' }, paidText: { color: C.text, fontFamily: F.strong, fontSize: 14 }, sum: { color: C.accent, fontFamily: F.head, fontSize: 26, marginTop: 2 },
   row: { flexDirection: 'row', marginTop: 12 }, date: { flexDirection: 'row', alignItems: 'center', minHeight: 60, gap: 12 }, days: { color: C.accent, fontFamily: F.head, fontSize: 16 } }));

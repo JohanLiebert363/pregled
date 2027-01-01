@@ -2835,6 +2835,58 @@ duplo|double|doppelt|dupla
 {0}: rok je {1}.|{0}: best before {1}.|{0}: haltbar bis {1}.|{0}: lejár {1}.
 Šta ističe i šta potrošiti prvo|What expires and what to use first|Was abläuft und was zuerst weg muss|Mi jár le és mit fogyassz először
 Željeni prosek|Target average|Wunschdurchschnitt|Kívánt átlag
+Bez podsetnika: {0}|No reminder: {0}|Ohne Erinnerung: {0}|Emlékeztető nélkül: {0}
+Brzo pospremanje|Quick tidy-up|Kurz aufräumen|Gyors rendrakás
+Danas je gotovo|Done today|Heute erledigt|Mára kész
+Dodaj bar jedan korak.|Add at least one step.|Füge mindestens einen Schritt hinzu.|Adj hozzá legalább egy lépést.
+Dodaj: istezanje 5|Add: stretching 5|Neu: Dehnen 5|Új: nyújtás 5
+Dodaj: jutro: voda 1, tuš 10|Add: morning: water 1, shower 10|Neu: Morgen: Wasser 1, Dusche 10|Új: reggel: víz 1, zuhany 10
+Gotove rutine|Ready-made routines|Fertige Routinen|Kész rutinok
+Gotovo, dalje|Done, next|Fertig, weiter|Kész, tovább
+Gotovo. {0}: {1} zaredom.|Done. {0}: {1} in a row.|Fertig. {0}: {1} in Folge.|Kész. {0}: {1} egymás után.
+Gotovo: {0}.|Done: {0}.|Fertig: {0}.|Kész: {0}.
+Izmeni: {0}|Edit: {0}|Bearbeiten: {0}|Szerkesztés: {0}
+Jutro i veče, korak po korak|Morning and evening, step by step|Morgen und Abend, Schritt für Schritt|Reggel és este, lépésről lépésre
+Kilometraža je manja od prošle. Proveri broj.|The mileage is lower than last time. Check the number.|Der Kilometerstand ist niedriger als zuletzt. Prüfe die Zahl.|A kilométeróra kevesebb, mint legutóbb. Ellenőrizd a számot.
+Kraj: {0}|End: {0}|Ende: {0}|Vége: {0}
+Kreni opet|Start again|Nochmal starten|Kezdd újra
+Mirno jutro|Calm morning|Ruhiger Morgen|Nyugodt reggel
+Na primer: jutro|For example: morning|Zum Beispiel: Morgen|Például: reggel
+Najviše {0} koraka, od 1 do 180 minuta.|At most {0} steps, 1 to 180 minutes each.|Höchstens {0} Schritte, je 1 bis 180 Minuten.|Legfeljebb {0} lépés, egyenként 1–180 perc.
+Nov korak|New step|Neuer Schritt|Új lépés
+Nova rutina|New routine|Neue Routine|Új rutin
+Odmor bez ekrana|Rest without a screen|Pause ohne Bildschirm|Pihenés képernyő nélkül
+Ovo je poslednji korak|This is the last step|Das ist der letzte Schritt|Ez az utolsó lépés
+Podsetnik svaki dan|Reminder every day|Erinnerung jeden Tag|Napi emlékeztető
+Pogled na dan|Look at the day|Blick auf den Tag|Nap áttekintése
+Pomeri gore: {0}|Move up: {0}|Nach oben: {0}|Feljebb: {0}
+Posle: {0}|Then: {0}|Danach: {0}|Utána: {0}
+Preskočeno. Sutra je nova prilika.|Skipped. Tomorrow is a new chance.|Übersprungen. Morgen ist eine neue Chance.|Kihagyva. Holnap új esély.
+Preskoči|Skip|Überspringen|Kihagyás
+Presvlačenje|Change clothes|Umziehen|Átöltözés
+Priprema za sutra|Prepare for tomorrow|Morgen vorbereiten|Készülés holnapra
+Rutina te vodi korak po korak, sa odbrojavanjem i zvukom kad je vreme za sledeći. Počni od gotove ili napravi svoju.|A routine guides you step by step, with a countdown and a sound when it's time for the next one. Start from a ready-made one or make your own.|Eine Routine führt dich Schritt für Schritt, mit Countdown und Ton für den nächsten. Starte mit einer fertigen oder erstelle deine eigene.|A rutin lépésről lépésre vezet, visszaszámlálással és hanggal a következőhöz. Kezdj egy késszel, vagy készítsd el a sajátodat.
+Rutine|Routines|Routinen|Rutinok
+Sipanje: {0} l na {1} km.|Refuel: {0} l at {1} km.|Getankt: {0} l bei {1} km.|Tankolás: {0} l, {1} km.
+Sledeće: {0}|Next: {0}|Nächstes: {0}|Következő: {0}
+Ta ocena nije u tvojoj skali.|That grade is not on your scale.|Diese Note ist nicht in deiner Skala.|Ez a jegy nincs a skáládban.
+Telefon na punjač|Phone on the charger|Handy ans Ladegerät|Telefon a töltőre
+Tuš|Shower|Dusche|Zuhany
+U ostavi: {0}, do {1}.|In the pantry: {0}, until {1}.|Im Vorrat: {0}, bis {1}.|A kamrában: {0}, eddig: {1}.
+U ostavi: {0}.|In the pantry: {0}.|Im Vorrat: {0}.|A kamrában: {0}.
+Ukupno {0} min|Total {0} min|Insgesamt {0} min|Összesen {0} perc
+Užina i voda|Snack and water|Snack und Wasser|Uzsonna és víz
+Vreme je za naviku.|Time for your habit.|Zeit für deine Gewohnheit.|Ideje a szokásodnak.
+Završi rutinu|Finish the routine|Routine beenden|Rutin befejezése
+Zubi i lice|Teeth and face|Zähne und Gesicht|Fog és arc
+kraj oko {0}|ends around {0}|Ende gegen {0}|vége kb. {0}
+Na listi želja: {0}. Odluka za {1}.|On the wishlist: {0}. Decision in {1}.|Auf der Wunschliste: {0}. Entscheidung in {1}.|A kívánságlistán: {0}. Döntés: {1}.
+{0}, korak {1} od {2}|{0}, step {1} of {2}|{0}, Schritt {1} von {2}|{0}, {1}. lépés / {2}
+{0}, {1} min. Dodirni i kreni.|{0}, {1} min. Tap and start.|{0}, {1} min. Tippe und leg los.|{0}, {1} perc. Érintsd meg és kezdd.
+{0}: ocena {1}.|{0}: grade {1}.|{0}: Note {1}.|{0}: {1} jegy.
+{0}: upisano za danas.|{0}: noted for today.|{0}: für heute eingetragen.|{0}: mára beírva.
+{0}: {1}, kreće sad.|{0}: {1}, starting now.|{0}: {1}, läuft ab jetzt.|{0}: {1}, most indul.
+Čaša vode|Glass of water|Ein Glas Wasser|Pohár víz
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

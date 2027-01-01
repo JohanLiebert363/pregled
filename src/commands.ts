@@ -11,6 +11,13 @@ import { BROJACI, bump, type Counter } from './brojaci';
 import { CILJEVI, enter, type Goal, show } from './ciljevi';
 import { ENERGIJA, type Energy, NO_ENERGY, setEnergy } from './energija';
 import { addMeal, type Food, HRANA, NO_FOOD, totalOn } from './hrana';
+import { addFill, AUTO, type Car, fits, NO_CAR } from './auto';
+import { change as grade, type Grades, NO_GRADES, OCENE, SCALES } from './ocene';
+import { addFood, NO_PANTRY, OSTAVA, type Pantry } from './ostava';
+import { askNotify, timerEnd } from './notify';
+import { mark as markThing, NO_THINGS, POSLEDNJI, type Things } from './poslednji';
+import { addTimer, face, NO_TIMERS, TAJMERI, type Timers } from './tajmeri';
+import { addWish, NO_WISHES, type Wishes, ZELJE } from './zelje';
 import { addDebt, type Debts, DUGOVI, NO_DEBTS, sameWho } from './dugovi';
 import { inLanguage, low, plural, speechCode, tr } from './i18n';
 import { alarmSupported, askModel, openCalculator } from './phone';
@@ -110,6 +117,12 @@ export function commands(d: Deps) {
       else if (e.kind === 'trcanje') { await change<Log>(TRENING, NO_LOG, l => addRun(l, { id: `${n.getTime()}-${i}`, d: k, km: e.km, min: e.min })); const km = String(e.km).replace('.', ','); out.push(tr`Trčanje: ${km} km, ${sayTempo(tempo(e))}.`); }
       else if (e.kind === 'dug') { let who = e.d.who; await change<Debts>(DUGOVI, NO_DEBTS, q => { who = sameWho(who, q.list); return addDebt(q, { ...e.d, who }, n); }); const sum = money(Math.abs(e.d.n), e.d.cur); out.push(e.d.n > 0 ? tr`${who} ti duguje ${sum}.` : tr`Duguješ: ${who}, ${sum}.`); }
       else if (e.kind === 'hrana') { const v = await change<Food>(HRANA, NO_FOOD, q => addMeal(q, e.title, e.m, n)), all = Math.round(totalOn(v, k).kcal); out.push(tr`${e.title}: oko ${Math.round(e.m.kcal)} kcal. Danas ukupno ${all}.`); }
+      else if (e.kind === 'tajmer') { let slot = -1, end = 0; await change<Timers>(TAJMERI, NO_TIMERS, v => { const r = addTimer(v, e.t, Date.now()); if (!r) return v; slot = r.slot; end = r.v.list.at(-1)!.end!; return r.v; }); if (slot < 0) out.push(tr('Pet tajmera već radi. Skloni jedan, pa dodaj nov.')); else { const name = e.t.name || tr('Tajmer'); if (await askNotify().catch(() => false)) await timerEnd(slot, { at: end, title: name, body: tr('Vreme je isteklo.') }); out.push(tr`${name}: ${face(e.t.ms)}, kreće sad.`); } }
+      else if (e.kind === 'ostava') { await change<Pantry>(OSTAVA, NO_PANTRY, v => addFood(v, e.q, `${n.getTime()}-${i}`)); out.push(e.q.until ? tr`U ostavi: ${e.q.title}, do ${dayMonth(e.q.until)}.` : tr`U ostavi: ${e.q.title}.`); }
+      else if (e.kind === 'zelja') { const v = await change<Wishes>(ZELJE, NO_WISHES, v => addWish(v, e.w, n)); out.push(tr`Na listi želja: ${e.w.title}. Odluka za ${plural(v.wait, 'dan', 'dana', 'dana')}.`); }
+      else if (e.kind === 'ocena') { let said = tr('Ta ocena nije u tvojoj skali.'); await change<Grades>(OCENE, NO_GRADES, v => { const q = v.list.find(s => s.id === e.id); if (!q || !SCALES[v.scale].all.includes(e.n)) return v; said = tr`${q.title}: ocena ${e.n}.`; return grade(v, e.id, s => ({ ...s, marks: [...s.marks, { id: `${n.getTime()}-${i}`, n: e.n, d: k }].slice(-200) })); }); out.push(said); }
+      else if (e.kind === 'gorivo') { let ok = false; await change<Car>(AUTO, NO_CAR, v => { ok = fits(v, e.f.km); return ok ? addFill(v, e.f, n) : v; }); out.push(ok ? tr`Sipanje: ${String(e.f.l).replace('.', ',')} l na ${e.f.km} km.` : tr('Kilometraža je manja od prošle. Proveri broj.')); }
+      else if (e.kind === 'poslednji') { let name = ''; await change<Things>(POSLEDNJI, NO_THINGS, v => { const q = v.list.find(t => t.id === e.id); name = q?.title ?? ''; return q && !q.log.includes(k) ? markThing(v, e.id, k) : v; }); out.push(tr`${name}: upisano za danas.`); }
       else if (e.kind === 'brojac') await change<Counter[]>(BROJACI, [], l => l.map(c => { if (c.id !== e.id) return c; const v = bump(c, e.n, n); out.push(`${c.title}: ${v.days[k] ?? 0} / ${c.goal} ${c.unit}.`); return v; }));
       else await change<Goal[]>(CILJEVI, [], l => l.map(g => { if (g.id !== e.id) return g; out.push(`${g.title}: ${g.month ? '+' : ''}${show(e.v)} ${g.unit}.`); return enter(g, e.v, n); }));
     }
@@ -117,7 +130,7 @@ export function commands(d: Deps) {
   };
   const command = async (text: string, onText?: (piece: string) => void, stop?: AbortSignal): Promise<string> => {
     d.own.current = false;
-    const [goals, log, counters] = await Promise.all([loadStored<Goal[]>(CILJEVI, []), loadStored<Log>(TRENING, NO_LOG), loadStored<Counter[]>(BROJACI, [])]), many = entries(text, new Date(), dayKey(new Date()), { goals, log, counters });
+    const [goals, log, counters, grades, things] = await Promise.all([loadStored<Goal[]>(CILJEVI, []), loadStored<Log>(TRENING, NO_LOG), loadStored<Counter[]>(BROJACI, []), loadStored<Grades>(OCENE, NO_GRADES), loadStored<Things>(POSLEDNJI, NO_THINGS)]), many = entries(text, new Date(), dayKey(new Date()), { goals, log, counters, subjects: grades.list, things: things.list });
     if (many && (many.length > 1 || many[0].kind !== 'radnja')) return record(many);
     const a = understand(text, new Date(), dayKey(new Date()));
     if (a) return act(a);
