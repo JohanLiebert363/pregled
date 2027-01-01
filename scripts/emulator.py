@@ -136,7 +136,9 @@ tap('^Wait$', tries=1); shot('1_dobrodoslica'); started = tap('^Kreni$'); tap('^
 def sakrij():
     if 'mInputShown=true' in shell('dumpsys input_method'): shell('input keyevent 111')
     time.sleep(2)
-def upisi(polje, tekst): tap(polje); shell(f"input text '{tekst}'"); shell('input keyevent ENTER'); time.sleep(1); sakrij()
+def kucaj(tekst): # cela rečenica odjednom stiže brže nego što spori emulator stigne da je prikaže, pa se slova gube
+    for d in re.findall(r'(?:%s|.){1,3}', tekst): shell(f"input text '{d}'"); time.sleep(0.3)
+def upisi(polje, tekst): tap(polje); time.sleep(1); kucaj(tekst); time.sleep(1); shell('input keyevent ENTER'); time.sleep(2); spusti() # Nazad samo dok je tastatura tu, jer bi Escape zatvorio prozor
 def spusti(): # Escape bi zatvorio i prozor za prijavu, a Nazad prvo spusti samo tastaturu
     if 'mInputShown=true' in shell('dumpsys input_method'): shell('input keyevent BACK')
     time.sleep(2)
