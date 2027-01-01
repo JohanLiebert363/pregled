@@ -34,7 +34,7 @@ def tap(rx, mora=None, **k):
 
 def nadji(rx, last=True, mora=True):
     # Donju ivicu pokriva traka sa karticama, pa se sadržaj prvo podigne.
-    for _ in range(7):
+    for _ in range(16 if mora else 7): # Sadržaj pregleda je dugačak, a dugme koje ne mora da postoji ne vredi dugo tražiti
         n = find(rx, tries=1, last=last)
         if n is not None and mid(n)[1] < 1950: break
         shell('input swipe 540 1500 540 950 400'); time.sleep(1)
@@ -339,6 +339,8 @@ def sadrzaj():
         if find('^Baterije$', tries=1) is not None: break
         shell('input swipe 540 1700 540 800 400')
     time.sleep(1); shot('s4_dole'); print('Vreme uz ekran:', find('^Vreme uz ekran$', tries=1) is not None, '| baterije:', find('^Ovaj telefon$', tries=1) is not None, [n.get('text') for n in nodes() if re.search(r'(min|%)$', n.get('text') or '')][:8], flush=True)
+if os.environ.get('SAMO') == 'sadrzaj': # kratka proba prekidača u Sadržaju pregleda
+    sadrzaj(); zavrsi(); sys.exit()
 # Provera podsetnika: dozvole iz telefona, pa probno obaveštenje koje mora da stigne.
 def podsetnici():
     tap('^Gotovo$', tries=1); tap('^Pregled$', last=True); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); nadji('^Obaveštenja$', mora=False); time.sleep(3); nadji('^Da li podsetnici stižu$'); time.sleep(2); shot('o1_podsetnici')
