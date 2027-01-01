@@ -103,6 +103,7 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Godišnji odmor**: koliko je dana ostalo, praznici za šest zemalja i gde se sa jednim danom dobija četiri ili više. Praznik i odmor se vide i u rasporedu.
 - **Kupovina po policama**: spisak od pet i više stavki se složi redom kao u prodavnici, a ono što se često kupuje predloži se samo.
 - **Do plate**: koliko danas može da se potroši, kad se odvoje računi i štednja.
+- **Dugmad na podsetniku**: Završeno, Za 10 min i Sutra, bez otvaranja aplikacije.
 - **Ostani u kontaktu**: na koliko dana želiš da se čujete, i ko te čeka.
 - **Pozajmljeno**: šta je kod koga i do kada.
 - **Navike sa brojem**: 20 strana ili 8 čaša dnevno, i samo izabranih dana.

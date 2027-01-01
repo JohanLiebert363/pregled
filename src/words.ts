@@ -4247,6 +4247,11 @@ već {0}|for {0} already|schon {0}|már {0}
 Šta se pozajmljuje|What is being lent|Was wird verliehen|Mi a kölcsönadott dolog
 stvari: {0}|things: {0}|Dinge: {0}|dolgok: {0}
 javi se: {0}|get in touch: {0}|melde dich: {0}|jelentkezz: {0}
+Odloženo, a bilo je u {0}.|Postponed, it was at {0}.|Verschoben, es war um {0}.|Elhalasztva, {0}-kor volt.
+Za 10 min|In 10 min|In 10 Min.|10 perc múlva
+Za 1 h|In 1 h|In 1 Std.|1 óra múlva
+Podsetiću te kasnije|I will remind you later|Ich erinnere dich später|Később emlékeztetlek
+Pomereno za sutra|Moved to tomorrow|Auf morgen verschoben|Holnapra áthelyezve
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

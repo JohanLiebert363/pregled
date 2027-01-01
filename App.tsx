@@ -157,6 +157,8 @@ import { type Clubs, type Codes, KLUB, NO_CLUBS, NO_CODES, QR } from './src/kodo
 import { addSomeday, applyTo, dropSomeday, JEDNOM, NO_SOMEDAY, revert, type Someday, toTask } from './src/vise';
 import { BEZ, NO_QUITS, type Quits } from './src/bez';
 import { BezSheet } from './src/BezSheet';
+import { KASNIJE, type Later, NO_LATER, pressOf } from './src/dugmad';
+import { press } from './src/dugmadStore';
 import { KrugSheet } from './src/KrugSheet';
 import { PozajmljenoSheet } from './src/PozajmljenoSheet';
 import { type Circle, KRUG, NO_CIRCLE } from './src/krug';
@@ -275,7 +277,7 @@ type Tab = (typeof TABS)[number][0] | 'etcode'; // Etcode je deo pretplate, otva
 type Cached<T> = { id: string; at: number; v: T } | null;
 
 /** Kreće dok se ostatak još učitava, pa prvi ekran odmah ima podatke. */
-const saved = preload(['settings', 'tasks', 'weather', 'news', 'alarm', 'razgovor', 'datumi', 'kupovina', 'gradovi', 'ai-rezime', 'navike', 'racuni', 'istorija', 'fokus', POZAJMLJENO, KRUG, DANAS, BASTA, ENERGIJA, LEKOVI, BROJACI, CILJEVI, TRENING, HRANA, OFFERS, PINGS, 'slozi', SPENDS, JOURNAL, POENI, ZAPISI, VODA, ODMOR, PROBANO, KUPLJENO, PLATA, BROJILA, PROJEKTI, TELO, JEDNOM, CRKVA, PRIHODI, BILJKE, BEZ, KLUB, QR, TABLA, PROSLAVA, KOFEIN, IGRE, SMENE, CASOVI, MENI, POSLEDNJI, PINS, BEBA, LJUBIMCI, DOKUMENTA, HITNO, SVET, KREDIT, RADNO, STEDNJA, KUCNI, PUTOVANJA, POKLONI, MERENJA, PAKOVANJE, AUTO, GARANCIJE, DISANJE, IZAZOVI, TAJMERI, ZELJE, GLEDAM, OSTAVA, OCENE, PISMO, ODLUKA, RUTINE, ZNACKE, PRETPLATE, NEDELJA, SKORIJE, MATRICA, DUGOVI, KARTICE, POST, HOROSKOP, CIKLUS, PEOPLE]);
+const saved = preload(['settings', 'tasks', 'weather', 'news', 'alarm', 'razgovor', 'datumi', 'kupovina', 'gradovi', 'ai-rezime', 'navike', 'racuni', 'istorija', 'fokus', POZAJMLJENO, KRUG, KASNIJE, DANAS, BASTA, ENERGIJA, LEKOVI, BROJACI, CILJEVI, TRENING, HRANA, OFFERS, PINGS, 'slozi', SPENDS, JOURNAL, POENI, ZAPISI, VODA, ODMOR, PROBANO, KUPLJENO, PLATA, BROJILA, PROJEKTI, TELO, JEDNOM, CRKVA, PRIHODI, BILJKE, BEZ, KLUB, QR, TABLA, PROSLAVA, KOFEIN, IGRE, SMENE, CASOVI, MENI, POSLEDNJI, PINS, BEBA, LJUBIMCI, DOKUMENTA, HITNO, SVET, KREDIT, RADNO, STEDNJA, KUCNI, PUTOVANJA, POKLONI, MERENJA, PAKOVANJE, AUTO, GARANCIJE, DISANJE, IZAZOVI, TAJMERI, ZELJE, GLEDAM, OSTAVA, OCENE, PISMO, ODLUKA, RUTINE, ZNACKE, PRETPLATE, NEDELJA, SKORIJE, MATRICA, DUGOVI, KARTICE, POST, HOROSKOP, CIKLUS, PEOPLE]);
 /** Predlog iz poruke postaje obaveza, sa kartice ili iz obaveštenja. */
 async function acceptOffer(id: string) {
   let o: Offer | undefined;
@@ -316,6 +318,7 @@ function Home() {
   const ready = r18 && r19 && r20 && r21 && r22 && r23 && r24 && r16 && r17 && r15 && r12 && r13 && r14 && r10 && r11 && r1 && r2 && r3 && r4 && r5 && r6 && r7 && r8 && r9;
   const [shifts, setShifts] = useStored<Shifts>(SMENE, NO_SHIFTS), [school, setSchool] = useStored<School>(CASOVI, NO_SCHOOL), [menu, setMenu] = useStored<Menu>(MENI, NO_MENU), [things, setThings] = useStored<Things>(POSLEDNJI, NO_THINGS);
   const [{ l: pins }, setPinned] = useStored<{ l: ProWin[] }>(PINS, NO_PINS);
+  const [snoozed] = useStored<Later>(KASNIJE, NO_LATER);
   const [lents, setLents] = useStored<Lents>(POZAJMLJENO, NO_LENTS), [circle, setCircle] = useStored<Circle>(KRUG, NO_CIRCLE);
   const [plants, setPlants] = useStored<Plants>(BILJKE, NO_PLANTS), [quits, setQuits] = useStored<Quits>(BEZ, NO_QUITS);
   const [incomes, setIncomes] = useStored<Incomes>(PRIHODI, NO_INCOMES);
@@ -475,9 +478,8 @@ function Home() {
     const N = require('expo-notifications') as typeof import('expo-notifications'), tapped = (r: import('expo-notifications').NotificationResponse | null) => {
       const d = r?.notification.request.content.data, url = typeof d?.url === 'string' ? d.url : '';
       if (r?.actionIdentifier === 'ponisti' && typeof d?.dogovor === 'string') { const id = d.dogovor; void N.dismissNotificationAsync(r.notification.request.identifier); void change<Task[]>('tasks', [], ts => ts.filter(t => t.id !== id)).then(() => toast(tr('Dogovor je sklonjen iz rasporeda.'))); route('pregled://obaveze'); return; }
-      if (r?.actionIdentifier === 'zavrseno' && typeof d?.obaveza === 'string' && typeof d.dan === 'string') { // dugme na podsetniku koji ne odustaje
-        const id = d.obaveza, date = d.dan, k = dayKey(new Date()); void N.dismissNotificationAsync(r.notification.request.identifier);
-        void change<Task[]>('tasks', [], ts => { const t = ts.find(q => q.id === baseId(id)); return !t || (id.includes('@') ? t.doneOn?.includes(date) : t.done) ? ts : toggleTask(ts, { ...t, id, date, done: false }, k); }).then(() => toast(tr('Završeno'))); route('pregled://obaveze'); return;
+      const p = pressOf(r); if (p) { // dugme na podsetniku: na Androidu aplikacija ostaje gde jeste
+        void N.dismissNotificationAsync(r!.notification.request.identifier).catch(() => {}); void press(p).then(ok => { if (ok && AppState.currentState === 'active') toast(p.action === 'zavrseno' ? tr('Završeno') : p.action === 'sutra' ? tr('Pomereno za sutra') : tr('Podsetiću te kasnije')); }); if (Platform.OS === 'ios') route('pregled://obaveze'); return;
       }
       if (r?.actionIdentifier === 'dodaj' && typeof d?.predlog === 'string') { void N.dismissNotificationAsync(r.notification.request.identifier); void acceptOffer(d.predlog); route('pregled://obaveze'); return; }
       if (url.startsWith('https://')) openMap(url); else if (['pregled://posao', 'pregled://posta', 'pregled://obaveze', 'pregled://pregled', 'pregled://racuni', 'pregled://troskovi', 'pregled://fokus', 'pregled://post', 'pregled://jutro', 'pregled://vreme'].includes(url)) route(url);
@@ -503,7 +505,7 @@ function Home() {
       refreshOutside(settings, weather, allEvents, tasks, dates, bills, habits);
     }, 800);
     return () => clearTimeout(id);
-  }, [ready, settings, wx, allEvents, tasks, dates, bills, habits, redo, me.uid, score, things, car, warranties, pantry, grades, letters, routines, plants, lents, circle]);
+  }, [ready, settings, wx, allEvents, tasks, dates, bills, habits, redo, me.uid, score, things, car, warranties, pantry, grades, letters, routines, plants, lents, circle, snoozed]);
   useEffect(() => { if (!ready || DEMO) return; const id = setTimeout(() => { void refreshTools(widgetLook(settings)).catch(() => {}); }, 900); return () => clearTimeout(id); }, [ready, shop, wage, spends]); // spisak i „Do plate” na početnom ekranu
   useNewNotes(ready && !DEMO && me.ready, settings.poruke, settings.banka && plus);
   const [people] = useStored<Person[]>(PEOPLE, []);
