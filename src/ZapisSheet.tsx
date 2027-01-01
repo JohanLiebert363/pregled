@@ -8,8 +8,9 @@ import { Btn, f, Field, Page } from './Page';
 import { Pressable } from './press';
 import { C, F, sheet } from './theme';
 import { toastUndo } from './toast';
-import { AddBar, Card, Lime, s } from './ui';
+import { AddBar, Card, Chip, Lime, s } from './ui';
 import { tr } from './i18n';
+import { near, tie } from './veze';
 import { LONGEST, MOST_NOTES, parts, pin, put, sorted, type Zapis } from './zapisi';
 
 export type SetNotes = (f: (l: Zapis[]) => Zapis[]) => void;
@@ -17,7 +18,7 @@ export const blankNote = (): Zapis => ({ id: `${Date.now()}`, text: '', at: Date
 const stamp = (at: number, now: Date) => (dayKey(new Date(at)) === dayKey(now) ? hhmm(at) : dayMonth(dayKey(new Date(at))));
 const drop = (set: SetNotes, z: Zapis) => { set(l => l.filter(q => q.id !== z.id)); toastUndo(tr`Obrisano: ${parts(z.text).title.slice(0, 40)}`, () => set(l => [...l, z])); };
 
-export function Notes({ list, set, now, open }: { list: Zapis[]; set: SetNotes; now: Date; open: (z: Zapis) => void }) {
+export function Notes({ list, set, now, open, map }: { /** Mapa beleški, uz Pro. */ map: () => void; list: Zapis[]; set: SetNotes; now: Date; open: (z: Zapis) => void }) {
   const full = list.length >= MOST_NOTES;
   return (
     <View>
@@ -28,22 +29,24 @@ export function Notes({ list, set, now, open }: { list: Zapis[]; set: SetNotes; 
           {z.pin && <View accessible accessibilityLabel={tr('Zakačena')}><Icon name="igla" size={18} color={C.accent} /></View>}
           <Text style={s.sub}>{stamp(z.at, now)}</Text></Pressable>); })}
         {!list.length && <Text style={s.note}>{tr('Ovde stoji ono što nije obaveza: šifra kapije, mere za zavese, ideja za poklon.')}</Text>}</Card>
-      {!full && <View style={x.more}><Lime label={tr('Napiši dužu belešku')} onPress={() => open(blankNote())} /></View>}
+      <View style={x.more}>{!full && <Lime label={tr('Napiši dužu belešku')} onPress={() => open(blankNote())} />}{list.length > 1 && <Btn label={tr('Mapa beleški')} onPress={map} />}</View>
       <Text style={f.note}>{tr('Beleške ostaju na telefonu. AI ih ne vidi.')}</Text>
     </View>);
 }
 /** `value` je beleška koja je otvorena. Nova se upiše tek kad ima tekst. */
 export function ZapisSheet({ value, list, close, set, task }: { value: Zapis | null; list: Zapis[]; close: () => void; set: SetNotes; /** Prvi red postaje obaveza. */ task: (title: string) => void }) {
-  const [z, setZ] = useState<Zapis | null>(value);
-  useEffect(() => { if (value) setZ(value); }, [value]);
+  const [z, setZ] = useState<Zapis | null>(value), [joining, setJoining] = useState(false), [round, setRound] = useState(0);
+  useEffect(() => { if (value) { setZ(value); setJoining(false); } }, [value]);
   if (!z) return null;
-  const saved = list.find(q => q.id === z.id), title = parts(z.text).title;
+  const saved = list.find(q => q.id === z.id), title = parts(z.text).title, tied = saved ? near(list, z.id) : [], more = sorted(list).filter(q => q.id !== z.id && !tied.includes(q) && parts(q.text).title.length > 3).slice(0, 12), nameOf = (q: Zapis) => parts(q.text).title.replace(/\[\[|\]\]/g, '').slice(0, 40);
   const write = (text: string) => { const next = { ...z, text, at: Date.now(), ...(saved?.pin && { pin: true }) }; setZ(next); set(l => put(l, next)); };
   return (
     <Page open={!!value} close={close} title={tr('Beleška')}>
-      <Field key={z.id} tall autoFocus={!value?.text} style={[f.input, x.paper]} label={tr('Tekst beleške')} defaultValue={value?.text} onChangeText={write} maxLength={LONGEST} placeholder={tr('Prvi red je naslov')} />
+      <Field key={`${z.id} ${round}`} tall autoFocus={!value?.text && !round} style={[f.input, x.paper]} label={tr('Tekst beleške')} defaultValue={z.text} onChangeText={write} maxLength={LONGEST} placeholder={tr('Prvi red je naslov')} />
       <Text style={f.note}>{tr('Čuva se samo, dok pišeš.')}</Text>
-      {!!title && <View style={f.row}>
+      {saved && (tied.length > 0 || more.length > 0) && <View key="veze"><Text style={f.label}>{tr('Povezane beleške')}</Text><View style={x.wrap}>{tied.map(q => <Chip key={q.id} label={nameOf(q)} icon={<Icon name="mreza" size={16} color={C.accent} />} on={false} onPress={() => { setZ(q); setRound(n => n + 1); setJoining(false); }} />)}{more.length > 0 && <Chip label={tr('Poveži')} icon={<Icon name="plus" size={16} color={joining ? C.ink : C.accent} />} on={joining} onPress={() => setJoining(!joining)} />}</View>
+        {joining && <View style={[x.wrap, { marginTop: 10 }]}>{more.map(q => <Chip key={q.id} label={nameOf(q)} on={false} onPress={() => { write(tie(z.text, nameOf(q))); setRound(n => n + 1); setJoining(false); }} />)}</View>}</View>}
+      {!!title && <View key="radnje" style={f.row}>
         <Btn label={saved?.pin ? tr('Otkači') : tr('Zakači na vrh')} onPress={() => set(l => pin(l, z.id))} />
         <Btn label={tr('Napravi obavezu')} onPress={() => { close(); task(title.slice(0, 120)); }} />
         <Btn label={tr('Pošalji')} onPress={() => { Share.share({ message: z.text }).catch(() => {}); }} />
@@ -52,5 +55,5 @@ export function ZapisSheet({ value, list, close, set, task }: { value: Zapis | n
 }
 const x = sheet(() => ({
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 60, gap: 12, paddingVertical: 8 }, title: { color: C.text, fontFamily: F.strong, fontSize: 17, lineHeight: 23 },
-  more: { flexDirection: 'row', marginTop: 12 }, paper: { height: undefined, minHeight: 240, maxHeight: 420, paddingTop: 16, paddingBottom: 16, lineHeight: 25, textAlignVertical: 'top' },
+  more: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 }, wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, paper: { height: undefined, minHeight: 240, maxHeight: 420, paddingTop: 16, paddingBottom: 16, lineHeight: 25, textAlignVertical: 'top' },
 }));

@@ -3,11 +3,12 @@ import { type ReactNode, useState } from 'react';
 import { Text, View } from 'react-native';
 import { reason } from '../account';
 import { addDays, dayKey, hhmm } from '../brief';
-import { dayMonth } from '../dates';
-import { tr } from '../i18n';
+import { dayMonth, MONTHS } from '../dates';
+import { plural, tr } from '../i18n';
 import { Fill } from '../motion';
-import { type Client, type Currency, type Firm, moneyAll } from '../posao';
+import { type Client, CURRENCIES, type Currency, type Firm, money, moneyAll, stageName } from '../posao';
 import { mark, moveJob, setAuto } from '../posaoData';
+import { brojke, type Period, PERIODS } from '../posaoBrojke';
 import { AUTO, type AutoKey, AUTOS, autoOf, cash, type Chance, chanceKey, type ChanceKind, chanceName, chanceSum, chanceWhy, dayJobs, type Doc, docState, due, type Due, farJobs, invoiceFor, isLate, type Job, jobStateName, lateJobs, looseJobs, NEXT, numbers, offerText, profit, type Shop, timeline, week, workers } from '../poslovi';
 import { Block, Ghost, Input, Seg, Tile, w } from '../PosaoIzgled';
 import { type DocDraft, leadToJob, markSent, weekday, type Win } from '../PosaoRad';
@@ -100,6 +101,18 @@ export function Chances({ shop, now, open, chances }: Part & { chances: Chance[]
     {list.slice(0, 40).map(c => { const client = shop.clients.find(q => q.id === c.klijent_id), firm = shop.firms.find(q => q.id === c.firma_id); return client && firm ? <ChanceCard key={`${c.kind} ${c.id}`} c={c} client={client} firm={firm} open={open} shop={shop} now={now} /> : null; })}</>;
 }
 
+/** Uspeh, cevovod, naplata po mesecima i ljudi, za izabrani period. */
+export function Numbers({ shop, now }: Part) {
+  const [period, setPeriod] = useState<Period>(90), curs = CURRENCIES.filter(c => shop.firms.some(f => f.valuta === c)), [pick, setPick] = useState<Currency | null>(null), cur = pick && curs.includes(pick) ? pick : curs[0] ?? 'RSD';
+  const n = brojke(shop, id => curOf(shop, id), cur, now, period), top = Math.max(1, ...n.months.map(m => m.sum)), most = Math.max(1, ...n.stages.map(q => q.sum)), change = (v: number | null) => (v === null ? '' : tr`${(v > 0 ? '+' : '') + v}% prema periodu pre`);
+  return <>
+    <Seg label={tr('Period')} on={`${period}`} pick={k => setPeriod(+k as Period)} items={PERIODS.map(p => ({ k: `${p}`, label: p === 365 ? tr('Godina') : plural(p, 'dan', 'dana', 'dana') }))} />
+    {curs.length > 1 && <Seg quiet label={tr('Valuta')} on={cur} pick={setPick} items={curs.map(k => ({ k, label: k }))} />}
+    <View style={w.tiles}><Tile label={tr('Naplaćeno')} value={money(n.paid, cur)} note={change(n.paidShift)} /><Tile label={tr('Uspešnost')} value={n.rate === null ? '–' : `${n.rate}%`} note={n.rate === null ? tr('Još nema zatvorenih upita.') : tr`${n.won} dobijeno, ${n.lost} izgubljeno`} /><Tile label={tr('Novi upiti')} value={`${n.fresh}`} note={change(n.freshShift)} /><Tile label={tr('Od upita do posla')} value={n.days === null ? '–' : plural(n.days, 'dan', 'dana', 'dana')} /></View>
+    <Block title={tr('Naplata po mesecima')}><View style={x.months} accessible accessibilityLabel={n.months.map(m => `${tr(MONTHS[+m.key.slice(5) - 1])}: ${money(m.sum, cur)}`).join(', ')}>{n.months.map((m, i) => <View key={m.key} style={x.month}><Text style={x.monthN} numberOfLines={1} adjustsFontSizeToFit>{m.sum ? money(m.sum, cur).replace(/ \w+$/, '') : ''}</Text><Fill tall={96} part={Math.max(0.02, m.sum / top)} style={[x.monthBar, i === n.months.length - 1 && { backgroundColor: C.accent }]} /><Text style={w.sub}>{tr(MONTHS[+m.key.slice(5) - 1]).slice(0, 3)}</Text></View>)}</View></Block>
+    <Block title={tr('Gde stoje upiti')}>{n.stages.map(q => <View key={q.faza} style={{ paddingVertical: 7 }}><View style={{ flexDirection: 'row', gap: 10 }}><Text style={[w.text, { flex: 1 }]}>{`${stageName(q.faza)}, ${q.n}`}</Text><Text style={w.strong}>{money(q.sum, cur)}</Text></View><View style={w.bar}><Fill style={w.barOn} part={q.sum / most} /></View></View>)}</Block>
+    {n.people.length > 0 && <Block title={tr('Ko je koliko uradio')}>{n.people.map(p => <View key={p.name} style={w.row}><Text style={[w.text, { flex: 1 }]}>{p.name}</Text><View style={{ alignItems: 'flex-end' }}><Text style={w.strong}>{money(p.sum, cur)}</Text><Text style={w.sub}>{plural(p.n, 'posao', 'posla', 'poslova')}</Text></View></View>)}</Block>}</>;
+}
 export function Money({ shop, now, open, firm }: Part & { firm: Firm }) {
   const [kind, setKind] = useState<Doc['vrsta']>('racun'), today = dayKey(now), n = numbers(shop, today, now.getTime()), list = shop.docs.filter(d => d.vrsta === kind);
   const done = shop.jobs.filter(j => j.status === 'gotov' && j.gotovo && now.getTime() - Date.parse(j.gotovo) < 30 * 864e5), earn: Partial<Record<Currency, number>> = {};
@@ -128,6 +141,7 @@ export function Automations({ shop, now, open, firm, first }: Part & { firm: Fir
 }
 
 const x = sheet(() => ({
+  months: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 146 }, month: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' }, monthBar: { width: 26, borderTopLeftRadius: 5, borderTopRightRadius: 5, backgroundColor: C.line }, monthN: { color: C.text, fontFamily: F.strong, fontSize: 11, marginBottom: 4 },
   line: { marginTop: 12, marginBottom: 6 }, lane: { flexDirection: 'row', alignItems: 'center', minHeight: 24, marginBottom: 6 }, who: { width: 66, paddingRight: 8 }, tick: { position: 'absolute', width: 34, textAlign: 'center', color: C.soft, fontFamily: F.body, fontSize: 12 },
   track: { flex: 1, height: 34, borderRadius: 9, backgroundColor: C.ground, overflow: 'hidden' }, barJob: { position: 'absolute', top: 3, bottom: 3, borderRadius: 7, paddingHorizontal: 7, justifyContent: 'center', backgroundColor: C.high }, barText: { color: C.text, fontFamily: F.strong, fontSize: 12 },
   over: { position: 'absolute', left: 0, right: 0, top: 18, bottom: 0, flexDirection: 'row' }, nowLine: { position: 'absolute', top: 0, bottom: 4, width: 2, borderRadius: 1, backgroundColor: C.accent },

@@ -19,7 +19,7 @@ export function Toasts({ bottom }: { bottom: number }) {
     const t = setTimeout(() => setM(null), m.undo ? 6000 : 3500); return () => clearTimeout(t);
   }, [m, v]);
   return m && <Animated.View pointerEvents="box-none" style={[x.wrap, { bottom, opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }]}>
-    <View style={x.box} pointerEvents={m.undo ? 'auto' : 'none'}><Text style={x.text} numberOfLines={m.undo ? 2 : undefined}>{m.text}</Text>
+    <View style={x.box} pointerEvents={m.undo ? 'auto' : 'none'}><Text style={x.text} numberOfLines={m.undo ? 4 : undefined}>{m.text}</Text>
       {m.undo && <Pressable onPress={() => { m.undo?.(); setM(null); }} style={x.undo} accessibilityRole="button"><Text style={x.undoText}>{tr('Vrati')}</Text></Pressable>}</View></Animated.View>;
 }
 const x = sheet(() => ({

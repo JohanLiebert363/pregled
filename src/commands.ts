@@ -7,6 +7,9 @@ import { dayMonth, inDays, type Special, upcoming } from './dates';
 import { MAX_MEMORY, toRemember } from './etcode/core/personal';
 import type { Message } from './etcode/core/types';
 import { askOnce, describe, getState, load as loadAI, updateSettings } from './etcode/state/store';
+import { BROJACI, bump, type Counter } from './brojaci';
+import { CILJEVI, enter, type Goal, show } from './ciljevi';
+import { ENERGIJA, type Energy, NO_ENERGY, setEnergy } from './energija';
 import { inLanguage, low, plural, speechCode, tr } from './i18n';
 import { alarmSupported, askModel, openCalculator } from './phone';
 import { repeating, repeatLabel } from './repeat';
@@ -15,6 +18,8 @@ import { addItems, type Buy } from './shop';
 import { change, loadStored, type Settings } from './store';
 import { addSpend, parseSpend, type Spend, spendAnswer, SPENDS } from './troskovi';
 import { money } from './racuni';
+import { addRun, allMoves, type Log, nameOf, NO_LOG, putSets, sayHow, sayTempo, setsOn, tempo, TRENING } from './trening';
+import { entries, type Entry } from './upis';
 import { drink, glasses, NO_WATER, VODA, type Water } from './voda';
 import { MOST_NOTES, put, ZAPISI, type Zapis } from './zapisi';
 import { type Health, healthAnswer } from './zdravlje';
@@ -92,8 +97,23 @@ export function commands(d: Deps) {
       case 'otvori': await Linking.openURL(a.url); return tr`Otvaram ${a.name}.`;
     }
   };
+  /** Više stvari iz jednog reda, svaka na svoje mesto. Zdravlje, ciljevi i brojači ne idu AI-ju. */
+  const record = async (list: Entry[]): Promise<string> => {
+    const out: string[] = [], n = new Date(), k = dayKey(n); let own = false;
+    for (const [i, e] of list.entries()) {
+      if (e.kind === 'radnja') { d.own.current = false; out.push(await act(e.a)); own ||= d.own.current; continue; } own = true;
+      if (e.kind === 'energija') { await change<Energy>(ENERGIJA, NO_ENERGY, v => setEnergy(v, e.n, n)); out.push(e.n < 50 ? tr`Energija je na ${e.n}%. Otvori Energija da rasteretiš dan.` : tr`Energija je na ${e.n}%.`); }
+      else if (e.kind === 'serija') { let name = ''; await change<Log>(TRENING, NO_LOG, l => { const m = allMoves(l).find(q => q.id === e.id); if (!m) return l; name = nameOf(m); return putSets(l, k, e.id, [...setsOn(l, k, e.id), ...e.sets]); }); out.push(`${name}: ${e.sets.map(sayHow).join(', ')}.`); }
+      else if (e.kind === 'trcanje') { await change<Log>(TRENING, NO_LOG, l => addRun(l, { id: `${n.getTime()}-${i}`, d: k, km: e.km, min: e.min })); const km = String(e.km).replace('.', ','); out.push(tr`Trčanje: ${km} km, ${sayTempo(tempo(e))}.`); }
+      else if (e.kind === 'brojac') await change<Counter[]>(BROJACI, [], l => l.map(c => { if (c.id !== e.id) return c; const v = bump(c, e.n, n); out.push(`${c.title}: ${v.days[k] ?? 0} / ${c.goal} ${c.unit}.`); return v; }));
+      else await change<Goal[]>(CILJEVI, [], l => l.map(g => { if (g.id !== e.id) return g; out.push(`${g.title}: ${g.month ? '+' : ''}${show(e.v)} ${g.unit}.`); return enter(g, e.v, n); }));
+    }
+    d.own.current = own; return out.join(' ');
+  };
   const command = async (text: string, onText?: (piece: string) => void, stop?: AbortSignal): Promise<string> => {
     d.own.current = false;
+    const [goals, log, counters] = await Promise.all([loadStored<Goal[]>(CILJEVI, []), loadStored<Log>(TRENING, NO_LOG), loadStored<Counter[]>(BROJACI, [])]), many = entries(text, new Date(), dayKey(new Date()), { goals, log, counters });
+    if (many && (many.length > 1 || many[0].kind !== 'radnja')) return record(many);
     const a = understand(text, new Date(), dayKey(new Date()));
     if (a) return act(a);
     await loadAI();
@@ -105,7 +125,7 @@ export function commands(d: Deps) {
       const open = d.own.current ? d.lines : d.lines.filter((l, i) => !l.own && !d.lines[i + 1]?.own && ![l.text, d.lines[i + 1]?.text].some(t => t === unknown()));
       const before = open.slice(-8).map((l): Message => (l.me ? { role: 'user', text: l.text, display: l.text } : { role: 'assistant', text: l.text, toolCalls: [], provider: ai.settings.provider, model: '' }));
       while (before.length && before[0].role !== 'user') before.shift();
-      try { return await askOnce([`Ti si lični asistent u aplikaciji Pregled. Odgovori kratko, najviše četiri rečenice, ${inLanguage()}, bez oblikovanja teksta. Prilagodi odgovor onome što znaš o korisniku.`, commandRule(), aboutUser(mayShareDay())].filter(Boolean).join('\n\n'), text, before, false, onText, stop); }
+      try { return await askOnce([`Ti si lični asistent u aplikaciji Pregled. Odgovori kratko, najviše četiri rečenice, ${inLanguage()}, bez oblikovanja teksta. Prilagodi odgovor onome što znaš o korisniku. Kad kaže da mu je teško, prvo ga saslušaj i pokaži da razumeš, a savet daj tek kad ga traži. Ako pomene da bi sebi naudio, nežno ga uputi da odmah pozove nekog bliskog ili broj za hitne slučajeve 112.`, commandRule(), aboutUser(mayShareDay())].filter(Boolean).join('\n\n'), text, before, false, onText, stop); }
       catch (e) { if (stop?.aborted) return ''; if (!d.settings.ollama.trim()) return tr`AI nije odgovorio. ${describe(e)}`; }
     }
     if (!d.settings.ollama.trim()) return unknown();
@@ -114,5 +134,5 @@ export function commands(d: Deps) {
   };
   /** Radnja koju je AI predložio, tek kad je korisnik potvrdi dugmetom. */
   const doIt = async (text: string) => { const a = understand(text, new Date(), dayKey(new Date())); try { return a ? await act(a) : tr('Tu komandu ne znam.'); } catch { return tr('Nije uspelo. Pokušaj ponovo.'); } };
-  return { command, doIt };
+  return { command, doIt, record };
 }

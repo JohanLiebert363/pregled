@@ -218,7 +218,7 @@ export const airWord = (aqi: number) => tr(['dobar', 'prihvatljiv', 'umeren', 'l
 export const uvWord = (uv: number) => tr(uv < 3 ? 'slabo' : uv < 6 ? 'umereno' : uv < 8 ? 'jako' : uv < 11 ? 'veoma jako' : 'ekstremno');
 
 /** Kartice pregleda. Kartica postoji samo kada ima šta da kaže, a redosled zavisi od doba dana. */
-export type CardId = 'ai' | 'alarm' | 'sledece' | 'vreme' | 'rezime' | 'obaveze' | 'nedelja' | 'datum' | 'vesti' | 'zdravlje' | 'navike' | 'racuni' | 'troskovi' | 'dnevnik' | 'voda' | 'niz' | 'slozi' | 'izvestaj' | ExtraId;
+export type CardId = 'ai' | 'alarm' | 'sledece' | 'vreme' | 'rezime' | 'obaveze' | 'nedelja' | 'datum' | 'vesti' | 'zdravlje' | 'navike' | 'racuni' | 'troskovi' | 'dnevnik' | 'voda' | 'niz' | 'slozi' | 'izvestaj' | 'danas' | 'lekovi' | 'brojaci' | ExtraId;
 /** Delovi po uzoru na Now Brief, u src/Dodaci.tsx. */
 export type ExtraId = 'upozorenje' | 'put' | 'saobracaj' | 'parking' | 'ljudi' | 'ekran' | 'baterije' | 'muzika' | 'video' | 'ideja' | 'kuca';
 export type Card =
