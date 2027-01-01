@@ -4,7 +4,7 @@ import { plain } from './assistant.ts';
 
 export type Water = { goal: number; days: Record<string, number> };
 export const VODA = 'voda', NO_WATER: Water = { goal: 8, days: {} }, GOALS = [4, 6, 8, 10, 12], GLASS = 250;
-const KEEP = 60, TOP = 30;
+const KEEP = 400, TOP = 30;
 
 export const glasses = (w: Water, now: Date) => w.days[dayKey(now)] ?? 0;
 export function drink(w: Water, now: Date, by: number): Water {

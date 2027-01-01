@@ -2887,10 +2887,128 @@ Na listi želja: {0}. Odluka za {1}.|On the wishlist: {0}. Decision in {1}.|Auf 
 {0}: upisano za danas.|{0}: noted for today.|{0}: für heute eingetragen.|{0}: mára beírva.
 {0}: {1}, kreće sad.|{0}: {1}, starting now.|{0}: {1}, läuft ab jetzt.|{0}: {1}, most indul.
 Čaša vode|Glass of water|Ein Glas Wasser|Pohár víz
+Bez iznosa|No amount|Ohne Betrag|Összeg nélkül
+Bez ometanja|No distractions|Ohne Ablenkung|Zavartalanul
+Bez onoga što ne koristiš ostaje ti {0} godišnje.|Without what you don't use, you keep {0} a year.|Ohne das Ungenutzte bleiben dir {0} im Jahr.|A nem használtak nélkül évente {0} marad nálad.
+Bistra glava|Clear head|Klarer Kopf|Tiszta fej
+Bronza|Bronze|Bronze|Bronz
+Bronza, srebro i zlato|Bronze, silver and gold|Bronze, Silber und Gold|Bronz, ezüst és arany
+Bronza, srebro i zlato za sve što ovde radiš.|Bronze, silver and gold for everything you do here.|Bronze, Silber und Gold für alles, was du hier tust.|Bronz, ezüst és arany mindenért, amit itt csinálsz.
+Celzijus|Celsius|Celsius|Celsius
+Daleki put|Long road|Langer Weg|Hosszú út
+Dodirni meru iz koje pretvaraš. Radi i bez interneta.|Tap the unit you convert from. Works offline too.|Tippe auf die Ausgangseinheit. Geht auch offline.|Érintsd meg a kiinduló mértékegységet. Internet nélkül is működik.
+Druga priroda|Second nature|Zweite Natur|Második természet
+Dužina|Length|Länge|Hosszúság
+Farenhajt|Fahrenheit|Fahrenheit|Fahrenheit
+Godina u brojevima|Year in numbers|Jahr in Zahlen|Az év számokban
+Godišnje odlazi|Spent per year|Kosten pro Jahr|Évente elmegy
+Gvožđe|Iron|Eisen|Vas
+Hladna glava|Cool head|Kühler Kopf|Hideg fej
+Hroničar|Chronicler|Chronist|Krónikás
+Izvor|Spring|Quelle|Forrás
+Kao sat|Like clockwork|Wie ein Uhrwerk|Mint az óramű
+Kelvin|Kelvin|Kelvin|Kelvin
+Koliko je koristiš?|How much do you use it?|Wie oft nutzt du es?|Mennyit használod?
+Koliko koštaju godišnje i šta otkazati|What they cost a year and what to cancel|Was sie im Jahr kosten und was kündigen|Mennyibe kerülnek évente és mit mondj le
+Koliko: {0}|How many: {0}|Wie viel: {0}|Mennyi: {0}
+Mera|Measure|Maß|Mérték
+Milje, unce, šolje i stepeni|Miles, ounces, cups and degrees|Meilen, Unzen, Tassen und Grad|Mérföld, uncia, csésze és fok
+Miran vetar|Calm wind|Stiller Wind|Csendes szél
+Moja {0}. u brojevima|My {0} in numbers|Mein {0} in Zahlen|Az én {0}-em számokban
+Moljac|Bookworm|Bücherwurm|Könyvmoly
+Najvernija navika|Most faithful habit|Treueste Gewohnheit|Leghűségesebb szokás
+Najviše je završeno u mesecu: {0}, {1}.|Most was finished in {0}: {1}.|Am meisten erledigt im {0}: {1}.|A legtöbb elkészült: {0}, {1}.
+Najčešća obaveza|Most frequent to-do|Häufigste Aufgabe|Leggyakoribb teendő
+Ne koristim|Not used|Nutze ich nicht|Nem használom
+Novo#znacka|New|Neu|Új
+Osvojena značka ostaje i kad se stari dani obrišu sa telefona.|An earned badge stays even when old days are deleted from the phone.|Ein verdientes Abzeichen bleibt, auch wenn alte Tage vom Handy gelöscht werden.|A megszerzett jelvény akkor is megmarad, ha a régi napok törlődnek a telefonról.
+Osvojene|Earned|Verdient|Megszerzett
+Otkaži: {0}|Cancel: {0}|Kündigen: {0}|Lemondani: {0}
+Otvori račune|Open bills|Rechnungen öffnen|Számlák megnyitása
+Ovo ne mogu da otkažem|I can't cancel this|Das kann ich nicht kündigen|Ezt nem tudom lemondani
+Plamen|Flame|Flamme|Láng
+Podseti me da otkažem|Remind me to cancel|Ans Kündigen erinnern|Emlékeztess a lemondásra
+Podsetnik za otkazivanje stoji tri dana pre naplate. Ocene ostaju na telefonu.|The cancel reminder is set three days before the charge. Your ratings stay on the phone.|Die Erinnerung steht drei Tage vor der Abbuchung. Deine Angaben bleiben auf dem Handy.|A lemondási emlékeztető három nappal a terhelés előtt van. Az értékeléseid a telefonon maradnak.
+Ponekad|Sometimes|Manchmal|Néha
+Potrošeno#novac|Spent|Ausgegeben|Elköltve
+Površina|Area|Fläche|Terület
+Pošalji prijateljima|Send to friends|An Freunde senden|Küldés barátoknak
+Pretplate|Subscriptions|Abos|Előfizetések
+Pretvarač mera|Unit converter|Einheiten umrechnen|Mértékváltó
+Prosek {0} od 5, upisano {1}|Average {0} of 5, written on {1}|Durchschnitt {0} von 5, eingetragen: {1}|Átlag {0} / 5, beírva: {1}
+Ruke od zlata|Golden hands|Goldene Hände|Aranykéz
+Sledeća na {0}|Next at {0}|Nächstes bei {0}|Következő: {0}
+Srebro|Silver|Silber|Ezüst
+Stalni troškovi|Fixed costs|Fixkosten|Állandó költségek
+Sve što je stalo u jednu godinu|Everything that fit into one year|Alles, was in ein Jahr gepasst hat|Minden, ami egy évbe belefért
+Temperatura|Temperature|Temperatur|Hőmérséklet
+U poruku ne ulaze novac i raspoloženje. Sve se računa na telefonu.|Money and mood are not in the message. Everything is counted on the phone.|Geld und Stimmung sind nicht in der Nachricht. Alles wird auf dem Handy berechnet.|A pénz és a hangulat nincs az üzenetben. Minden a telefonon számolódik.
+Upiši račune i pretplate, pa ovde vidi koliko koštaju godišnje i koje se ne isplate.|Add bills and subscriptions, then see here what they cost a year and which are not worth it.|Trage Rechnungen und Abos ein und sieh hier, was sie im Jahr kosten und welche sich nicht lohnen.|Írd be a számlákat és előfizetéseket, és itt látod, mennyibe kerülnek évente és melyik nem éri meg.
+Upiši: 5 milja|Type: 5 miles|Schreib: 5 Meilen|Írd be: 5 mérföld
+Vremeplov|Time machine|Zeitmaschine|Időgép
+Za {0}. još nema ničega. Kvačice, trčanja, knjige i dnevnik se ovde saberu sami.|Nothing for {0} yet. Ticks, runs, books and the diary add up here on their own.|Für {0} gibt es noch nichts. Häkchen, Läufe, Bücher und Tagebuch summieren sich hier von selbst.|{0}: még nincs semmi. A pipák, futások, könyvek és a napló itt maguktól összeadódnak.
+Zapremina|Volume|Volumen|Térfogat
+Zlato|Gold|Gold|Arany
+Značke|Badges|Abzeichen|Jelvények
+dana kad je bar nešto upisano|days with at least one entry|Tage mit mindestens einem Eintrag|nap legalább egy bejegyzéssel
+filmova i serija|films and shows|Filme und Serien|film és sorozat
+kvačica uz navike|habit ticks|Häkchen bei Gewohnheiten|pipa a szokásoknál
+naplata {0}|charged {0}|Abbuchung {0}|terhelés: {0}
+odgovorenih kartica|flashcards answered|beantwortete Karten|megválaszolt kártya
+pretrčano|run|gelaufen|lefutva
+pročitanih knjiga|books read|gelesene Bücher|elolvasott könyv
+sati fokusa|hours of focus|Stunden Fokus|óra fókusz
+Često|Often|Oft|Gyakran
+čaša vode|glasses of water|Gläser Wasser|pohár víz
+dana zaredom|days in a row|Tage in Folge|nap egymás után
+završenih rutina|finished routines|beendete Routinen|befejezett rutin
+pretrčanih kilometara|kilometres run|gelaufene Kilometer|lefutott kilométer
+minuta disanja|minutes of breathing|Minuten Atmen|perc légzés
+dana u dnevniku|days in the diary|Tage im Tagebuch|nap a naplóban
+želja koje su prošle|wishes that passed|vergangene Wünsche|elmúlt kívánság
+otvorenih pisama|opened letters|geöffnete Briefe|felbontott levél
+milimetar|millimetre|Millimeter|milliméter
+centimetar|centimetre|Zentimeter|centiméter
+metar|metre|Meter|méter
+kilometar|kilometre|Kilometer|kilométer
+inč|inch|Zoll|hüvelyk
+stopa|foot|Fuß|láb
+jard|yard|Yard|yard
+milja|mile|Meile|mérföld
+gram|gram|Gramm|gramm
+kilogram|kilogram|Kilogramm|kilogramm
+tona|tonne|Tonne|tonna
+unca|ounce|Unze|uncia
+funta|pound|Pfund|font
+mililitar|millilitre|Milliliter|milliliter
+decilitar|decilitre|Deziliter|deciliter
+litar|litre|Liter|liter
+američka pinta|US pint|US-Pinte|amerikai pint
+američki galon|US gallon|US-Gallone|amerikai gallon
+kvadratni metar|square metre|Quadratmeter|négyzetméter
+hektar|hectare|Hektar|hektár
+kvadratni kilometar|square kilometre|Quadratkilometer|négyzetkilométer
+kvadratna stopa|square foot|Quadratfuß|négyzetláb
+kilometar na sat|kilometres per hour|Kilometer pro Stunde|kilométer per óra
+metar u sekundi|metres per second|Meter pro Sekunde|méter per másodperc
+milja na sat|miles per hour|Meilen pro Stunde|mérföld per óra
+čvor|knot|Knoten|csomó
+čv|kn|kn|csomó
+ar|are|Ar|ár
+kašičica|teaspoon|Teelöffel|teáskanál
+kašika|tablespoon|Esslöffel|evőkanál
+šolja|cup|Tasse|csésze
+g brašna|g of flour|g Mehl|g liszt
+g šećera|g of sugar|g Zucker|g cukor
+g ulja|g of oil|g Öl|g olaj
+oko 0,53 g u mililitru|about 0.53 g per millilitre|etwa 0,53 g pro Milliliter|kb. 0,53 g milliliterenként
+oko 0,85 g u mililitru|about 0.85 g per millilitre|etwa 0,85 g pro Milliliter|kb. 0,85 g milliliterenként
+oko 0,92 g u mililitru|about 0.92 g per millilitre|etwa 0,92 g pro Milliliter|kb. 0,92 g milliliterenként
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
   odgovor: [['answer', 'answers'], ['Antwort', 'Antworten'], ['válasz', 'válasz']],
+  'završena obaveza': [['finished to-do', 'finished to-dos'], ['erledigte Aufgabe', 'erledigte Aufgaben'], ['elvégzett teendő', 'elvégzett teendő']],
   ocena: [['grade', 'grades'], ['Note', 'Noten'], ['jegy', 'jegy']],
   red: [['line', 'lines'], ['Zeile', 'Zeilen'], ['sor', 'sor']],
   jelo: [['meal', 'meals'], ['Gericht', 'Gerichte'], ['étel', 'étel']],

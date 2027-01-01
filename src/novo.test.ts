@@ -44,7 +44,7 @@ test('koraci putuju između telefona, a neispravni ne prolaze', () => {
 test('voda: brojanje i granice', () => {
   let w = drink(NO_WATER, now, 1); w = drink(w, now, 2); assert.equal(glasses(w, now), 3); assert.equal(drink(NO_WATER, now, -1), NO_WATER); assert.equal(glasses(drink(w, now, 99), now), 30); assert.deepEqual(drink(w, now, -3).days, {});
   assert.deepEqual([counting(NO_WATER, now), counting(w, now), counting(w, new Date(2027, 0, 6)), counting(w, new Date(2027, 0, 7))], [false, true, true, false]);
-  assert.deepEqual(lastWeek(w, now).map(d => d.n), [0, 0, 0, 0, 0, 0, 3]); assert.equal(glasses(w, new Date(2027, 0, 1)), 0); assert.deepEqual(Object.keys(drink(w, new Date(2027, 5, 1), 1).days), ['2027-06-01']);
+  assert.deepEqual(lastWeek(w, now).map(d => d.n), [0, 0, 0, 0, 0, 0, 3]); assert.equal(glasses(w, new Date(2027, 0, 1)), 0); assert.deepEqual(Object.keys(drink(w, new Date(2028, 5, 1), 1).days), ['2028-06-01']);
 });
 test('pretraga kroz sve', () => {
   const at = new Date(2027, 0, 4, 10, 30).getTime();

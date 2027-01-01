@@ -7,7 +7,7 @@ export type Focus = { now: Running | null; /** Minuti po danima. */ days: Record
 export const FOCUS = 'fokus', NONE: Focus = { now: null, days: {}, last: null };
 /** Plan Free ima 25 minuta, a Pro bira. */
 export const FREE_MIN = 25, LONG = [15, 25, 45, 60, 90], PAUSES = [5, 15];
-const KEEP = 70, LEAST = 5;
+const KEEP = 400, LEAST = 5;
 
 const count = (f: Focus, key: string, min: number): Record<string, number> => { const from = dayKey(addDays(new Date(`${key}T12:00:00`), -KEEP)); return { ...Object.fromEntries(Object.entries(f.days).filter(([k]) => k >= from)), [key]: Math.min(1440, (f.days[key] ?? 0) + min) }; };
 export const begin = (f: Focus, r: Omit<Running, 'end'>, now: number): Focus => ({ ...f, last: null, now: { ...r, end: now + r.min * 60e3 } });
