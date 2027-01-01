@@ -208,6 +208,14 @@ def rilsovi():
     ugasi(); otvori('lekovi'); ima('Vitamin posle gašenja', '^Uzeto u '); otvori('danas'); ima('Moj dan', '^Tri najvažnije$'); shot('r15_danas')
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
+# Ostava, ocene, pismo sebi i točak.
+def noc7():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('ostava'); upisi('^Nova namirnica$|^Dodaj: ml', 'Mleko%ssutra'); ima('Namirnica', '^Mleko$'); shot('t1_ostava'); tap('^Kupi opet$'); time.sleep(1); ima('Potrošeno', '^Potrošeno 1'); shot('t2_potroseno')
+    otvori('ocene'); upisi('^Nov predmet$|^Dodaj: mat', 'Istorija'); tap('^Istorija'); time.sleep(1); tap('^Dodaj ocenu 4$'); time.sleep(1); tap('^Dodaj ocenu 5$'); time.sleep(1); ima('Prosek', '^4,50$'); shot('t3_ocene')
+    otvori('pismo'); tap('^Novo pismo$', last=True); time.sleep(1); tap('^Draga budućnosti$', last=True); shell("input text 'Zdravo'"); spusti(); shot('t4_pismo'); tap('^Zatvori pismo$'); time.sleep(1); ima('Pismo zatvoreno', '^Zatvoreno$'); shot('t5_zatvoreno')
+    otvori('odluka'); upisi('^Nov izbor$|^Dodaj: pica', 'Pica,Riba,Salata'); tap('^Okreni$'); time.sleep(5); ima('Točak stao', '^Okreni opet$'); shot('t6_tocak')
+
 # Mesec i istorija urađenog.
 def noc6():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -317,8 +325,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc7': # kratka proba ostave, ocena, pisma i točka
+    noc7(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc6': # kratka proba meseca i istorije
     noc6(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc5': # kratka proba izazova, tajmera, želja i knjiga
