@@ -12,6 +12,7 @@ import { CILJEVI, enter, type Goal, show } from './ciljevi';
 import { ENERGIJA, type Energy, NO_ENERGY, setEnergy } from './energija';
 import { addMeal, type Food, HRANA, NO_FOOD, totalOn } from './hrana';
 import { addFill, AUTO, type Car, fits, NO_CAR } from './auto';
+import { convert, parseMeasure, pretty } from './mere';
 import { change as grade, type Grades, NO_GRADES, OCENE, SCALES } from './ocene';
 import { addFood, NO_PANTRY, OSTAVA, type Pantry } from './ostava';
 import { askNotify, timerEnd } from './notify';
@@ -132,6 +133,7 @@ export function commands(d: Deps) {
     d.own.current = false;
     const [goals, log, counters, grades, things] = await Promise.all([loadStored<Goal[]>(CILJEVI, []), loadStored<Log>(TRENING, NO_LOG), loadStored<Counter[]>(BROJACI, []), loadStored<Grades>(OCENE, NO_GRADES), loadStored<Things>(POSLEDNJI, NO_THINGS)]), many = entries(text, new Date(), dayKey(new Date()), { goals, log, counters, subjects: grades.list, things: things.list });
     if (many && (many.length > 1 || many[0].kind !== 'radnja')) return record(many);
+    const size = parseMeasure(text); if (size?.to) return `${pretty(size.n)} ${tr(size.from)} = ${pretty(convert(size.g, size.n, size.from, size.to))} ${tr(size.to)}.`;
     const a = understand(text, new Date(), dayKey(new Date()));
     if (a) return act(a);
     await loadAI();

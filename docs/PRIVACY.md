@@ -82,7 +82,7 @@ Energy, the sleep estimate based on your bedtime, caffeine, vitamins and medicin
 
 Your cycle, symptoms and star sign stay on the phone only. They do not go to a server, are not synced, and no AI sees them. One button on that screen deletes all cycle data. A backup you make yourself contains your cycle, food and running routes and is not locked, so keep it like any other personal document.
 
-Shifts, the class timetable, recipes, the menu, “Last time”, packing lists, car details, warranties, breathing minutes, challenges, timers, the wishlist, the list of books and shows, the pantry, grades, routines, letters to yourself and wheel choices stay on the phone. Shifts and classes are shown among your to-dos like calendar events, so the AI sees them only if you turn on letting it know your day. You can also turn that off on their own screens.
+Shifts, the class timetable, recipes, the menu, “Last time”, packing lists, car details, warranties, breathing minutes, challenges, timers, the wishlist, the list of books and shows, the pantry, grades, routines, badges, subscription ratings, letters to yourself and wheel choices stay on the phone. Shifts and classes are shown among your to-dos like calendar events, so the AI sees them only if you turn on letting it know your day. You can also turn that off on their own screens.
 
 Debts, flashcards, fasting hours and the matrix also stay on the phone only, and no AI sees them. The “Remind” button opens sharing with a ready message, and you choose who gets it.
 
@@ -256,7 +256,7 @@ Energija, san koji procenjuje prema vremenu kad ležeš, kofein, vitamini i leko
 
 Ciklus, simptomi i horoskopski znak ostaju samo na telefonu. Ne idu na server, ne usklađuju se i nijedan AI ih ne vidi. Ciklus brišeš jednim dugmetom na tom ekranu. Rezervna kopija koju sam napraviš sadrži ciklus, hranu i puteve trčanja, a nije zaključana, pa je čuvaj kao i druga lična dokumenta.
 
-Smene, raspored časova, recepti, meni, „Poslednji put”, spiskovi za put, podaci o autu, garancije, minuti disanja, izazovi, tajmeri, lista želja, spisak knjiga i serija, ostava, ocene, rutine, pisma sebi i izbori za točak ostaju na telefonu. Smene i časovi se prikazuju među obavezama kao događaji iz kalendara, pa ih AI vidi samo ako uključiš „Da zna moj dan”. To gasiš i na njihovim ekranima.
+Smene, raspored časova, recepti, meni, „Poslednji put”, spiskovi za put, podaci o autu, garancije, minuti disanja, izazovi, tajmeri, lista želja, spisak knjiga i serija, ostava, ocene, rutine, značke, ocene pretplata, pisma sebi i izbori za točak ostaju na telefonu. Smene i časovi se prikazuju među obavezama kao događaji iz kalendara, pa ih AI vidi samo ako uključiš „Da zna moj dan”. To gasiš i na njihovim ekranima.
 
 Dugovi, kartice za učenje, sati posta i matrica takođe ostaju samo na telefonu i nijedan AI ih ne vidi. Dugme „Podseti” otvara deljenje sa gotovom porukom, a ti biraš kome ide.
 
