@@ -3302,6 +3302,98 @@ Rata, kamata i ranija otplata|Payment, interest and paying early|Rate, Zinsen un
 {0} god|{0} yr|{0} J.|{0} év
 {0} mes|{0} mo|{0} Mon.|{0} hó
 zajam, rata, kamata, banka, dug|loan, installment, interest, bank, debt|Darlehen, Rate, Zinsen, Bank, Schulden|kölcsön, részlet, kamat, bank, adósság
+Da je pasoš istekao, obično se vidi tek pred put. Upiši do kada važi, a podsetnik stiže na vreme.|People often notice an expired passport just before a trip. Enter the expiry date, and the reminder comes in time.|Dass der Pass abgelaufen ist, merkt man oft erst kurz vor der Reise. Trag das Ablaufdatum ein, und die Erinnerung kommt rechtzeitig.|Az útlevél lejárta sokszor csak utazás előtt derül ki. Írd be, meddig érvényes, és az emlékeztető időben érkezik.
+Dokumenta|Documents|Dokumente|Okmányok
+Gde stoji, ako hoćeš|Where you keep it, if you like|Wo es liegt, wenn du magst|Hol tartod, ha szeretnéd
+Godinu kasnije|A year later|Ein Jahr später|Egy évvel később
+Godinu ranije|A year earlier|Ein Jahr früher|Egy évvel korábban
+Izaberi dokument ili upiši naziv.|Choose a document or enter a name.|Wähle ein Dokument oder gib einen Namen ein.|Válassz okmányt, vagy írj be egy nevet.
+Koji dokument|Which document|Welches Dokument|Melyik okmány
+Na primer: pasoš, Ana|For example: passport, Ana|Zum Beispiel: Reisepass, Ana|Például: útlevél, Ana
+Ne upisuj broj dokumenta. Za podsetnik je dovoljan dan.|Do not enter the document number. The date is enough for a reminder.|Gib die Dokumentnummer nicht ein. Für die Erinnerung reicht das Datum.|Ne írd be az okmány számát. Az emlékeztetőhöz elég a dátum.
+Neke države traže da pasoš važi još šest meseci.|Some countries require six more months on the passport.|Manche Länder verlangen, dass der Pass noch sechs Monate gilt.|Egyes országok kérik, hogy az útlevél még hat hónapig érvényes legyen.
+Novi dokument|New document|Neues Dokument|Új okmány
+Podsetnik stiže dva meseca, dve nedelje i dva dana ranije. Ostaje na telefonu.|Reminders come two months, two weeks and two days ahead. It stays on your phone.|Erinnerungen kommen zwei Monate, zwei Wochen und zwei Tage vorher. Bleibt auf dem Telefon.|Az emlékeztető két hónappal, két héttel és két nappal előbb érkezik. A telefonon marad.
+Važi do|Valid until|Gültig bis|Érvényes eddig
+Alergije|Allergies|Allergien|Allergiák
+Bolesti|Conditions|Erkrankungen|Betegségek
+Broj hitne pomoći|Ambulance number|Notrufnummer|Mentők száma
+Dodaj: Ana 064 123 45 67|Add: Ana 064 123 45 67|Hinzufügen: Ana 064 123 45 67|Hozzáadás: Ana 064 123 45 67
+Dugme otvara tastaturu za poziv sa upisanim brojem. Ne vidi se dok je telefon zaključan, pa popuni i medicinske podatke u podešavanjima telefona.|The button opens the dialer with the number filled in. This card is not visible while the phone is locked, so fill in the medical info in your phone settings too.|Die Taste öffnet die Telefon-App mit der Nummer. Bei gesperrtem Telefon ist die Karte nicht sichtbar, fülle also auch die Notfalldaten in den Telefoneinstellungen aus.|A gomb megnyitja a tárcsázót a beírt számmal. Zárolt telefonon ez a kártya nem látszik, ezért töltsd ki a telefon beállításaiban is az orvosi adatokat.
+Hitna pomoć {0}|Ambulance {0}|Notruf {0}|Mentők {0}
+Ime i prezime|Full name|Vor- und Nachname|Teljes név
+Koga pozvati|Who to call|Wen anrufen|Kit hívjanak
+Krvna grupa|Blood type|Blutgruppe|Vércsoport
+Krvna grupa, alergije i broj nekog bliskog na jednom mestu. Pokaži telefon kad je nekome potrebno da zna.|Blood type, allergies and the number of someone close, in one place. Show your phone when someone needs to know.|Blutgruppe, Allergien und die Nummer einer nahen Person an einem Ort. Zeig das Telefon, wenn es jemand wissen muss.|Vércsoport, allergiák és egy közeli ember száma egy helyen. Mutasd meg a telefont, ha valakinek tudnia kell.
+Na primer: astma|For example: asthma|Zum Beispiel: Asthma|Például: asztma
+Na primer: lek za pritisak|For example: blood pressure tablets|Zum Beispiel: Blutdruckmittel|Például: vérnyomáscsökkentő
+Na primer: penicilin|For example: penicillin|Zum Beispiel: Penicillin|Például: penicillin
+Nova osoba|New person|Neue Person|Új személy
+Popuni karticu|Fill in the card|Karte ausfüllen|Kártya kitöltése
+Pozovi broj {0}.|Call {0}.|Ruf {0} an.|Hívd ezt a számot: {0}.
+Pozovi hitnu pomoć, {0}|Call an ambulance, {0}|Notruf wählen, {0}|Mentők hívása, {0}
+Srbija 194, Bosna i Hercegovina i Crna Gora 124, Evropska unija 112.|Serbia 194, Bosnia and Herzegovina and Montenegro 124, European Union 112.|Serbien 194, Bosnien und Herzegowina und Montenegro 124, Europäische Union 112.|Szerbia 194, Bosznia-Hercegovina és Montenegró 124, Európai Unió 112.
+Upiši ime i broj telefona, na primer: Ana 064 123 45 67.|Enter a name and a phone number, such as: Ana 064 123 45 67.|Gib Namen und Telefonnummer ein, zum Beispiel: Ana 064 123 45 67.|Írj be egy nevet és telefonszámot, például: Ana 064 123 45 67.
+Uredi karticu|Edit the card|Karte bearbeiten|Kártya szerkesztése
+Za hitne slučajeve|For emergencies|Für Notfälle|Vészhelyzetre
+Čuva se samo, dok pišeš. Ostaje na telefonu i u rezervnoj kopiji koju ti praviš.|It saves by itself as you type. It stays on your phone and in a backup you make yourself.|Wird beim Schreiben gespeichert. Bleibt auf dem Telefon und in einer Sicherung, die du selbst machst.|Írás közben magától mentődik. A telefonon marad, és abban a mentésben, amelyet te készítesz.
+Šest osoba je dovoljno.|Six people are enough.|Sechs Personen reichen.|Hat személy elég.
+Danas nema sata koji svima odgovara.|No hour today suits everyone.|Heute passt keine Stunde für alle.|Ma nincs mindenkinek jó óra.
+Dodaj grad|Add a city|Stadt hinzufügen|Város hozzáadása
+Isto vreme|Same time|Gleiche Zeit|Ugyanannyi az idő
+Kad je kod tebe|When it is this time for you|Wenn es bei dir so spät ist|Amikor nálad ennyi az idő
+Kod tebe je sada|Your time now|Bei dir ist es jetzt|Nálad most
+Letnje i zimsko računanje je uračunato. Radi bez interneta.|Daylight saving time is included. Works offline.|Sommer- und Winterzeit sind eingerechnet. Funktioniert ohne Internet.|A nyári és téli időszámítást figyelembe veszi. Internet nélkül is működik.
+Računa se od 8 do 22h u svakom gradu.|Counted from 8 am to 10 pm in each city.|Gerechnet von 8 bis 22 Uhr in jeder Stadt.|Minden városban 8 és 22 óra között számolva.
+Svet|World|Welt|Világ
+Svi su budni, po tvom vremenu|Everyone is awake, in your time|Alle sind wach, nach deiner Zeit|Mindenki ébren van, a te időd szerint
+Telefon ne zna ovu zonu.|The phone does not know this time zone.|Das Telefon kennt diese Zeitzone nicht.|A telefon nem ismeri ezt az időzónát.
+verovatno spava|probably asleep|schläft wohl|valószínűleg alszik
+Ističe za {0}|Expires in {0}|Läuft ab in {0}|Lejár: {0}
+Kad ističu pasoš, dozvola i kartice|When your passport, license and cards expire|Wann Pass, Führerschein und Karten ablaufen|Mikor jár le az útlevél, a jogosítvány és a kártya
+Koliko je sati negde drugde|What time it is somewhere else|Wie spät es anderswo ist|Hány óra van máshol
+Krvna grupa, alergije i koga zvati|Blood type, allergies and who to call|Blutgruppe, Allergien und wen anrufen|Vércsoport, allergiák és kit hívjanak
+Bankovna kartica|Bank card|Bankkarte|Bankkártya
+Boravak|Residence permit|Aufenthaltstitel|Tartózkodási engedély
+Saobraćajna dozvola|Vehicle registration|Fahrzeugschein|Forgalmi engedély
+Viza|Visa|Visum|Vízum
+Vozačka dozvola|Driving license|Führerschein|Jogosítvány
+Zdravstvena kartica|Health card|Gesundheitskarte|Egészségügyi kártya
+Atina|Athens|Athen|Athén
+Bangkok|Bangkok|Bangkok|Bangkok
+Beograd|Belgrade|Belgrad|Belgrád
+Berlin|Berlin|Berlin|Berlin
+Beč|Vienna|Wien|Bécs
+Budimpešta|Budapest|Budapest|Budapest
+Cirih|Zurich|Zürich|Zürich
+Dablin|Dublin|Dublin|Dublin
+Delhi|Delhi|Delhi|Delhi
+Denver|Denver|Denver|Denver
+Dubai|Dubai|Dubai|Dubaj
+Istanbul|Istanbul|Istanbul|Isztambul
+London|London|London|London
+Los Anđeles|Los Angeles|Los Angeles|Los Angeles
+Madrid|Madrid|Madrid|Madrid
+Melburn|Melbourne|Melbourne|Melbourne
+Moskva|Moscow|Moskau|Moszkva
+Njujork|New York|New York|New York
+Okland|Auckland|Auckland|Auckland
+Oslo|Oslo|Oslo|Oslo
+Pariz|Paris|Paris|Párizs
+Peking|Beijing|Peking|Peking
+Pert|Perth|Perth|Perth
+Rim|Rome|Rom|Róma
+Sao Paulo|São Paulo|São Paulo|São Paulo
+Sidnej|Sydney|Sydney|Sydney
+Singapur|Singapore|Singapur|Szingapúr
+Stokholm|Stockholm|Stockholm|Stockholm
+Tokio|Tokyo|Tokio|Tokió
+Toronto|Toronto|Toronto|Toronto
+Vankuver|Vancouver|Vancouver|Vancouver
+Čikago|Chicago|Chicago|Chicago
+pasoš, lična karta, vozačka, viza|passport, ID card, license, visa|Pass, Ausweis, Führerschein, Visum|útlevél, személyi, jogosítvány, vízum
+hitna pomoć, krvna grupa, alergije, kontakt|ambulance, blood type, allergies, contact|Notarzt, Blutgruppe, Allergien, Kontakt|mentő, vércsoport, allergia, kapcsolat
+vremenska zona, sat, inostranstvo, poziv|time zone, clock, abroad, call|Zeitzone, Uhr, Ausland, Anruf|időzóna, óra, külföld, hívás
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
