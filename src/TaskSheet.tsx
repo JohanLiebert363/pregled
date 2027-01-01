@@ -31,8 +31,8 @@ export function Clock({ value, set }: { value: string; set: (t: string) => void 
 export function TaskSheet({ task, date, close, save, remove, only, skip, nag, copy }: { /** Ista takva obaveza, kao nova. */ copy: (t: Task) => void; /** Bez plana Pro, „dok ne završim” otvara planove. */ nag?: () => void; task: Task | null; /** Dan na koji je dodirnuto, kad se obaveza ponavlja. */ date?: string; close: () => void; save: (t: Task) => void; remove: (t: Task) => void; only: (t: Task, date: string) => void; skip: (t: Task, date: string) => void }) {
   const inset = useSafeAreaInsets();
   const [t, setT] = useState<Task | null>(task);
-  const [one, setOne] = useState(false), [cal, setCal] = useState(false), [korak, setKorak] = useState('');
-  useEffect(() => { if (task) { setT(task); setOne(false); setCal(false); setKorak(''); } }, [task]);
+  const [one, setOne] = useState(false), [cal, setCal] = useState(false), [late, setLate] = useState(false), [korak, setKorak] = useState('');
+  useEffect(() => { if (task) { setT(task); setOne(false); setCal(false); setLate(false); setKorak(''); } }, [task]);
   if (!t) return null;
   const now = new Date(), every = t.every ?? [], mode = one ? '' : t.rep?.u ?? (every.length ? 'n' : ''), n = t.rep?.n ?? 1, both = !!task && repeating(task) && !!date, patch = (p: Partial<Task>) => setT({ ...t, ...p });
   const days = Array.from({ length: 8 }, (_, i) => dayKey(addDays(now, i)));
@@ -53,7 +53,7 @@ export function TaskSheet({ task, date, close, save, remove, only, skip, nag, co
     if (one && date) { only({ ...t, title, info, steps }, date); close(); return; }
     const rep = t.rep && !(t.rep.u === 'n' && t.rep.n === 1) ? t.rep : undefined, was = JSON.stringify([task.every, task.rep, task.date]), same = was === JSON.stringify([t.every, rep, t.date]);
     // Isto pravilo zadržava svoj početak, da se „svaka druga nedelja” ne pomeri kad se menja samo naziv.
-    save(mode ? { ...t, title, info, steps, rep, done: false, date: same || mode !== 'n' ? t.date : firstDay(every, t.time, now), ...(same ? {} : { skip: undefined }) } : { ...t, title, info, steps: repeating(task) ? stepsFor(steps, date ?? '') : steps, every: undefined, rep: undefined, skip: undefined, doneOn: undefined });
+    save(mode ? { ...t, rok: undefined, title, info, steps, rep, done: false, date: same || mode !== 'n' ? t.date : firstDay(every, t.time, now), ...(same ? {} : { skip: undefined }) } : { ...t, title, info, steps: repeating(task) ? stepsFor(steps, date ?? '') : steps, every: undefined, rep: undefined, skip: undefined, doneOn: undefined });
     close();
   };
   const links = linksIn(t.info ?? '');
@@ -87,6 +87,13 @@ export function TaskSheet({ task, date, close, save, remove, only, skip, nag, co
               {REMIND.map(([m, l]) => { const on = !!t.remind?.includes(m); return <Chip key={m} raised label={tr(l)} on={on} onPress={() => patch({ remind: on ? t.remind!.filter(q => q !== m) : [...(t.remind ?? []), m] })} />; })}</ScrollView>
             <View style={[x.wrap, { marginTop: 8 }]}><Chip raised label={nag && !t.uporno ? tr('Dok ne završim, uz Pro') : tr('Dok ne završim')} on={!!t.uporno} onPress={() => { if (nag && !t.uporno) { close(); nag(); } else patch({ uporno: t.uporno ? undefined : true }); }} /></View>
             {t.uporno && <Text style={[x.note, { marginBottom: 0 }]}>{tr('Podseća ponovo posle 10 i 30 minuta, pa posle 1, 2 i 4 sata, dok ne štikliraš.')}</Text>}</>}
+
+          {!mode && !one && <><Text style={x.label}>{tr('Krajnji rok')}</Text>
+            <View style={x.wrap}>{t.rok ? <><Chip raised label={dayMonth(t.rok)} on onPress={() => setLate(!late)} /><Chip raised label={tr('Bez roka#obaveza')} on={false} onPress={() => { patch({ rok: undefined }); setLate(false); }} /></> : <Chip raised label={tr('Dodaj rok')} on={late} onPress={() => setLate(!late)} />}</View>
+            {late && <Mesec value={t.rok ?? t.date} now={now} pick={k => { patch({ rok: k }); setLate(false); }} />}
+            {!!t.rok && t.rok < t.date && <Text style={[x.note, { color: C.warn, marginBottom: 0 }]}>{tr('Rok je pre dana kad je zakazano.')}</Text>}</>}
+          <Text style={x.label}>{tr('Koliko traje')}</Text>
+          <View style={x.wrap}>{[...new Set([15, 30, 45, 60, 90, 120, ...(t.len ? [t.len] : [])])].sort((a, b) => a - b).map(m => <Chip key={m} raised label={m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`} on={t.len === m} onPress={() => patch({ len: t.len === m ? undefined : m })} />)}</View>
 
           <Text style={x.label}>{tr('Koraci#obaveza')}</Text>
           {t.steps?.map((q, i) => <View key={i} style={x.korak}><TextInput style={[x.input, { flex: 1 }]} value={q.t} onChangeText={v => patch({ steps: t.steps!.map((w, n) => (n === i ? { ...w, t: v } : w)) })} maxLength={STEP_LEN} accessibilityLabel={tr`Korak ${i + 1}`} />
