@@ -250,7 +250,9 @@ def noc20():
     import datetime; dan = (datetime.date.today() + datetime.timedelta(days=3)).isoformat()
     open('proba/todoist.csv', 'w').write(f'TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,DATE\ntask,Plati porez,,1,1,{dan}\ntask,Ponesi licnu kartu,,4,2,\ntask,Zalij cvece,,4,1,every day\ntask,Jednog dana,,4,1,\n')
     subprocess.run(['adb', 'push', 'proba/todoist.csv', '/sdcard/Download/todoist.csv']); otvori('selidba'); ima('Selidba', '^Izvezi obaveze iz stare'); shot('z1_selidba')
-    tap('^Izaberi fajl$'); time.sleep(5); shot('z2_izbor'); tap('^todoist.*csv'); time.sleep(4); shot('z3_nadjeno'); ima('Pročitan Todoist', '^Todoist$'); ima('Korak uz obavezu', 'korak$'); nadji('^Prenesi .3.$'); time.sleep(2); shot('z4_preneto'); ima('Preneto', '^Preneto: 3')
+    tap('^Izaberi fajl$'); time.sleep(5); shot('z2_izbor')
+    if find('^todoist.*csv', tries=1) is None: tap('^Show roots$', tries=2); time.sleep(1); tap('^Downloads$', last=True, tries=2); time.sleep(2); shot('z2b_preuzeto') # tek prebačen fajl ne mora da bude među skorašnjim
+    tap('^todoist.*csv'); time.sleep(4); shot('z3_nadjeno'); ima('Pročitan Todoist', '^Todoist$'); ima('Korak uz obavezu', 'korak$'); nadji('^Prenesi .3.$'); time.sleep(2); shot('z4_preneto'); ima('Preneto', '^Preneto: 3')
 
 def noc19():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -279,7 +281,7 @@ def noc15():
 
 def noc14():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
-    otvori('radno'); upisi('^Upiši dan$|^ju.e 8-16', '2.1.%s8-16'); ima('Radni dan', '^8 h, 1 radni dan$'); tap('^Dolazak na posao$'); time.sleep(1); ima('Na poslu', '^Na poslu od'); shot('s1_radno'); tap('^Kraj posla$'); time.sleep(1)
+    otvori('radno'); upisi('^Upiši dan$|^ju.e 8-16', 'juce%s8-16'); time.sleep(1); shell('date +%d').strip().startswith('01') and tap('^Prethodni mesec$'); ima('Radni dan', '^8 h, 1 (radni )?dan$'); otvori('radno'); tap('^Dolazak na posao$'); time.sleep(1); ima('Na poslu', '^Na poslu od'); shot('s1_radno'); tap('^Kraj posla$'); time.sleep(1)
     otvori('stednja'); tap('^Nova štednja$'); time.sleep(1); popuni('^Za šta štediš$', 'More'); tap('^Koliko želiš da skupiš$'); time.sleep(1); kucaj('1000'); spusti(); shot('s2_nova'); nadji('^Napravi koverte$'); time.sleep(1); tap('^Izvuci kovertu$'); time.sleep(1); tap('^Odvojeno$'); time.sleep(1); ima('Koverta puna', '^Koverte: 1 od 52$'); shot('s3_koverte')
 
 def noc13():
@@ -392,7 +394,7 @@ def ostalo():
     shell(f'pm grant {PKG} android.permission.ACCESS_FINE_LOCATION'); shell(f'pm grant {PKG} android.permission.ACCESS_COARSE_LOCATION'); shell('settings put secure location_mode 3')
     def hodaj(a, b): # oko 11 m u sekundi i po
         for i in range(a, b): sh('emu', 'geo', 'fix', '20.4500', f'{44.8 + i * 0.0001:.5f}'); time.sleep(1.5)
-    hodaj(0, 2); otvori('trka'); tap('^Kreni$'); time.sleep(3); hodaj(2, 14); shot('q4_trka')
+    print('GPS:', sh('emu', 'geo', 'fix', '20.4500', '44.79900'), flush=True); hodaj(0, 2); otvori('trka'); tap('^Kreni$'); time.sleep(3); hodaj(2, 14); shot('q4_trka')
     print('Servis za put:', 'location' in shell(f'dumpsys activity services {PKG}').lower(), flush=True)
     shell('input keyevent 223'); time.sleep(2); hodaj(14, 30); shell('input keyevent 224'); time.sleep(1); shell('wm dismiss-keyguard'); time.sleep(3); shot('q5_trka_zakljucan')
     # Sat na ekranu otkucava, pa `uiautomator` ne ume da ga pročita. Pauza se zato dodiruje po mestu sa slike, a put se čita kad sve stane.

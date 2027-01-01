@@ -43,3 +43,4 @@ yarn-error.*
 # signing key
 *.pfx
 *.keystore
+__pycache__/
