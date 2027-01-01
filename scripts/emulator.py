@@ -208,6 +208,16 @@ def rilsovi():
     ugasi(); otvori('lekovi'); ima('Vitamin posle gašenja', '^Uzeto u '); otvori('danas'); ima('Moj dan', '^Tri najvažnije$'); shot('r15_danas')
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
+# Izazovi, tajmeri, lista želja, knjige i serije.
+def noc5():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('izazovi'); tap('Hladan tuš$'); time.sleep(1); tap('^Danas jesam$'); time.sleep(1); ima('Izazov', '^Urađeno$'); shot('r1_izazovi')
+    shell(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS'); otvori('tajmeri'); upisi('^Nov tajmer$|^Dodaj: test', '20%ssek%sproba'); shot('r2_tajmeri'); shell('input keyevent 3'); time.sleep(30)
+    print('Tajmer zvoni:', 'Vreme je isteklo' in nase(), flush=True); 'Vreme je isteklo' in nase() or propust('Tajmer ne zvoni kad je aplikacija zatvorena')
+    otvori('tajmeri'); ima('Tajmer gotov', '^Gotovo$'); shot('r3_tajmer_gotov')
+    otvori('zelje'); upisi('^Nova želja$|^Dodaj: slu', 'sat%s9500%sdin'); ima('Želja', '^Odluka za 30 dana'); shot('r4_zelje')
+    otvori('gledam'); upisi('^Nov naslov$|^Dodaj: Na', 'Derviš%s400'.replace('š', 's')); tap('^.10$'); time.sleep(1); ima('Knjiga', '^Strana 10 od 400'); shot('r5_knjige')
+
 # Pakovanje, auto, garancije i disanje.
 def noc4():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -299,6 +309,8 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
     greska(); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc5': # kratka proba izazova, tajmera, želja i knjiga
+    noc5(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc4': # kratka proba pakovanja, auta, garancija i disanja
     noc4(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc3': # kratka proba omiljenih alata i kartice „Čeka te”
