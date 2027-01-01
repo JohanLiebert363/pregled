@@ -4300,6 +4300,41 @@ Trenutno ništa ne odgovara ovim pravilima.|Nothing matches these rules right no
 Izmeni pravila|Edit rules|Regeln ändern|Szabályok módosítása
 Završeno: {0}|Done: {0}|Erledigt: {0}|Kész: {0}
 filter, filteri, sačuvana pretraga, pravila|filter, filters, saved search, rules|Filter, gespeicherte Suche, Regeln|szűrő, mentett keresés, szabályok
+Kad napolje|When to go out|Wann nach draußen|Mikor menj ki
+Kad mogu|When I am free|Wann ich kann|Mikor érek rá
+Najbolje vreme za šetnju, veš ili roštilj|Best time for a walk, laundry or a barbecue|Beste Zeit für Spaziergang, Wäsche oder Grill|A legjobb idő sétára, mosásra vagy grillezésre
+Slobodni termini, spremni za poruku|Free slots, ready to send|Freie Termine, fertig zum Senden|Szabad időpontok, küldésre készen
+Mesto: {0}. Gleda se i vlažnost, a veš se suši i dok radiš nešto drugo.|Place: {0}. Humidity counts too, and laundry dries while you do something else.|Ort: {0}. Auch die Feuchtigkeit zählt, und die Wäsche trocknet, während du etwas anderes machst.|Hely: {0}. A páratartalom is számít, a ruha pedig akkor is szárad, ha mással foglalkozol.
+Mesto: {0}. Posle pranja mora da ostane suvo ceo dan.|Place: {0}. It has to stay dry for a whole day after washing.|Ort: {0}. Nach dem Waschen muss es einen ganzen Tag trocken bleiben.|Hely: {0}. Mosás után egy teljes napig száraznak kell maradnia.
+Mesto: {0}. Preskače se ono što ti je već zakazano.|Place: {0}. Times you already have something planned are skipped.|Ort: {0}. Bereits verplante Zeiten werden übersprungen.|Hely: {0}. A már foglalt időpontok kimaradnak.
+Najbolje vreme|Best time|Beste Zeit|Legjobb idő
+Prognoza još nije stigla. Otvori Vreme, pa probaj ponovo.|The forecast has not arrived yet. Open Weather and try again.|Die Vorhersage ist noch nicht da. Öffne Wetter und versuche es erneut.|Az előrejelzés még nem érkezett meg. Nyisd meg az Időjárást, és próbáld újra.
+U naredna četiri dana nema dobrog vremena za ovo, ili je baš tada sve zauzeto.|There is no good time for this in the next four days, or those hours are all taken.|In den nächsten vier Tagen gibt es keine gute Zeit dafür, oder genau dann ist alles belegt.|A következő négy napban nincs erre jó idő, vagy éppen akkor minden foglalt.
+Upiši|Add|Eintragen|Felírás
+Upiši {0}, {1} {2}|Add {0}, {1} {2}|{0} eintragen, {1} {2}|{0} felírása, {1} {2}
+kiša {0}%|rain {0}%|Regen {0}%|eső {0}%
+vetar {0} km/h|wind {0} km/h|Wind {0} km/h|szél {0} km/h
+Dodirni termin koji ne želiš da ponudiš. Druga strana vidi samo sate, a ne i šta imaš zakazano.|Tap a slot you do not want to offer. The other person sees only the hours, not what you have planned.|Tippe auf einen Termin, den du nicht anbieten willst. Die andere Person sieht nur die Uhrzeiten, nicht deine Pläne.|Koppints arra az időpontra, amit nem ajánlanál fel. A másik fél csak az órákat látja, a terveidet nem.
+I vikend|Weekend too|Auch Wochenende|Hétvégén is
+Koji dani|Which days|Welche Tage|Mely napokon
+Nema slobodnog termina sa ovim pravilima. Skrati trajanje ili proširi sate.|No free slot with these rules. Shorten the length or widen the hours.|Kein freier Termin mit diesen Regeln. Kürze die Dauer oder erweitere die Uhrzeiten.|Ezekkel a szabályokkal nincs szabad időpont. Rövidítsd az időtartamot, vagy bővítsd az órákat.
+Ostavi bar jedan termin.|Keep at least one slot.|Lass mindestens einen Termin stehen.|Hagyj meg legalább egy időpontot.
+Pošalji termine|Send slots|Termine senden|Időpontok küldése
+Radni dani|Workdays|Werktage|Munkanapok
+Bicikl|Cycling|Radfahren|Kerékpározás
+Dobro#napolju|Good|Gut|Jó
+Lepo svetlo za slike|Good light for photos|Schönes Licht für Fotos|Szép fény fotózáshoz
+Može|Fine|Geht|Elmegy
+Odlično|Great|Super|Kiváló
+Pranje auta|Car wash|Auto waschen|Autómosás
+Roštilj|Barbecue|Grillen|Grillezés
+Sušenje veša|Drying laundry|Wäsche trocknen|Ruhaszárítás
+Mogu u ovim terminima:|I can make these times:|Diese Termine passen mir:|Ezek az időpontok jók nekem:
+Treba nam oko {0} min. Šta ti odgovara?|We need about {0} min. What suits you?|Wir brauchen etwa {0} Min. Was passt dir?|Körülbelül {0} percre van szükségünk. Mi felel meg neked?
+termin, sastanak, dogovor, slobodno vreme, zakaži|slot, meeting, appointment, free time, schedule|Termin, Treffen, freie Zeit, verabreden|időpont, találkozó, szabadidő, egyeztetés
+šetnja, veš, pranje auta, bicikl, roštilj, prognoza|walk, laundry, car wash, cycling, barbecue, forecast|Spaziergang, Wäsche, Autowäsche, Fahrrad, Grillen, Vorhersage|séta, mosás, autómosás, kerékpár, grill, előrejelzés
+{0}: u naredna četiri dana nema dobrog vremena.|{0}: no good time in the next four days.|{0}: in den nächsten vier Tagen keine gute Zeit.|{0}: a következő négy napban nincs jó idő.
+{0}: najbolje {1}, {2}–{3}. Oko {4}°, kiša {5}%.|{0}: best {1}, {2}–{3}. About {4}°, rain {5}%.|{0}: am besten {1}, {2}–{3}. Etwa {4}°, Regen {5}%.|{0}: legjobb {1}, {2}–{3}. Körülbelül {4}°, eső {5}%.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

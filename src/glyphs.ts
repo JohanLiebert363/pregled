@@ -115,6 +115,8 @@ export const UI = {
   krst: '<path d="M9.500 4h5v5.500H20v5h-5.500V20h-5v-5.500H4v-5h5.500z" fill="C"/>',
   beba: '<circle cx="12" cy="12.500" r="8"/><path d="M12 4.500c-1.500 1.500.500 3 1.500 2M9 15c1.600 1.800 4.400 1.800 6 0"/><circle cx="9.200" cy="11.500" r=".900" fill="C"/><circle cx="14.800" cy="11.500" r=".900" fill="C"/>',
   krug: '<circle cx="12" cy="12" r="7.500"/><circle cx="12" cy="4.500" r="2.200" fill="C"/><circle cx="5.500" cy="15.800" r="2.200" fill="C"/><circle cx="18.500" cy="15.800" r="2.200" fill="C"/>',
+  termini: '<path d="M5 6.500h14v13H5zM5 10.500h14M9 4v4M15 4v4"/><path d="M9 15l2.200 2.200L15.500 13"/>',
+  suncobran: '<path d="M12 4v16M3.500 13a8.500 8.500 0 0117 0zM9 20h6"/>',
   levak: '<path d="M4 6h16M7 12h10M10 18h4"/><circle cx="8" cy="6" r="1.800" fill="C"/><circle cx="14" cy="12" r="1.800" fill="C"/>',
   ruke: '<path d="M4 8.500h12.500M13 5l3.500 3.500L13 12M20 15.500H7.500M11 12l-3.500 3.500L11 19"/><circle cx="4.500" cy="15.500" r="1.300" fill="C"/><circle cx="19.500" cy="8.500" r="1.300" fill="C"/>',
   sapa: '<path d="M12 12.500c2.800 0 5 2.600 5 4.800 0 1.700-1.300 2.700-2.800 2.700-.900 0-1.400-.400-2.200-.400s-1.300.400-2.200.400C8.300 20 7 19 7 17.300c0-2.200 2.200-4.800 5-4.800z" fill="C"/><circle cx="5.500" cy="11" r="1.600" fill="C"/><circle cx="9.300" cy="6.500" r="1.600" fill="C"/><circle cx="14.700" cy="6.500" r="1.600" fill="C"/><circle cx="18.500" cy="11" r="1.600" fill="C"/>',

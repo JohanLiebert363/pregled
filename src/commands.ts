@@ -51,6 +51,7 @@ import { MENI, type Menu, NO_MENU } from './meni';
 import { addDebt, type Debts, DUGOVI, NO_DEBTS, sameWho } from './dugovi';
 import { inLanguage, low, plural, speechCode, tr } from './i18n';
 import { alarmSupported, askModel, openCalculator } from './phone';
+import { outside } from './napolju';
 import { posleLabel, repeating, repeatLabel } from './repeat';
 import type { Line } from './screens/Assistant';
 import { addItems, type Buy } from './shop';
@@ -188,6 +189,7 @@ export function commands(d: Deps) {
     if (many && (many.length > 1 || many[0].kind !== 'radnja')) return record(many);
     const size = parseMeasure(text); if (size?.to) return `${pretty(size.n)} ${tr(size.from)} = ${pretty(convert(size.g, size.n, size.from, size.to))} ${tr(size.to)}.`;
     // Odgovor iz alata je ličan, pa ne ide AI-ju ni kao deo razgovora.
+    const out = outside(text, d.weather, d.allEvents, d.tasks, new Date(), at => { const k = dayKey(new Date(at)), n = new Date(); return k === dayKey(n) ? tr('danas') : k === dayKey(addDays(n, 1)) ? tr('sutra') : low(dayName(k)); }); if (out) return out;
     const known = toolAnswer(text, await loadTools(d.dates), new Date()); if (known) { d.own.current = true; return known; }
     const a = understand(text, new Date(), dayKey(new Date()));
     if (a) return act(a);

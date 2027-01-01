@@ -255,6 +255,12 @@ def noc41():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('obaveze'); tap('^Obaveze$', tries=2); shell('input swipe 540 700 540 1900 200'); time.sleep(1); upisi('^Nova obaveza$|^Dodaj: sutra', 'platiti%sstruju%sdanas'); time.sleep(5); otvori('pametne'); tap('^[+] Danas bez vremena$'); time.sleep(1); ima('Broj', '^Otvori Danas bez vremena'); tap('^Danas bez vremena$'); time.sleep(1); shot('pa1_pravila'); tap('^Otvori Danas bez vremena'); time.sleep(2); ima('U listi', '^Platiti struju$'); ima('Slanje', '^Pošalji spisak$'); shot('pa2_lista')
 
+# Slobodni termini i najbolje vreme napolju.
+def noc42():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('slobodan'); ima('Dugme', '^Pošalji termine$'); shot('sl1_mogu'); nadji('^I vikend$'); time.sleep(1); shot('sl2_pravila')
+    otvori('napolju'); time.sleep(1); shot('sl3_setnja'); tap('^Sušenje veša$'); time.sleep(1); ima('Mesto', '^Mesto: '); shot('sl4_ves')
+
 # Widget Obaveze: kvačica dok aplikacija nije u memoriji.
 def noc39():
     def kvadrat(ime): n = find(f'^{ime}$', tries=3); b = list(map(int, re.findall(r'\d+', n.get('bounds')))) if n is not None else None; return b and shell(f'input tap {b[0] - 60} {(b[1] + b[3]) // 2}') is not None
@@ -587,8 +593,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, noc38, noc39, noc40, noc41, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, noc38, noc39, noc40, noc41, noc42, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc42': # kratka proba slobodnih termina i vremena napolju
+    noc42(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc41': # kratka proba pametnih lista
     noc41(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc40': # kratka proba obaveze posle završetka
