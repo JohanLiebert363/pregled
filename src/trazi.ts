@@ -4,6 +4,8 @@ import { dayMonth, type Special } from './dates.ts';
 import { type Journal, MOODS } from './dnevnik.ts';
 import { low, tr } from './i18n.ts';
 import { findTools } from './alati.ts';
+import type { Circle } from './krug.ts';
+import type { Lents } from './pozajmljeno.ts';
 import type { Plants } from './biljke.ts';
 import type { Debts } from './dugovi.ts';
 import type { Decks } from './kartice.ts';
@@ -32,10 +34,10 @@ import type { Buy } from './shop';
 import type { Spend } from './troskovi';
 import { matches, parts, sorted, type Zapis } from './zapisi.ts';
 
-export type Kind = 'obaveza' | 'dogadjaj' | 'beleska' | 'datum' | 'kupovina' | 'racun' | 'trosak' | 'navika' | 'dnevnik' | 'recept' | 'kartica' | 'dug' | 'poslednji' | 'put' | 'poklon' | 'ostava' | 'garancija' | 'zelja' | 'naslov' | 'dokument' | 'ljubimac' | 'kuca' | 'kredit' | 'stednja' | 'klub' | 'tabla' | 'proslava' | 'jednom' | 'projekat' | 'biljka' | 'alat';
+export type Kind = 'obaveza' | 'dogadjaj' | 'beleska' | 'datum' | 'kupovina' | 'racun' | 'trosak' | 'navika' | 'dnevnik' | 'recept' | 'kartica' | 'dug' | 'poslednji' | 'put' | 'poklon' | 'ostava' | 'garancija' | 'zelja' | 'naslov' | 'dokument' | 'ljubimac' | 'kuca' | 'kredit' | 'stednja' | 'klub' | 'tabla' | 'proslava' | 'jednom' | 'projekat' | 'biljka' | 'pozajmica' | 'osoba' | 'alat';
 export type Hit = { kind: Kind; id: string; title: string; sub?: string };
-export type Pile = { tasks: Task[]; events: CalEvent[]; notes: Zapis[]; dates: Special[]; shop: Buy[]; bills: Bill[]; spends: Spend[]; habits: Habit[]; journal: Journal; menu?: Menu; decks?: Decks; debts?: Debts; things?: Things; travels?: Trips; gifts?: Gifts; pantry?: Pantry; warranties?: Warranties; wishes?: Wishes; titles?: Titles; clubs?: Clubs; boards?: Boards; parties?: Parties; someday?: Someday; plants?: Plants; times?: Times; papers?: Papers; pets?: Pets; chores?: Home; loans?: Loans; savers?: Savers };
-export const NAMES: Record<Kind, string> = { obaveza: 'Obaveze', dogadjaj: 'Kalendar', beleska: 'Beleške', datum: 'Datumi', kupovina: 'Kupovina', racun: 'Računi', trosak: 'Troškovi', navika: 'Navike', dnevnik: 'Dnevnik', recept: 'Recepti', kartica: 'Kartice', dug: 'Ko kome duguje', poslednji: 'Poslednji put', put: 'Putovanja', poklon: 'Pokloni', ostava: 'Ostava', garancija: 'Garancije', zelja: 'Lista želja', naslov: 'Čitam i gledam', dokument: 'Dokumenta', ljubimac: 'Ljubimci', kuca: 'Kućni poslovi', kredit: 'Kredit', stednja: 'Štednja', klub: 'Klub kartice', tabla: 'Tabla', proslava: 'Proslava', jednom: 'Jednog dana', projekat: 'Gde ide vreme', biljka: 'Biljke', alat: 'Alati' };
+export type Pile = { tasks: Task[]; events: CalEvent[]; notes: Zapis[]; dates: Special[]; shop: Buy[]; bills: Bill[]; spends: Spend[]; habits: Habit[]; journal: Journal; menu?: Menu; decks?: Decks; debts?: Debts; things?: Things; travels?: Trips; gifts?: Gifts; pantry?: Pantry; warranties?: Warranties; wishes?: Wishes; titles?: Titles; clubs?: Clubs; boards?: Boards; parties?: Parties; someday?: Someday; plants?: Plants; lents?: Lents; circle?: Circle; times?: Times; papers?: Papers; pets?: Pets; chores?: Home; loans?: Loans; savers?: Savers };
+export const NAMES: Record<Kind, string> = { obaveza: 'Obaveze', dogadjaj: 'Kalendar', beleska: 'Beleške', datum: 'Datumi', kupovina: 'Kupovina', racun: 'Računi', trosak: 'Troškovi', navika: 'Navike', dnevnik: 'Dnevnik', recept: 'Recepti', kartica: 'Kartice', dug: 'Ko kome duguje', poslednji: 'Poslednji put', put: 'Putovanja', poklon: 'Pokloni', ostava: 'Ostava', garancija: 'Garancije', zelja: 'Lista želja', naslov: 'Čitam i gledam', dokument: 'Dokumenta', ljubimac: 'Ljubimci', kuca: 'Kućni poslovi', kredit: 'Kredit', stednja: 'Štednja', klub: 'Klub kartice', tabla: 'Tabla', proslava: 'Proslava', jednom: 'Jednog dana', projekat: 'Gde ide vreme', biljka: 'Biljke', pozajmica: 'Pozajmljeno', osoba: 'Ostani u kontaktu', alat: 'Alati' };
 export const PER_KIND = 8;
 
 /** Grupe redom kojim se najčešće traži. `more` je koliko ih se ne vidi. */
@@ -73,6 +75,8 @@ export function search(p: Pile, query: string): { kind: Kind; hits: Hit[]; more:
     jednom: (p.someday?.list ?? []).filter(x => has(x.t)).map(x => ({ kind: 'jednom', id: x.id, title: x.t })),
     projekat: (p.times?.list ?? []).filter(x => has(x.name)).map(x => ({ kind: 'projekat', id: x.id, title: x.name })),
     biljka: (p.plants?.list ?? []).filter(x => has(x.name)).map(x => ({ kind: 'biljka', id: x.id, title: x.name, sub: x.log.length ? dayMonth(x.log.at(-1)!) : undefined })),
+    pozajmica: (p.lents?.list ?? []).filter(x => !x.done && (has(x.what) || has(x.who))).map(x => ({ kind: 'pozajmica', id: x.id, title: x.what, sub: x.who || undefined })),
+    osoba: (p.circle?.list ?? []).filter(x => has(x.name) || (!!x.ask && has(x.ask))).map(x => ({ kind: 'osoba', id: x.id, title: x.name, sub: x.log.length ? dayMonth(x.log.at(-1)!) : undefined })),
     alat: findTools(q).filter(t => has(tr(t[1]), t[1])).map(t => ({ kind: 'alat', id: t[0], title: tr(t[1]), sub: tr(t[3]) })),
   };
   return (Object.keys(NAMES) as Kind[]).filter(k => all[k].length).map(kind => ({ kind, hits: all[kind].slice(0, PER_KIND), more: Math.max(0, all[kind].length - PER_KIND) }));
