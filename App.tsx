@@ -475,7 +475,7 @@ function Home() {
   /** „umoran sam, čučanj 60x8, zubar u 10”: svaka stvar ide na svoje mesto, a Vrati vraća sve odjednom. */
   const spread = (text: string): boolean => {
     const list = entries(text, new Date(), tab === 'obaveze' ? today : key, { goals: aims, log: gym, counters, subjects: grades.list, things: things.list }); if (!list) return false;
-    const was = stored, back = () => { setTasks(ts => undo(ts, was, ts)); setWater(water); setSpends(spends); setGym(gym); setAims(aims); setCounters(counters); setEnergy(energy); setFood(food); setDebts(debts); setPantry(pantry); setWishes(wishes); setGrades(grades); setCar(car); setThings(things); if (list.some(e => e.kind === 'tajmer')) { setTimers(timers); for (let i = 0; i < 5; i++) if (!timers.list.some(t => t.slot === i)) void timerEnd(i, null); } };
+    const was = stored, back = () => { setTasks(ts => undo(ts, was, ts)); setWater(water); setSpends(spends); setGym(gym); setAims(aims); setCounters(counters); setEnergy(energy); setFood(food); setDebts(debts); setPantry(pantry); setWishes(wishes); setGrades(grades); setCar(car); setThings(things); setGifts(gifts); setReadings(readings); if (list.some(e => e.kind === 'tajmer')) { setTimers(timers); for (let i = 0; i < 5; i++) if (!timers.list.some(t => t.slot === i)) void timerEnd(i, null); } };
     void recordAll(list).then(t => { toastUndo(t, back); if (list.some(e => e.kind === 'energija' && e.n < 50)) setWin('energija'); }, () => toast(tr('Nije uspelo. Pokušaj ponovo.'))); return true;
   };
   const add = (text: string) => { if (spread(text)) return true; if (isSpecial(text)) { const d = parseSpecial(text, new Date()); if (d) { addDate(d); return true; } } const t = parseTask(text, new Date(), tab === 'obaveze' ? today : key); if (t) { const id = `${Date.now()}`; setTasks(ts => [...ts, { ...t, id }]); const at = t.time ? +t.time.slice(0, 2) * 60 + +t.time.slice(3) : 0, hit = t.time ? clashes({ id: '', from: at, to: at + lengthOf(t) }, blocksOf(allEvents, tasks, t.date))[0] : undefined; toastUndo(`${noted(t, new Date())}${hit ? ` ${tr`Preklapa se sa: ${hit.title}.`}` : ''}`, () => drop(id)); } return !!t; };
@@ -506,13 +506,13 @@ function Home() {
     if (t.done) return; const mine = expand(toggleTask(stored, t, today), new Date()).filter(q => q.date === today || (q.date < today && !q.done)); if (mine.length > 2 && mine.every(q => q.done)) setParty(n => n + 1); // sve za danas je gotovo
   };
   const step = (r: Row, i: number) => { const t = r.task; if (t) setTasks(ts => toggleStep(ts, t, i)); };
-  const pile = useMemo((): Pile => ({ tasks: stored, events: events ?? [], notes, dates, shop, bills, spends, habits, journal, menu, decks, debts, things }), [stored, events, notes, dates, shop, bills, spends, habits, journal, menu, decks, debts, things, settings.lang]);
+  const pile = useMemo((): Pile => ({ tasks: stored, events: events ?? [], notes, dates, shop, bills, spends, habits, journal, menu, decks, debts, things, travels, gifts, pantry, warranties, wishes, titles }), [stored, events, notes, dates, shop, bills, spends, habits, journal, menu, decks, debts, things, travels, gifts, pantry, warranties, wishes, titles, settings.lang]);
   /** Dodir na nađeno: prozor pretrage se zatvori, a otvori se ta stavka ili njen spisak. */
   const openHit = (h: Hit) => {
     setWin(null);
     if (h.kind === 'obaveza') { setEditDay(undefined); setEditing(stored.find(t => t.id === h.id) ?? null); } else if (h.kind === 'beleska') setNote(notes.find(z => z.id === h.id) ?? null); else if (h.kind === 'datum') setEditDate(dates.find(d => d.id === h.id) ?? null);
     else if (h.kind === 'racun') setBill(bills.find(b => b.id === h.id) ?? null); else if (h.kind === 'trosak') setSpend(spends.find(q => q.id === h.id) ?? null); else if (h.kind === 'dnevnik') { setDiaryDay(h.id); setWin('dnevnik'); }
-    else if (h.kind === 'alat') tools(h.id as ProWin); else if (h.kind === 'recept') setWin('meni'); else if (h.kind === 'kartica') setWin('kartice'); else if (h.kind === 'dug') setWin('dugovi'); else if (h.kind === 'poslednji') setWin('poslednji');
+    else if (h.kind === 'alat') tools(h.id as ProWin); else if (h.kind === 'recept') setWin('meni'); else if (h.kind === 'kartica') setWin('kartice'); else if (h.kind === 'dug') setWin('dugovi'); else if (h.kind === 'poslednji') setWin('poslednji'); else if (h.kind === 'put') setWin('putovanja'); else if (h.kind === 'poklon') setWin('pokloni'); else if (h.kind === 'ostava') setWin('ostava'); else if (h.kind === 'garancija') setWin('garancije'); else if (h.kind === 'zelja') setWin('zelje'); else if (h.kind === 'naslov') setWin('gledam');
     else openList(h.kind === 'kupovina' ? 'kupovina' : h.kind === 'navika' ? 'navike' : 'obaveze');
   };
   const drop = (id: string) => setTasks(ts => ts.filter(t => t.id !== id));

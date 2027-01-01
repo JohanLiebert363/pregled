@@ -10,7 +10,7 @@ export const POKLONI = 'pokloni', NO_GIFTS: Gifts = { list: [] };
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 /** „Ana: šal 2000 din”. Ime je pre dve tačke. */
 export function parseGift(text: string, cur: Currency): Omit<Gift, 'id'> | null { const m = text.match(/^\s*([^:]{1,40}?)\s*:\s*(.+)$/), w = m && parseWish(m[2], cur); return m && w ? { who: cap(m[1]), what: w.title, ...(w.sum && { sum: w.sum, cur: w.cur }) } : null; }
-export const addGift = (v: Gifts, g: Omit<Gift, 'id'>, now: Date): Gifts => { const same = v.list.find(q => plain(q.who) === plain(g.who)); return { list: [...v.list, { ...g, who: same?.who ?? g.who, id: `${now.getTime()}` }].slice(-400) }; };
+export const addGift = (v: Gifts, g: Omit<Gift, 'id'>, now: Date): Gifts => { const stem = (w: string) => plain(w).replace(/[aeiou]$/, ''), same = v.list.find(q => plain(q.who) === plain(g.who)) ?? v.list.find(q => stem(q.who) === stem(g.who)); return { list: [...v.list, { ...g, who: same?.who ?? g.who, id: `${now.getTime()}` }].slice(-400) }; };
 /** Ideja, pa kupljen, pa dat, pa opet ideja. */
 export const step = (v: Gifts, id: string, now: Date): Gifts => ({ list: v.list.map(g => { if (g.id !== id) return g; const { got, y: _, ...rest } = g; return got === 'dat' ? rest : got ? { ...rest, got: 'dat' as const, y: now.getFullYear() } : { ...rest, got: 'kupljen' as const }; }) });
 /** „Ana” je i u „Anin rođendan” i u „Rođendan Ane”. Kratka imena moraju cela, da „Iva” ne pokupi „Ivana”. */
