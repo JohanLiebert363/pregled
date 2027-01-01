@@ -86,12 +86,13 @@ import { addItems, type Buy } from './src/shop';
 import { SelidbaSheet } from './src/SelidbaSheet';
 import { type Source, UvozSheet } from './src/UvozSheet';
 import { setShortcuts, takeShared } from './src/telefon';
-import { accentOf, isDark } from './src/look';
+import { accentOf, isDark, widgetLook } from './src/look';
 import { useRoomDark } from './src/light';
 import { TabGlow } from './src/Glow';
 import { NASLOV, Naslov } from './src/Naslov';
 import { NavBar } from './src/NavBar';
 import { commands, noted } from './src/commands';
+import { refreshTools } from './src/alatiWidgetStore';
 import { home, refreshOutside } from './src/outside';
 import { LinearGradient } from 'expo-linear-gradient';
 import { allowMotion, allowPoints, Party } from './src/motion';
@@ -475,6 +476,7 @@ function Home() {
     }, 800);
     return () => clearTimeout(id);
   }, [ready, settings, wx, allEvents, tasks, dates, bills, habits, redo, me.uid, score, things, car, warranties, pantry, grades, letters, routines]);
+  useEffect(() => { if (!ready || DEMO) return; const id = setTimeout(() => { void refreshTools(widgetLook(settings)).catch(() => {}); }, 900); return () => clearTimeout(id); }, [ready, shop, wage, spends]); // spisak i „Do plate” na početnom ekranu
   useNewNotes(ready && !DEMO && me.ready, settings.poruke, settings.banka && plus);
   const [people] = useStored<Person[]>(PEOPLE, []);
   useSinhro(calm && me.ready, me.stage === 'prijavljen' ? me.uid : '', [stored, dates, shop, habits, bills, people]);

@@ -219,7 +219,7 @@ Oštri|Sharp|Eckig|Éles
 Blagi|Soft|Weich|Lágy
 Okrugli|Round|Rund|Kerek
 Dugmad na visokom widgetu Pregled, najviše tri|Buttons on a tall Pregled widget, up to three|Tasten im hohen Pregled-Widget, höchstens drei|Gombok a magas Pregled widgeten, legfeljebb három
-Dodavanje: zadrži prst na početnom ekranu, otvori Widgets i izaberi Pregled. Ima ih sedam, i Rezime dana bez slika i Asistent, koji pitaš bez otvaranja aplikacije. Za drugu veličinu zadrži prst na widgetu i povuci ivicu: sadržaj se prilagođava. Izgled važi za sve.|To add one: hold a finger on the home screen, open Widgets and choose Pregled. There are seven, including a day summary with no pictures and the Assistant, which you can ask without opening the app. To resize, hold the widget and drag its edge: the content adapts. The look applies to all of them.|Hinzufügen: Finger auf dem Startbildschirm halten, Widgets öffnen und Pregled wählen. Es gibt sieben, darunter die Tagesübersicht ohne Bilder und der Assistent, den du fragst, ohne die App zu öffnen. Zum Ändern der Größe Widget halten und am Rand ziehen: Der Inhalt passt sich an. Das Aussehen gilt für alle.|Hozzáadás: tartsd az ujjad a kezdőképernyőn, nyisd meg a Widgetek menüt, és válaszd a Pregledet. Hét van, köztük a kép nélküli napi összefoglaló és az Asszisztens, amelyet az alkalmazás megnyitása nélkül kérdezhetsz. Átméretezéshez tartsd az ujjad a widgeten, és húzd a szélét: a tartalom igazodik. A kinézet mindegyikre érvényes.
+Dodavanje: zadrži prst na početnom ekranu, otvori Widgets i izaberi Pregled. Ima ih deset, i spisak za kupovinu, koliko možeš da potrošiš do plate i Asistent, koji pitaš bez otvaranja aplikacije. Za drugu veličinu zadrži prst na widgetu i povuci ivicu: sadržaj se prilagođava. Izgled važi za sve.|To add one: hold a finger on the home screen, open Widgets and choose Pregled. There are ten, including the shopping list, what you can spend until payday and the Assistant, which you can ask without opening the app. To resize, hold the widget and drag its edge: the content adapts. The look applies to all of them.|Hinzufügen: Finger auf dem Startbildschirm halten, Widgets öffnen und Pregled wählen. Es gibt zehn, darunter die Einkaufsliste, was bis zum Gehalt bleibt und der Assistent, den du fragst, ohne die App zu öffnen. Zum Ändern der Größe Widget halten und am Rand ziehen: Der Inhalt passt sich an. Das Aussehen gilt für alle.|Hozzáadás: tartsd az ujjad a kezdőképernyőn, nyisd meg a Widgetek menüt, és válaszd a Pregledet. Tíz van, köztük a bevásárlólista, a fizetésig elkölthető összeg és az Asszisztens, amelyet az alkalmazás megnyitása nélkül kérdezhetsz. Átméretezéshez tartsd az ujjad a widgeten, és húzd a szélét: a tartalom igazodik. A kinézet mindegyikre érvényes.
 Otvori aplikaciju|Open the app|App öffnen|Alkalmazás megnyitása
 Danas završeno {0} od {1}|Done today: {0} of {1}|Heute erledigt: {0} von {1}|Ma kész: {0} / {1}
 Reci i u koliko, na primer: probudi me sutra u 7.|Say the time too, for example: wake me up tomorrow at 7.|Sag auch die Uhrzeit, zum Beispiel: weck mich morgen um 7.|Mondd az időpontot is, például: ébressz holnap 7-kor.
@@ -3814,6 +3814,11 @@ Nega|Personal care|Pflege|Ápolás
 Beba i ljubimci|Baby and pets|Baby und Haustiere|Baba és kisállat
 Ostalo#polica|Other|Sonstiges|Egyéb
 Probaj danas|Try today|Heute ausprobieren|Próbáld ki ma
+Plata: {0}|Payday: {0}|Gehalt: {0}|Fizetés: {0}
+Dodirni i upiši platu.|Tap and enter your pay.|Tippen und Gehalt eintragen.|Koppints, és írd be a fizetésed.
+Nedostaje|You are short|Es fehlen|Hiányzik
+Previše danas|Too much today|Heute zu viel|Ma túl sok
+Danas još|Today you have|Heute noch|Ma még
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
