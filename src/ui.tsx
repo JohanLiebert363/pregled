@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated, Image, type ImageSourcePropType, Platform, StyleSheet, Switch, Text, View } from 'react-native';
+import { type ComponentRef, ReactNode, useEffect, useRef, useState } from 'react';
+import { Animated, Image, type ImageSourcePropType, Platform, StyleSheet, Switch, Text, type TextInput as Base, View } from 'react-native';
 import { Burst, Gain, moves, Rise, Rows } from './motion';
 import { TextInput } from './TextInput';
 import { Pressable } from './press';
@@ -43,12 +43,13 @@ export const Toggle = ({ label, value, onChange }: { label: string; value: boole
   <Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{ true: C.lime, false: C.line }}
     {...(Platform.OS === 'ios' ? { ios_backgroundColor: C.line } : { thumbColor: value ? C.text : C.soft })} {...(Platform.OS === 'web' ? { activeThumbColor: C.text } : {})} />);
 
-export function AddBar({ onAdd, mic, photo, label = tr('Nova obaveza'), hint = tr('Dodaj: sutra u 18h trening'), tip }: { /** Kad se upisano ne razume. */ tip?: string | ((draft: string) => string); onAdd: (text: string) => boolean; mic?: () => void; /** Lista ili račun sa slike. */ photo?: () => void; label?: string; hint?: string }) {
-  const [draft, setDraft] = useState('');
+export function AddBar({ onAdd, mic, photo, label = tr('Nova obaveza'), hint = tr('Dodaj: sutra u 18h trening'), tip, type }: { /** Svaka nova vrednost otvara tastaturu. */ type?: number; /** Kad se upisano ne razume. */ tip?: string | ((draft: string) => string); onAdd: (text: string) => boolean; mic?: () => void; /** Lista ili račun sa slike. */ photo?: () => void; label?: string; hint?: string }) {
+  const [draft, setDraft] = useState(''), box = useRef<ComponentRef<typeof Base>>(null);
+  useEffect(() => { if (!type) return; const t = setTimeout(() => box.current?.focus(), 450); return () => clearTimeout(t); }, [type]); // ekran prvo treba da stigne
   const add = () => { if (onAdd(draft)) setDraft(''); else toast(draft.trim() && tip ? (typeof tip === 'string' ? tip : tip(draft)) : tr`Napiši šta da dodam. ${hint}`); };
   return (
     <View style={s.add}>
-      <TextInput style={s.input} value={draft} onChangeText={setDraft} onSubmitEditing={add} returnKeyType="done" submitBehavior="submit" placeholder={hint} placeholderTextColor={C.soft} accessibilityLabel={label} />
+      <TextInput ref={box} style={s.input} value={draft} onChangeText={setDraft} onSubmitEditing={add} returnKeyType="done" submitBehavior="submit" placeholder={hint} placeholderTextColor={C.soft} accessibilityLabel={label} />
       {photo && <Pressable onPress={photo} style={s.micBtn} accessibilityRole="button" accessibilityLabel={tr('Sa slike ili teksta')}><Icon name="slika" /></Pressable>}
       {mic && <Pressable onPress={mic} style={s.micBtn} accessibilityRole="button" accessibilityLabel={tr('Glasovna komanda')}><Icon name="asistent" /></Pressable>}
       <Pressable onPress={add} style={s.addBtn} accessibilityRole="button" accessibilityLabel={tr('Dodaj')}><Icon name="plus" color={C.ink} /></Pressable>

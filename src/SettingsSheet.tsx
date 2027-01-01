@@ -18,7 +18,7 @@ import { askNotify } from './notify';
 import { useInbox } from './posta';
 import { alarmSupported } from './phone';
 import { type Settings, withLang } from './store';
-import { barDeveloper, barSettings, barState, barSupported, mailSupported } from './telefon';
+import { addTile, canAddTile, barDeveloper, barSettings, barState, barSupported, mailSupported } from './telefon';
 import { Chip, Toggle } from './ui';
 import { widgetSupported } from './widget';
 import { C, F, Slot, sheet } from './theme';
@@ -34,7 +34,7 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
   const box = useInbox().email;
   const city = usePlaces();
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState(''), [locked, setLocked] = useState(false);
-  const [copy, setCopy] = useState<Backup | null>(null), [copyMsg, setCopyMsg] = useState('');
+  const [copy, setCopy] = useState<Backup | null>(null), [copyMsg, setCopyMsg] = useState(''), [tileMsg, setTileMsg] = useState('');
   // Potvrda i poruka o kopiji ispadnu ispod ivice ekrana, pa se dokliže do njih.
   const list = useRef<ComponentRef<typeof ScrollView>>(null), copyY = useRef(0);
   useEffect(() => { if (!copy && !copyMsg) return; const t = setTimeout(() => list.current?.scrollTo({ y: copyY.current - 20 }), 200); return () => clearTimeout(t); }, [copy, copyMsg]);
@@ -109,6 +109,10 @@ export function SettingsSheet({ open, close, value, set, calendarOn, connectCale
             <Pressable style={s.step} accessibilityLabel={tr('Kraće')} onPress={() => patch({ lead: Math.max(15, value.lead - 15) })}><Text style={s.btnText}>−</Text></Pressable>
             <Text style={[s.time, { width: 68 }]}>{value.lead} min</Text>
             <Pressable style={s.step} accessibilityLabel={tr('Duže')} onPress={() => patch({ lead: Math.min(240, value.lead + 15) })}><Text style={s.btnText}>+</Text></Pressable></View></View>}
+
+          {Platform.OS === 'android' && <><Text style={[s.h, { marginTop: 32 }]}>{tr('Brz upis')}</Text>
+            <Text style={s.note}>{canAddTile() ? tr('Pločica u brzim podešavanjima otvara upis obaveze. Drži ikonu aplikacije za prečice, a označen tekst pošalji preko „Dodaj u Pregled”.') : tr('Kad urediš brza podešavanja, tu je i pločica Nova obaveza. Drži ikonu aplikacije za prečice, a označen tekst pošalji preko „Dodaj u Pregled”.')}</Text>
+            {canAddTile() && <View style={[s.row, { marginTop: 12 }]}><Pressable style={s.btn} accessibilityRole="button" onPress={() => setTileMsg(addTile() ? '' : tr('Pločica nije dodata. Pokušaj ponovo.'))}><Text style={s.btnText}>{tr('Dodaj pločicu')}</Text></Pressable></View>}{!!tileMsg && <Text style={s.note}>{tileMsg}</Text>}</>}
 
           <Text style={[s.h, { marginTop: 32 }]}>{tr('Asistent')}</Text>
           <Text style={s.note}>{tr('Komande rade i bez ovoga. Ako na računaru imaš Ollamu, upiši njegovu adresu, pa asistent odgovara i na druga pitanja dok ste na istoj mreži.')}</Text>

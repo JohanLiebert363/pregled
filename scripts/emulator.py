@@ -216,6 +216,15 @@ def rilsovi():
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
 # Godina, značke, pretplate i pretvarač mera.
+# Pločica, prečice na ikoni i označen tekst.
+def noc21():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('alati'); nadji('^Porodica$'); time.sleep(2); tap('^Gotovo$'); time.sleep(2); p = shell(f'dumpsys shortcut {PKG}'); imena = re.findall(r'shortLabel=([^,]+)', p); print('Prečice:', imena[:8], flush=True); 'Nova obaveza' in imena and 'Beba' in imena or propust('Prečice na ikoni')
+    c = f'{PKG}/rs.mrrobot.telefon.NovaObavezaPlocica'; shell('input keyevent HOME'); shell(f'cmd statusbar add-tile {c}'); time.sleep(3); shell('cmd statusbar expand-settings'); time.sleep(3); shot('q1_brza'); shell('cmd statusbar collapse'); time.sleep(1); shell(f'cmd statusbar click-tile {c}'); time.sleep(6); shot('q2_upis')
+    shell("input text 'kupi%skarte%ssutra'"); time.sleep(1); shell('input keyevent ENTER'); time.sleep(2); ima('Upis sa pločice', '^Kupi karte$'); shot('q3_upisano')
+    shell(f"am start -a android.intent.action.PROCESS_TEXT -t text/plain --es android.intent.extra.PROCESS_TEXT 'sastanak sutra u 10' -n {PKG}/rs.mrrobot.telefon.PodeliActivity"); time.sleep(6); ima('Označen tekst', '(?i)^sastanak$'); shot('q4_tekst'); shell('input keyevent BACK')
+    tap('^Gotovo$', tries=1); otvori('pregled'); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2); [shell('input swipe 540 1800 540 700 250') for _ in range(4)]; time.sleep(1); nadji('^Dodaj pločicu$'); time.sleep(3); shot('q5_pitanje'); shell('input keyevent BACK')
+
 # Fajl iz druge aplikacije: bira se u sistemskom prozoru, pa se prenosi.
 def noc20():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -410,8 +419,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc21': # kratka proba brzog upisa van aplikacije
+    noc21(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc20': # kratka proba prelaska iz druge aplikacije
     noc20(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc19': # kratka proba omiljenih alata na početnom ekranu

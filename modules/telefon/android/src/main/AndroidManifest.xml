@@ -56,7 +56,19 @@
         <data android:mimeType="text/plain" />
         <data android:mimeType="image/*" />
       </intent-filter>
+      <!-- Označen tekst u bilo kojoj aplikaciji, u istom meniju gde je Kopiraj. -->
+      <intent-filter android:label="@string/dodaj_u_pregled">
+        <action android:name="android.intent.action.PROCESS_TEXT" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="text/plain" />
+      </intent-filter>
     </activity>
+    <!-- Pločica u brzim podešavanjima. Vezuje je samo sistem. -->
+    <service android:name=".NovaObavezaPlocica" android:exported="true" android:icon="@drawable/plocica_plus" android:label="@string/nova_obaveza" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE" />
+      </intent-filter>
+    </service>
     <receiver android:name=".TrakaReceiver" android:exported="false">
       <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED" />

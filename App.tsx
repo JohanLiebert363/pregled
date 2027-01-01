@@ -85,7 +85,7 @@ import { PlaceSheet } from './src/PlaceSheet';
 import { addItems, type Buy } from './src/shop';
 import { SelidbaSheet } from './src/SelidbaSheet';
 import { type Source, UvozSheet } from './src/UvozSheet';
-import { takeShared } from './src/telefon';
+import { setShortcuts, takeShared } from './src/telefon';
 import { accentOf, isDark } from './src/look';
 import { useRoomDark } from './src/light';
 import { TabGlow } from './src/Glow';
@@ -132,7 +132,7 @@ import { IgreSheet } from './src/IgreSheet';
 import { MapaSheet } from './src/MapaSheet';
 import { PoMeriSheet } from './src/PoMeriSheet';
 import { AlatiSheet } from './src/AlatiSheet';
-import { lately, NO_PINS, PINS, SKORIJE, waiting } from './src/alati';
+import { lately, launcher, NO_PINS, PINS, SKORIJE, waiting } from './src/alati';
 import { timerEnd } from './src/notify';
 import { CekaCard } from './src/CekaCard';
 import { NO_ROUTINES, type Routines, RUTINE } from './src/rutine';
@@ -291,7 +291,8 @@ function Home() {
   const [picked, setPicked] = useState<Slot | null>(null);
   const [busy, setBusy] = useState(false), [pulled, setPulled] = useState(false), [failed, setFailed] = useState({ weather: false, news: false });
   const [open, setOpen] = useState(false), [tab, setTab] = useState<Tab>('pregled');
-  const [editDate, setEditDate] = useState<Special | null>(null), [list, setList] = useState<ListView>('obaveze');
+  const [editDate, setEditDate] = useState<Special | null>(null), [list, setList] = useState<ListView>('obaveze'), [write, setWrite] = useState(0);
+  useEffect(() => { if (!write) return; const t = setTimeout(() => setWrite(0), 1500); return () => clearTimeout(t); }, [write]); // povratak na karticu ne otvara tastaturu
   const [city, setCity] = useState<string | null>(null), [cityFailed, setCityFailed] = useState(false), [cities, setCities] = useState<boolean | 'glavno'>(false); // glavno: bira se mesto za prognozu, sa kartice pri prvom otvaranju
   const [editing, setEditing] = useState<Task | null>(null), [editDay, setEditDay] = useState<string>();
   const today = dayKey(now), tasks = useMemo(() => expand(stored, new Date()), [stored, today]);
@@ -423,7 +424,7 @@ function Home() {
     return () => { clearInterval(t); sub.remove(); };
   }, [ready, load]);
   useEffect(() => { // widget sa vremenom otvara pregled://vreme
-    const route = (u?: string | null) => { if (process.env.EXPO_PUBLIC_PROBA && u?.startsWith('pregled://proba-greska')) { setBoom(true); return; } if (u?.startsWith(BACK)) { setLinkNote(''); setWin('nalog'); openLink(u).catch(e => setLinkNote(explain(e))); } else if (u?.startsWith('pregled://privatnost')) setWin('privatnost'); else if (/^pregled:\/\/(fokus|dnevnik|voda|trazi|kraj|sabloni|alati|danas|raspored|energija|trening|kofein|lekovi|brojaci|ciljevi|pomeri|igre|horoskop|ciklus|hrana|trka|spremnost|matrica|dugovi|kartice|post|smene|casovi|meni|poslednji|niz|pakovanje|auto|garancije|disanje|izazovi|tajmeri|zelje|gledam|mesec|uradjeno|ostava|ocene|pismo|odluka|rutine|godina|znacke|pretplate|mere|nedelja|putovanja|pokloni|merenja|kucni|sad|radno|stednja|kredit|dokumenta|hitno|svet|beba|ljubimci|selidba)(?![a-z])/.test(u ?? '')) { go('pregled'); setWin(u!.slice(10).match(/^[a-z]+/)![0] as 'fokus'); } else if (u?.startsWith('pregled://posta')) { go('pregled'); setWin('posta'); } else if (u?.startsWith('pregled://deljeno')) { const k = /[?&]k=([\w-]{36})/.exec(u)?.[1], got = k ? takeShared(k) : null; if (k && !got) return; setSource(q => ({ n: (q?.n ?? 0) + 1, ...got, failed: !got })); setWin('uvoz'); } else if (u?.startsWith('pregled://jutro')) { go('pregled'); void AsyncStorage.setItem('jutro-glas', dayKey(new Date())); setWantTalk(true); } else if (/^pregled:\/\/(kupovina|beleske|navike|racuni|datumi|troskovi)/.test(u ?? '')) { setWin(null); setList(u!.slice(10).match(/^[a-z]+/)![0] as ListView); go('obaveze'); } else if (u?.startsWith('pregled://asistent?')) { const q = (k: string) => { try { return decodeURIComponent(new RegExp(`[?&]${k}=([^&#]*)`).exec(u)?.[1] ?? '').slice(0, 200); } catch { return ''; } }; talkTo({ text: cleanText(q('upit')) }); } else if (u?.startsWith('pregled:')) { setWin(null); go(([...TABS.map(([k]) => k), 'etcode'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); } };
+    const route = (u?: string | null) => { if (process.env.EXPO_PUBLIC_PROBA && u?.startsWith('pregled://proba-greska')) { setBoom(true); return; } if (u?.startsWith(BACK)) { setLinkNote(''); setWin('nalog'); openLink(u).catch(e => setLinkNote(explain(e))); } else if (u?.startsWith('pregled://privatnost')) setWin('privatnost'); else if (/^pregled:\/\/(fokus|dnevnik|voda|trazi|kraj|sabloni|alati|danas|raspored|energija|trening|kofein|lekovi|brojaci|ciljevi|pomeri|igre|horoskop|ciklus|hrana|trka|spremnost|matrica|dugovi|kartice|post|smene|casovi|meni|poslednji|niz|pakovanje|auto|garancije|disanje|izazovi|tajmeri|zelje|gledam|mesec|uradjeno|ostava|ocene|pismo|odluka|rutine|godina|znacke|pretplate|mere|nedelja|putovanja|pokloni|merenja|kucni|sad|radno|stednja|kredit|dokumenta|hitno|svet|beba|ljubimci|selidba)(?![a-z])/.test(u ?? '')) { go('pregled'); setWin(u!.slice(10).match(/^[a-z]+/)![0] as 'fokus'); } else if (u?.startsWith('pregled://posta')) { go('pregled'); setWin('posta'); } else if (u?.startsWith('pregled://deljeno')) { const k = /[?&]k=([\w-]{36})/.exec(u)?.[1], got = k ? takeShared(k) : null; if (k && !got) return; setSource(q => ({ n: (q?.n ?? 0) + 1, ...got, failed: !got })); setWin('uvoz'); } else if (u?.startsWith('pregled://jutro')) { go('pregled'); void AsyncStorage.setItem('jutro-glas', dayKey(new Date())); setWantTalk(true); } else if (/^pregled:\/\/(kupovina|beleske|navike|racuni|datumi|troskovi)/.test(u ?? '')) { setWin(null); setList(u!.slice(10).match(/^[a-z]+/)![0] as ListView); go('obaveze'); } else if (u?.startsWith('pregled://dodaj')) { setWin(null); setList('obaveze'); go('obaveze'); setWrite(Date.now()); } else if (u?.startsWith('pregled://asistent?')) { const q = (k: string) => { try { return decodeURIComponent(new RegExp(`[?&]${k}=([^&#]*)`).exec(u)?.[1] ?? '').slice(0, 200); } catch { return ''; } }; talkTo({ text: cleanText(q('upit')) }); } else if (u?.startsWith('pregled:')) { setWin(null); go(([...TABS.map(([k]) => k), 'etcode'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); } };
     if (!opened) { opened = true; Linking.getInitialURL().then(route).catch(() => {}); }
     const sub = Linking.addEventListener('url', e => route(e.url));
     if (Platform.OS === 'web') return () => sub.remove();
@@ -489,6 +490,7 @@ function Home() {
   const auto = slotFor(now), slot = picked ?? auto;
   const target = targetDate(slot, now), key = dayKey(target), isToday = key === today;
   const day = weather?.days.find(d => d.key === key);
+  useEffect(() => { if (ready) setShortcuts(launcher(pins)); }, [ready, settings.lang, pins]);
   const rows = useMemo(() => agenda(allEvents, tasks, key, isToday), [allEvents, tasks, key, isToday, settings.lang]);
   const cards = feed(slot, now, weather, allEvents, tasks, alarmSupported ? settings.cards : { ...settings.cards, alarm: false }, { lead: settings.lead, last: alarmAt }, dates);
 
@@ -581,7 +583,7 @@ function Home() {
           cities={[settings.place, ...settings.places].map(p => ({ id: placeKey(p), name: p.name, on: placeKey(p) === (away ? city : placeId), pick: () => { setCity(placeKey(p)); setCityFailed(false); if (placeKey(p) !== placeId) loadCity(p); } }))} add={() => setCities(true)}
           has={(d, r) => tasks.some(t => t.date === d.key && t.title === r.title)} remind={(d, r) => push({ ...r, date: d.key, done: false })} />}
         {tab === 'posao' && business && <Posao now={now} />}
-        {tab === 'obaveze' && <Agenda stats={h => (plus ? setHabit(h) : setWin('planovi'))} step={step} find={() => setWin('trazi')} notes={<Notes list={notes} set={setNotes} now={now} open={setNote} map={() => tools('mapa')} />} pro={tools} plus={plus} pins={pins} photo={photo} act={doIt} aiAuto={settings.aiAuto} now={now} events={allEvents} tasks={tasks} add={add} shop={shop} setShop={setShop} dates={dates} addDate={addDate} editDate={setEditDate} habits={habits} setHabits={setHabits} bills={bills} setBills={setBills} editBill={setBill} paid={paid} spends={<Spends list={spends} set={setSpends} now={now} limit={settings.limit} groups={settings.grupe} plus={plus} plans={() => setWin('planovi')} edit={setSpend} setup={() => setWin('limit')} />} view={list} setView={setList} connect={later} toggle={toggle} remove={remove} edit={edit} />}
+        {tab === 'obaveze' && <Agenda type={write} stats={h => (plus ? setHabit(h) : setWin('planovi'))} step={step} find={() => setWin('trazi')} notes={<Notes list={notes} set={setNotes} now={now} open={setNote} map={() => tools('mapa')} />} pro={tools} plus={plus} pins={pins} photo={photo} act={doIt} aiAuto={settings.aiAuto} now={now} events={allEvents} tasks={tasks} add={add} shop={shop} setShop={setShop} dates={dates} addDate={addDate} editDate={setEditDate} habits={habits} setHabits={setHabits} bills={bills} setBills={setBills} editBill={setBill} paid={paid} spends={<Spends list={spends} set={setSpends} now={now} limit={settings.limit} groups={settings.grupe} plus={plus} plans={() => setWin('planovi')} edit={setSpend} setup={() => setWin('limit')} />} view={list} setView={setList} connect={later} toggle={toggle} remove={remove} edit={edit} />}
         {tab === 'vesti' && <NewsScreen words={settings.bez} setWords={f => setSettings(s => ({ ...s, bez: f(s.bez) }))} hidden={(allNews?.length ?? 0) - (news?.length ?? 0)} auto={settings.aiAuto} news={news} failed={failed.news} source={settings.source} setSource={source => setSettings(s => ({ ...s, source }))} open={openNews} />}
         </Turn>
       </ScrollView></>}

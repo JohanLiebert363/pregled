@@ -105,3 +105,11 @@ type NativeStore = { offers(ids: string[]): Promise<Offer[]>; owned(): Promise<O
 export const store = requireOptionalNativeModule<NativeStore>('Placanje');
 /** Pozivnice: tekst iz linka preko kog je aplikacija instalirana i otisak telefona. Samo na Androidu. */
 export const invite = requireOptionalNativeModule<{ referrer(): Promise<string>; device(): string | null }>('Poziv');
+
+const shortcuts = requireOptionalNativeModule<{ set(data: string): boolean; canAddTile(): boolean; addTile(): boolean }>('Precice');
+/** Prečice kad se drži ikona aplikacije. Ista lista se ne šalje dva puta. */
+let sent = '';
+export const setShortcuts = (list: { id: string; label: string; icon: 'plus' | 'glas' | 'alat' }[]) => { const data = JSON.stringify(list); if (shortcuts && data !== sent && shortcuts.set(data)) sent = data; };
+/** Android 13 i noviji sam pita da li da doda pločicu. */
+export const canAddTile = () => !!shortcuts?.canAddTile();
+export const addTile = () => !!shortcuts?.addTile();
