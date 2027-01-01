@@ -19,7 +19,7 @@ import { cleanSteps, MOST_STEPS, STEP_LEN, stepsFor } from './koraci';
 
 const REMIND: [number, string][] = [[15, '15 min ranije'], [60, 'Sat ranije'], [120, 'Dva sata ranije'], [1440, 'Dan ranije']];
 /** Sat koji se i upisuje, na primer 9, 930, 9:30 ili 18.45. Nedovršeno ili pogrešno ostaje na starom vremenu. */
-function Clock({ value, set }: { value: string; set: (t: string) => void }) {
+export function Clock({ value, set }: { value: string; set: (t: string) => void }) {
   const [draft, setDraft] = useState<string | null>(null);
   const read = (v: string) => { const m = /^\s*([01]?\d|2[0-3])(?:[:., ]?([0-5]\d))?\s*h?\s*$/.exec(v); return m && `${pad(+m[1])}:${m[2] ?? '00'}`; };
   // Upisano važi odmah, da se ne izgubi ako se dodirne Sačuvaj dok je polje još otvoreno.

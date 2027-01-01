@@ -82,6 +82,10 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Matrica**: hitno i važno u četiri polja. Obaveze se same rasporede, a dodirom ih premeštaš.
 - **Ko kome duguje**: `Ana mi duguje 500 din` ili `dugujem Marku 20 eur`, i u polju za obaveze. Ume i da podeli račun na društvo.
 - **Kartice**: učenje reči i ispita. Nalepiš redove `pitanje - odgovor`, a ono što ne znaš vraća se češće. Besplatno su dva špila.
+- **Smene**: dve ili tri smene po nedelju, 12/24/12/48, uvek ista ili svoj obrazac. Dodir na dan je zamena ili godišnji, a zbir pokazuje sate za mesec.
+- **Raspored časova**: `pon 8:00-8:45 matematika, 12`, sa A i B nedeljom i raspustom. Smene i časovi se vide i među obavezama.
+- **Meni i recepti**: jela po danima, a sastojci za celu nedelju odu na spisak za kupovinu, sabrani.
+- **Poslednji put**: kad je zamenjen filter ili bio zubar, i kad je opet vreme.
 - **Post**: broji sate bez jela, najviše 18, i javi kad je gotovo.
 - **Horoskop**: za zabavu, uz prave mesečeve mene.
 - **Igre za glavu**: brzi račun i pamćenje broja. **Mapa beleški** (Pro) pokazuje kako su povezane.
