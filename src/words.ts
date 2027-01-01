@@ -4359,6 +4359,18 @@ Svake godine, {0}|Every year, {0}|Jedes Jahr, {0}|Minden évben, {0}
 Do kog dana|Until when|Bis wann|Meddig
 Bez kraja|No end|Ohne Ende|Nincs vége
 Do tog dana nema nijednog ponavljanja. Pomeri kraj.|It never comes up before that day. Move the end.|Bis zu diesem Tag kommt es nie vor. Verschiebe das Ende.|Addig a napig egyszer sem fordul elő. Told el a végét.
+Istorija i statistika|History and statistics|Verlauf und Statistik|Előzmények és statisztika
+Istorija i statistika: {0}|History and statistics: {0}|Verlauf und Statistik: {0}|Előzmények és statisztika: {0}
+Urađeno dana: {0}|Days done: {0}|Tage geschafft: {0}|Teljesített napok: {0}
+{0}, oduzmi {1}|{0}, subtract {1}|{0}, {1} abziehen|{0}, levonás: {1}
+Dodirni dan koji je ostao bez kvačice ili je ima greškom.|Tap a day that is missing its tick, or has one by mistake.|Tippe auf einen Tag, dem das Häkchen fehlt oder der es aus Versehen hat.|Koppints arra a napra, amelyről hiányzik a pipa, vagy tévedésből van rajta.
+U proseku {0}{1} dnevno|{0}{1} a day on average|Im Schnitt {0}{1} am Tag|Naponta átlagosan {0}{1}
+Zašto ti je ovo važno|Why this matters to you|Warum dir das wichtig ist|Miért fontos ez neked
+Na primer: da imam snage za decu|For example: to have energy for my kids|Zum Beispiel: damit ich Kraft für die Kinder habe|Például: hogy legyen erőm a gyerekekhez
+Po mesecima|By month|Nach Monaten|Havonta
+Statistika je uz Pro|Statistics come with Pro|Statistik gibt es mit Pro|A statisztika a Pro része
+Najduži niz, koliko držiš cilj, poređenje meseci i poslednjih 26 nedelja.|Your longest streak, how well you keep the goal, months compared and the last 26 weeks.|Längste Serie, wie gut du das Ziel hältst, Monate im Vergleich und die letzten 26 Wochen.|A leghosszabb sorozat, mennyire tartod a célt, hónapok összehasonlítva és az utolsó 26 hét.
+Ovo piše i u podsetniku za naviku.|This also appears in the habit reminder.|Das steht auch in der Erinnerung an die Gewohnheit.|Ez a szokás emlékeztetőjében is megjelenik.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
