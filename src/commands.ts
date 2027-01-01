@@ -1,4 +1,5 @@
 // Šta asistent ume da uradi. Isto važi u aplikaciji i u prozoru koji otvara widget.
+import { type Leave, NO_LEAVE, ODMOR } from './odmor';
 import { Linking } from 'react-native';
 import { aboutUser, commandRule, knowsHealth, mayShareDay } from './ai';
 import { type Action, clock, plain, understand } from './assistant';
@@ -64,7 +65,7 @@ export function noted(t: Omit<Task, 'id'>, n: Date): string {
   if (repeating(t)) return tr`Zapisano: ${t.title}, ${low(repeatLabel(t))}${at}.`;
   return tr`Zapisano: ${t.title}, ${on === dayKey(n) ? tr('danas') : on === dayKey(addDays(n, 1)) ? tr('sutra') : on === dayKey(addDays(n, 2)) ? tr('prekosutra') : on > dayKey(addDays(n, 7)) ? dayMonth(on) : low(dayName(on))}${at}.`;
 }
-async function loadMore(): Promise<More> { const [papers, pets, baby, work, loans, savers, home, urgent] = await Promise.all([loadStored<Papers>(DOKUMENTA, NO_PAPERS), loadStored<Pets>(LJUBIMCI, NO_PETS), loadStored<Baby>(BEBA, NO_BABY), loadStored<Work>(RADNO, NO_WORK), loadStored<Loans>(KREDIT, NO_LOANS), loadStored<Savers>(STEDNJA, NO_SAVERS), loadStored<Home>(KUCNI, NO_HOME), loadStored<Urgent>(HITNO, NO_URGENT)]); return { papers, pets, baby, work, loans, savers, home, urgent }; }
+async function loadMore(): Promise<More> { const [papers, pets, baby, work, loans, savers, home, urgent, leave] = await Promise.all([loadStored<Papers>(DOKUMENTA, NO_PAPERS), loadStored<Pets>(LJUBIMCI, NO_PETS), loadStored<Baby>(BEBA, NO_BABY), loadStored<Work>(RADNO, NO_WORK), loadStored<Loans>(KREDIT, NO_LOANS), loadStored<Savers>(STEDNJA, NO_SAVERS), loadStored<Home>(KUCNI, NO_HOME), loadStored<Urgent>(HITNO, NO_URGENT), loadStored<Leave>(ODMOR, NO_LEAVE)]); return { papers, pets, baby, work, loans, savers, home, urgent, leave }; }
 async function loadTools(dates: Special[]): Promise<Tools> {
   const [warranties, car, gifts, travels, pantry, readings, grades, debts, things, bills, titles, menu] = await Promise.all([loadStored<Warranties>(GARANCIJE, NO_WARRANTIES), loadStored<Car>(AUTO, NO_CAR), loadStored<Gifts>(POKLONI, NO_GIFTS), loadStored<Trips>(PUTOVANJA, NO_TRIPS), loadStored<Pantry>(OSTAVA, NO_PANTRY), loadStored<Readings>(MERENJA, NO_READINGS), loadStored<Grades>(OCENE, NO_GRADES), loadStored<Debts>(DUGOVI, NO_DEBTS), loadStored<Things>(POSLEDNJI, NO_THINGS), loadStored<Bill[]>('racuni', []), loadStored<Titles>(GLEDAM, NO_TITLES), loadStored<Menu>(MENI, NO_MENU)]);
   return { warranties, car, gifts, dates, travels, pantry, readings, grades, debts, things, bills, titles, menu, more: await loadMore() };

@@ -139,7 +139,7 @@ def sakrij():
 def kucaj(tekst): # cela rečenica odjednom stiže brže nego što spori emulator stigne da je prikaže, pa se slova gube
     for d in re.findall(r'(?:%s|.){1,3}', tekst): shell(f"input text '{d}'"); time.sleep(0.3)
 def upisi(polje, tekst): tap(polje); time.sleep(1); kucaj(tekst); time.sleep(1); shell('input keyevent ENTER'); time.sleep(2); spusti() # Nazad samo dok je tastatura tu, jer bi Escape zatvorio prozor
-def popuni(polje, tekst): tap(polje); time.sleep(1); kucaj(tekst); time.sleep(1); spusti() # polje obrasca: posle ENTER-a fokus pređe na „Gotovo”, pa bi otpuštanje tastera zatvorilo prozor
+def popuni(polje, tekst): tap(polje, last=True); time.sleep(1); kucaj(tekst); time.sleep(1); spusti() # polje obrasca: posle ENTER-a fokus pređe na „Gotovo”, pa bi otpuštanje tastera zatvorilo prozor
 def spusti(): # Escape bi zatvorio i prozor za prijavu, a Nazad prvo spusti samo tastaturu
     stanje = shell("dumpsys input_method | grep -oE 'mInputShown=(true|false)|mImeWindowVis=[0-9a-fx]+|mIsInputViewShown=(true|false)' | sort -u").split(); prozor = shell("dumpsys window InputMethod | grep -oE 'isVisible=(true|false)' | sort -u").split()
     print('tastatura:', stanje, prozor, flush=True)
@@ -216,6 +216,12 @@ def rilsovi():
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
 # Godina, značke, pretplate i pretvarač mera.
+# Godišnji odmor: praznici, spajanje dana i zakazan odmor u rasporedu.
+def noc22():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('odmor'); ima('Zemlje', '^Srbija$'); shot('o1_zemlje'); tap('^Srbija$'); time.sleep(2); ima('Ostalo dana', '^20 dana$'); shot('o2_odmor'); nadji('^Uzmi$', last=False); time.sleep(1); ima('Zakazano', '^Zakazano$'); shot('o3_zakazano')
+    otvori('odmor'); tap('^Novi odmor$'); time.sleep(1); shot('o4_novi'); tap('^Sačuvaj$'); time.sleep(2); shot('o5_lista'); ima('Obe', '^Troši')
+
 # Pločica, prečice na ikoni i označen tekst.
 def noc21():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -243,7 +249,7 @@ def noc18():
 
 def noc17():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
-    otvori('beba'); tap('^Leva$'); time.sleep(1); ima('Vrati u prozoru', '^Vrati$'); ima('Na redu je druga', '^na redu$'); tap('^90 ml$'); tap('^Mokra pelena$'); time.sleep(1); shot('v1_beba'); nadji('^Zaspala je$'); time.sleep(1); ima('San', '^Budna je$'); shot('v2_san')
+    otvori('beba'); x, y = mid(find('^Leva$')); shell(f'input tap {x} {y}'); ima('Vrati u prozoru', '^Vrati$'); ima('Na redu je druga', '^na redu$'); tap('^90 ml$'); tap('^Mokra pelena$'); time.sleep(1); shot('v1_beba'); nadji('^Zaspala je$'); time.sleep(1); ima('San', '^Budna je$'); shot('v2_san')
     otvori('ljubimci'); tap('^Novi ljubimac$'); time.sleep(1); popuni('^Ime$', 'Maza'); tap('^Sačuvaj$'); time.sleep(1); tap('^Danas$', last=False); time.sleep(1); ima('Vakcina', '^Za 365 dana'); shot('v3_ljubimac')
     otvori('alati'); nadji('^Porodica$'); time.sleep(2); ima('Gotov izbor', '^Omiljeni$'); shot('v4_izbor')
 
@@ -419,8 +425,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc22': # kratka proba godišnjeg odmora
+    noc22(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc21': # kratka proba brzog upisa van aplikacije
     noc21(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc20': # kratka proba prelaska iz druge aplikacije

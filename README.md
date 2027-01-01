@@ -100,6 +100,7 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Jedna rečenica i za novije alate**: „beba 120 ml”, „Maza 4,2 kg”, „stigla sam na posao”, „koliko je sati u Tokiju?”, „kad ističe pasoš?”. Pretraga ih isto nalazi.
 - **Beba**: dojenje, flašica, san i pelene jednim dodirom, sa vremenom od poslednjeg obroka.
 - **Brz upis** (Android): pločica Nova obaveza u brzim podešavanjima, prečice kad se drži ikona aplikacije, i „Dodaj u Pregled” u meniju označenog teksta.
+- **Godišnji odmor**: koliko je dana ostalo, praznici za šest zemalja i gde se sa jednim danom dobija četiri ili više. Praznik i odmor se vide i u rasporedu.
 - **Preseli se**: obaveze iz Todoista, TickTicka, Google Tasks, Trella, Keepa, ICS kalendara ili CSV tabele. Fajl se čita na telefonu.
 - **Ljubimci**: vakcina, zaštita i težina za svakog posebno, sa podsetnikom.
 - **Gotov izbor omiljenih alata**: škola, posao, porodica, kuća i novac, sport, mir u glavi.

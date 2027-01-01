@@ -3524,6 +3524,77 @@ Pločica u brzim podešavanjima otvara upis obaveze. Drži ikonu aplikacije za p
 Kad urediš brza podešavanja, tu je i pločica Nova obaveza. Drži ikonu aplikacije za prečice, a označen tekst pošalji preko „Dodaj u Pregled”.|When you edit Quick Settings, you'll find a New to-do tile. Hold the app icon for shortcuts, and send selected text with “Add to Pregled”.|Beim Bearbeiten der Schnelleinstellungen findest du die Kachel Neue Aufgabe. Halte das App-Symbol für Kurzbefehle und sende markierten Text mit „Zu Pregled hinzufügen”.|A gyorsbeállítások szerkesztésekor ott az Új teendő csempe. Tartsd nyomva az alkalmazás ikonját a parancsikonokért, a kijelölt szöveget pedig a „Hozzáadás: Pregled” ponttal küldd el.
 Pločica nije dodata. Pokušaj ponovo.|The tile wasn't added. Try again.|Die Kachel wurde nicht hinzugefügt. Versuche es noch einmal.|A csempe nem lett hozzáadva. Próbáld újra.
 Dodaj pločicu|Add the tile|Kachel hinzufügen|Csempe hozzáadása
+Godišnji odmor|Time off|Urlaub|Szabadság
+Praznici i kako da ih spojiš|Holidays and how to join them|Feiertage und Brückentage|Ünnepek és hosszú hétvégék
+Srbija|Serbia|Serbien|Szerbia
+Hrvatska|Croatia|Kroatien|Horvátország
+Slovenija|Slovenia|Slowenien|Szlovénia
+Mađarska|Hungary|Ungarn|Magyarország
+Nemačka|Germany|Deutschland|Németország
+Austrija|Austria|Österreich|Ausztria
+Druga zemlja|Another country|Anderes Land|Másik ország
+Čije praznike da računam|Whose holidays should count|Welche Feiertage sollen zählen|Melyik ország ünnepei számítsanak
+Dana odmora u godini|Days off per year|Urlaubstage pro Jahr|Szabadnapok száma egy évben
+Saberi i dane koji su ostali od prošle godine.|Include days left over from last year.|Rechne auch Resttage vom letzten Jahr dazu.|Számítsd bele a tavalyról maradt napokat is.
+Radim i subotom|I work on Saturdays too|Ich arbeite auch samstags|Szombaton is dolgozom
+Novi odmor|New time off|Neuer Urlaub|Új szabadság
+Od: {0}|From: {0}|Von: {0}|Ettől: {0}
+Do: {0}|To: {0}|Bis: {0}|Eddig: {0}
+Troši {0} odmora|Uses {0} of leave|Kostet {0} Urlaub|{0} szabadságot használ
+Slobodno zaredom: {0}, {1}|Off in a row: {0}, {1}|Am Stück frei: {0}, {1}|Egymás után szabad: {0}, {1}
+To je više nego što je ostalo.|That's more than you have left.|Das ist mehr, als noch übrig ist.|Ez több, mint amennyi maradt.
+Ostalo za {0}. godinu|Left for {0}|Übrig für {0}|Maradt {0} évre
+Iskorišćeno i zakazano: {0} od {1}|Used and booked: {0} of {1}|Genommen und geplant: {0} von {1}|Felhasznált és tervezett: {0} / {1}
+Odmor traje do {0}.|Time off lasts until {0}.|Der Urlaub dauert bis {0}.|A szabadság eddig tart: {0}.
+Do odmora: {0}|Until time off: {0}|Bis zum Urlaub: {0}|A szabadságig: {0}
+Zakazano|Booked|Geplant|Tervezett
+Spoji dane|Longer breaks|Brückentage|Hosszú hétvégék
+Jedan dan|One day|Ein Tag|Egy nap
+Dva ili tri|Two or three|Zwei oder drei|Kettő vagy három
+Četiri ili pet|Four or five|Vier oder fünf|Négy vagy öt
+{0} za {1}|{0} gives you {1}|{0} Urlaub, {1} frei|{0} helyett {1}
+Uzmi|Take it|Nehmen|Kiveszem
+Dani za ovu godinu su potrošeni.|This year's days are used up.|Die Tage für dieses Jahr sind aufgebraucht.|Az idei napok elfogytak.
+Nema praznika koji se ovako spaja. Probaj sa više dana.|No holiday joins up this way. Try more days.|So lässt sich kein Feiertag verbinden. Probiere mehr Tage.|Így egyik ünnep sem köthető össze. Próbáld több nappal.
+Neradni dani|Days off work|Freie Tage|Munkaszüneti napok
+Svoj neradni dan|Your own day off|Eigener freier Tag|Saját szabadnap
+Dodaj: slava 19. decembra|Add: company day 19 December|Neu: Betriebsfeier 19. Dezember|Új: céges nap december 19.
+Napiši naziv i datum, na primer: slava 19. decembra.|Write a name and a date, for example: company day 19 December.|Schreibe Name und Datum, zum Beispiel: Betriebsfeier 19. Dezember.|Írj nevet és dátumot, például: céges nap december 19.
+Neradni dan: {0}, {1}|Day off: {0}, {1}|Freier Tag: {0}, {1}|Szabadnap: {0}, {1}
+Upiši praznike svoje zemlje, pa se računaju i oni.|Add your country's holidays so they count too.|Trage die Feiertage deines Landes ein, dann zählen sie mit.|Írd be az országod ünnepeit, hogy azok is számítsanak.
+Praznici važe za celu zemlju. Pokrajinske, verske i dane svoje firme dodaj gore. Ostaje na telefonu.|Holidays are the nationwide ones. Add regional, religious and company days above. Stays on your phone.|Es gelten die bundesweiten Feiertage. Regionale, religiöse und betriebliche Tage trägst du oben ein. Bleibt auf dem Handy.|Az országos ünnepek szerepelnek. A regionális, vallási és céges napokat fent add hozzá. A telefonon marad.
+Odmor: {0}|Time off: {0}|Urlaub: {0}|Szabadság: {0}
+Odmor do {0}|Off until {0}|Urlaub bis {0}|Szabadság eddig: {0}
+Odmor {0}|Time off {0}|Urlaub {0}|Szabadság {0}
+Ostalo {0}|{0} left|Noch {0}|Még {0}
+Odmora ostalo: {0}.|Time off left: {0}.|Resturlaub: {0}.|Maradt szabadság: {0}.
+Sledeći odmor je {0}.|Your next time off starts {0}.|Dein nächster Urlaub beginnt am {0}.|A következő szabadság kezdete: {0}.
+Nova godina|New Year|Neujahr|Újév
+Božić|Christmas|Weihnachten|Karácsony
+Drugi dan Božića|Second day of Christmas|Zweiter Weihnachtstag|Karácsony másnapja
+Dan državnosti|Statehood Day|Tag der Staatlichkeit|Az államiság napja
+Veliki petak|Good Friday|Karfreitag|Nagypéntek
+Uskrs|Easter|Ostern|Húsvét
+Uskršnji ponedeljak|Easter Monday|Ostermontag|Húsvéthétfő
+Praznik rada|Labour Day|Tag der Arbeit|A munka ünnepe
+Dan primirja|Armistice Day|Tag des Waffenstillstands|A fegyverszünet napja
+Sveta tri kralja|Epiphany|Heilige Drei Könige|Vízkereszt
+Telovo|Corpus Christi|Fronleichnam|Úrnapja
+Dan antifašističke borbe|Anti-Fascist Struggle Day|Tag des antifaschistischen Kampfes|Az antifasiszta harc napja
+Dan pobede|Victory Day|Tag des Sieges|A győzelem napja
+Velika Gospa|Assumption Day|Mariä Himmelfahrt|Nagyboldogasszony
+Svi sveti|All Saints' Day|Allerheiligen|Mindenszentek
+Dan sećanja|Remembrance Day|Gedenktag|Emléknap
+Prešernov dan|Prešeren Day|Prešeren-Tag|Prešeren-nap
+Dan otpora|Day of Uprising|Tag des Widerstands|Az ellenállás napja
+Dan reformacije|Reformation Day|Reformationstag|A reformáció napja
+Dan samostalnosti|Independence Day|Tag der Unabhängigkeit|A függetlenség napja
+Nacionalni praznik|National Day|Nationalfeiertag|Nemzeti ünnep
+Drugi dan Duhova|Whit Monday|Pfingstmontag|Pünkösdhétfő
+Badnje veče|Christmas Eve|Heiligabend|Szenteste
+Spasovdan|Ascension Day|Christi Himmelfahrt|Mennybemenetel
+Dan nemačkog jedinstva|German Unity Day|Tag der Deutschen Einheit|A német egység napja
+Bezgrešno začeće|Immaculate Conception|Mariä Empfängnis|Szeplőtelen fogantatás
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
@@ -3540,7 +3611,7 @@ export const COUNTS: Record<string, [string, string][]> = {
   šablon: [['template', 'templates'], ['Vorlage', 'Vorlagen'], ['sablon', 'sablon']],
   kvačica: [['tick', 'ticks'], ['Haken', 'Haken'], ['pipa', 'pipa']], cvet: [['flower', 'flowers'], ['Blume', 'Blumen'], ['virág', 'virág']], medalja: [['medal', 'medals'], ['Medaille', 'Medaillen'], ['érem', 'érem']], cifra: [['digit', 'digits'], ['Ziffer', 'Ziffern'], ['számjegy', 'számjegy']], posao: [['job', 'jobs'], ['Auftrag', 'Aufträge'], ['munka', 'munka']],
   čaša: [['glass', 'glasses'], ['Glas', 'Gläser'], ['pohár', 'pohár']],
-  korak: [['step', 'steps'], ['Schritt', 'Schritte'], ['lépés', 'lépés']], obaveza: [['to-do', 'to-dos'], ['Aufgabe', 'Aufgaben'], ['teendő', 'teendő']], stavka: [['item', 'items'], ['Eintrag', 'Einträge'], ['tétel', 'tétel']], dan: [['day', 'days'], ['Tag', 'Tagen'], ['nap', 'nap']],
-  godinu: [['', ''], ['', ''], ['', '']], godina: [['year', 'years'], ['Jahr', 'Jahre'], ['év', 'év']], događaj: [['event', 'events'], ['Termin', 'Termine'], ['esemény', 'esemény']], mesec: [['month', 'months'], ['Monat', 'Monaten'], ['hónap', 'hónap']], nedelju: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], nedelja: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], vest: [['story', 'stories'], ['Nachricht', 'Nachrichten'], ['hír', 'hír']], razgovor: [['chat', 'chats'], ['Chat', 'Chats'], ['beszélgetés', 'beszélgetés']],
+  korak: [['step', 'steps'], ['Schritt', 'Schritte'], ['lépés', 'lépés']], obaveza: [['to-do', 'to-dos'], ['Aufgabe', 'Aufgaben'], ['teendő', 'teendő']], stavka: [['item', 'items'], ['Eintrag', 'Einträge'], ['tétel', 'tétel']], dan: [['day', 'days'], ['Tag', 'Tage'], ['nap', 'nap']],
+  godinu: [['', ''], ['', ''], ['', '']], godina: [['year', 'years'], ['Jahr', 'Jahre'], ['év', 'év']], događaj: [['event', 'events'], ['Termin', 'Termine'], ['esemény', 'esemény']], mesec: [['month', 'months'], ['Monat', 'Monate'], ['hónap', 'hónap']], nedelju: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], nedelja: [['week', 'weeks'], ['Woche', 'Wochen'], ['hét', 'hét']], vest: [['story', 'stories'], ['Nachricht', 'Nachrichten'], ['hír', 'hír']], razgovor: [['chat', 'chats'], ['Chat', 'Chats'], ['beszélgetés', 'beszélgetés']],
   'propušten dan': [['missed day', 'missed days'], ['verpasster Tag', 'verpasste Tage'], ['kihagyott nap', 'kihagyott nap']], oživljavanje: [['revive', 'revives'], ['Rettung', 'Rettungen'], ['újraélesztés', 'újraélesztés']], 'dan zaredom': [['day in a row', 'days in a row'], ['Tag in Folge', 'Tage in Folge'], ['nap egymás után', 'nap egymás után']], poen: [['point', 'points'], ['Punkt', 'Punkte'], ['pont', 'pont']], minut: [['minute', 'minutes'], ['Minute', 'Minuten'], ['perc', 'perc']], put: [['use', 'uses'], ['Mal', 'Mal'], ['alkalom', 'alkalom']], 'obaveza završena': [['to-do done', 'to-dos done'], ['Aufgabe erledigt', 'Aufgaben erledigt'], ['teendő kész', 'teendő kész']],
 };

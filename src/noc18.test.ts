@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { NO_LEAVE } from './odmor.ts';
 import { test } from 'node:test';
 import type { Baby } from './beba.ts';
 import { toolAnswer, type Tools } from './odgovori.ts';
@@ -10,7 +11,7 @@ import { NO_LOG } from './trening.ts';
 const now = new Date(2027, 0, 4, 11, 20), at = (h: number, m = 0) => new Date(2027, 0, 4, h, m).getTime();
 const baby: Baby = { name: 'Luka', sleep: null, ml: 90, list: [{ t: at(1), k: 'san', to: at(5) }, { t: at(6), k: 'leva' }, { t: at(7), k: 'mokra' }, { t: at(9, 20), k: 'flasica', ml: 120 }] };
 const more: More = {
-  papers: { list: [{ id: 'p', title: 'Pasoš', until: '2028-05-10' }, { id: 'l', title: 'Lična karta', until: '2026-12-01' }] }, pets: { list: [{ id: 'm', name: 'Maza', kind: 'macka', care: { vakcina: { last: '2026-02-01', every: 365 }, buve: { last: '2026-12-01', every: 30 } }, kg: [{ d: '2027-01-02', v: 4.2 }] }] }, baby,
+  leave: NO_LEAVE, papers: { list: [{ id: 'p', title: 'Pasoš', until: '2028-05-10' }, { id: 'l', title: 'Lična karta', until: '2026-12-01' }] }, pets: { list: [{ id: 'm', name: 'Maza', kind: 'macka', care: { vakcina: { last: '2026-02-01', every: 365 }, buve: { last: '2026-12-01', every: 30 } }, kg: [{ d: '2027-01-02', v: 4.2 }] }] }, baby,
   work: { norm: 8, rate: 10, cur: 'EUR', list: [{ id: '1', from: at(8) - 864e5, to: at(16) - 864e5, pause: 0 }, { id: '2', from: at(8), pause: 0 }] }, loans: { list: [{ id: 'k', title: 'Auto', sum: 1200, rate: 0, n: 12, cur: 'EUR', from: '2026-11' }] }, savers: { list: [{ id: 's', title: 'More', n: 20, step: 5, grow: false, cur: 'EUR', done: { 1: 'd', 2: 'd' } }] },
   home: { people: [], list: [{ id: 'c', title: 'Pranje sudova', room: 'Kuhinja', every: 1, size: 2, log: [] }] }, urgent: { blood: 'A+', people: [] },
 };

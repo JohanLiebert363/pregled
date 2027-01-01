@@ -21,11 +21,15 @@ export function cyrillic(s: string): string {
   return out + letters(s.slice(from));
 }
 
+/** Posle ovih reči nemački traži treći padež: „in 3 Tagen”, a „noch 3 Tage”. */
+const DATIVE = /(?:^|[\s(])(?:in|seit|vor|von|nach|mit|zu|aus|bei|letzten|ersten)(?: etwa)? $/i;
+const dative = (arg: string, before: string) => (DATIVE.test(before) && /^(?!1 )\d+ \p{Lu}[\p{L}]*(?:e|er|el)$/u.test(arg) ? `${arg}n` : arg);
+
 /** Prevod na izabrani jezik. Podaci u {0}, {1}… se ne prevode. */
 export function tr(text: string | readonly string[], ...args: unknown[]): string {
   const key = typeof text === 'string' ? text : text.reduce((o, p, i) => `${o}{${i - 1}}${p}`), at = AT[now];
   const said = (at === undefined ? undefined : words().get(key)?.[at]) ?? key.replace(/#\S+$/, '');
-  return (now === 'sr-Cyrl' ? cyrillic(said) : said).replace(/\{(\d)\}/g, (m, i) => (+i < args.length ? String(args[+i]) : m));
+  return (now === 'sr-Cyrl' ? cyrillic(said) : said).replace(/\{(\d)\}/g, (m, i, at, all) => (+i < args.length ? (now === 'de' ? dative(String(args[+i]), String(all).slice(0, at)) : String(args[+i])) : m));
 }
 /** Mala slova usred rečenice. Nemačke imenice ostaju velike. */
 export const low = (s: string) => (now === 'de' ? s : s.toLowerCase());

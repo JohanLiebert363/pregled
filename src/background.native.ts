@@ -11,6 +11,7 @@ import { streakFor } from './outside';
 import { type Habit, habitsWidget } from './navike';
 import { type Bill, billEvents } from './racuni';
 import { NO_TRIPS, PUTOVANJA, tripEvents, type Trips } from './putovanja';
+import { type Leave, leaveEvents, NO_LEAVE, ODMOR } from './odmor';
 import { CASOVI, NO_SCHOOL, NO_SHIFTS, type School, type Shifts, SMENE, workEvents } from './smene';
 import { expand } from './repeat';
 import { accentOf, widgetLook } from './look';
@@ -53,7 +54,7 @@ TaskManager.defineTask(TASK, async () => {
     try { ev = (await fetchEvents(false)) ?? []; } catch { ev = await loadStored<CalEvent[]>('events', []); }
     const now = new Date(), dates = await loadStored<Special[]>('datumi', []);
     const bills = await loadStored<Bill[]>('racuni', []);
-    ev = [...ev, ...dateEvents(dates, now), ...billEvents(bills, now), ...workEvents(await loadStored<Shifts>(SMENE, NO_SHIFTS), await loadStored<School>(CASOVI, NO_SCHOOL), now), ...tripEvents(await loadStored<Trips>(PUTOVANJA, NO_TRIPS), now)];
+    ev = [...ev, ...dateEvents(dates, now), ...billEvents(bills, now), ...workEvents(await loadStored<Shifts>(SMENE, NO_SHIFTS), await loadStored<School>(CASOVI, NO_SCHOOL), now), ...tripEvents(await loadStored<Trips>(PUTOVANJA, NO_TRIPS), now), ...leaveEvents(await loadStored<Leave>(ODMOR, NO_LEAVE), now)];
     const entries = widgetEntries(s, w, ev, tasks, now);
     updateBar(s.bar ? barEntries(entries, accentOf(s.look.accent).fill) : null);
     const look = widgetLook(s);
