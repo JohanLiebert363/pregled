@@ -96,6 +96,7 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Lista želja**: kupovina sačeka 7 do 60 dana, pa se vidi da li je stvarno potrebna i koliko nije potrošeno.
 - **Godina u brojevima**: sve što je stalo u jednu godinu, sa porukom za prijatelje u koju ne ulaze novac i raspoloženje.
 - **Značke**: bronza, srebro i zlato za 14 stvari koje aplikacija broji.
+- **Moji alati na početnom ekranu**: omiljeni alati, svaki sa onim što je sada važno („Spava od 13:10”, „3 od 8”, „Pasoš, za 40 dana”).
 - **Jedna rečenica i za novije alate**: „beba 120 ml”, „Maza 4,2 kg”, „stigla sam na posao”, „koliko je sati u Tokiju?”, „kad ističe pasoš?”. Pretraga ih isto nalazi.
 - **Beba**: dojenje, flašica, san i pelene jednim dodirom, sa vremenom od poslednjeg obroka.
 - **Ljubimci**: vakcina, zaštita i težina za svakog posebno, sa podsetnikom.

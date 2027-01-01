@@ -98,7 +98,7 @@ export type Spot = { lat: number; lon: number; at: number; /** Tačnost u metrim
 const spot = (n: number) => n.toFixed(6);
 export const walkTo = (s: Spot) => `https://www.google.com/maps/dir/?api=1&destination=${spot(s.lat)},${spot(s.lon)}&travelmode=walking`;
 
-export type Why = { slot: Slot; calendar: boolean; today: number; week: number; dates: number; bills: number; due: number; habits: number; weather: boolean; warned: boolean; trip: boolean; places: boolean; waits?: number; people: number; silent: number; channels: number; health: boolean; /** Obaveze bez vremena, i da li izveštaj ima šta da pokaže. */ bare: number; report: boolean; /** Ima mesečni limit, i da li je današnji dan već upisan u dnevnik. */ limit: boolean; noted: boolean; /** Broji vodu. */ water: boolean; pills: number; counters: number; /** Ima niz ili današnje poene. */ streak: boolean };
+export type Why = { slot: Slot; calendar: boolean; today: number; week: number; dates: number; bills: number; due: number; habits: number; weather: boolean; warned: boolean; trip: boolean; places: boolean; waits?: number; /** Omiljenih alata. */ pins?: number; people: number; silent: number; channels: number; health: boolean; /** Obaveze bez vremena, i da li izveštaj ima šta da pokaže. */ bare: number; report: boolean; /** Ima mesečni limit, i da li je današnji dan već upisan u dnevnik. */ limit: boolean; noted: boolean; /** Broji vodu. */ water: boolean; pills: number; counters: number; /** Ima niz ili današnje poene. */ streak: boolean };
 /** Zašto uključena kartica sada nije na ekranu. Prazno kad jeste, ili kad se to ne zna. */
 export function why(k: string, c: Why): string {
   const plan = !c.calendar ? tr('Kalendar nije povezan, pa vidi samo obaveze.') : '';
@@ -122,6 +122,7 @@ export function why(k: string, c: Why): string {
     case 'voda': return c.water ? '' : tr('Pojavi se kad upišeš prvu čašu, u Obavezama pod Voda.');
     case 'lekovi': return c.pills ? '' : tr('Pojavi se kad upišeš prvi vitamin ili lek, u Alatima.');
     case 'brojaci': return c.counters ? '' : tr('Pojavi se kad dodaš prvi brojač, u Alatima.');
+    case 'moji': return c.pins ? '' : tr('Pojavi se kad u Alatima izabereš omiljene.');
     case 'ceka': return c.waits ? '' : tr('Pojavi se kad u Alatima nešto bude na redu.');
     case 'niz': return c.streak ? '' : tr('Pojavi se kad završiš prvu obavezu.');
     default: return '';
