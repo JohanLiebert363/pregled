@@ -248,7 +248,7 @@ def noc21():
     c = f'{PKG}/rs.mrrobot.telefon.NovaObavezaPlocica'; shell('input keyevent HOME'); shell(f'cmd statusbar add-tile {c}'); time.sleep(3); shell('cmd statusbar expand-settings'); time.sleep(3); shot('q1_brza'); shell('cmd statusbar collapse'); time.sleep(1); shell(f'cmd statusbar click-tile {c}'); time.sleep(6); shot('q2_upis')
     shell("input text 'kupi%skarte%ssutra'"); time.sleep(1); shell('input keyevent ENTER'); time.sleep(2); ima('Upis sa pločice', '^Kupi karte$'); shot('q3_upisano')
     shell(f"am start -a android.intent.action.PROCESS_TEXT -t text/plain --es android.intent.extra.PROCESS_TEXT 'sastanak sutra u 10' -n {PKG}/rs.mrrobot.telefon.PodeliActivity"); time.sleep(6); ima('Označen tekst', '(?i)^sastanak$'); shot('q4_tekst'); shell('input keyevent BACK')
-    tap('^Gotovo$', tries=1); otvori('pregled'); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2); [shell('input swipe 540 1800 540 700 250') for _ in range(4)]; time.sleep(1); nadji('^Dodaj pločicu$'); time.sleep(3); shot('q5_pitanje'); shell('input keyevent BACK')
+    tap('^Gotovo$', tries=1); otvori('pregled'); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2); [shell('input swipe 540 1800 540 700 250') for _ in range(4)]; time.sleep(1); [shell('input swipe 540 1700 540 800 300') for _ in range(12) if find('^Dodaj pločicu$', tries=1) is None]; nadji('^Dodaj pločicu$'); time.sleep(3); shot('q5_pitanje'); shell('input keyevent BACK')
 
 # Fajl iz druge aplikacije: bira se u sistemskom prozoru, pa se prenosi.
 def noc20():
