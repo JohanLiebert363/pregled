@@ -139,6 +139,7 @@ def sakrij():
 def kucaj(tekst): # cela rečenica odjednom stiže brže nego što spori emulator stigne da je prikaže, pa se slova gube
     for d in re.findall(r'(?:%s|.){1,3}', tekst): shell(f"input text '{d}'"); time.sleep(0.3)
 def upisi(polje, tekst): tap(polje); time.sleep(1); kucaj(tekst); time.sleep(1); shell('input keyevent ENTER'); time.sleep(2); spusti() # Nazad samo dok je tastatura tu, jer bi Escape zatvorio prozor
+def popuni(polje, tekst): tap(polje); time.sleep(1); kucaj(tekst); time.sleep(1); spusti() # polje obrasca: posle ENTER-a fokus pređe na „Gotovo”, pa bi otpuštanje tastera zatvorilo prozor
 def spusti(): # Escape bi zatvorio i prozor za prijavu, a Nazad prvo spusti samo tastaturu
     stanje = shell("dumpsys input_method | grep -oE 'mInputShown=(true|false)|mImeWindowVis=[0-9a-fx]+|mIsInputViewShown=(true|false)' | sort -u").split(); prozor = shell("dumpsys window InputMethod | grep -oE 'isVisible=(true|false)' | sort -u").split()
     print('tastatura:', stanje, prozor, flush=True)
@@ -218,7 +219,7 @@ def rilsovi():
 def noc14():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('radno'); upisi('^Upiši dan$|^ju.e 8-16', '2.1.%s8-16'); ima('Radni dan', '^8 h, 1 dan$'); tap('^Dolazak na posao$'); time.sleep(1); ima('Na poslu', '^Na poslu od'); shot('s1_radno'); tap('^Kraj posla$'); time.sleep(1)
-    otvori('stednja'); tap('^Nova štednja$'); time.sleep(1); upisi('^Za šta štediš$', 'More'); tap('^Koliko želiš da skupiš$'); time.sleep(1); kucaj('1000'); spusti(); shot('s2_nova'); nadji('^Napravi koverte$'); time.sleep(1); tap('^Izvuci kovertu$'); time.sleep(1); tap('^Odvojeno$'); time.sleep(1); ima('Koverta puna', '^Koverte: 1 od 52$'); shot('s3_koverte')
+    otvori('stednja'); tap('^Nova štednja$'); time.sleep(1); popuni('^Za šta štediš$', 'More'); tap('^Koliko želiš da skupiš$'); time.sleep(1); kucaj('1000'); spusti(); shot('s2_nova'); nadji('^Napravi koverte$'); time.sleep(1); tap('^Izvuci kovertu$'); time.sleep(1); tap('^Odvojeno$'); time.sleep(1); ima('Koverta puna', '^Koverte: 1 od 52$'); shot('s3_koverte')
 
 def noc13():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -234,14 +235,14 @@ def noc11():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('merenja'); upisi('^Novo merenje$|^Upiši: 128', '134/86%s70'); ima('Pritisak', '^134/86'); upisi('^Novo merenje$|^Upiši: 128', '126/80'); ima('Prosek', '^130/83$'); shot('o1_merenja')
     otvori('pokloni'); upisi('^Nova ideja za poklon$|^Ana: ', 'Ana:%ssal%s2000'); ima('Poklon', '^Sal$'); tap('^Ideja$'); time.sleep(1); ima('Kupljen', '^Kupljen$'); shot('o2_pokloni')
-    otvori('putovanja'); tap('^Novi put$'); time.sleep(1); upisi('^Kuda ideš$', 'Bec'); tap('^Sačuvaj$'); time.sleep(1); upisi('^Dodaj u plan$|^Dodaj: u 10h', 'u%s10h%smuzej'); ima('Stavka puta', '^Muzej$'); shot('o3_put')
+    otvori('putovanja'); tap('^Novi put$'); time.sleep(1); popuni('^Kuda ideš$', 'Bec'); tap('^Sačuvaj$'); time.sleep(1); upisi('^Dodaj u plan$|^Dodaj: u 10h', 'u%s10h%smuzej'); ima('Stavka puta', '^Muzej$'); shot('o3_put')
     otvori('putovanja'); ima('Put sačuvan', '^Bec'); shot('o4_putovanja')
 
 def noc10():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('nedelja'); shot('n1_nedelja'); tap('^Isplaniraj nedelju$'); time.sleep(1)
     if find('^Šta je ostalo[?]$', tries=2) is not None: shot('n2_ostalo'); tap('^Dalje$'); time.sleep(1)
-    ima('Puni dani', '^Koliko je koji dan pun[?]$'); shot('n3_dani'); tap('^Dalje$'); time.sleep(1); upisi('^Cilj 1$', 'Knjiga'); shot('n4_ciljevi'); tap('^Sačuvaj plan$'); time.sleep(1); ima('Cilj sačuvan', '^Knjiga$'); shot('n5_plan')
+    ima('Puni dani', '^Koliko je koji dan pun[?]$'); shot('n3_dani'); tap('^Dalje$'); time.sleep(1); popuni('^Cilj 1$', 'Knjiga'); shot('n4_ciljevi'); tap('^Sačuvaj plan$'); time.sleep(1); ima('Cilj sačuvan', '^Knjiga$'); shot('n5_plan')
     otvori('alati'); shot('n6_skorije')
 
 def noc9():
@@ -298,7 +299,7 @@ def noc3():
     otvori('poslednji'); tap('Zamena filtera$'); time.sleep(1)
     otvori('post'); shot('o1_post'); tap('^Kreni$'); time.sleep(1)
     otvori('alati'); tap('^Izaberi omiljene$'); time.sleep(1); tap('^Matrica'); time.sleep(1); shot('o2_biranje'); tap('^Sačuvaj$'); time.sleep(1); ima('Omiljeni', '^Omiljeni$'); shot('o3_omiljeni')
-    upisi('^Nađi alat$|^Na primer: tr', 'kafa'); ima('Pretraga alata', '^Kofein'); shot('o4_pretraga')
+    popuni('^Nađi alat$|^Na primer: tr', 'kafa'); ima('Pretraga alata', '^Kofein'); shot('o4_pretraga')
     otvori('asistent'); pitaj('otvori%ssmene'); time.sleep(3); ima('Otvori smene', 'Dve smene'); shot('o5_smene')
 
 # Smene, časovi, meni i „Poslednji put”.
