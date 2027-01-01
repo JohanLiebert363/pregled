@@ -2,6 +2,7 @@
 import { type Car, DUES, dues, type Due } from './auto.ts';
 import { addDays, atTime, dayKey } from './brief.ts';
 import { dayMonth, type Special } from './dates.ts';
+import { dueDay, type Plants } from './biljke.ts';
 import { type Gifts, toBuy } from './pokloni.ts';
 import type { Trips } from './putovanja.ts';
 import { CARE, type Pets, upcoming } from './ljubimci.ts';
@@ -15,16 +16,18 @@ import type { Letters } from './pismo.ts';
 import { nextDay, type Things } from './poslednji.ts';
 import { type Routines, total } from './rutine.ts';
 
-export type Dues = { things?: Things; car?: Car; warranties?: Warranties; pantry?: Pantry; grades?: Grades; letters?: Letters; habits?: Habit[]; routines?: Routines; gifts?: Gifts; dates?: Special[]; travels?: Trips; papers?: Papers; pets?: Pets };
+export type Dues = { things?: Things; car?: Car; warranties?: Warranties; pantry?: Pantry; grades?: Grades; letters?: Letters; habits?: Habit[]; routines?: Routines; gifts?: Gifts; dates?: Special[]; travels?: Trips; papers?: Papers; pets?: Pets; plants?: Plants };
 type Soon = { at: number; title: string; body: string; url: string };
 const AHEAD = 40 * 864e5, before = (day: string, n: number) => atTime(dayKey(addDays(new Date(atTime(day, '12:00')), -n)), '10:00');
-export function soon({ things, car, warranties, pantry, grades, letters, habits, routines, gifts, dates, travels, papers, pets }: Dues, now: Date, on: { poslednji?: boolean; auto?: boolean; garancije?: boolean; ostava?: boolean; ocene?: boolean; pismo?: boolean; navike?: boolean; rutine?: boolean; putovanja?: boolean; pokloni?: boolean; dokumenta?: boolean; ljubimci?: boolean } = {}): Soon[] {
+export function soon({ things, car, warranties, pantry, grades, letters, habits, routines, gifts, dates, travels, papers, pets, plants }: Dues, now: Date, on: { poslednji?: boolean; auto?: boolean; garancije?: boolean; ostava?: boolean; ocene?: boolean; pismo?: boolean; navike?: boolean; rutine?: boolean; putovanja?: boolean; pokloni?: boolean; dokumenta?: boolean; ljubimci?: boolean; biljke?: boolean } = {}): Soon[] {
   const out: Soon[] = [], put = (at: number, title: string, body: string, url: string) => { if (at > now.getTime() && at - now.getTime() < AHEAD) out.push({ at, title, body, url: `pregled://${url}` }); };
   if (on.poslednji !== false) for (const t of things?.list ?? []) if (t.every && t.log.length) { const day = nextDay(t, now); put(atTime(day, '10:00'), t.title, tr`Prošlo je ${plural(Math.round((atTime(day, '12:00') - atTime(t.log.at(-1)!, '12:00')) / 864e5), 'dan', 'dana', 'dana')} od poslednjeg puta.`, 'poslednji'); }
   if (on.auto !== false && car) for (const { k, day } of dues(car, now)) for (const n of [14, 2]) put(before(day, n), tr`Auto: ${tr(DUES[k as Due])}`, tr`Ističe ${dayMonth(day)}, za ${plural(n, 'dan', 'dana', 'dana')}.`, 'auto');
   if (on.garancije !== false) for (const w of warranties?.list ?? []) put(before(until(w), 30), tr`Garancija: ${w.title}`, tr`Ističe ${dayMonth(until(w))}. Ako nešto nije u redu, sad je vreme za servis.`, 'garancije');
   if (on.dokumenta !== false) for (const p of papers?.list ?? []) for (const n of WARN) put(before(p.until, n), p.title, tr`Ističe ${dayMonth(p.until)}, za ${plural(n, 'dan', 'dana', 'dana')}.`, 'dokumenta');
   if (on.ljubimci !== false && pets) for (const q of upcoming(pets, now)) for (const n of [3, 0]) put(before(q.day, n), `${q.p.name}: ${tr(CARE[q.k][0])}`, n ? tr`Na redu je ${dayMonth(q.day)}, za ${plural(n, 'dan', 'dana', 'dana')}.` : tr('Danas je na redu.'), 'ljubimci');
+  // Jedan podsetnik po danu za sve biljke. Ona koja kasni javlja se narednog jutra.
+  if (on.biljke !== false && plants?.list.length) { const by = new Map<string, string[]>(), t = dayKey(now), next = now.getTime() < atTime(t, '09:00') ? t : dayKey(addDays(now, 1)); for (const p of plants.list) { const d = dueDay(p, now), k = d < next ? next : d; by.set(k, [...(by.get(k) ?? []), p.name]); } for (const [k, l] of by) put(atTime(k, '09:00'), tr('Vreme je za zalivanje'), `${l.slice(0, 5).join(', ')}.`, 'biljke'); }
   if (on.ostava !== false && pantry) for (const [day, names] of endings(pantry)) put(before(day, 2), tr('Potroši uskoro'), tr`${names.slice(0, 4).join(', ')}: rok je ${dayMonth(day)}.`, 'ostava');
   if (on.ocene !== false) for (const s of grades?.list ?? []) if (s.exam && (toExam(s, now) ?? -1) >= 0) for (const n of [7, 1]) put(before(s.exam, n), tr`Ispit: ${s.title}`, n === 1 ? tr('Sutra je. Ponovi najvažnije i naspavaj se.') : tr`Za ${plural(n, 'dan', 'dana', 'dana')}, ${dayMonth(s.exam)}.`, 'ocene');
   const week = Array.from({ length: 7 }, (_, i) => addDays(now, i));

@@ -3,6 +3,7 @@ import { ahead, type Leave, left, nextAway } from './odmor.ts';
 import { type Baby, isMeal, lastMeal, side, sumOf } from './beba.ts';
 import { plain } from './assistant.ts';
 import { addDays, dayKey, hhmm } from './brief.ts';
+import { dueDay, type Plants, thirsty } from './biljke.ts';
 import { balance, type Incomes, mainCur, moved } from './bilans.ts';
 import { type Church, findFeast, foodOn, foodText, nextOf } from './crkva.ts';
 import { dayMonth, daysTo as untilDay, inDays } from './dates.ts';
@@ -28,7 +29,7 @@ const words = (t: string) => plain(t).split(/[^a-z0-9]+/).filter(w => w.length >
 export const heard = (q: string, name: string) => { const said = words(q); return words(name).filter(w => { const stem = w.replace(/[aeiou]$/, ''); return said.some(s => s.startsWith(stem) && Math.abs(s.length - w.length) <= 2); }).length; };
 export const best = <T>(q: string, l: T[], name: (t: T) => string): T | undefined => l.map(t => ({ t, n: heard(q, name(t)) })).filter(x => x.n).sort((a, b) => b.n - a.n)[0]?.t;
 
-export type More = { papers: Papers; pets: Pets; baby: Baby; work: Work; loans: Loans; savers: Savers; home: Home; urgent: Urgent; leave: Leave; parties: Parties; boards: Boards; /** Valuta u kojoj se vode troškovi. */ cur: Currency; pay?: Pay; spends?: Spend[]; bills?: Bill[]; times?: Times; body?: Body; church?: Church; incomes?: Incomes };
+export type More = { papers: Papers; pets: Pets; baby: Baby; work: Work; loans: Loans; savers: Savers; home: Home; urgent: Urgent; leave: Leave; parties: Parties; boards: Boards; /** Valuta u kojoj se vode troškovi. */ cur: Currency; pay?: Pay; spends?: Spend[]; bills?: Bill[]; times?: Times; body?: Body; church?: Church; incomes?: Incomes; plants?: Plants };
 export type Quick = { kind: 'beba'; k: 'leva' | 'desna' | 'flasica' | 'mokra' | 'puna' | 'san' | 'budna'; ml?: number } | { kind: 'ljubimac'; id: string; kg?: number; care?: Care } | { kind: 'smena'; what: 'dolazak' | 'odlazak' | 'pauza' } | { kind: 'kuca'; id: string } | { kind: 'meri'; /** Bez ovoga se zaustavlja. */ id?: string } | { kind: 'tabla'; id: string; t: string } | { kind: 'gost'; id: string; l: { name: string; n: number }[]; s: 'dolazi' | 'ne' };
 const BABY: [RegExp, Exclude<Quick & { kind: 'beba' }, never>['k']][] = [[/\b(?:probudi\w*|budna|budan|woke|awake|wach|aufgewacht|felebredt)\b/, 'budna'], [/\b(?:zaspa\w*|spava|asleep|sleeping|eingeschlafen|schlaft|elaludt|alszik)\b/, 'san'], [/\b(?:puna|kaki\w*|dirty|poop\w*|volle)\b/, 'puna'], [/\b(?:mokra|pisk\w*|wet|nasse?|pisis)\b/, 'mokra'], [/\b(?:leva|levu|left|links|linke|bal)\b/, 'leva'], [/\b(?:desna|desnu|right|rechts|rechte|jobb)\b/, 'desna']];
 const NEED: [RegExp, Care][] = [[/vakcin|vaccin|impf|oltas/, 'vakcina'], [/buv|krpelj|flea|tick|floh|zeck|bolha|kullancs/, 'buve'], [/glist|worm|wurm|fereg/, 'gliste'], [/veterinar|\bvet\b|tierarzt|allatorvos/, 'veterinar'], [/nokt|nail|krall|karom/, 'nokti'], [/kupan|okupan|\bbath|gebadet|furd/, 'kupanje']];
@@ -79,6 +80,10 @@ export function moreAnswer(q: string, v: More, now: Date): string | null {
   if (v.incomes?.list.length && /zaradi|prihod|\busted|\bbilans|ostalo (?:mi )?(?:je )?(?:novca|para)|(?:novca|para) (?:mi )?(?:je )?osta|\bearn|\bincome|\bsaved?\b|balance|verdien|einnahm|gespart|bilanz|kerest|bevetel|sporol/.test(q) && !/stednj|cilj|goal/.test(q)) {
     const c = mainCur(v.incomes, v.spends ?? [], v.cur), last = /prosl|last|letzt|mult/.test(q), b = balance(v.incomes, v.spends ?? [], last ? moved(today.slice(0, 7), -1) : today.slice(0, 7), c, now), m = (n: number) => money(n, c);
     return `${last ? tr('Prošli mesec') : tr('Ovaj mesec')}: ${tr`stiglo ${m(b.in)}, otišlo ${m(b.out)}`}, ${b.left < 0 ? tr`a otišlo je više za ${m(-b.left)}` : tr`ostaje ${m(b.left)}`}.`;
+  }
+  if (v.plants?.list.length && /zali[vtj]|zedn|biljk|cvec|\bwater(?:ed|ing)?\b|\bplants?\b|pflanz|giess|gegossen|blumen|noveny|virag|ontoz/.test(q)) {
+    const p = best(q, v.plants.list, x => x.name), l = thirsty(v.plants, now); if (p) { const d = dueDay(p, now); return `${p.name}: ${d <= today ? tr('danas zalij') : tr`zalij ${dayMonth(d)}`}${p.log.length ? `, ${tr`zalivena ${dayMonth(p.log.at(-1)!)}`}` : ''}.`; }
+    return l.length ? `${tr('Danas zalij')}: ${l.map(x => x.name).join(', ')}.` : `${tr('Danas niko nije žedan')}.`;
   }
   const rite = v.church?.side; if (rite) {
     if (/\bposn|\bposti(?:m|s|mo|te)?\b|\bpost\b|mrsn|\bfast(?:ing)?\b|fasten|\bbojt/.test(q) && !/sati|hours|stunden|traje|poci|zavrs|kraj|\bkada?\b|\bwhen\b|\bwann\b/.test(q)) { const k = /sutra|tomorrow|morgen|holnap/.test(q) ? dayKey(addDays(now, 1)) : today, e = foodOn(rite, k); return `${k === today ? tr('Danas') : tr('Sutra')}: ${foodText(e)}.`; }
