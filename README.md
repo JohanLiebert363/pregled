@@ -103,6 +103,8 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Godišnji odmor**: koliko je dana ostalo, praznici za šest zemalja i gde se sa jednim danom dobija četiri ili više. Praznik i odmor se vide i u rasporedu.
 - **Kupovina po policama**: spisak od pet i više stavki se složi redom kao u prodavnici, a ono što se često kupuje predloži se samo.
 - **Do plate**: koliko danas može da se potroši, kad se odvoje računi i štednja.
+- **Kad mogu**: slobodni termini iz kalendara i obaveza, kao gotova poruka za dogovor. Druga strana vidi samo sate.
+- **Kad napolje**: iz prognoze nađe najbolje vreme za šetnju, trčanje, bicikl, veš, pranje auta, roštilj ili slikanje.
 - **Pametne liste**: sačuvana pravila, na primer „Brzo” ili „Važno ove nedelje”, a lista se sama puni i stoji iznad obaveza.
 - **Posle završetka**: obaveza se javi ponovo toliko dana od kad je štiklirana, na primer „filter za vodu 30 dana posle završetka”.
 - **Predah**: za odmor ćute svi podsetnici osim obaveza sa vremenom i opasnog vremena. Bira se i na koliko se podsetnik odlaže.

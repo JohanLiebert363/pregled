@@ -2,7 +2,7 @@
   "expo": {
     "name": "Pregled",
     "slug": "pregled",
-    "version": "2.66.0",
+    "version": "2.67.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -22,7 +22,7 @@
         "POST_NOTIFICATIONS",
         "com.android.alarm.permission.SET_ALARM"
       ],
-      "versionCode": 103,
+      "versionCode": 104,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
