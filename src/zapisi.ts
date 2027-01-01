@@ -5,9 +5,23 @@ import { plain } from './assistant.ts';
 export type Zapis = { id: string; text: string; /** Poslednja izmena. */ at: number; /** Stoji na vrhu. */ pin?: boolean };
 export const ZAPISI = 'zapisi', LONGEST = 4000, MOST_NOTES = 500;
 
+/** Red spiska: „[ ] mleko” ili „[x] mleko”, kako ga piše i većina drugih aplikacija. */
+const MARK = /^\s*(?:[-*]\s*)?\[([ xX✓]?)\]\s*/;
+export type Item = { /** Broj reda u tekstu. */ i: number; t: string; on: boolean };
+export const items = (text: string): Item[] => text.split('\n').flatMap((l, i) => { const m = l.match(MARK), t = m ? l.slice(m[0].length).trim() : ''; return m && t ? [{ i, t, on: /[xX✓]/.test(m[1]) }] : []; });
+export const tickItem = (text: string, i: number): string => text.split('\n').map((l, k) => (k === i ? l.replace(MARK, (_, x) => (/[xX✓]/.test(x) ? '[ ] ' : '[x] ')) : l)).join('\n');
+/** Spisak postoji i kad mu je jedini red još prazan. */
+export const isList = (text: string) => text.split('\n').some(l => MARK.test(l));
+export const addItem = (text: string, t: string): string => `${text.replace(/(?:\s|\n[ \t]*\[ ?\][ \t]*(?=\n|$))+$/, '')}\n[ ] ${t.replace(/\s+/g, ' ').trim()}`;
+/** Svaki red ispod naslova postaje stavka. Crtice i brojevi na početku se sklanjaju, a postojeće stavke ostaju kakve jesu. */
+export function toItems(text: string): string { const l = text.split('\n'), top = l.findIndex(q => q.trim()); return l.map((q, i) => (i <= top || !q.trim() || MARK.test(q) ? q : `[ ] ${q.trim().replace(/^(?:[-*•]|\d{1,2}[.)])\s+/, '')}`)).join('\n'); }
+/** Urađeno se sklanja, a ostatak teksta ostaje. */
+export const clearDone = (text: string): string => { const gone = new Set(items(text).filter(q => q.on).map(q => q.i)); return text.split('\n').filter((_, i) => !gone.has(i)).join('\n'); };
+/** Počeci za praznu belešku: naslov, redovi koji se popunjavaju i da li sledi spisak. */
+export const STARTS: { name: string; rows: string[]; list?: boolean }[] = [{ name: 'Spisak', rows: [], list: true }, { name: 'Sastanak', rows: ['Ko je bio', 'Dogovoreno'], list: true }, { name: 'Ideja', rows: ['Šta', 'Zašto', 'Prvi korak'] }, { name: 'Za i protiv', rows: ['Za', 'Protiv', 'Odluka'] }];
 /** Prvi red je naslov, a ostalo je izvod. Prazni redovi se preskaču. */
 export function parts(text: string): { title: string; rest: string } {
-  const [title = '', ...rest] = text.split('\n').map(l => l.trim()).filter(Boolean);
+  const [title = '', ...rest] = text.split('\n').map(l => l.replace(MARK, '').trim()).filter(Boolean);
   return { title, rest: rest.join(' ') };
 }
 /** Upis ili izmena. Beleška bez teksta se ne čuva. */

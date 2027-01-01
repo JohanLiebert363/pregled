@@ -216,6 +216,11 @@ def rilsovi():
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
 # Godina, značke, pretplate i pretvarač mera.
+def noc15():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('kredit'); tap('^Novi kredit$'); time.sleep(1); popuni('^Naziv$', 'Auto'); popuni('^Koliko se pozajmljuje$', '10000'); popuni('^Kamata godi', '6'); shot('t1_nov'); nadji('^Rok u godinama$'); time.sleep(1); kucaj('5'); spusti(); nadji('^Sa.uvaj$'); time.sleep(1); ima('Kredit', '^Pla.eno rata: 1 od 60$|^Pla.eno rata: 0 od 60$'); shot('t2_kredit')
+    nadji('^[+] '); time.sleep(1); ima('Ranija otplata', '^Manje kamate'); shot('t3_vise')
+
 def noc14():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('radno'); upisi('^Upiši dan$|^ju.e 8-16', '2.1.%s8-16'); ima('Radni dan', '^8 h, 1 dan$'); tap('^Dolazak na posao$'); time.sleep(1); ima('Na poslu', '^Na poslu od'); shot('s1_radno'); tap('^Kraj posla$'); time.sleep(1)
@@ -377,8 +382,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc15': # kratka proba kredita
+    noc15(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc14': # kratka proba radnog vremena i štednje
     noc14(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc13': # kratka proba kuće i predloga

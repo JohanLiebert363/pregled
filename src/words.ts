@@ -3254,6 +3254,54 @@ Za šta štediš|What are you saving for|Wofür sparst du|Mire gyűjtesz
 juče 8-16 pauza 30|yesterday 8-16 break 30|gestern 8-16 Pause 30|tegnap 8-16 szünet 30
 pauza {0} min|break {0} min|Pause {0} min|szünet {0} perc
 Ukupno: {0}|Total: {0}|Gesamt: {0}|Összesen: {0}
+Počni od|Start from|Beginnen mit|Kezdd ezzel
+Sastanak|Meeting|Besprechung|Megbeszélés
+Ko je bio|Who was there|Wer dabei war|Kik voltak ott
+Dogovoreno|Agreed|Vereinbart|Megállapodás
+Šta|What|Was|Mit
+Zašto|Why|Warum|Miért
+Prvi korak|First step|Erster Schritt|Első lépés
+Za i protiv|For and against|Dafür und dagegen|Mellette és ellene
+Za|For|Dafür|Mellette
+Protiv|Against|Dagegen|Ellene
+Urađeno: {0} od {1}|Done: {0} of {1}|Erledigt: {0} von {1}|Kész: {0} / {1}
+Skloni urađeno|Clear finished|Erledigtes entfernen|Kész elemek törlése
+Urađeno je sklonjeno.|Finished items cleared.|Erledigtes entfernt.|A kész elemek törölve.
+Dodaj: kupi sijalice|Add: buy light bulbs|Hinzufügen: Glühbirnen kaufen|Hozzáadás: izzót venni
+Čuva se samo, dok pišeš. Red koji počinje sa [ ] je stavka spiska, a #kuća svrstava belešku.|It saves by itself as you type. A line starting with [ ] is a checklist item, and #home files the note.|Wird beim Schreiben gespeichert. Eine Zeile mit [ ] am Anfang ist ein Listenpunkt, und #haus ordnet die Notiz ein.|Írás közben magától mentődik. A [ ] jellel kezdődő sor listaelem, az #otthon pedig besorolja a jegyzetet.
+Pretvori u spisak|Turn into a checklist|In Checkliste umwandeln|Átalakítás listává
+Kredit|Loan|Kredit|Hitel
+Novi kredit|New loan|Neuer Kredit|Új hitel
+Izmeni kredit|Edit loan|Kredit bearbeiten|Hitel szerkesztése
+Na primer: auto|For example: car|Zum Beispiel: Auto|Például: autó
+Koliko se pozajmljuje|Amount borrowed|Kreditbetrag|Hitelösszeg
+Kamata godišnje, u procentima|Yearly interest, in percent|Zinsen pro Jahr, in Prozent|Éves kamat, százalékban
+Rok u godinama|Term in years|Laufzeit in Jahren|Futamidő években
+Koliko rata je već plaćeno|Payments already made|Bereits gezahlte Raten|Már befizetett részletek
+Mesečna rata|Monthly payment|Monatsrate|Havi részlet
+Kamata za ceo rok: {0}|Interest over the whole term: {0}|Zinsen über die ganze Laufzeit: {0}|Kamat a teljes futamidőre: {0}
+Kamata za ceo rok|Interest over the whole term|Zinsen insgesamt|Kamat összesen
+Upiši koliko se pozajmljuje.|Enter the amount borrowed.|Gib den Kreditbetrag ein.|Írd be a hitelösszeget.
+Upiši godišnju kamatu, na primer 6,5.|Enter the yearly interest, for example 6.5.|Gib den Jahreszins ein, zum Beispiel 6,5.|Írd be az éves kamatot, például 6,5.
+Upiši rok od 1 meseca do 40 godina.|Enter a term from 1 month to 40 years.|Gib eine Laufzeit von 1 Monat bis 40 Jahren ein.|Adj meg 1 hónap és 40 év közötti futamidőt.
+Još duguješ|Still owed|Noch offen|Még tartozol
+Otplaćeno|Paid off|Abbezahlt|Visszafizetve
+Plaćeno rata: {0} od {1}|Payments made: {0} of {1}|Gezahlte Raten: {0} von {1}|Befizetett részletek: {0} / {1}
+Ukupno vraćaš|You pay back in total|Gesamtrückzahlung|Összes visszafizetés
+Poslednja rata|Last payment|Letzte Rate|Utolsó részlet
+Ako svakog meseca platiš više|If you pay more each month|Wenn du jeden Monat mehr zahlst|Ha minden hónapban többet fizetsz
+Gotovo si ranije za: {0}|Finished earlier by: {0}|Früher fertig um: {0}|Ennyivel hamarabb kész: {0}
+Manje kamate: {0}|Less interest: {0}|Weniger Zinsen: {0}|Kevesebb kamat: {0}
+Poslednja rata bi bila: {0}|The last payment would be: {0}|Die letzte Rate wäre: {0}|Az utolsó részlet ekkor lenne: {0}
+Dodirni iznos i vidi koliko vremena i kamate se uštedi.|Tap an amount to see how much time and interest it saves.|Tippe auf einen Betrag und sieh, wie viel Zeit und Zinsen du sparst.|Koppints egy összegre, és nézd meg, mennyi időt és kamatot takarítasz meg.
+Računica je za jednake rate i istu kamatu do kraja. Banka dodaje troškove i može da naplati raniju otplatu, pa pitaj pre nego što platiš više.|This assumes equal payments and the same interest to the end. The bank adds fees and may charge for early repayment, so ask before paying more.|Gerechnet mit gleichen Raten und festem Zins bis zum Ende. Die Bank rechnet Gebühren dazu und kann eine vorzeitige Rückzahlung berechnen, frag also vorher nach.|A számítás egyenlő részletekkel és végig azonos kamattal készült. A bank díjakat számol fel, és az előtörlesztésért is kérhet pénzt, ezért kérdezd meg előbb.
+{0} mesečno, još {1}|{0} per month, {1} left|{0} pro Monat, noch {1}|{0} havonta, még {1}
+Upiši iznos, kamatu i rok. Vidiš ratu, koliko kamate ukupno platiš i koliko se uštedi ako daš malo više svakog meseca.|Enter the amount, interest and term. You see the payment, the total interest, and what you save by paying a little more each month.|Gib Betrag, Zins und Laufzeit ein. Du siehst die Rate, die Zinsen insgesamt und was du sparst, wenn du jeden Monat etwas mehr zahlst.|Írd be az összeget, a kamatot és a futamidőt. Látod a részletet, az összes kamatot, és hogy mennyit spórolsz, ha havonta kicsit többet fizetsz.
+Ostaje na telefonu. Pregled ne daje i ne posreduje kredite.|It stays on your phone. Pregled does not lend money or arrange loans.|Bleibt auf dem Telefon. Pregled vergibt und vermittelt keine Kredite.|A telefonon marad. A Pregled nem ad és nem közvetít hitelt.
+Rata, kamata i ranija otplata|Payment, interest and paying early|Rate, Zinsen und frühere Tilgung|Részlet, kamat és előtörlesztés
+{0} god|{0} yr|{0} J.|{0} év
+{0} mes|{0} mo|{0} Mon.|{0} hó
+zajam, rata, kamata, banka, dug|loan, installment, interest, bank, debt|Darlehen, Rate, Zinsen, Bank, Schulden|kölcsön, részlet, kamat, bank, adósság
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
