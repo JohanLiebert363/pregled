@@ -23,3 +23,5 @@ export async function openBackup(): Promise<Backup | null | undefined> {
   return uri ? readBackup(await files!.read(uri)) : undefined;
 }
 export async function applyBackup(b: Backup) { await restoreBackup(b, app, storage); await reloadAppAsync('Vraćena kopija'); }
+/** Tekst fajla koji je korisnik izabrao, na primer izvoz iz druge aplikacije. undefined: odustao. */
+export async function openText(): Promise<string | undefined> { const uri = await files!.choose(null); return uri ? files!.read(uri) : undefined; }
