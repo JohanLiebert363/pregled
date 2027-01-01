@@ -23,10 +23,12 @@ const GUESS: [Cat, RegExp][] = [
   ['prevoz', /goriv|benzin|dizel|gorivo|\bnis\b|\bomv\b|\bmol\b|gazprom|lukoil|petrol|shell|\bgas\b|fuel|taxi|taksi|\bbus\b|busplus|autobus|\bvoz\b|srbijavoz|train|bahn|vonat|parking|putarin|\btoll\b|uber|cargo|yandex|\bbolt\b|avion|karta za|tanken|parkol/],
   ['dom', /kirij|stanarin|\brent\b|miete|lakber|struj|\beps\b|\bvod[aeu]\b|grejanj|infostan|internet|telefon|\bsbb\b|\bmts\b|yettel|\ba1\b|telekom|namestaj|ikea|jysk|emmezeta|electricity|strom|villany|popravk|majstor/],
   ['zdravlje', /apotek|pharmac|apotheke|gyogyszer|\blek(?:ov[ie])?\b|doktor|zubar|lekar|dentist|doctor|\bdm\b|lilly|benu|kozmet|frizer|sisanj|haircut|friseur|fodrasz|teretan|\bgym\b|vitamin/],
-  ['odeca', /odec|obuc|patik|cipel|majic|jakn|pantalon|zara\b|h&m|\bhm\b|reserved|new yorker|decathlon|sport ?vision|\bnike|adidas|deichmann|clothes|shoes|kleidung|schuhe|ruha|cipo/],
+  ['odeca', /odec|obuc|patik|cipel|majic|jakn|pantalon|\bzara\b|h&m|\bhm\b|reserved|new yorker|decathlon|sport ?vision|\bnike|adidas|deichmann|clothes|shoes|kleidung|schuhe|ruha|cipo/],
   ['zabava', /bioskop|cinema|kino|mozi|film|koncert|concert|netflix|spotify|youtube|steam|playstation|\bxbox|igric|\bgame|\bigr[aeu]\b|knjig|\bbook|izlaz|zurk|party|poklon|gift|geschenk|ajandek|hbo|disney/],
 ];
 export const catOf = (title: string): Cat => { const t = plain(title); return GUESS.find(([, re]) => re.test(t))?.[0] ?? 'ostalo'; };
+/** Grupa koja je ranije izabrana za isti naziv, a inače ona koja se pogađa iz reči. */
+export function learned(list: Spend[], title: string): Cat { const t = plain(title).trim(); for (let i = list.length - 1; i >= 0 && i > list.length - 800; i--) if (plain(list[i].title).trim() === t) return list[i].cat; return catOf(title); }
 export const homeCur = (): Currency => { const l = lang(); return l === 'de' ? 'EUR' : l === 'hu' ? 'HUF' : 'RSD'; };
 
 const B = '(?<=^|[\\s,.])', E = '(?=[\\s,.!]|$)', word = (s: string) => new RegExp(`${B}(?:${s})${E}`, 'iu');
@@ -68,7 +70,8 @@ export function readPayment(m: Message): Omit<Spend, 'id'> | null {
 const near = (a: Spend | Omit<Spend, 'id'>, b: Spend | Omit<Spend, 'id'>) => a.amount === b.amount && a.cur === b.cur && ((a.bill || b.bill) ? a.date === b.date : !!a.auto && !!b.auto && Math.abs((a.at ?? 0) - (b.at ?? 0)) < 10 * 60e3);
 /** Banka i novčanik umeju da jave isto plaćanje. */
 export const already = (list: Spend[], s: Omit<Spend, 'id'>) => list.some(q => near(q, s));
-export const addSpend = (list: Spend[], s: Spend): Spend[] => [...list, s].slice(-MOST);
+/** Jednom promenjena grupa važi i za sledeći trošak istog naziva. */
+export const addSpend = (list: Spend[], s: Spend): Spend[] => [...list, s.cat === catOf(s.title) ? { ...s, cat: learned(list, s.title) } : s].slice(-MOST);
 /** Plaćen račun je i trošak. Bez iznosa, ili ako je već stigao iz poruke banke, nema šta da se upiše. */
 export function billSpend(list: Spend[], b: Bill, now: Date, id: string): Spend | null {
   if (!b.amount) return null;

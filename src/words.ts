@@ -4453,10 +4453,27 @@ Skloni {0}|Remove {0}|{0} entfernen|{0} eltávolítása
 Dodaj datum koji čekaš.|Add a date you look forward to.|Füge ein Datum hinzu, auf das du wartest.|Adj hozzá egy dátumot, amit vársz.
 Widgeti Voda i Odbrojavanje|Water and Countdown widgets|Widgets Wasser und Countdown|Víz és Visszaszámláló widget
 Dodaj čašu jednim dodirom sa početnog ekrana i vidi koliko je dana do onoga što čekaš.|Add a glass with one tap from the home screen and see how many days are left until what you look forward to.|Füge ein Glas mit einem Tippen vom Startbildschirm hinzu und sieh, wie viele Tage es noch bis zu deinem Ereignis sind.|Adj hozzá egy pohárral egy koppintással a kezdőképernyőről, és lásd, hány nap van hátra addig, amit vársz.
+Izvod iz banke|Bank statement|Kontoauszug|Bankszámlakivonat
+Plaćanja iz CSV fajla u troškove|Payments from a CSV file into spending|Zahlungen aus einer CSV-Datei in die Ausgaben|Fizetések CSV-fájlból a kiadásokba
+Uvezi izvod iz banke|Import a bank statement|Kontoauszug importieren|Bankszámlakivonat importálása
+Dodir na naziv menja grupu za sve troškove tog naziva. Pregled je pamti i za ubuduće.|Tap a name to change the category for every expense with that name. Pregled remembers it for next time.|Ein Tippen auf den Namen ändert die Gruppe für alle Ausgaben mit diesem Namen. Pregled merkt sie sich.|A névre koppintva az összes ilyen nevű kiadás csoportja megváltozik. A Pregled megjegyzi.
+Menja grupu|Changes the category|Ändert die Gruppe|Megváltoztatja a csoportot
+Novo: {0}|New: {0}|Neu: {0}|Új: {0}
+Redova koji nisu plaćanje: {0}|Rows that aren't payments: {0}|Zeilen ohne Zahlung: {0}|Nem fizetést tartalmazó sorok: {0}
+Sa budućim datumom, preskače se: {0}|With a future date, skipped: {0}|Mit Datum in der Zukunft, übersprungen: {0}|Jövőbeli dátummal, kihagyva: {0}
+Sve je već upisano|Everything is already there|Alles ist schon eingetragen|Már minden be van írva
+To je Excel ili ZIP. U aplikaciji banke izaberi izvoz u CSV.|That's Excel or a ZIP. Choose CSV export in your bank's app.|Das ist Excel oder ein ZIP. Wähle in der Bank-App den CSV-Export.|Ez Excel vagy ZIP. A bank alkalmazásában válaszd a CSV-exportot.
+To je PDF, a iz njega se iznosi ne čitaju pouzdano. Izaberi izvoz u CSV.|That's a PDF, and amounts can't be read from it reliably. Choose CSV export.|Das ist ein PDF, daraus lassen sich Beträge nicht zuverlässig lesen. Wähle den CSV-Export.|Ez PDF, abból az összegek nem olvashatók megbízhatóan. Válaszd a CSV-exportot.
+U aplikaciji ili na sajtu banke izaberi izvod ili promet, pa izvoz u CSV. Fajl ostaje na telefonu i nigde se ne šalje.|In your bank's app or website, open statements or transactions and export them as CSV. The file stays on your phone and isn't sent anywhere.|Öffne in der App oder auf der Website deiner Bank Umsätze oder Auszüge und exportiere sie als CSV. Die Datei bleibt auf dem Handy und wird nirgendwohin gesendet.|A bankod alkalmazásában vagy oldalán nyisd meg a kivonatot vagy a forgalmat, és exportáld CSV-be. A fájl a telefonon marad, sehová nem küldjük.
+U fajlu nema minusa, pa se sve računa kao trošak. Skini kvačicu sa onoga što je stiglo.|The file has no minus signs, so everything counts as spending. Untick what came in.|Die Datei enthält keine Minuszeichen, also zählt alles als Ausgabe. Entferne das Häkchen bei Eingängen.|A fájlban nincs mínuszjel, ezért minden kiadásnak számít. Vedd ki a pipát a beérkezett tételeknél.
+U tom fajlu ne vidim kolone sa datumom i iznosom.|I can't see date and amount columns in that file.|In dieser Datei sehe ich keine Spalten mit Datum und Betrag.|Ebben a fájlban nem látok dátum- és összegoszlopot.
+Upiši i prihode: {0}|Add income too: {0}|Auch Einnahmen eintragen: {0}|Bevételek beírása is: {0}
+Već upisano, preskače se: {0}|Already there, skipped: {0}|Schon eingetragen, übersprungen: {0}|Már be van írva, kihagyva: {0}
+Izaberi CSV fajl, a Pregled upiše samo ono čega još nema i zapamti grupu za svako mesto.|Pick a CSV file and Pregled adds only what isn't there yet and remembers the category for each place.|Wähle eine CSV-Datei, und Pregled trägt nur ein, was noch fehlt, und merkt sich die Gruppe für jeden Ort.|Válassz egy CSV-fájlt, a Pregled csak azt írja be, ami még hiányzik, és megjegyzi a helyek csoportját.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
-  vežba: [['exercise', 'exercises'], ['Übung', 'Übungen'], ['gyakorlat', 'gyakorlat']], serija: [['set', 'sets'], ['Satz', 'Sätze'], ['sorozat', 'sorozat']],
+  trošak: [['expense', 'expenses'], ['Ausgabe', 'Ausgaben'], ['kiadás', 'kiadás']], vežba: [['exercise', 'exercises'], ['Übung', 'Übungen'], ['gyakorlat', 'gyakorlat']], serija: [['set', 'sets'], ['Satz', 'Sätze'], ['sorozat', 'sorozat']],
   obrok: [['meal', 'meals'], ['Mahlzeit', 'Mahlzeiten'], ['étkezés', 'étkezés']],
   'radni dan': [['work day', 'work days'], ['Arbeitstag', 'Arbeitstage'], ['munkanap', 'munkanap']],
   namirnica: [['item', 'items'], ['Lebensmittel', 'Lebensmittel'], ['élelmiszer', 'élelmiszer']],

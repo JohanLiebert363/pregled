@@ -56,9 +56,17 @@ class KopijaModule : Module() {
       input.use { stream ->
         val bytes = stream.readNBytesCompat(MAX + 1)
         if (bytes.size > MAX) throw IllegalStateException("Fajl je prevelik")
-        String(bytes)
+        textOf(bytes)
       }
     }
+  }
+
+  /** Izvodi banaka često nisu UTF-8: stariji programi čuvaju windows-1250, a neki UTF-16. */
+  private fun textOf(bytes: ByteArray): String {
+    val wide = bytes.size > 1 && (bytes[0].toInt() and 0xff).let { a -> val b = bytes[1].toInt() and 0xff; a == 0xff && b == 0xfe || a == 0xfe && b == 0xff }
+    if (wide) return String(bytes, Charsets.UTF_16)
+    return try { Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString() }
+    catch (_: java.nio.charset.CharacterCodingException) { String(bytes, java.nio.charset.Charset.forName("windows-1250")) }
   }
 
   private fun chosen(uri: String): Uri = Uri.parse(uri).also { require(it.scheme == "content") { "Nije izabran fajl" } }
