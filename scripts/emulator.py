@@ -140,11 +140,14 @@ def kucaj(tekst): # cela rečenica odjednom stiže brže nego što spori emulato
     for d in re.findall(r'(?:%s|.){1,3}', tekst): shell(f"input text '{d}'"); time.sleep(0.3)
 def upisi(polje, tekst): tap(polje); time.sleep(1); kucaj(tekst); time.sleep(1); shell('input keyevent ENTER'); time.sleep(2); spusti() # Nazad samo dok je tastatura tu, jer bi Escape zatvorio prozor
 def spusti(): # Escape bi zatvorio i prozor za prijavu, a Nazad prvo spusti samo tastaturu
-    if 'mInputShown=true' in shell('dumpsys input_method'): shell('input keyevent BACK')
+    stanje = shell("dumpsys input_method | grep -oE 'mInputShown=(true|false)|mImeWindowVis=[0-9a-fx]+|mIsInputViewShown=(true|false)' | sort -u").split(); prozor = shell("dumpsys window InputMethod | grep -oE 'isVisible=(true|false)' | sort -u").split()
+    print('tastatura:', stanje, prozor, flush=True)
+    if 'mInputShown=true' in stanje and 'isVisible=false' not in prozor: shell('input keyevent BACK') # skrivena tastatura ume da ostane „prikazana”, a Nazad bi tada zatvorio prozor
     time.sleep(2)
 # Troškovi, fokus i dnevnik. Probna verzija ima sve iz plana Pro. Plaćanje stiže kao pravi SMS i kao obaveštenje neke druge aplikacije, i kad Pregled nije u memoriji.
 def otvori(sta): shell(f'am start -a android.intent.action.VIEW -d pregled://{sta} {PKG}'); time.sleep(4)
 def tekstovi(rx): return [t for n in nodes() for t in {n.get('text') or '', n.get('content-desc') or ''} if t and re.search(rx, t)][:14]
+def pitaj(q): tap('^Komanda$|^Pitaj bilo|^Ili upi'); shell(f"input text '{q}'"); time.sleep(1); tap('^Pošalji$')
 def nase(): return shell(f"dumpsys notification --noredact | grep -A60 'pkg={PKG}' | grep -E 'android.title=|android.text='")
 def obavestenja(): return shell(f"dumpsys notification --noredact | grep -A60 'pkg={PKG}' | grep -E 'android.(title|text)=.*(limit|Limit|Potro|Fokus|Pauza)'").strip()[:500]
 def ugasi(): # uključeno čitanje obaveštenja drži proces, pa `am kill` ne uspe
@@ -212,6 +215,11 @@ def rilsovi():
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
 # Godina, značke, pretplate i pretvarač mera.
+def noc14():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('radno'); upisi('^Upiši dan$|^ju.e 8-16', '2.1.%s8-16'); ima('Radni dan', '^8 h, 1 dan$'); tap('^Dolazak na posao$'); time.sleep(1); ima('Na poslu', '^Na poslu od'); shot('s1_radno'); tap('^Kraj posla$'); time.sleep(1)
+    otvori('stednja'); tap('^Nova štednja$'); time.sleep(1); upisi('^Za šta štediš$', 'More'); tap('^Koliko želiš da skupiš$'); time.sleep(1); kucaj('1000'); spusti(); shot('s2_nova'); nadji('^Napravi koverte$'); time.sleep(1); tap('^Izvuci kovertu$'); time.sleep(1); tap('^Odvojeno$'); time.sleep(1); ima('Koverta puna', '^Koverte: 1 od 52$'); shot('s3_koverte')
+
 def noc13():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('kucni'); tap('^Kuhinja$'); time.sleep(1); tap('^[+] Pranje sudova$'); time.sleep(1); ima('Posao dodat', '^Pranje sudova$'); shot('r1_kucni'); tap('^Uradi$'); time.sleep(1); ima('Kuća sređena', '^100%$'); shot('r2_gotovo')
@@ -309,7 +317,7 @@ def noc():
     otvori('obaveze'); upisi('^Nova obaveza$|^Dodaj: sutra', 'platiti%sporez%s#posao'); ima('Lista iznad spiska', '^#posao 1$'); shot('n1_liste')
     upisi('^Nova obaveza$|^Dodaj: sutra', 'Ana%smi%sduguje%s500%sdin'); otvori('dugovi'); ima('Dug iz reda', '^Ana$|duguje ti 500 RSD'); shot('n2_dugovi')
     otvori('matrica'); ima('Obaveza u matrici', '(?i)^platiti porez'); shot('n3_matrica')
-    otvori('kartice'); upisi('^Nov špil', 'reci'); time.sleep(1); ima('Špil napravljen', '^Svaki red'); tap('^Svaki red: pitanje - odgovor$'); shell("input text 'pas%s-%sHund'"); spusti(); tap('^Dodaj$', last=True); time.sleep(1); tap('^Uči$'); time.sleep(1); tap('^Pokaži odgovor$'); time.sleep(1); ima('Odgovor na kartici', 'Hund'); shot('n4_kartice'); tap('^Znam'); time.sleep(1); ima('Kartice gotove', '^Gotovo za danas$')
+    otvori('kartice'); upisi('^Nov špil', 'reci'); time.sleep(1); ima('Špil napravljen', '^Svaki red'); tap('^Svaki red: pitanje - odgovor$'); shell("input text 'pas%s-%sHund'"); time.sleep(1); shot('n4a_upis'); spusti(); shot('n4b_spusteno'); tap('^Dodaj$', last=True); time.sleep(1); tap('^Uči$'); time.sleep(1); tap('^Pokaži odgovor$'); time.sleep(1); ima('Odgovor na kartici', 'Hund'); shot('n4_kartice'); tap('^Znam'); time.sleep(1); ima('Kartice gotove', '^Gotovo za danas$')
     otvori('post'); tap('^Kreni$'); time.sleep(3); tap('^Allow$', tries=2); time.sleep(1); ima('Post traje', '^Završi post$'); shot('n5_post'); print('Kraj posta zakazan:', 'pregled' in shell(f'dumpsys alarm | grep -i {PKG} | head -5'), flush=True)
     ugasi(); otvori('post'); ima('Post posle gašenja', '^Završi post$'); otvori('raspored'); time.sleep(1); shot('n6_raspored')
 
@@ -368,8 +376,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc14': # kratka proba radnog vremena i štednje
+    noc14(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc13': # kratka proba kuće i predloga
     noc13(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc12': # kratka proba pitanja o alatima
@@ -526,7 +536,6 @@ def totp(k):
     h = hmac.new(base64.b32decode(k), struct.pack('>Q', int(time.time()) // 30), 'sha1').digest(); o = h[-1] & 15
     return f"{(struct.unpack('>I', h[o:o + 4])[0] & 0x7fffffff) % 10**6:06d}"
 def polje(ime, tekst): nadji(f'^{ime}$'); shell('input keyevent KEYCODE_MOVE_END'); shell('input keyevent ' + ' '.join(['67'] * 30)); time.sleep(1.5); shell(f"input text '{tekst() if callable(tekst) else tekst}'"); time.sleep(1); spusti() # kod važi pola minuta, pa se računa tek kad je polje spremno
-def pitaj(q): tap('^Komanda$|^Pitaj bilo|^Ili upi'); shell(f"input text '{q}'"); time.sleep(1); tap('^Pošalji$')
 def ima(ime, rx, tries=5): ok = find(rx, tries=tries) is not None; print('Nalog,', ime + ':', ok, flush=True); ok or propust(f'Nalog, {ime}: nije na ekranu'); return ok
 def desno(rx, y): # dugmad za prikaz klize u stranu, a van ekrana ih `uiautomator` ne vidi
     for _ in range(5):

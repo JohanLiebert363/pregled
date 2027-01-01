@@ -96,6 +96,8 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Lista želja**: kupovina sačeka 7 do 60 dana, pa se vidi da li je stvarno potrebna i koliko nije potrošeno.
 - **Godina u brojevima**: sve što je stalo u jednu godinu, sa porukom za prijatelje u koju ne ulaze novac i raspoloženje.
 - **Značke**: bronza, srebro i zlato za 14 stvari koje aplikacija broji.
+- **Radno vreme**: dolazak, pauza i odlazak jednim dugmetom, ili upis rukom („juče 8-16 pauza 30”), norma, satnica i izveštaj za mesec.
+- **Štednja**: cilj podeljen na 20 do 100 koverti, koje popunjavaš kad možeš, a može i da izvuče slučaj.
 - **Kućni poslovi**: po sobama, koliko često i koliko traju, sa procentom sređenosti. „Imam 15 min” daje ono što staje, a kad je u kući dvoje ili više, poslovi idu u krug.
 - **Šta sad?**: kažeš koliko imaš vremena („imam 15 minuta”), pa dobiješ do četiri stvari iz obaveza, kuće, navika, kartica i knjiga. *Kreni* pokreće tajmer. Kad dan krene bez tebe, kartica *Čeka te* vodi na pomeranje rasporeda.
 - **Pitanja o alatima**: „ko mi duguje”, „šta ima u frižideru”, „do kada važi garancija za telefon”, „koliki mi je prosek”. Odgovara telefon, bez AI-ja i bez interneta. Jednom rečenicom se upisuje i „pritisak 130/85 72” i „poklon za Anu: šal”, a *Pretraga* vidi i putovanja, poklone, ostavu, garancije, želje i naslove.
