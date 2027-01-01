@@ -2,7 +2,7 @@
   "expo": {
     "name": "Pregled",
     "slug": "pregled",
-    "version": "2.73.0",
+    "version": "2.74.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -22,7 +22,7 @@
         "POST_NOTIFICATIONS",
         "com.android.alarm.permission.SET_ALARM"
       ],
-      "versionCode": 110,
+      "versionCode": 111,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -177,6 +177,40 @@
                 "minWidth": 110,
                 "minHeight": 40,
                 "initialLayout": "./src/PlataWidget.tsx"
+              }
+            },
+            {
+              "name": "VodaWidget",
+              "displayName": "Voda",
+              "description": "Čaše za danas, sa dugmetom za još jednu",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 1,
+                "minWidth": 110,
+                "minHeight": 40,
+                "initialLayout": "./src/VodaWidget.tsx"
+              }
+            },
+            {
+              "name": "DatumiWidget",
+              "displayName": "Odbrojavanje",
+              "description": "Koliko je dana do onoga što čekaš",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "minWidth": 110,
+                "minHeight": 110,
+                "initialLayout": "./src/DatumiWidget.tsx"
               }
             },
             {

@@ -2,7 +2,7 @@
 import { addDays, dayKey } from './brief.ts';
 import { plain } from './assistant.ts';
 
-export type Water = { goal: number; days: Record<string, number> };
+export type Water = { goal: number; days: Record<string, number>; /** Poslednji dodir sa widgeta koji je već prenet. */ tap?: number };
 export const VODA = 'voda', NO_WATER: Water = { goal: 8, days: {} }, GOALS = [4, 6, 8, 10, 12], GLASS = 250;
 const KEEP = 400, TOP = 30;
 

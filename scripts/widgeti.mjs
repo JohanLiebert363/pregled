@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { addDays, dayKey } from '../src/brief.ts';
 import { weatherWidget } from '../src/widgetWeather.ts';
 import { widgetEntries } from '../src/widgetData.ts';
-import { payWidget, shopWidget, todoWidget } from '../src/alatiWidget.ts';
+import { datesWidget, payWidget, shopWidget, todoWidget, waterWidget } from '../src/alatiWidget.ts';
 import { habitsWidget } from '../src/navike.ts';
 import { setLang } from '../src/i18n.ts';
 import { DEFAULT_LOOK, DEFAULT_WIDGET, widgetLook } from '../src/look.ts';
@@ -25,6 +25,7 @@ const S = { name: '', place: { name: 'Beograd' } };
 const wx = weatherWidget(w, 'Beograd', now), brief = { entries: widgetEntries(S, w, ev, [{ id: 'a', title: 'Kupi hleb i mleko', date: dayKey(now), done: false }], now) };
 
 const shop = (look, l = ['Jabuke', 'Hleb', 'Mleko', 'Jaja', 'Pirinač', 'Sapun']) => shopWidget(l.map((title, i) => ({ id: `${i}`, title, done: false })), false, look), pay = (look, sum = 46000, spent = 0) => payWidget({ day: 15, sum, cur: 'RSD' }, spent ? [{ id: '1', title: 'x', amount: spent, cur: 'RSD', date: dayKey(now), cat: 'hrana' }] : [], [], now, look);
+const cups = (look, n = 5) => waterWidget({ goal: 8, days: { [dayKey(now)]: n } }, now, look), wait = look => datesWidget([['Letovanje u Grčkoj', 21], ['Mamin rođendan', 34], ['Ispit iz statistike', 48], ['Slava', 130], ['Koncert', 151]].map(([title, n], i) => { const k = dayKey(addDays(now, n)); return { id: `${i}`, title, md: k.slice(5), year: +k.slice(0, 4), yearly: false }; }), now, look);
 const todos = look => todoWidget([['Frizer', '14:00'], ['Kupi hleb i mleko'], ['Poziv sa klijentom', '16:30'], ['Složi ormar'], ['Plati internet']].map(([title, time], i) => ({ id: `${i}`, title, time, date: dayKey(now), done: false })), now, look);
 
 function render(name, props, width, height) {
@@ -74,6 +75,8 @@ if (process.argv[3]) { // sve veličine na izabranom jeziku: node … scripts/wi
     PregledWidget: [[110, 50], [110, 165], [165, 110], [250, 50], [250, 110], [350, 72], [350, 165], [350, 260], [350, 440], [560, 260]] };
   for (const [n, f] of [['KupovinaWidget', shop], ['PlataWidget', pay]]) for (const [W, H] of [[110, 50], [110, 110], [165, 72], [165, 165], [350, 72], [350, 260]]) await shot(path.join(out, `${n}_${W}x${H}.png`), n, f(look), W, H);
   for (const [n, p] of [['KupovinaWidget', shop(look, [])], ['PlataWidget', pay(look, 1000, 5000)], ['PlataWidget', pay(look, 46000, 9000)], ['PlataWidget', payWidget({ cur: 'RSD' }, [], [], now, look)]]) await shot(path.join(out, `x_${n}_${Math.random().toString(36).slice(2, 6)}.png`), n, p, 165, 110);
+  for (const [W, H] of [[110, 50], [110, 110], [165, 72], [165, 165], [350, 110], [350, 260]]) { await shot(path.join(out, `VodaWidget_${W}x${H}.png`), 'VodaWidget', cups(look), W, H); await shot(path.join(out, `DatumiWidget_${W}x${H}.png`), 'DatumiWidget', wait(look), W, H); }
+  await shot(path.join(out, 'VodaWidget_x1.png'), 'VodaWidget', cups(look, 0), 165, 110); await shot(path.join(out, 'VodaWidget_x2.png'), 'VodaWidget', cups(look, 9), 165, 110); await shot(path.join(out, 'DatumiWidget_x1.png'), 'DatumiWidget', datesWidget([], now, look), 165, 165); await shot(path.join(out, 'DatumiWidget_x2.png'), 'DatumiWidget', datesWidget([{ id: 'a', title: 'Mamin rođendan', md: dayKey(now).slice(5), yearly: true }], now, look), 165, 165);
   const today = Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5), nav = { ...habitsWidget([['Čitanje pred spavanje', 9], ['Šetnja', 4], ['Voda', 0]].map(([title, n], i) => ({ id: `${i}`, title, days: Array.from({ length: n }, (_, q) => dayKey(addDays(now, -q))).reverse() })), look), tap: { 2: [today, 1, 1] } };
   const todo = { ...todos(look), done: { [`2 ${dayKey(now)}`]: 1 } };
   for (const [W, H] of [[110, 50], [110, 110], [165, 72], [165, 165], [250, 165], [350, 110], [350, 260]]) await shot(path.join(out, `ObavezeWidget_${W}x${H}.png`), 'ObavezeWidget', todo, W, H); await shot(path.join(out, 'ObavezeWidget_x.png'), 'ObavezeWidget', todoWidget([], now, look), 250, 165);
@@ -91,6 +94,7 @@ if (process.argv[3]) { // sve veličine na izabranom jeziku: node … scripts/wi
   await shot(path.join(out, 'tema_mini_usko.png'), 'VremeMini', wx, 110, 50); await shot(path.join(out, 'tema_mini_prazno.png'), 'VremeMini', none, 165, 72);
 } else {
   await shot('assets/widget/preview_navike_widget.png', 'NavikeWidget', habitsWidget([['Čitanje', 9], ['Šetnja', 4], ['Voda', 2]].map(([title, n], i) => ({ id: `${i}`, title, days: Array.from({ length: n }, (_, q) => dayKey(addDays(now, -q))).reverse() }))), 165, 165);
+  await shot('assets/widget/preview_voda_widget.png', 'VodaWidget', cups(), 165, 110); await shot('assets/widget/preview_datumi_widget.png', 'DatumiWidget', wait(), 165, 165);
   await shot('assets/widget/preview_obaveze_widget.png', 'ObavezeWidget', todos(), 250, 165);
   await shot('assets/widget/preview_kupovina_widget.png', 'KupovinaWidget', shop(), 165, 165); await shot('assets/widget/preview_plata_widget.png', 'PlataWidget', pay(), 165, 72);
   await shot('assets/widget/preview_vreme_mini.png', 'VremeMini', wx, 165, 72);

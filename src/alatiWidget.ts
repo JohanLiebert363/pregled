@@ -1,7 +1,8 @@
 // Podaci za widgete Kupovina i Do plate. Dani su celi brojevi, pa widget sam pređe na nov dan i kad je aplikacija zatvorena.
 import { addDays, agenda, dayKey, type Task } from './brief.ts';
-import { dayMonth } from './dates.ts';
-import { tr } from './i18n.ts';
+import { dayMonth, type Special, upcoming } from './dates.ts';
+import { glasses, type Water } from './voda.ts';
+import { lang, plural, tr } from './i18n.ts';
 import type { WidgetLook } from './look.ts';
 import { dayNumber } from './navike.ts';
 import { left, type Pay, round } from './plata.ts';
@@ -28,4 +29,12 @@ export type TodoWidget = { /** Unapred za tri dana, da se posle ponoći sam preb
 export function todoWidget(tasks: Task[], now: Date, look?: WidgetLook): TodoWidget {
   const days = Array.from({ length: 3 }, (_, i) => { const key = dayKey(addDays(now, i)); return { d: dayNumber(key), l: agenda([], tasks, key, true).filter(r => r.task && !r.task.done).slice(0, 14).map(r => ({ i: `${r.task!.id} ${r.task!.date}`, t: r.title.slice(0, 60), ...(r.time && { h: r.time }) })) }; });
   return { days, words: { title: tr('Danas'), empty: tr('Slobodan dan.') }, look };
+}
+export type WaterWidget = { d: number; n: number; goal: number; /** Čaše dodate na widgetu: trenutak dodira i dan. */ add?: Record<string, number>; words: { title: string }; look?: WidgetLook };
+export const waterWidget = (w: Water, now: Date, look?: WidgetLook): WaterWidget => ({ d: dayNumber(dayKey(now)), n: glasses(w, now), goal: w.goal, words: { title: tr('Voda') }, look });
+export type DatesWidget = { /** Od najbližeg: naziv, dan kao broj i datum rečima. */ list: { t: string; d: number; s: string }[]; words: { empty: string; now: string; one: string; many: string; /** Srpski: 21 dan. */ sl: number }; look?: WidgetLook };
+/** Godišnjica koja je prošla računa se za sledeću godinu, pa widget ima šta da pokaže i posle nje. */
+export function datesWidget(list: Special[], now: Date, look?: WidgetLook): DatesWidget {
+  const l = upcoming(list, now).filter(q => q.days >= 0).sort((a, b) => a.days - b.days).slice(0, 12).map(q => ({ t: q.s.title.slice(0, 50), d: dayNumber(q.key), s: dayMonth(q.key) })), word = (n: number) => plural(n, 'dan', 'dana', 'dana').replace(/^\d+ /, '');
+  return { list: l, words: { empty: tr('Dodaj datum koji čekaš.'), now: tr('Danas'), one: word(1), many: word(2), sl: lang() === 'sr' ? 1 : 0 }, look };
 }
