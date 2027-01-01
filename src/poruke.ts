@@ -91,7 +91,7 @@ async function payments(s: Settings, list: Message[]): Promise<void> {
 async function outside(s: Settings): Promise<void> {
   const now = new Date(), wx = await loadStored<{ id: string; v: Weather } | null>('weather', null), dates = await loadStored<Special[]>('datumi', []), bills = await loadStored<Bill[]>('racuni', []);
   const events = [...await loadStored<CalEvent[]>('events', []), ...dateEvents(dates, now), ...billEvents(bills, now), ...workEvents(await loadStored<Shifts>(SMENE, NO_SHIFTS), await loadStored<School>(CASOVI, NO_SCHOOL), now), ...tripEvents(await loadStored<Trips>(PUTOVANJA, NO_TRIPS), now), ...leaveEvents(await loadStored<Leave>(ODMOR, NO_LEAVE), now)];
-  refreshOutside(s, wx?.id === `${s.place.lat},${s.place.lon}` ? wx.v : null, events, expand(await loadStored<Task[]>('tasks', []), now), dates, bills, await loadStored<Habit[]>('navike', []));
+  refreshOutside(s, wx?.id === `${s.place.lat},${s.place.lon}` ? wx.v : null, events, expand(await loadStored<Task[]>('tasks', []), now), dates, bills);
 }
 
 const KINDS = ['poruka', 'mejl', 'poziv', 'placanje'];

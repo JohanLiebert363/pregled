@@ -69,6 +69,8 @@ class PreciceModule : Module() {
     Name("Precice")
     Function("set") { data: String -> try { Precice.set(c, data); true } catch (e: Exception) { false } }
     /** Od Androida 13 sistem sam pita da li pločica da se doda. Na starijem je korisnik prevlači ručno. */
+    // Podaci widgeta onakvi kakve ih je expo-widgets sačuvao, sa kvačicama stavljenim dok aplikacija nije radila.
+    Function("widget") { name: String -> c.getSharedPreferences("expo.modules.widgets", Context.MODE_PRIVATE).getString("__expo_widgets_${name}_props", null) }
     Function("canAddTile") { Build.VERSION.SDK_INT >= 33 }
     Function("addTile") {
       if (Build.VERSION.SDK_INT < 33) return@Function false

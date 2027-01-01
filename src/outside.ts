@@ -21,10 +21,10 @@ import { weatherWidget } from './widgetWeather';
 export const streakFor = (tasks: Task[], now: Date) => loadStored<Score>(POENI, EMPTY).then(v => streakNow(award(v, tasks, {}, now), now)).catch(() => undefined);
 /** Da li je glavni ekran napravljen. Ako jeste, on osvežava sve ovo, a prozor sa widgeta mu to prepusti. */
 export const home = { on: false };
-export function refreshOutside(s: Settings, w: Weather | null, events: CalEvent[], tasks: Task[], dates: Special[], bills: Bill[], habits: Habit[]) {
+export function refreshOutside(s: Settings, w: Weather | null, events: CalEvent[], tasks: Task[], dates: Special[], bills: Bill[]) {
   const now = new Date(), entries = widgetEntries(s, w, events, tasks, now), look = widgetLook(s);
   updateBar(s.bar && s.started ? barEntries(entries, accentOf(s.look.accent).fill) : null);
   updateAssistantWidget(s, w); void updateDayWidget({ s, w, entries });
-  updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look), habitsWidget(habits, look)); void refreshTools(look).catch(() => {});
+  updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look)); void refreshTools(look).catch(() => {});
   void Promise.all([streakFor(tasks, now), loadDues().catch(() => undefined)]).then(([n, dues]) => reschedule(s.notify ? plan(s, w, events, tasks, now, dates, bills, n, dues) : []));
 }

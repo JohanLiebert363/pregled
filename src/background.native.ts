@@ -15,7 +15,6 @@ import { pressOf } from './dugmad';
 import { press } from './dugmadStore';
 import { type History, record } from './istorija';
 import { award, EMPTY, POENI, type Score } from './poeni';
-import { type Habit, habitsWidget } from './navike';
 import { type Bill, billEvents } from './racuni';
 import { NO_TRIPS, PUTOVANJA, tripEvents, type Trips } from './putovanja';
 import { type Leave, leaveEvents, NO_LEAVE, ODMOR } from './odmor';
@@ -58,7 +57,7 @@ async function draw(net: boolean, mail?: Promise<unknown>, more?: (s: Settings, 
   const entries = widgetEntries(s, w, ev, tasks, now);
   updateBar(s.bar ? barEntries(entries, accentOf(s.look.accent).fill) : null);
   const look = widgetLook(s);
-  updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look), habitsWidget(await loadStored<Habit[]>('navike', []), look)); await refreshTools(look).catch(() => {});
+  updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look)); await refreshTools(look).catch(() => {});
   await reschedule(s.notify ? plan(s, w, ev, tasks, now, dates, bills, await streakFor(tasks, now), await loadDues()) : []);
   await mail; await more?.(s, w, ev, tasks, now);
   await updateDayWidget({ s, w, entries });
