@@ -3690,6 +3690,49 @@ Salata|Salad|Salat|Saláta
 Hleb|Bread|Brot|Kenyér
 Torta i kolači|Cake and sweets|Torte und Kuchen|Torta és sütemény
 Voda i sokovi|Water and soft drinks|Wasser und Säfte|Víz és üdítő
+Ako čitač ne vidi kod, pojačaj svetlo ekrana ili pokaži broj.|If the scanner cannot see the code, turn up the brightness or show the number.|Wenn der Scanner den Code nicht erkennt, mach den Bildschirm heller oder zeig die Nummer.|Ha az olvasó nem látja a kódot, növeld a fényerőt, vagy mutasd meg a számot.
+Apoteka kod kuće|Corner pharmacy|Apotheke um die Ecke|Sarki gyógyszertár
+Boja {0}|Color {0}|Farbe {0}|{0}. szín
+Broj ispod barkoda|Number under the barcode|Nummer unter dem Strichcode|Szám a vonalkód alatt
+Dodaj karticu|Add a card|Karte hinzufügen|Kártya hozzáadása
+Izmeni karticu|Edit card|Karte bearbeiten|Kártya szerkesztése
+Kako izgleda kod|What the code looks like|So sieht der Code aus|Így néz ki a kód
+Klub kartice|Loyalty cards|Kundenkarten|Hűségkártyák
+Linije|Lines|Striche|Vonalak
+Nova kartica#klub|New card|Neue Karte|Új kártya
+Ovo ne može u linije. Probaj kvadrat.|This does not fit into lines. Try the square.|Das geht nicht als Striche. Versuch das Quadrat.|Ez nem fér vonalakba. Próbáld a négyzetet.
+Poslednja cifra se ne slaže sa ostalima. Proveri da li je broj dobro prepisan.|The last digit does not match the others. Check that you copied the number correctly.|Die letzte Ziffer passt nicht zu den anderen. Prüfe, ob die Nummer richtig abgeschrieben ist.|Az utolsó számjegy nem illik a többihez. Ellenőrizd, hogy jól másoltad-e le.
+Prepiši broj sa kartice i barkod je u telefonu. Na kasi samo otvori karticu.|Copy the number from the card and the barcode is on your phone. At the checkout just open the card.|Schreib die Nummer von der Karte ab, dann ist der Strichcode im Handy. An der Kasse öffnest du nur die Karte.|Másold le a kártya számát, és a vonalkód már a telefonodon van. A kasszánál csak nyisd meg a kártyát.
+Prodavnica|Store|Geschäft|Üzlet
+Samo za kartice popusta. Broj bankovne kartice ne upisuj ovde.|For loyalty cards only. Do not enter a bank card number here.|Nur für Kundenkarten. Trag hier keine Bankkartennummer ein.|Csak hűségkártyákhoz. Bankkártyaszámot ne írj ide.
+Uporedi sa karticom. Linije treba da budu iste, a prvi put ponesi i nju.|Compare it with the card. The lines should match, and take the card along the first time.|Vergleich es mit der Karte. Die Striche sollten gleich sein, und nimm sie beim ersten Mal mit.|Hasonlítsd össze a kártyával. A vonalaknak egyezniük kell, és elsőre vidd magaddal a kártyát is.
+Ime mreže|Network name|Name des Netzwerks|Hálózat neve
+Kod se crta na telefonu i ne ide na internet.|The code is drawn on your phone and does not go online.|Der Code entsteht auf deinem Handy und geht nicht ins Internet.|A kód a telefonodon készül, és nem kerül fel az internetre.
+Lozinka mreže|Network password|Passwort des Netzwerks|Hálózat jelszava
+Lozinka za Wi-Fi ima bar 8 znakova.|A Wi-Fi password has at least 8 characters.|Ein WLAN-Passwort hat mindestens 8 Zeichen.|A wifi jelszó legalább 8 karakter.
+Ovo je predugačko za jedan kod.|This is too long for one code.|Das ist zu lang für einen Code.|Ez túl hosszú egy kódhoz.
+QR kod|QR code|QR-Code|QR-kód
+Barkod|Barcode|Strichcode|Vonalkód
+Sačuvaj za kasnije|Save for later|Für später speichern|Mentés későbbre
+Sačuvani kodovi|Saved codes|Gespeicherte Codes|Mentett kódok
+Telefon#broj|Phone|Telefonnummer|Telefonszám
+Veza ili tekst|Link or text|Link oder Text|Link vagy szöveg
+Kontakt|Contact|Kontakt|Névjegy
+Wi-Fi|Wi-Fi|WLAN|Wifi
+Gost uperi kameru u kod i telefon ponudi da se poveže.|A guest points the camera at the code and the phone offers to connect.|Der Gast richtet die Kamera auf den Code, und das Handy bietet die Verbindung an.|A vendég ráirányítja a kamerát a kódra, és a telefon felajánlja a csatlakozást.
+Ko skenira, dobija ime i broj spremne za imenik.|Whoever scans it gets the name and number ready for their contacts.|Wer scannt, bekommt Name und Nummer fertig für die Kontakte.|Aki beolvassa, a nevet és a számot rögtön elmentheti.
+Veza se otvara kad se skenira, a tekst se prikaže.|A link opens when scanned, and text is shown.|Ein Link öffnet sich beim Scannen, Text wird angezeigt.|A link beolvasáskor megnyílik, a szöveg megjelenik.
+Kartice popusta, spremne za kasu|Discount cards, ready for the checkout|Rabattkarten, bereit für die Kasse|Kedvezménykártyák, készen a kasszához
+Wi-Fi za goste, kontakt ili veza|Wi-Fi for guests, a contact or a link|WLAN für Gäste, Kontakt oder Link|Wifi vendégeknek, névjegy vagy link
+barkod, popust, lojalnost, kartice popusta, novčanik|barcode, discount, loyalty, store card, wallet|strichcode, rabatt, treuekarte, payback, geldbörse|vonalkód, kedvezmény, pontgyűjtő, pénztárca
+wifi, lozinka, kod, barkod, kontakt|wifi, password, code, barcode, contact|wlan, wifi, passwort, code, kontakt|wifi, jelszó, kód, névjegy
+{0}: dodato {1}.|{0}: added {1}.|{0}: {1} hinzugefügt.|{0}: hozzáadva: {1}.
+{0}: čeka se odgovor od: {1}.|{0}: still waiting to hear from: {1}.|{0}: Es fehlt noch die Antwort von: {1}.|{0}: még nem válaszolt: {1}.
+{0}: svi su odgovorili.|{0}: everyone has replied.|{0}: Alle haben geantwortet.|{0}: mindenki válaszolt.
+{0}: dolazi {1}, čeka se {2}.|{0}: coming {1}, waiting for {2}.|{0}: Zusagen: {1}, offen: {2}.|{0}: jön: {1}, válaszra vár: {2}.
+radi se {0}|in progress: {0}|in Arbeit: {0}|folyamatban: {0}
+ništa nije započeto|nothing has been started|noch nichts begonnen|még semmi sincs elkezdve
+Kvadrat#kod|Square|Quadrat|Négyzet
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

@@ -18,6 +18,7 @@ import { type Menu, mealsFor } from './meni.ts';
 import { type Readings, show } from './merenja.ts';
 import { type Grades, overall, say, toExam } from './ocene.ts';
 import { ahead, type Leave, left, nextAway } from './odmor.ts';
+import { byUse, type Clubs } from './kodovi.ts';
 import { nextParty, type Parties, sum } from './proslava.ts';
 import { type Boards, inCol } from './tabla.ts';
 import { byDate, type Pantry } from './ostava.ts';
@@ -32,7 +33,7 @@ import { there, TOWNS, type World } from './svet.ts';
 import { glasses, type Water } from './voda.ts';
 import type { Pills } from './lekovi.ts';
 
-export type Shown = { tasks: Task[]; water: Water; baby: Baby; work: Work; debts: Debts; savers: Savers; loans: Loans; pets: Pets; house: Home; papers: Papers; leave: Leave; boards: Boards; parties: Parties; readings: Readings; grades: Grades; fasts: Fasts; challenges: Challenges; travels: Trips; pantry: Pantry; shifts: Shifts; school: School; world: World; menu: Menu; decks: Decks; food: Eaten; energy: Energy; pills: Pills; routines: Routines; counters: Counter[]; diary: boolean };
+export type Shown = { tasks: Task[]; water: Water; baby: Baby; work: Work; debts: Debts; savers: Savers; loans: Loans; pets: Pets; house: Home; papers: Papers; leave: Leave; boards: Boards; clubs: Clubs; parties: Parties; readings: Readings; grades: Grades; fasts: Fasts; challenges: Challenges; travels: Trips; pantry: Pantry; shifts: Shifts; school: School; world: World; menu: Menu; decks: Decks; food: Eaten; energy: Energy; pills: Pills; routines: Routines; counters: Counter[]; diary: boolean };
 const short = (min: number) => (min < 60 ? `${Math.max(0, Math.round(min))} min` : long(min)), two = (n: number) => String(n).padStart(2, '0');
 export function glance(k: ProWin, v: Shown, now: Date): string {
   const today = dayKey(now), at = now.getTime();
@@ -57,6 +58,7 @@ export function glance(k: ProWin, v: Shown, now: Date): string {
     case 'ostava': { const q = byDate(v.pantry, now).find(x => x.left !== null && x.left <= 5); return q ? `${q.q.title}, ${q.left! < 0 ? tr('isteklo') : inDays(q.left!)}` : v.pantry.list.length ? plural(v.pantry.list.length, 'namirnica', 'namirnice', 'namirnica') : ''; }
     case 'smene': { const s = shiftOn(v.shifts, today); return s ? `${s.name}, ${s.from}-${s.to}` : v.shifts.list.length ? tr('Danas slobodno') : ''; }
     case 'casovi': { const l = lessonsOn(v.school, today), q = l.find(x => x.to > hhmm(at)); return q ? `${q.title}, ${q.from}` : v.school.list.length ? tr('Nema više časova danas') : ''; }
+    case 'klub': return v.clubs.list.length ? byUse(v.clubs)[0].name : '';
     case 'svet': { const t = TOWNS.find(x => x.zone === v.world.list[0]), w = t && there(t.zone, at); return t && w ? `${tr(t.name)} ${two(w.h)}:${two(w.m)}` : ''; }
     case 'meni': return mealsFor(v.menu, today).map(r => r.name).join(', ');
     case 'kartice': { const n = v.decks.decks.reduce((a, d) => a + dueOf(d, today).length, 0); return v.decks.decks.length ? (n ? tr`Za ponavljanje: ${n}` : tr('Sve je ponovljeno')) : ''; }

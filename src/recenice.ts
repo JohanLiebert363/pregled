@@ -10,22 +10,24 @@ import { plural, tr } from './i18n.ts';
 import { type Loans, monthly, owed } from './kredit.ts';
 import { due, type Home } from './kucni.ts';
 import { CARE, type Care, type Pets, readKg, upcoming } from './ljubimci.ts';
-import { money } from './racuni.ts';
+import { type Currency, money } from './racuni.ts';
 import { long, minutes, monthOf, running, type Work } from './radno.ts';
+import { nextParty, parseGuests, type Parties, sum as countOf } from './proslava.ts';
 import { goalOf, savedOf, type Savers } from './stednja.ts';
 import { there, TOWNS } from './svet.ts';
+import { type Boards, inCol } from './tabla.ts';
 
 const words = (t: string) => plain(t).split(/[^a-z0-9]+/).filter(w => w.length > 2);
 /** Koliko se reči naziva čuje u pitanju, i kad je padež drugačiji: „Ani” je „Ana”, a „frižideru” je „frižider”. */
 export const heard = (q: string, name: string) => { const said = words(q); return words(name).filter(w => { const stem = w.replace(/[aeiou]$/, ''); return said.some(s => s.startsWith(stem) && Math.abs(s.length - w.length) <= 2); }).length; };
 export const best = <T>(q: string, l: T[], name: (t: T) => string): T | undefined => l.map(t => ({ t, n: heard(q, name(t)) })).filter(x => x.n).sort((a, b) => b.n - a.n)[0]?.t;
 
-export type More = { papers: Papers; pets: Pets; baby: Baby; work: Work; loans: Loans; savers: Savers; home: Home; urgent: Urgent; leave: Leave };
-export type Quick = { kind: 'beba'; k: 'leva' | 'desna' | 'flasica' | 'mokra' | 'puna' | 'san' | 'budna'; ml?: number } | { kind: 'ljubimac'; id: string; kg?: number; care?: Care } | { kind: 'smena'; what: 'dolazak' | 'odlazak' | 'pauza' } | { kind: 'kuca'; id: string };
+export type More = { papers: Papers; pets: Pets; baby: Baby; work: Work; loans: Loans; savers: Savers; home: Home; urgent: Urgent; leave: Leave; parties: Parties; boards: Boards; /** Valuta u kojoj se vode troškovi. */ cur: Currency };
+export type Quick = { kind: 'beba'; k: 'leva' | 'desna' | 'flasica' | 'mokra' | 'puna' | 'san' | 'budna'; ml?: number } | { kind: 'ljubimac'; id: string; kg?: number; care?: Care } | { kind: 'smena'; what: 'dolazak' | 'odlazak' | 'pauza' } | { kind: 'kuca'; id: string } | { kind: 'tabla'; id: string; t: string } | { kind: 'gost'; id: string; l: { name: string; n: number }[]; s: 'dolazi' | 'ne' };
 const BABY: [RegExp, Exclude<Quick & { kind: 'beba' }, never>['k']][] = [[/\b(?:probudi\w*|budna|budan|woke|awake|wach|aufgewacht|felebredt)\b/, 'budna'], [/\b(?:zaspa\w*|spava|asleep|sleeping|eingeschlafen|schlaft|elaludt|alszik)\b/, 'san'], [/\b(?:puna|kaki\w*|dirty|poop\w*|volle)\b/, 'puna'], [/\b(?:mokra|pisk\w*|wet|nasse?|pisis)\b/, 'mokra'], [/\b(?:leva|levu|left|links|linke|bal)\b/, 'leva'], [/\b(?:desna|desnu|right|rechts|rechte|jobb)\b/, 'desna']];
 const NEED: [RegExp, Care][] = [[/vakcin|vaccin|impf|oltas/, 'vakcina'], [/buv|krpelj|flea|tick|floh|zeck|bolha|kullancs/, 'buve'], [/glist|worm|wurm|fereg/, 'gliste'], [/veterinar|\bvet\b|tierarzt|allatorvos/, 'veterinar'], [/nokt|nail|krall|karom/, 'nokti'], [/kupan|okupan|\bbath|gebadet|furd/, 'kupanje']];
 /** Samo cela rečenica. „Kraj posla u 16h” i „beba kod doktora u 10” ostaju obične obaveze. */
-export function quick(text: string, { pets, baby, chores }: { pets?: Pets; baby?: string; chores?: { id: string; title: string }[] }): Quick | null {
+export function quick(text: string, { pets, baby, chores, boards, parties }: { pets?: Pets; baby?: string; chores?: { id: string; title: string }[]; boards?: { id: string; title: string }[]; parties?: { id: string; title: string }[] }): Quick | null {
   const t = text.trim().replace(/[.!]+$/, ''), q = plain(t);
   if (/^(?:(?:stigla?o?|dosao|dosla|dosla je|dosao je|evo me)(?: sam)?|pocinjem|krecem)(?: sa?)? (?:na posao|na poslu|da radim|poslom)$|^(?:dolazak na posao|clock in|clocked in|i'?m at work|einstempeln|ich bin (?:bei|auf) der arbeit|munkaba ertem|megerkeztem a munkaba)$/.test(q)) return { kind: 'smena', what: 'dolazak' };
   if (/^(?:kraj posla|gotov[ao]? (?:sam )?sa? posl(?:om|a)|(?:idem|odlazim|izasla?o? sam|izasao sam) s(?:a)? posla|clock out|clocked out|done with work|ausstempeln|feierabend|vegeztem a munkaval)$/.test(q)) return { kind: 'smena', what: 'odlazak' };
@@ -38,6 +40,10 @@ export function quick(text: string, { pets, baby, chores }: { pets?: Pets; baby?
   for (const p of pets?.list ?? []) { const n = plain(p.name).trim(); if (!n || !(q.startsWith(`${n} `) || q.startsWith(`${n}:`))) continue;
     const rest = t.slice(n.length).replace(/^[\s:,]+/, '').replace(/^(?:ima|je|teška|težak|weighs|wiegt)\s+/i, ''), kg = /kg$/i.test(rest) ? readKg(rest) : null; if (kg) return { kind: 'ljubimac', id: p.id, kg };
     const care = NEED.find(([rx]) => rx.test(plain(rest))); if (care && /^(?:dobi|primi)|\b(?:uradjen\w*|danas|gotovo|done|today|heute|erledigt|kesz|ma)$/.test(plain(rest).replace(/đ/g, 'dj')) && !/\d/.test(rest)) return { kind: 'ljubimac', id: p.id, care: care[1] }; }
+  const card = t.match(/^(?:na tablu|tabla|board|tafel|auf die tafel|tábla)\s+([^:]+?)\s*:\s*(\S.*)$/iu), b = card && boards?.find(x => plain(x.title) === plain(card[1])); if (b) return { kind: 'tabla', id: b.id, t: card[2] };
+  // „Ana i Marko dolaze na slavu”: samo kad proslava sa tim nazivom postoji.
+  const come = t.match(/^(.+?)\s+(ne\s+)?(?:dolaz[ie]|stižu|stiže)\s+(?:na|kod)\s+(.+)$/iu) ?? t.match(/^(.+?)\s+(?:is|are)\s+(not\s+)?coming\s+to\s+(?:the\s+|my\s+)?(.+)$/iu) ?? (() => { const d = t.match(/^(.+?)\s+komm(?:t|en)\s+(nicht\s+)?(?:zum|zur)\s+(.+)$/iu); return d; })();
+  if (come && !/\d|sutra|danas|tomorrow|morgen/i.test(come[3])) { const p = parties && best(come[3], parties, x => x.title), l = p ? parseGuests(come[1]) : []; if (p && l.length) return { kind: 'gost', id: p.id, l, s: come[2] ? 'ne' : 'dolazi' }; }
   const m = t.match(/^(?:urađeno|uradjeno|obavljeno|done|erledigt|kész)\s*:?\s+(.+)$/i), c = m && chores?.find(x => plain(x.title) === plain(m[1])); return c ? { kind: 'kuca', id: c.id } : null;
 }
 
@@ -53,6 +59,15 @@ export function moreAnswer(q: string, v: More, now: Date): string | null {
     if (/neradn|prazni|holiday|feiertag|unnepnap/.test(q)) { const l = ahead(v.leave, now, 3); return l.length ? `${l.map(h => `${h.name}, ${dayMonth(h.date)}`).join('; ')}.` : null; }
     const a = nextAway(v.leave, now), n = left(v.leave, now.getFullYear()); return [tr`Odmora ostalo: ${plural(n, 'dan', 'dana', 'dana')}.`, a ? (a.from <= today ? tr`Odmor traje do ${dayMonth(a.to)}.` : tr`Sledeći odmor je ${dayMonth(a.from)}.`) : ''].filter(Boolean).join(' ');
   }
+  const party = (best(q, v.parties.list.filter(p => p.date >= today), p => p.title) ?? (/\bgost|\bguests?\b|\bgaste?n?\b|vendeg|proslav|party|feier\b|zabav/.test(q) ? nextParty(v.parties, now) : undefined));
+  if (party) {
+    const c = countOf(party), wait = party.guests.filter(g => g.s === 'pozvan');
+    if (/odgovor|potvrd|answer|replied|geantwortet|valaszol/.test(q)) return wait.length ? tr`${party.title}: čeka se odgovor od: ${wait.slice(0, 12).map(g => g.name).join(', ')}.` : tr`${party.title}: svi su odgovorili.`;
+    if (/kosta|trosak|troskov|potros|novca|cost|spen[dt]|kostet|ausgab|kerul|koltseg/.test(q) && party.costs.length) return `${party.title}: ${money(c.cost, v.cur)}.`;
+    if (/gost|dolaz|guest|coming|gast|komm|vendeg|jon/.test(q) && party.guests.length) return tr`${party.title}: dolazi ${plural(c.yes, 'osoba', 'osobe', 'osoba')}, čeka se ${c.wait}.`;
+  }
+  const board = v.boards.list.length && /\btabl[aieu]\b|\bboard\b|\btafel\b|\btabla[nt]?\b/.test(q) ? best(q.replace(/\b(?:tabl\w*|board|tafel)\b/g, ' '), v.boards.list, x => x.title) ?? (v.boards.list.length === 1 ? v.boards.list[0] : undefined) : undefined;
+  if (board) { const on = inCol(board, 1), next = inCol(board, 0); return `${board.title}: ${on.length ? tr`radi se ${on.slice(0, 5).map(x => x.t).join(', ')}` : tr('ništa nije započeto')}${next.length ? `. ${tr`Sledeće: ${next[0].t}`}` : ''}.`; }
   if (/istic|vazi|expire|valid|ablauf|lauft|gultig|lejar|ervenyes/.test(q)) { const p = best(q, v.papers.list, x => x.title), n = p ? daysTo(p, now) : 0, on = p && `${dayMonth(p.until)} ${p.until.slice(0, 4)}`; if (p && on) return n < 0 ? tr`${p.title}: isteklo ${on}.` : tr`${p.title}: važi do ${on}.`; }
   if (/krvn|blood type|blutgruppe|vercsoport/.test(q) && v.urgent.blood) return `${urgentRows({ blood: v.urgent.blood, people: [] })[0].join(': ')}.`;
   const named = v.baby.name?.trim(), child = /\bbeb[aeiu]\b|\bbaby\b|\bbaba\b/.test(q) || (!!named && heard(q, named) > 0);
