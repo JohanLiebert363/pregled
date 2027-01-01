@@ -248,7 +248,7 @@ Po dobu dana|Time of day|Tageszeit|Napszak szerint
 Svetla od izlaska do zalaska sunca, pa tamna.|Light from sunrise to sunset, then dark.|Hell von Sonnenaufgang bis Sonnenuntergang, dann dunkel.|Napkeltétől napnyugtáig világos, utána sötét.
 Po osvetljenju|Room brightness|Umgebungslicht|Fényerő szerint
 Tamna u mračnoj prostoriji, svetla napolju i pod jakim svetlom. Meri senzor telefona dok je aplikacija otvorena.|Dark in a dim room, light outside and in bright light. The phone's sensor measures it while the app is open.|Dunkel im dunklen Raum, hell draußen und bei starkem Licht. Der Sensor des Telefons misst, solange die App offen ist.|Sötét szobában sötét, kint és erős fényben világos. A telefon érzékelője méri, amíg az alkalmazás nyitva van.
-Kao telefon|Same as phone|Wie das Telefon|Mint a telefon
+Kao telefon|Same as phone|Wie das Handy|Mint a telefon
 Prati tamni režim telefona.|Follows the phone's dark mode.|Folgt dem Dunkelmodus des Telefons.|A telefon sötét módját követi.
 Uvek tamna.|Always dark.|Immer dunkel.|Mindig sötét.
 Uvek svetla.|Always light.|Immer hell.|Mindig világos.
@@ -495,7 +495,7 @@ Previše pokušaja. Sačekaj malo.|Too many attempts. Wait a little.|Zu viele Ve
 Slanje mejlova na ovu adresu još nije podešeno.|Sending email to this address is not set up yet.|Der E-Mail-Versand an diese Adresse ist noch nicht eingerichtet.|Erre a címre még nincs beállítva az e-mail-küldés.
 Novi nalozi su trenutno zatvoreni.|New accounts are closed for now.|Neue Konten sind gerade geschlossen.|Új fiók most nem hozható létre.
 Link je istekao. Zatraži novi.|The link has expired. Request a new one.|Der Link ist abgelaufen. Fordere einen neuen an.|A link lejárt. Kérj újat.
-Otvori link na telefonu na kom si ga zatražio.|Open the link on the phone you requested it from.|Öffne den Link auf dem Telefon, auf dem du ihn angefordert hast.|A linket azon a telefonon nyisd meg, amelyiken kérted.
+Otvori link na telefonu na kom si ga zatražio.|Open the link on the phone you requested it from.|Öffne den Link auf dem Handy, auf dem du ihn angefordert hast.|A linket azon a telefonon nyisd meg, amelyiken kérted.
 Nema veze sa serverom. Proveri internet.|Cannot reach the server. Check your internet.|Keine Verbindung zum Server. Prüfe dein Internet.|A szerver nem érhető el. Ellenőrizd az internetet.
 Prvo potvrdi mejl. Poslali smo ti novi link.|Confirm your email first. We sent you a new link.|Bestätige zuerst deine E-Mail. Wir haben dir einen neuen Link geschickt.|Először erősítsd meg az e-mail-címed. Új linket küldtünk.
 Prijavi se ponovo.|Sign in again.|Melde dich erneut an.|Jelentkezz be újra.
@@ -505,8 +505,8 @@ Pregled AI još nije uključen na serveru.|Pregled AI is not turned on at the se
 AI ne može da odgovori na to. Pokušaj drugim rečima.|The AI cannot answer that. Try wording it differently.|Darauf kann die KI nicht antworten. Versuche es mit anderen Worten.|Erre az AI nem tud válaszolni. Próbáld más szavakkal.
 Pitanje je predugačko.|The question is too long.|Die Frage ist zu lang.|Túl hosszú a kérdés.
 AI je trenutno zauzet. Pokušaj ponovo za minut.|The AI is busy right now. Try again in a minute.|Die KI ist gerade ausgelastet. Versuche es in einer Minute wieder.|Az AI most foglalt. Próbáld újra egy perc múlva.
-Pripremam AI na telefonu.|Preparing the AI on the phone.|Die KI auf dem Telefon wird vorbereitet.|A telefon AI-jának előkészítése.
-Uključi AI na telefonu|Turn on the phone's AI|KI auf dem Telefon einschalten|A telefon AI-jának bekapcsolása
+Pripremam AI na telefonu.|Preparing the AI on the phone.|Die KI auf dem Handy wird vorbereitet.|A telefon AI-jának előkészítése.
+Uključi AI na telefonu|Turn on the phone's AI|KI auf dem Handy einschalten|A telefon AI-jának bekapcsolása
 Tvoj AI|Your AI|Deine KI|A te AI-d
 Što više zna o tebi, to su predlozi korisniji. Sve se čuva na ovom telefonu i ide samo AI-ju koji odgovara.|The more it knows about you, the better its suggestions. It is all kept on this phone and only goes to the AI that answers.|Je mehr sie über dich weiß, desto besser sind die Vorschläge. Alles bleibt auf diesem Telefon und geht nur an die KI, die antwortet.|Minél többet tud rólad, annál hasznosabbak a javaslatok. Minden ezen a telefonon marad, és csak a válaszoló AI kapja meg.
 O tebi|About you|Über dich|Rólad
@@ -515,15 +515,15 @@ O tebi|About you|Über dich|Rólad
 Na primer: utorkom treniram|For example: I train on Tuesdays|Zum Beispiel: Dienstags trainiere ich|Például: keddenként edzek
 Šta sme|What it may do|Was sie darf|Mit tehet
 Da zna moj dan|Know my day|Meinen Tag kennen|Ismerheti a napomat
-AI na telefonu radi bez interneta, pa podaci ne napuštaju telefon.|The phone's AI works offline, so your data never leaves the phone.|Die KI auf dem Telefon arbeitet offline, deine Daten verlassen das Telefon also nicht.|A telefon AI-ja internet nélkül működik, így az adatok nem hagyják el a telefont.
+AI na telefonu radi bez interneta, pa podaci ne napuštaju telefon.|The phone's AI works offline, so your data never leaves the phone.|Die KI auf dem Handy arbeitet offline, deine Daten verlassen das Handy also nicht.|A telefon AI-ja internet nélkül működik, így az adatok nem hagyják el a telefont.
 Vreme, kalendar i obaveze za danas i sutra idu AI-ju uz pitanje. Pregled ih ne čuva na serveru.|The weather, calendar and to-dos for today and tomorrow go to the AI with your question. Pregled does not store them on the server.|Wetter, Kalender und Aufgaben für heute und morgen gehen mit deiner Frage an die KI. Pregled speichert sie nicht auf dem Server.|A mai és holnapi időjárás, naptár és teendők a kérdéseddel együtt az AI-hoz kerülnek. A Pregled nem tárolja őket a szerveren.
 Da sam pravi predloge|Make suggestions on its own|Von selbst Vorschläge machen|Magától készíthet javaslatokat
 Rezime dana, savet uz vreme, plan obaveza i vesti za tebe spremni su kad otvoriš karticu.|The day summary, weather tip, to-do plan and news for you are ready when you open the tab.|Tagesüberblick, Wettertipp, Aufgabenplan und Nachrichten für dich sind fertig, wenn du den Tab öffnest.|A napi összefoglaló, az időjárási tipp, a teendőterv és a neked való hírek készen várnak, amikor megnyitod a lapot.
 Koji AI odgovara|Which AI answers|Welche KI antwortet|Melyik AI válaszol
-Na telefonu|On this phone|Auf dem Telefon|A telefonon
+Na telefonu|On this phone|Auf dem Handy|A telefonon
 Moj računar|My computer|Mein Computer|A számítógépem
 Pregled AI je uz nalog i ne traži ključ.|Pregled AI comes with an account and needs no key.|Pregled AI gehört zum Konto und braucht keinen Schlüssel.|A Pregled AI a fiókhoz jár, és nem kell hozzá kulcs.
-Isključi AI na telefonu|Turn off the phone's AI|KI auf dem Telefon ausschalten|A telefon AI-jának kikapcsolása
+Isključi AI na telefonu|Turn off the phone's AI|KI auf dem Handy ausschalten|A telefon AI-jának kikapcsolása
 Tvoj telefon ima i svoj AI. Besplatan je i radi bez interneta, najbolje za kratka pitanja.|Your phone has its own AI too. It is free and works offline, best for short questions.|Dein Telefon hat auch eine eigene KI. Sie ist kostenlos und arbeitet offline, am besten für kurze Fragen.|A telefonodnak saját AI-ja is van. Ingyenes és internet nélkül működik, rövid kérdésekhez a legjobb.
 Preuzimam: {0}%|Downloading: {0}%|Wird geladen: {0}%|Letöltés: {0}%
 Prijavi se za Pregled AI|Sign in for Pregled AI|Für Pregled AI anmelden|Jelentkezz be a Pregled AI-hoz
@@ -763,7 +763,7 @@ Koraci do cilja|Steps towards the goal|Schritte bis zum Ziel|Lépések a célig
 Nema podatka o snu|No sleep data|Keine Schlafdaten|Nincs alvásadat
 Pojavi se kad ga upiše sat ili Samsung Health.|It appears once a watch or Samsung Health records it.|Erscheint, sobald eine Uhr oder Samsung Health ihn einträgt.|Akkor jelenik meg, ha egy óra vagy a Samsung Health rögzíti.
 Dodaj korake i san|Add steps and sleep|Schritte und Schlaf hinzufügen|Lépések és alvás hozzáadása
-Iz Samsung Health-a, sata ili samog telefona. Podaci ostaju na telefonu.|From Samsung Health, a watch or the phone itself. The data stays on the phone.|Aus Samsung Health, einer Uhr oder dem Telefon selbst. Die Daten bleiben auf dem Telefon.|A Samsung Healthből, óráról vagy magáról a telefonról. Az adatok a telefonon maradnak.
+Iz Samsung Health-a, sata ili samog telefona. Podaci ostaju na telefonu.|From Samsung Health, a watch or the phone itself. The data stays on the phone.|Aus Samsung Health, einer Uhr oder dem Handy selbst. Die Daten bleiben auf dem Handy.|A Samsung Healthből, óráról vagy magáról a telefonról. Az adatok a telefonon maradnak.
 Ne sada|Not now|Nicht jetzt|Most nem
 Sedam dana|Seven days|Sieben Tage|Hét nap
 Koraci i san nisu pročitani. Povuci nadole da pokušaš ponovo.|Steps and sleep could not be read. Pull down to try again.|Schritte und Schlaf konnten nicht gelesen werden. Zum erneuten Versuch nach unten ziehen.|A lépések és az alvás nem olvasható. Húzd le az újrapróbáláshoz.
@@ -772,10 +772,10 @@ Nema podatka|No data|Keine Daten|Nincs adat
 Juče|Yesterday|Gestern|Tegnap
 Kako stižu podaci|Where the data comes from|Woher die Daten kommen|Honnan jönnek az adatok
 Koraci i san dolaze iz Health Connect-a, dela Androida preko kog aplikacije dele zdravstvene podatke. Pregled ih samo čita.|Steps and sleep come from Health Connect, the part of Android that apps use to share health data. Pregled only reads them.|Schritte und Schlaf kommen aus Health Connect, dem Teil von Android, über den Apps Gesundheitsdaten teilen. Pregled liest sie nur.|A lépések és az alvás a Health Connectből jönnek, az Android azon részéből, amelyen át az appok egészségadatokat osztanak meg. A Pregled csak olvassa őket.
-Za Samsung Health: otvori ga, pa Podešavanja, Health Connect, i dozvoli mu da upisuje korake i san. San postoji samo ako ga meri sat, prsten ili telefon.|For Samsung Health: open it, go to Settings, Health Connect, and allow it to write steps and sleep. Sleep is there only if a watch, a ring or the phone measures it.|Für Samsung Health: öffne es, dann Einstellungen, Health Connect, und erlaube das Schreiben von Schritten und Schlaf. Schlaf gibt es nur, wenn eine Uhr, ein Ring oder das Telefon ihn misst.|A Samsung Healthhez: nyisd meg, majd Beállítások, Health Connect, és engedélyezd a lépések és az alvás írását. Alvás csak akkor van, ha óra, gyűrű vagy a telefon méri.
+Za Samsung Health: otvori ga, pa Podešavanja, Health Connect, i dozvoli mu da upisuje korake i san. San postoji samo ako ga meri sat, prsten ili telefon.|For Samsung Health: open it, go to Settings, Health Connect, and allow it to write steps and sleep. Sleep is there only if a watch, a ring or the phone measures it.|Für Samsung Health: öffne es, dann Einstellungen, Health Connect, und erlaube das Schreiben von Schritten und Schlaf. Schlaf gibt es nur, wenn eine Uhr, ein Ring oder das Handy ihn misst.|A Samsung Healthhez: nyisd meg, majd Beállítások, Health Connect, és engedélyezd a lépések és az alvás írását. Alvás csak akkor van, ha óra, gyűrű vagy a telefon méri.
 Otvori Health Connect|Open Health Connect|Health Connect öffnen|A Health Connect megnyitása
 Pregled može da pokaže tvoje korake i san, za danas i za poslednjih sedam dana.|Pregled can show your steps and sleep, for today and the last seven days.|Pregled kann deine Schritte und deinen Schlaf zeigen, für heute und die letzten sieben Tage.|A Pregled meg tudja mutatni a lépéseidet és az alvásodat, mára és az elmúlt hét napra.
-Čita samo korake i san, i samo dok je aplikacija otvorena. Podaci ostaju na telefonu: ne idu na server ni AI-ju na internetu.|It reads only steps and sleep, and only while the app is open. The data stays on the phone: it does not go to the server or to an AI on the internet.|Es liest nur Schritte und Schlaf, und nur solange die App offen ist. Die Daten bleiben auf dem Telefon: Sie gehen weder an den Server noch an eine KI im Internet.|Csak a lépéseket és az alvást olvassa, és csak amíg az app nyitva van. Az adatok a telefonon maradnak: nem mennek a szerverre, sem az internetes MI-hez.
+Čita samo korake i san, i samo dok je aplikacija otvorena. Podaci ostaju na telefonu: ne idu na server ni AI-ju na internetu.|It reads only steps and sleep, and only while the app is open. The data stays on the phone: it does not go to the server or to an AI on the internet.|Es liest nur Schritte und Schlaf, und nur solange die App offen ist. Die Daten bleiben auf dem Handy: Sie gehen weder an den Server noch an eine KI im Internet.|Csak a lépéseket és az alvást olvassa, és csak amíg az app nyitva van. Az adatok a telefonon maradnak: nem mennek a szerverre, sem az internetes MI-hez.
 Na ovom telefonu prvo treba instalirati ili ažurirati Health Connect iz Play prodavnice.|On this phone you first need to install or update Health Connect from the Play Store.|Auf diesem Telefon musst du zuerst Health Connect aus dem Play Store installieren oder aktualisieren.|Ezen a telefonon előbb telepíteni vagy frissíteni kell a Health Connectet a Play Áruházból.
 Instaliraj Health Connect|Install Health Connect|Health Connect installieren|A Health Connect telepítése
 Poveži korake i san|Connect steps and sleep|Schritte und Schlaf verbinden|Lépések és alvás összekapcsolása
@@ -835,7 +835,7 @@ Slikaj listu, tablu, poziv ili račun, a Pregled od toga napravi obaveze.|Take a
 Slikaj|Take a photo|Fotografieren|Fényképezz
 Iz galerije|From gallery|Aus Galerie|Galériából
 Slika ide preko našeg servera do kompanije čiji AI je čita. Server je ne čuva.|The photo goes through our server to the company whose AI reads it. The server does not keep it.|Das Foto geht über unseren Server an die Firma, deren KI es liest. Der Server speichert es nicht.|A kép a szerverünkön át ahhoz a céghez kerül, amelynek MI-je beolvassa. A szerver nem tárolja.
-Promena nije sačuvana. Oslobodi prostor na telefonu, pa ponovo otvori aplikaciju.|Your change was not saved. Free up space on the phone, then open the app again.|Deine Änderung wurde nicht gespeichert. Gib Speicherplatz auf dem Telefon frei und öffne die App erneut.|A módosítás nem lett elmentve. Szabadíts fel helyet a telefonon, majd nyisd meg újra az alkalmazást.
+Promena nije sačuvana. Oslobodi prostor na telefonu, pa ponovo otvori aplikaciju.|Your change was not saved. Free up space on the phone, then open the app again.|Deine Änderung wurde nicht gespeichert. Gib Speicherplatz auf dem Handy frei und öffne die App erneut.|A módosítás nem lett elmentve. Szabadíts fel helyet a telefonon, majd nyisd meg újra az alkalmazást.
 Ili nalepi tekst|Or paste text|Oder Text einfügen|Vagy illessz be szöveget
 Svaki red postaje jedna obaveza|Each line becomes one to-do|Jede Zeile wird eine Aufgabe|Minden sor egy teendő lesz
 Pročitaj tekst|Read the text|Text lesen|Szöveg beolvasása
@@ -1748,7 +1748,7 @@ Spisak koji ti stalno treba sačuvaj jednom, pa ga dodirom upiši u dan koji iza
 Za koji dan|For which day|Für welchen Tag|Melyik napra
 Upiši#dugme|Add|Eintragen|Beírás
 Kreni od primera|Start from an example|Mit einem Beispiel beginnen|Indulj egy példából
-Šabloni ostaju na telefonu.|Templates stay on your phone.|Vorlagen bleiben auf dem Telefon.|A sablonok a telefonon maradnak.
+Šabloni ostaju na telefonu.|Templates stay on your phone.|Vorlagen bleiben auf dem Handy.|A sablonok a telefonon maradnak.
 Najviše {0}. Vreme na početku reda, na primer 18:00, postaje vreme obaveze.|Up to {0}. A time at the start of a line, such as 18:00, becomes the time of the to-do.|Höchstens {0}. Eine Uhrzeit am Zeilenanfang, zum Beispiel 18:00, wird zur Zeit der Aufgabe.|Legfeljebb {0}. A sor elején álló időpont, például 18:00, a teendő időpontja lesz.
 Besplatno čuvaš {0}. Uz Pro do 30.|You can keep {0} for free. Up to 30 with Pro.|Kostenlos speicherst du {0}. Mit Pro bis zu 30.|Ingyen {0} menthető. Próval akár 30.
 PDF nije napravljen. Probaj ponovo.|The PDF was not created. Try again.|Das PDF wurde nicht erstellt. Versuch es noch einmal.|A PDF nem készült el. Próbáld újra.
@@ -3297,7 +3297,7 @@ Dodirni iznos i vidi koliko vremena i kamate se uštedi.|Tap an amount to see ho
 Računica je za jednake rate i istu kamatu do kraja. Banka dodaje troškove i može da naplati raniju otplatu, pa pitaj pre nego što platiš više.|This assumes equal payments and the same interest to the end. The bank adds fees and may charge for early repayment, so ask before paying more.|Gerechnet mit gleichen Raten und festem Zins bis zum Ende. Die Bank rechnet Gebühren dazu und kann eine vorzeitige Rückzahlung berechnen, frag also vorher nach.|A számítás egyenlő részletekkel és végig azonos kamattal készült. A bank díjakat számol fel, és az előtörlesztésért is kérhet pénzt, ezért kérdezd meg előbb.
 {0} mesečno, još {1}|{0} per month, {1} left|{0} pro Monat, noch {1}|{0} havonta, még {1}
 Upiši iznos, kamatu i rok. Vidiš ratu, koliko kamate ukupno platiš i koliko se uštedi ako daš malo više svakog meseca.|Enter the amount, interest and term. You see the payment, the total interest, and what you save by paying a little more each month.|Gib Betrag, Zins und Laufzeit ein. Du siehst die Rate, die Zinsen insgesamt und was du sparst, wenn du jeden Monat etwas mehr zahlst.|Írd be az összeget, a kamatot és a futamidőt. Látod a részletet, az összes kamatot, és hogy mennyit spórolsz, ha havonta kicsit többet fizetsz.
-Ostaje na telefonu. Pregled ne daje i ne posreduje kredite.|It stays on your phone. Pregled does not lend money or arrange loans.|Bleibt auf dem Telefon. Pregled vergibt und vermittelt keine Kredite.|A telefonon marad. A Pregled nem ad és nem közvetít hitelt.
+Ostaje na telefonu. Pregled ne daje i ne posreduje kredite.|It stays on your phone. Pregled does not lend money or arrange loans.|Bleibt auf dem Handy. Pregled vergibt und vermittelt keine Kredite.|A telefonon marad. A Pregled nem ad és nem közvetít hitelt.
 Rata, kamata i ranija otplata|Payment, interest and paying early|Rate, Zinsen und frühere Tilgung|Részlet, kamat és előtörlesztés
 {0} god|{0} yr|{0} J.|{0} év
 {0} mes|{0} mo|{0} Mon.|{0} hó
@@ -3313,18 +3313,18 @@ Na primer: pasoš, Ana|For example: passport, Ana|Zum Beispiel: Reisepass, Ana|P
 Ne upisuj broj dokumenta. Za podsetnik je dovoljan dan.|Do not enter the document number. The date is enough for a reminder.|Gib die Dokumentnummer nicht ein. Für die Erinnerung reicht das Datum.|Ne írd be az okmány számát. Az emlékeztetőhöz elég a dátum.
 Neke države traže da pasoš važi još šest meseci.|Some countries require six more months on the passport.|Manche Länder verlangen, dass der Pass noch sechs Monate gilt.|Egyes országok kérik, hogy az útlevél még hat hónapig érvényes legyen.
 Novi dokument|New document|Neues Dokument|Új okmány
-Podsetnik stiže dva meseca, dve nedelje i dva dana ranije. Ostaje na telefonu.|Reminders come two months, two weeks and two days ahead. It stays on your phone.|Erinnerungen kommen zwei Monate, zwei Wochen und zwei Tage vorher. Bleibt auf dem Telefon.|Az emlékeztető két hónappal, két héttel és két nappal előbb érkezik. A telefonon marad.
+Podsetnik stiže dva meseca, dve nedelje i dva dana ranije. Ostaje na telefonu.|Reminders come two months, two weeks and two days ahead. It stays on your phone.|Erinnerungen kommen zwei Monate, zwei Wochen und zwei Tage vorher. Bleibt auf dem Handy.|Az emlékeztető két hónappal, két héttel és két nappal előbb érkezik. A telefonon marad.
 Važi do|Valid until|Gültig bis|Érvényes eddig
 Alergije|Allergies|Allergien|Allergiák
 Bolesti|Conditions|Erkrankungen|Betegségek
 Broj hitne pomoći|Ambulance number|Notrufnummer|Mentők száma
 Dodaj: Ana 064 123 45 67|Add: Ana 064 123 45 67|Hinzufügen: Ana 064 123 45 67|Hozzáadás: Ana 064 123 45 67
-Dugme otvara tastaturu za poziv sa upisanim brojem. Ne vidi se dok je telefon zaključan, pa popuni i medicinske podatke u podešavanjima telefona.|The button opens the dialer with the number filled in. This card is not visible while the phone is locked, so fill in the medical info in your phone settings too.|Die Taste öffnet die Telefon-App mit der Nummer. Bei gesperrtem Telefon ist die Karte nicht sichtbar, fülle also auch die Notfalldaten in den Telefoneinstellungen aus.|A gomb megnyitja a tárcsázót a beírt számmal. Zárolt telefonon ez a kártya nem látszik, ezért töltsd ki a telefon beállításaiban is az orvosi adatokat.
+Dugme otvara tastaturu za poziv sa upisanim brojem. Ne vidi se dok je telefon zaključan, pa popuni i medicinske podatke u podešavanjima telefona.|The button opens the dialer with the number filled in. This card is not visible while the phone is locked, so fill in the medical info in your phone settings too.|Die Taste öffnet die Telefon-App mit der Nummer. Bei gesperrtem Handy ist die Karte nicht sichtbar, fülle also auch die Notfalldaten in den Handyeinstellungen aus.|A gomb megnyitja a tárcsázót a beírt számmal. Zárolt telefonon ez a kártya nem látszik, ezért töltsd ki a telefon beállításaiban is az orvosi adatokat.
 Hitna pomoć {0}|Ambulance {0}|Notruf {0}|Mentők {0}
 Ime i prezime|Full name|Vor- und Nachname|Teljes név
 Koga pozvati|Who to call|Wen anrufen|Kit hívjanak
 Krvna grupa|Blood type|Blutgruppe|Vércsoport
-Krvna grupa, alergije i broj nekog bliskog na jednom mestu. Pokaži telefon kad je nekome potrebno da zna.|Blood type, allergies and the number of someone close, in one place. Show your phone when someone needs to know.|Blutgruppe, Allergien und die Nummer einer nahen Person an einem Ort. Zeig das Telefon, wenn es jemand wissen muss.|Vércsoport, allergiák és egy közeli ember száma egy helyen. Mutasd meg a telefont, ha valakinek tudnia kell.
+Krvna grupa, alergije i broj nekog bliskog na jednom mestu. Pokaži telefon kad je nekome potrebno da zna.|Blood type, allergies and the number of someone close, in one place. Show your phone when someone needs to know.|Blutgruppe, Allergien und die Nummer einer nahen Person an einem Ort. Zeig das Handy, wenn es jemand wissen muss.|Vércsoport, allergiák és egy közeli ember száma egy helyen. Mutasd meg a telefont, ha valakinek tudnia kell.
 Na primer: astma|For example: asthma|Zum Beispiel: Asthma|Például: asztma
 Na primer: lek za pritisak|For example: blood pressure tablets|Zum Beispiel: Blutdruckmittel|Például: vérnyomáscsökkentő
 Na primer: penicilin|For example: penicillin|Zum Beispiel: Penicillin|Például: penicillin
@@ -3336,7 +3336,7 @@ Srbija 194, Bosna i Hercegovina i Crna Gora 124, Evropska unija 112.|Serbia 194,
 Upiši ime i broj telefona, na primer: Ana 064 123 45 67.|Enter a name and a phone number, such as: Ana 064 123 45 67.|Gib Namen und Telefonnummer ein, zum Beispiel: Ana 064 123 45 67.|Írj be egy nevet és telefonszámot, például: Ana 064 123 45 67.
 Uredi karticu|Edit the card|Karte bearbeiten|Kártya szerkesztése
 Za hitne slučajeve|For emergencies|Für Notfälle|Vészhelyzetre
-Čuva se samo, dok pišeš. Ostaje na telefonu i u rezervnoj kopiji koju ti praviš.|It saves by itself as you type. It stays on your phone and in a backup you make yourself.|Wird beim Schreiben gespeichert. Bleibt auf dem Telefon und in einer Sicherung, die du selbst machst.|Írás közben magától mentődik. A telefonon marad, és abban a mentésben, amelyet te készítesz.
+Čuva se samo, dok pišeš. Ostaje na telefonu i u rezervnoj kopiji koju ti praviš.|It saves by itself as you type. It stays on your phone and in a backup you make yourself.|Wird beim Schreiben gespeichert. Bleibt auf dem Handy und in einer Sicherung, die du selbst machst.|Írás közben magától mentődik. A telefonon marad, és abban a mentésben, amelyet te készítesz.
 Šest osoba je dovoljno.|Six people are enough.|Sechs Personen reichen.|Hat személy elég.
 Danas nema sata koji svima odgovara.|No hour today suits everyone.|Heute passt keine Stunde für alle.|Ma nincs mindenkinek jó óra.
 Dodaj grad|Add a city|Stadt hinzufügen|Város hozzáadása
@@ -3347,7 +3347,7 @@ Letnje i zimsko računanje je uračunato. Radi bez interneta.|Daylight saving ti
 Računa se od 8 do 22h u svakom gradu.|Counted from 8 am to 10 pm in each city.|Gerechnet von 8 bis 22 Uhr in jeder Stadt.|Minden városban 8 és 22 óra között számolva.
 Svet|World|Welt|Világ
 Svi su budni, po tvom vremenu|Everyone is awake, in your time|Alle sind wach, nach deiner Zeit|Mindenki ébren van, a te időd szerint
-Telefon ne zna ovu zonu.|The phone does not know this time zone.|Das Telefon kennt diese Zeitzone nicht.|A telefon nem ismeri ezt az időzónát.
+Telefon ne zna ovu zonu.|The phone does not know this time zone.|Das Handy kennt diese Zeitzone nicht.|A telefon nem ismeri ezt az időzónát.
 verovatno spava|probably asleep|schläft wohl|valószínűleg alszik
 Ističe za {0}|Expires in {0}|Läuft ab in {0}|Lejár: {0}
 Kad ističu pasoš, dozvola i kartice|When your passport, license and cards expire|Wann Pass, Führerschein und Karten ablaufen|Mikor jár le az útlevél, a jogosítvány és a kártya
@@ -3407,7 +3407,7 @@ Desna|Right|Rechts|Jobb
 Mokra pelena|Wet nappy|Nasse Windel|Pisis pelenka
 Puna pelena|Dirty nappy|Volle Windel|Kakis pelenka
 Od poslednjeg obroka|Since the last feed|Seit der letzten Mahlzeit|Az utolsó etetés óta
-Ovo je dnevnik, a ne savet. Ako te nešto brine, pozovi pedijatra. Ostaje na telefonu.|This is a log, not advice. If something worries you, call the pediatrician. It stays on your phone.|Das ist ein Tagebuch, kein Rat. Wenn dir etwas Sorgen macht, ruf die Kinderarztpraxis an. Bleibt auf dem Telefon.|Ez napló, nem tanács. Ha valami aggaszt, hívd a gyermekorvost. A telefonon marad.
+Ovo je dnevnik, a ne savet. Ako te nešto brine, pozovi pedijatra. Ostaje na telefonu.|This is a log, not advice. If something worries you, call the pediatrician. It stays on your phone.|Das ist ein Tagebuch, kein Rat. Wenn dir etwas Sorgen macht, ruf die Kinderarztpraxis an. Bleibt auf dem Handy.|Ez napló, nem tanács. Ha valami aggaszt, hívd a gyermekorvost. A telefonon marad.
 Po danima|Day by day|Tag für Tag|Naponként
 Poslednje|Latest|Zuletzt|Legutóbb
 Promeni ime|Change the name|Namen ändern|Név módosítása
@@ -3455,10 +3455,30 @@ Danas je na redu.|Due today.|Heute fällig.|Ma esedékes.
 Na redu je {0}, za {1}.|Due {0}, in {1}.|Fällig am {0}, in {1}.|Esedékes: {0}, {1} múlva.
 dojenje, pelene, flašica, spavanje|feeding, nappies, bottle, sleep|Stillen, Windeln, Fläschchen, Schlaf|szoptatás, pelenka, cumisüveg, alvás
 pas, mačka, veterinar, vakcina, krpelji|dog, cat, vet, vaccine, ticks|Hund, Katze, Tierarzt, Impfung, Zecken|kutya, macska, állatorvos, oltás, kullancs
+Budna od {0}|Awake since {0}|Wach seit {0}|Ébren {0} óta
+San nije bio upisan.|No sleep was being logged.|Es war kein Schlaf eingetragen.|Nem volt beírt alvás.
+Dolazak na posao nije upisan|You have not clocked in|Der Arbeitsbeginn ist nicht eingetragen|A munkakezdés nincs beírva
+Kraj posla, odrađeno {0}|Work finished, {0} done|Arbeit beendet, {0} geschafft|Munka vége, ledolgozva {0}
+Sve je otplaćeno.|Everything is paid off.|Alles ist abbezahlt.|Minden vissza van fizetve.
+U kući je sve sređeno.|Everything at home is done.|Zu Hause ist alles erledigt.|Otthon minden rendben van.
+{0}: isteklo {1}.|{0}: expired on {1}.|{0}: abgelaufen am {1}.|{0}: lejárt, {1}.
+{0}: važi do {1}.|{0}: valid until {1}.|{0}: gültig bis {1}.|{0}: érvényes eddig: {1}.
+Danas pelena: {0}.|Nappies today: {0}.|Windeln heute: {0}.|Pelenkák ma: {0}.
+Poslednji obrok: {0}, {1}.|Last feed: {0}, {1}.|Letzte Mahlzeit: {0}, {1}.|Utolsó etetés: {0}, {1}.
+Danas obroka: {0}.|Feeds today: {0}.|Mahlzeiten heute: {0}.|Etetések ma: {0}.
+Na redu je {0} strana.|Next is the {0} side.|Als Nächstes ist {0} dran.|A következő oldal: {0}.
+leva|left|links|bal
+desna|right|rechts|jobb
+Danas na poslu: {0}.|At work today: {0}.|Heute bei der Arbeit: {0}.|Ma a munkában: {0}.
+Na poslu: {0}, dana {1}.|At work: {0}, days {1}.|Bei der Arbeit: {0}, Tage {1}.|A munkában: {0}, napok: {1}.
+Zarada: {0}.|Pay: {0}.|Verdienst: {0}.|Kereset: {0}.
+{0}: rata {1}, još {2}.|{0}: payment {1}, {2} left.|{0}: Rate {1}, noch {2}.|{0}: részlet {1}, még {2}.
+Na redu u kući: {0}.|Due at home: {0}.|Zu Hause fällig: {0}.|Otthon esedékes: {0}.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
   obrok: [['meal', 'meals'], ['Mahlzeit', 'Mahlzeiten'], ['étkezés', 'étkezés']],
+  'radni dan': [['work day', 'work days'], ['Arbeitstag', 'Arbeitstage'], ['munkanap', 'munkanap']],
   kartica: [['flashcard', 'flashcards'], ['Karte', 'Karten'], ['kártya', 'kártya']],
   odgovor: [['answer', 'answers'], ['Antwort', 'Antworten'], ['válasz', 'válasz']],
   'završena obaveza': [['finished to-do', 'finished to-dos'], ['erledigte Aufgabe', 'erledigte Aufgaben'], ['elvégzett teendő', 'elvégzett teendő']],

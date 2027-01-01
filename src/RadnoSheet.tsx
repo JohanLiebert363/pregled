@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Share, Text, View } from 'react-native';
 import { dayKey, dayName, hhmm } from './brief';
 import { dayMonth, MONTHS } from './dates';
-import { plural, tr } from './i18n';
+import { lang, plural, tr } from './i18n';
 import { Btn, f, Field, Page } from './Page';
 import { Pressable } from './press';
 import { type Currency, CURRENCIES, money, readAmount } from './racuni';
@@ -15,7 +15,7 @@ import { AddBar, Card, Chip, Heading, Lime, s } from './ui';
 export function RadnoSheet({ open, close, value, set, cur }: { open: boolean; close: () => void; value: Work; set: (f: (v: Work) => Work) => void; cur: Currency }) {
   const [at, setAt] = useState(Date.now()), [ago, setAgo] = useState(0), [pick, setPick] = useState<string | null>(null), live = running(value), now = new Date(at), m = monthOf(value, now, ago), today = dayKey(now), mine = value.cur ?? cur;
   useEffect(() => { if (!open) return; setAt(Date.now()); setAgo(0); setPick(null); const t = setInterval(() => setAt(Date.now()), 15e3); return () => clearInterval(t); }, [open]);
-  const go = (f2: (v: Work, at: number) => Work) => { const n = Date.now(); setAt(n); set(v => f2(v, n)); }, name = tr(MONTHS[+m.key.slice(5) - 1]), title = `${name[0].toUpperCase()}${name.slice(1)} ${m.key.slice(0, 4)}.`;
+  const go = (f2: (v: Work, at: number) => Work) => { const n = Date.now(); setAt(n); set(v => f2(v, n)); }, name = tr(MONTHS[+m.key.slice(5) - 1]), title = `${name[0].toUpperCase()}${name.slice(1)} ${m.key.slice(0, 4)}${lang().startsWith('sr') ? '.' : ''}`;
   const enter = (q: string) => { const t = parseTurn(q, new Date()); if (!t) { toast(tr('Upiši od kad do kad, na primer: juče 8-16 pauza 30.')); return false; } if (overlaps(value, t, Date.now())) { toast(tr('To vreme se preklapa sa onim što je već upisano.')); return false; } set(v => add(v, t, `${Date.now()}`)); return true; };
   const drop = (t: Turn) => { set(v => ({ ...v, list: v.list.filter(q => q.id !== t.id) })); toastUndo(tr`Obrisano: ${line(t, at)}`, () => set(v => add(v, t, t.id))); };
   return (
@@ -24,7 +24,7 @@ export function RadnoSheet({ open, close, value, set, cur }: { open: boolean; cl
         <View style={f.row}>{live ? <><Lime label={tr('Kraj posla')} onPress={() => go(leave)} /><Btn inset label={live.rest ? tr('Nazad na posao') : tr('Pauza')} onPress={() => go(rest)} /></> : <Lime label={tr('Dolazak na posao')} onPress={() => go(arrive)} />}</View></Card>
       <View key="upis" style={{ marginTop: 14 }}><AddBar label={tr('Upiši dan')} hint={tr('juče 8-16 pauza 30')} onAdd={enter} /></View>
       <View key="mesec"><Heading title={title} /><View style={[x.wrap, { marginTop: 10 }]}><Chip label={tr('Prethodni mesec')} on={false} onPress={() => setAgo(a => Math.min(24, a + 1))} />{ago > 0 && <Chip label={tr('Ovaj mesec')} on={false} onPress={() => setAgo(0)} />}</View>
-        <Card><Text style={s.title}>{[long(m.min), plural(m.days, 'dan', 'dana', 'dana')].join(', ')}</Text>{m.days > 0 && <Text style={[s.text, { color: m.over < 0 ? C.warn : C.good }]}>{m.over < 0 ? tr`Manje od norme: ${long(-m.over)}` : tr`Preko norme: ${long(m.over)}`}</Text>}{m.sum !== null && <Text style={[s.title, { marginTop: 6 }]}>{money(Math.round(m.sum * 100) / 100, mine)}</Text>}
+        <Card><Text style={s.title}>{[long(m.min), plural(m.days, 'radni dan', 'radna dana', 'radnih dana')].join(', ')}</Text>{m.days > 0 && <Text style={[s.text, { color: m.over < 0 ? C.warn : C.good }]}>{m.over < 0 ? tr`Manje od norme: ${long(-m.over)}` : tr`Preko norme: ${long(m.over)}`}</Text>}{m.sum !== null && <Text style={[s.title, { marginTop: 6 }]}>{money(Math.round(m.sum * 100) / 100, mine)}</Text>}
           {m.list.slice(0, 40).map(t => { const k = dayKey(new Date(t.from)), on = pick === t.id; return <View key={t.id}><Pressable onPress={() => setPick(on ? null : t.id)} style={x.row} accessibilityRole="button" accessibilityState={{ expanded: on }}><View style={{ flex: 1 }}><Text style={s.itemText}>{`${dayName(k)}, ${dayMonth(k)}`}</Text><Text style={s.sub}>{[line(t, at), t.pause ? tr`pauza ${t.pause} min` : ''].filter(Boolean).join(', ')}</Text></View></Pressable>{on && <View style={[f.row, { marginTop: 0, marginBottom: 8 }]}><Btn inset red label={tr('Obriši')} onPress={() => drop(t)} /></View>}</View>; })}
           {!m.list.length && <Text style={s.text}>{tr('Ovog meseca još nema ničega.')}</Text>}</Card>
         {m.list.length > 0 && <View style={f.row}><Btn label={tr('Pošalji izveštaj')} onPress={() => { Share.share({ message: report({ ...value, cur: mine }, m, `${tr('Radno vreme')}, ${title}`, at) }).catch(() => {}); }} /></View>}</View>
