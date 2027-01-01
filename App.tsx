@@ -28,6 +28,13 @@ import { MATRICA, type Matrix, NO_MATRIX } from './src/liste';
 import { MatricaSheet } from './src/MatricaSheet';
 import { type Fasts, NO_FASTS, POST } from './src/post';
 import { PostSheet } from './src/PostSheet';
+import { CasoviSheet } from './src/CasoviSheet';
+import { MENI, type Menu, NO_MENU } from './src/meni';
+import { MeniSheet } from './src/MeniSheet';
+import { NO_THINGS, POSLEDNJI, type Things } from './src/poslednji';
+import { PoslednjiSheet } from './src/PoslednjiSheet';
+import { CASOVI, NO_SCHOOL, NO_SHIFTS, type School, type Shifts, SMENE, workEvents } from './src/smene';
+import { SmeneSheet } from './src/SmeneSheet';
 import { SpremnostSheet } from './src/SpremnostSheet';
 import { TrkaSheet } from './src/TrkaSheet';
 import { Greska } from './src/Greska';
@@ -204,6 +211,7 @@ function Home() {
   const [notes, setNotes, r16] = useStored<Zapis[]>(ZAPISI, []), [water, setWater, r17] = useStored<Water>(VODA, NO_WATER), [note, setNote] = useState<Zapis | null>(null), [diaryDay, setDiaryDay] = useState<string>(), [habit, setHabit] = useState<Habit | null>(null);
   const [mine3, setMine3, r18] = useStored<Today>(DANAS, FRESH), [garden, setGarden, r19] = useStored<Garden>(BASTA, SEED), [energy, setEnergy, r20] = useStored<Energy>(ENERGIJA, NO_ENERGY), [pills, setPills, r21] = useStored<Pills>(LEKOVI, NO_PILLS), [counters, setCounters, r22] = useStored<Counter[]>(BROJACI, []), [aims, setAims, r23] = useStored<Goal[]>(CILJEVI, []), [gym, setGym, r24] = useStored<Log>(TRENING, NO_LOG), [coffee, setCoffee] = useStored<Coffee>(KOFEIN, NO_COFFEE), [best, setBest] = useStored<Best>(IGRE, NO_BEST);
   const ready = r18 && r19 && r20 && r21 && r22 && r23 && r24 && r16 && r17 && r15 && r12 && r13 && r14 && r10 && r11 && r1 && r2 && r3 && r4 && r5 && r6 && r7 && r8 && r9;
+  const [shifts, setShifts] = useStored<Shifts>(SMENE, NO_SHIFTS), [school, setSchool] = useStored<School>(CASOVI, NO_SCHOOL), [menu, setMenu] = useStored<Menu>(MENI, NO_MENU), [things, setThings] = useStored<Things>(POSLEDNJI, NO_THINGS);
   const [matrix, setMatrix] = useStored<Matrix>(MATRICA, NO_MATRIX), [debts, setDebts] = useStored<Debts>(DUGOVI, NO_DEBTS), [decks, setDecks] = useStored<Decks>(KARTICE, NO_DECKS), [fasts, setFasts] = useStored<Fasts>(POST, NO_FASTS);
   const [star, setStar] = useStored<typeof NO_SIGN>(HOROSKOP, NO_SIGN), [cycle, setCycle] = useStored<Cycle>(CIKLUS, NO_CYCLE), [food, setFood] = useStored<Food>(HRANA, NO_FOOD);
   const [alarmOpen, setAlarmOpen] = useState(false);
@@ -254,7 +262,7 @@ function Home() {
   }, [cityWx]);
   const other = useRef(() => {}); other.current = () => { if (away && tab === 'vreme') void loadCity(away); };
   const shown = away ? cityTime(DEMO ? demoWeather() : cityWx[placeKey(away)]?.v ?? { fetched: 0, days: [] }, now) : null;
-  const allEvents = useMemo(() => [...(events ?? []), ...dateEvents(dates, new Date()), ...billEvents(bills, new Date())], [events, dates, bills, today, settings.lang]);
+  const allEvents = useMemo(() => [...(events ?? []), ...dateEvents(dates, new Date()), ...billEvents(bills, new Date()), ...workEvents(shifts, school, new Date())], [events, dates, bills, shifts, school, today, settings.lang]);
   const allNews = DEMO ? demoNews() : nw?.id === settings.source ? nw.v : null, news = useMemo(() => allNews && wanted(allNews, settings.bez), [nw, settings.source, settings.bez, settings.lang]);
   const run = useRef(0), tries = useRef(0);
 
@@ -344,7 +352,7 @@ function Home() {
     return () => { clearInterval(t); sub.remove(); };
   }, [ready, load]);
   useEffect(() => { // widget sa vremenom otvara pregled://vreme
-    const route = (u?: string | null) => { if (process.env.EXPO_PUBLIC_PROBA && u?.startsWith('pregled://proba-greska')) { setBoom(true); return; } if (u?.startsWith(BACK)) { setLinkNote(''); setWin('nalog'); openLink(u).catch(e => setLinkNote(explain(e))); } else if (u?.startsWith('pregled://privatnost')) setWin('privatnost'); else if (/^pregled:\/\/(fokus|dnevnik|voda|trazi|kraj|sabloni|alati|danas|raspored|energija|trening|kofein|lekovi|brojaci|ciljevi|pomeri|igre|horoskop|ciklus|hrana|trka|spremnost|matrica|dugovi|kartice|post)(?![a-z])/.test(u ?? '')) { go('pregled'); setWin(u!.slice(10).match(/^[a-z]+/)![0] as 'fokus'); } else if (u?.startsWith('pregled://posta')) { go('pregled'); setWin('posta'); } else if (u?.startsWith('pregled://deljeno')) { const k = /[?&]k=([\w-]{36})/.exec(u)?.[1], got = k ? takeShared(k) : null; if (k && !got) return; setSource(q => ({ n: (q?.n ?? 0) + 1, ...got, failed: !got })); setWin('uvoz'); } else if (u?.startsWith('pregled://jutro')) { go('pregled'); void AsyncStorage.setItem('jutro-glas', dayKey(new Date())); setWantTalk(true); } else if (/^pregled:\/\/(kupovina|beleske|navike|racuni|datumi|troskovi)/.test(u ?? '')) { setWin(null); setList(u!.slice(10).match(/^[a-z]+/)![0] as ListView); go('obaveze'); } else if (u?.startsWith('pregled://asistent?')) { const q = (k: string) => { try { return decodeURIComponent(new RegExp(`[?&]${k}=([^&#]*)`).exec(u)?.[1] ?? '').slice(0, 200); } catch { return ''; } }; talkTo({ text: cleanText(q('upit')) }); } else if (u?.startsWith('pregled:')) { setWin(null); go(([...TABS.map(([k]) => k), 'etcode'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); } };
+    const route = (u?: string | null) => { if (process.env.EXPO_PUBLIC_PROBA && u?.startsWith('pregled://proba-greska')) { setBoom(true); return; } if (u?.startsWith(BACK)) { setLinkNote(''); setWin('nalog'); openLink(u).catch(e => setLinkNote(explain(e))); } else if (u?.startsWith('pregled://privatnost')) setWin('privatnost'); else if (/^pregled:\/\/(fokus|dnevnik|voda|trazi|kraj|sabloni|alati|danas|raspored|energija|trening|kofein|lekovi|brojaci|ciljevi|pomeri|igre|horoskop|ciklus|hrana|trka|spremnost|matrica|dugovi|kartice|post|smene|casovi|meni|poslednji)(?![a-z])/.test(u ?? '')) { go('pregled'); setWin(u!.slice(10).match(/^[a-z]+/)![0] as 'fokus'); } else if (u?.startsWith('pregled://posta')) { go('pregled'); setWin('posta'); } else if (u?.startsWith('pregled://deljeno')) { const k = /[?&]k=([\w-]{36})/.exec(u)?.[1], got = k ? takeShared(k) : null; if (k && !got) return; setSource(q => ({ n: (q?.n ?? 0) + 1, ...got, failed: !got })); setWin('uvoz'); } else if (u?.startsWith('pregled://jutro')) { go('pregled'); void AsyncStorage.setItem('jutro-glas', dayKey(new Date())); setWantTalk(true); } else if (/^pregled:\/\/(kupovina|beleske|navike|racuni|datumi|troskovi)/.test(u ?? '')) { setWin(null); setList(u!.slice(10).match(/^[a-z]+/)![0] as ListView); go('obaveze'); } else if (u?.startsWith('pregled://asistent?')) { const q = (k: string) => { try { return decodeURIComponent(new RegExp(`[?&]${k}=([^&#]*)`).exec(u)?.[1] ?? '').slice(0, 200); } catch { return ''; } }; talkTo({ text: cleanText(q('upit')) }); } else if (u?.startsWith('pregled:')) { setWin(null); go(([...TABS.map(([k]) => k), 'etcode'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); } };
     if (!opened) { opened = true; Linking.getInitialURL().then(route).catch(() => {}); }
     const sub = Linking.addEventListener('url', e => route(e.url));
     if (Platform.OS === 'web') return () => sub.remove();
@@ -548,6 +556,10 @@ function Home() {
       <Lazy open={win === 'igre'}>{() => <IgreSheet open={win === 'igre'} close={() => setWin(null)} best={best} set={setBest} />}</Lazy>
       <Lazy open={win === 'mapa'}>{() => <MapaSheet open={win === 'mapa'} close={() => setWin(null)} list={notes} pick={z => { setWin(null); setNote(z); }} />}</Lazy>
       <Lazy open={win === 'pomeri'}>{() => <PoMeriSheet open={win === 'pomeri'} close={() => setWin(null)} cur={spends.at(-1)?.cur ?? homeCur()} apply={l => { const at = Date.now(); for (const [i, o] of l.entries()) { if (o.do === 'voda') setWater(w => ({ ...w, goal: o.goal })); else if (o.do === 'fokus') setMine3(t => ({ ...t, goals: { ...t.goals, fokus: o.min } })); else if (o.do === 'navika') setHabits(h => (h.some(q => q.title === tr(o.title)) ? h : [...h, { id: `${at}-${i}`, title: tr(o.title), days: [], ...(o.goal && { goal: o.goal }) }])); else setAims(g => [...g, { ...o.goal, title: tr(o.goal.title), id: `${at}-${i}` }]); } toast(tr`Uključeno: ${l.length}`); }} />}</Lazy>
+      <Lazy open={win === 'smene'}>{() => <SmeneSheet open={win === 'smene'} close={() => setWin(null)} now={now} value={shifts} set={setShifts} />}</Lazy>
+      <Lazy open={win === 'casovi'}>{() => <CasoviSheet open={win === 'casovi'} close={() => setWin(null)} now={now} value={school} set={setSchool} />}</Lazy>
+      <Lazy open={win === 'meni'}>{() => <MeniSheet open={win === 'meni'} close={() => setWin(null)} now={now} value={menu} set={setMenu} shop={items => { const was = shop; setShop(l => addItems(l, items, Date.now())); toastUndo(tr`Na spisku: ${plural(items.length, 'stavka', 'stavke', 'stavki')}.`, () => setShop(was)); }} />}</Lazy>
+      <Lazy open={win === 'poslednji'}>{() => <PoslednjiSheet open={win === 'poslednji'} close={() => setWin(null)} now={now} value={things} set={setThings} task={(title, date) => push({ title, date, done: false })} />}</Lazy>
       <Lazy open={win === 'matrica'}>{() => <MatricaSheet open={win === 'matrica'} close={() => setWin(null)} now={now} tasks={tasks} top={topOf(mine3, tasks, today).map(t => t.id.split('@')[0])} value={matrix} set={setMatrix} finish={t => { const was = stored; setTasks(ts => toggleTask(ts, t, today)); toastUndo(tr('Završeno'), () => setTasks(ts => undo(ts, was, ts))); }} />}</Lazy>
       <Lazy open={win === 'dugovi'}>{() => <DugoviSheet open={win === 'dugovi'} close={() => setWin(null)} value={debts} set={setDebts} cur={spends.at(-1)?.cur ?? homeCur()} />}</Lazy>
       <Lazy open={win === 'kartice'}>{() => <KarticeSheet open={win === 'kartice'} close={() => setWin(null)} now={now} value={decks} set={setDecks} plus={plus} plans={() => setWin('planovi')} />}</Lazy>

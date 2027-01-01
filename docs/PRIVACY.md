@@ -82,6 +82,8 @@ Energy, the sleep estimate based on your bedtime, caffeine, vitamins and medicin
 
 Your cycle, symptoms and star sign stay on the phone only. They do not go to a server, are not synced, and no AI sees them. One button on that screen deletes all cycle data. A backup you make yourself contains your cycle, food and running routes and is not locked, so keep it like any other personal document.
 
+Shifts, the class timetable, recipes, the menu and “Last time” stay on the phone. Shifts and classes are shown among your to-dos like calendar events, so the AI sees them only if you turn on letting it know your day. You can also turn that off on their own screens.
+
 Debts, flashcards, fasting hours and the matrix also stay on the phone only, and no AI sees them. The “Remind” button opens sharing with a ready message, and you choose who gets it.
 
 The food log stays on the phone, and calories are first estimated on it. The text of a meal goes to the AI only when you tap “Estimate with AI”, and today’s meals, your goal and your question only when you tap “Ask the coach”. Everything written under AI applies to that.
@@ -253,6 +255,8 @@ Troškovi, minuti fokusa i dnevnik ostaju na telefonu. Ne idu na naš server, ni
 Energija, san koji procenjuje prema vremenu kad ležeš, kofein, vitamini i lekovi, treninzi i trčanje, težina i ostali ciljevi, brojači, tri najvažnije stvari, biljke i rezultati igara takođe ostaju na telefonu. Ne idu na naš server, ni uz usklađivanje, i ne idu AI-ju. To su procene i beleške, a ne medicinski saveti. Ako obavezu sam dodaš u spisak, za nju važi isto što i za svaku drugu obavezu.
 
 Ciklus, simptomi i horoskopski znak ostaju samo na telefonu. Ne idu na server, ne usklađuju se i nijedan AI ih ne vidi. Ciklus brišeš jednim dugmetom na tom ekranu. Rezervna kopija koju sam napraviš sadrži ciklus, hranu i puteve trčanja, a nije zaključana, pa je čuvaj kao i druga lična dokumenta.
+
+Smene, raspored časova, recepti, meni i „Poslednji put” ostaju na telefonu. Smene i časovi se prikazuju među obavezama kao događaji iz kalendara, pa ih AI vidi samo ako uključiš „Da zna moj dan”. To gasiš i na njihovim ekranima.
 
 Dugovi, kartice za učenje, sati posta i matrica takođe ostaju samo na telefonu i nijedan AI ih ne vidi. Dugme „Podseti” otvara deljenje sa gotovom porukom, a ti biraš kome ide.
 

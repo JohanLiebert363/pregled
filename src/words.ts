@@ -2362,11 +2362,112 @@ Uradi odmah|Do now|Sofort erledigen|Csináld most
 Važno, nije hitno|Important, not urgent|Wichtig, nicht dringend|Fontos, nem sürgős
 Sve#liste|All|Alle|Mind
 Ništa na ovoj listi.|Nothing on this list.|Nichts auf dieser Liste.|Semmi ezen a listán.
+Na spisku: {0}.|On the list: {0}.|Auf der Liste: {0}.|A listán: {0}.
+Filter, zubar, posteljina|Filter, dentist, bed linen|Filter, Zahnarzt, Bettwäsche|Szűrő, fogorvos, ágynemű
+Jela za nedelju i spisak|Meals for the week and a list|Essen für die Woche und Liste|Heti ételek és lista
+Meni i recepti|Menu and recipes|Speiseplan und Rezepte|Menü és receptek
+Obrazac, zamene i sati|Pattern, swaps and hours|Muster, Tausch und Stunden|Minta, cserék és órák
+Poslednji put|Last time|Das letzte Mal|Utoljára
+Raspored časova|Class timetable|Stundenplan|Órarend
+Smene|Shifts|Schichten|Műszakok
+Škola i fakultet, A i B nedelja|School and college, A and B weeks|Schule und Uni, A- und B-Woche|Iskola és egyetem, A és B hét
+Do {0}|Until {0}|Bis {0}|Eddig: {0}
+Dodaj: pon 8:00-8:45 matematika, 12|Add: mon 8:00-8:45 math, 12|Neu: Mo 8:00-8:45 Mathe, 12|Új: hétfő 8:00-8:45 matek, 12
+Izaberi dan|Choose a day|Tag wählen|Nap választása
+Napiši dan, vreme i predmet, na primer: pon 8:00-8:45 matematika, kabinet 12.|Type the day, time and subject, for example: mon 8:00-8:45 math, room 12.|Schreib Tag, Zeit und Fach, zum Beispiel: Mo 8:00-8:45 Mathe, Raum 12.|Írd be a napot, az időt és a tantárgyat, például: hétfő 8:00-8:45 matek, 12-es terem.
+Nedelja {0}|Week {0}|Woche {0}|{0} hét
+Nema više časova|No more classes|Keine Stunden mehr|Nincs több óra
+Nov čas|New class|Neue Stunde|Új óra
+Ova nedelja je {0}|This is week {0}|Diese Woche ist {0}|Ez a hét: {0}
+Ove nedelje je {0} raspored.|This week uses timetable {0}.|Diese Woche gilt Plan {0}.|Ezen a héten az {0} órarend van.
+Pokaži među obavezama|Show among to-dos|Bei den Aufgaben zeigen|Mutasd a teendők között
+Raspust|School break|Ferien|Szünidő
+Raspust do {0}|Break until {0}|Ferien bis {0}|Szünidő eddig: {0}
+Sledeći danas|Next today|Heute als Nächstes|Ma következik
+Slovo desno znači da je čas samo svake druge nedelje. Dodirni ga da promeniš.|The letter on the right means the class is only every other week. Tap it to change.|Der Buchstabe rechts heißt, dass die Stunde nur jede zweite Woche ist. Tippe ihn zum Ändern an.|A jobb oldali betű azt jelenti, hogy az óra csak kéthetente van. Koppints rá a módosításhoz.
+Svake nedelje|Every week|Jede Woche|Minden héten
+Za ovaj dan nema časova. Ovde možeš da pišeš i samo: 9:50 fizika.|No classes on this day. Here you can also type just: 9:50 physics.|Keine Stunden an diesem Tag. Hier reicht auch: 9:50 Physik.|Ezen a napon nincs óra. Itt elég ennyi is: 9:50 fizika.
+Zameni|Swap|Tauschen|Csere
+300 g brašna|300 g flour|300 g Mehl|300 g liszt
+2 jaja|2 eggs|2 Eier|2 tojás
+Bez sastojaka.|No ingredients.|Keine Zutaten.|Nincsenek hozzávalók.
+Dodirni jelo ispod da ga staviš u ovaj dan.|Tap a meal below to put it on this day.|Tippe unten auf ein Gericht, um es an diesem Tag einzuplanen.|Koppints lent egy ételre, hogy erre a napra tedd.
+Ista namirnica iz više jela se sabere u jedan red. Recepti ostaju na telefonu.|The same ingredient from several meals is added up in one line. Recipes stay on your phone.|Dieselbe Zutat aus mehreren Gerichten wird in einer Zeile addiert. Rezepte bleiben auf dem Handy.|Ugyanaz a hozzávaló több ételből egy sorban összeadódik. A receptek a telefonon maradnak.
+Izmeni recept|Edit recipe|Rezept ändern|Recept szerkesztése
+Naziv jela|Meal name|Name des Gerichts|Étel neve
+Nov recept|New recipe|Neues Rezept|Új recept
+Ovde stoje tvoja jela i šta treba za njih.|Your meals and what they need go here.|Hier stehen deine Gerichte und was du dafür brauchst.|Itt vannak az ételeid és a hozzávalóik.
+Priprema, ako hoćeš|Preparation, optional|Zubereitung, optional|Elkészítés, ha szeretnéd
+Prvo dodaj recept.|Add a recipe first.|Füge zuerst ein Rezept hinzu.|Előbb adj hozzá egy receptet.
+Recepti|Recipes|Rezepte|Receptek
+Sastojci, svaki u svom redu|Ingredients, one per line|Zutaten, eine pro Zeile|Hozzávalók, soronként egy
+Skloni: {0}|Remove: {0}|Entfernen: {0}|Eltávolítás: {0}
+Stavi na spisak|Put on the list|Auf die Liste setzen|Listára tesz
+Upiši naziv jela.|Enter the meal name.|Gib den Namen des Gerichts ein.|Írd be az étel nevét.
+Za narednih 7 dana|For the next 7 days|Für die nächsten 7 Tage|A következő 7 napra
+Bez roka|No due date|Ohne Frist|Határidő nélkül
+Dodaj u obaveze|Add to to-dos|Zu den Aufgaben|Hozzáadás a teendőkhöz
+Dodaj: zamena filtera|Add: replace the filter|Neu: Filter wechseln|Új: szűrőcsere
+Ideje|Ideas|Ideen|Ötletek
+Kad je bilo|When it was|Wann es war|Mikor volt
+Kad je poslednji put zamenjen filter? A zubar? Upiši jednom, pa više ne moraš da pamtiš.|When was the filter last replaced? And the dentist? Log it once and you no longer have to remember.|Wann wurde der Filter zuletzt gewechselt? Und der Zahnarzt? Trag es einmal ein, dann musst du es dir nicht mehr merken.|Mikor volt utoljára szűrőcsere? És a fogorvos? Írd be egyszer, és többé nem kell fejben tartanod.
+Na koliko|How often|Wie oft|Milyen gyakran
+Ostaje na telefonu.|It stays on your phone.|Bleibt auf dem Handy.|A telefonon marad.
+Pre {0}|{0} ago|Vor {0}|{0} ezelőtt
+Sada#uradjeno|Done now|Jetzt erledigt|Most kész
+U proseku na {0}.|Every {0} on average.|Im Schnitt alle {0}.|Átlag: {0}.
+Zapisano: {0}, {1}.|Saved: {0}, {1}.|Notiert: {0}, {1}.|Feljegyezve: {0}, {1}.
+još nije upisano|not logged yet|noch nicht eingetragen|még nincs beírva
+još {0}|{0} left|noch {0}|még {0}
+juče|yesterday|gestern|tegnap
+kasni {0}|{0} overdue|{0} überfällig|{0} késés
+pre {0}|{0} ago|vor {0}|{0} ezelőtt
+vreme je|it's time|es ist Zeit|itt az idő
+Šta pratiš|What you track|Was du verfolgst|Mit követsz
+Dodirni dan u nizu koji je danas.|Tap the day in the pattern that is today.|Tippe im Muster auf den Tag, der heute ist.|Koppints a mintában arra a napra, amelyik a mai.
+Dodirni dan za zamenu, godišnji ili bolovanje.|Tap a day for a swap, vacation or sick leave.|Tippe auf einen Tag für Tausch, Urlaub oder Krankheit.|Koppints egy napra csere, szabadság vagy betegség miatt.
+Gotovo sa izmenom|Done editing|Fertig mit Ändern|Szerkesztés kész
+Izaberi kako radiš. Sve može posle da se menja.|Choose how you work. You can change everything later.|Wähle, wie du arbeitest. Du kannst später alles ändern.|Válaszd ki, hogyan dolgozol. Később minden módosítható.
+Izmeni smene i obrazac|Edit shifts and pattern|Schichten und Muster ändern|Műszakok és minta szerkesztése
+Naredna smena: {0}|Next shift: {0}|Nächste Schicht: {0}|Következő műszak: {0}
+Nova smena|New shift|Neue Schicht|Új műszak
+Obrazac koji se vrti|Repeating pattern|Wiederkehrendes Muster|Ismétlődő minta
+Obriši smene|Delete shifts|Schichten löschen|Műszakok törlése
+Skini poslednji dan|Remove the last day|Letzten Tag entfernen|Utolsó nap törlése
+Slobodan dan|Day off|Freier Tag|Szabadnap
+Slobodno|Off|Frei|Szabad
+slobodno|off|frei|szabad
+Smena|Shift|Schicht|Műszak
+Tada ih vide i raspored i predlog alarma.|Then the schedule and the alarm suggestion see them too.|Dann sehen sie auch der Tagesplan und der Wecker-Vorschlag.|Ekkor a napirend és az ébresztőjavaslat is látja őket.
+radnih dana|working days|Arbeitstage|munkanap
+slobodnih|days off|freie Tage|szabadnap
+u mesecu|this month|im Monat|a hónapban
+Kontrola kod lekara|Medical check-up|Arztkontrolle|Orvosi ellenőrzés
+Nova četkica za zube|New toothbrush|Neue Zahnbürste|Új fogkefe
+Poziv roditeljima|Call your parents|Eltern anrufen|Szülők felhívása
+Promena posteljine|Change the bed linen|Bettwäsche wechseln|Ágyneműcsere
+Servis auta|Car service|Auto-Service|Autószerviz
+Zamena filtera|Replace the filter|Filter wechseln|Szűrőcsere
+Zubar|Dentist|Zahnarzt|Fogorvos
+Čišćenje frižidera|Clean the fridge|Kühlschrank putzen|Hűtőtisztítás
+Dan, noć, pa dva slobodna|Day, night, then two days off|Tag, Nacht, dann zwei freie Tage|Nappal, éjszaka, majd két szabadnap
+Dnevna smena|Day shift|Tagschicht|Nappali műszak
+Druga smena|Second shift|Spätschicht|Második műszak
+Dve smene|Two shifts|Zwei Schichten|Két műszak
+Nedelja prve, nedelja druge|A week of first, a week of second|Eine Woche früh, eine Woche spät|Egy hét első, egy hét második
+Noćna smena|Night shift|Nachtschicht|Éjszakai műszak
+Od ponedeljka do petka|Monday to Friday|Montag bis Freitag|Hétfőtől péntekig
+Prva smena|First shift|Frühschicht|Első műszak
+Prva, druga, treća, po nedelju|First, second, third, a week each|Früh, spät, Nacht, je eine Woche|Első, második, harmadik, egy-egy hét
+Treća smena|Third shift|Nachtschicht|Harmadik műszak
+Tri smene|Three shifts|Drei Schichten|Három műszak
+Uvek ista|Always the same|Immer gleich|Mindig ugyanaz
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
   odgovor: [['answer', 'answers'], ['Antwort', 'Antworten'], ['válasz', 'válasz']],
   red: [['line', 'lines'], ['Zeile', 'Zeilen'], ['sor', 'sor']],
+  jelo: [['meal', 'meals'], ['Gericht', 'Gerichte'], ['étel', 'étel']],
   šablon: [['template', 'templates'], ['Vorlage', 'Vorlagen'], ['sablon', 'sablon']],
   kvačica: [['tick', 'ticks'], ['Haken', 'Haken'], ['pipa', 'pipa']], cvet: [['flower', 'flowers'], ['Blume', 'Blumen'], ['virág', 'virág']], medalja: [['medal', 'medals'], ['Medaille', 'Medaillen'], ['érem', 'érem']], cifra: [['digit', 'digits'], ['Ziffer', 'Ziffern'], ['számjegy', 'számjegy']], posao: [['job', 'jobs'], ['Auftrag', 'Aufträge'], ['munka', 'munka']],
   čaša: [['glass', 'glasses'], ['Glas', 'Gläser'], ['pohár', 'pohár']],

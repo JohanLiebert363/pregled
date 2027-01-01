@@ -208,6 +208,16 @@ def rilsovi():
     ugasi(); otvori('lekovi'); ima('Vitamin posle gašenja', '^Uzeto u '); otvori('danas'); ima('Moj dan', '^Tri najvažnije$'); shot('r15_danas')
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
+# Smene, časovi, meni i „Poslednji put”.
+def noc2():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('smene'); tap('^Dve smene'); time.sleep(1); ima('Smene', '^u mesecu$'); shot('m1_smene')
+    otvori('casovi'); upisi('^Nov čas$|^Dodaj: pon', 'pon%s8:00-8:45%smatematika'); ima('Čas upisan', '^Matematika$'); shot('m2_casovi')
+    otvori('meni'); tap('^Nov recept$', last=True); time.sleep(1); tap('^Naziv jela$', last=True); shell("input text 'Palacinke'"); tap('^Sastojci', last=True); shell("input text '2%sjaja'"); sakrij(); shot('m3_recept'); tap('^Sačuvaj$'); time.sleep(1); tap('Palacinke$'); time.sleep(1); shot('m4_meni'); tap('^Stavi na spisak$'); time.sleep(1)
+    otvori('kupovina'); ima('Sastojak na spisku', '2 jaja'); shot('m5_kupovina')
+    otvori('poslednji'); tap('Zubar$'); time.sleep(1); tap('^Sada$'); time.sleep(1); ima('Poslednji put', '^Upisano$'); shot('m6_poslednji')
+    otvori('obaveze'); time.sleep(1); shot('m7_obaveze')
+
 # Liste, matrica, dugovi, kartice i post.
 def noc():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -271,6 +281,8 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
     greska(); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc2': # kratka proba smena, časova, menija i „Poslednji put”
+    noc2(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc': # kratka proba lista, matrice, dugova, kartica i posta
     noc(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'ostalo': # kratka proba horoskopa, ciklusa, hrane, trčanja i spremnosti
