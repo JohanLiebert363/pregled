@@ -3046,6 +3046,80 @@ Za šta ti je danas drago?|What are you glad about today?|Worüber freust du dic
 Šta te je danas nasmejalo?|What made you laugh today?|Was hat dich heute zum Lachen gebracht?|Min nevettél ma?
 Šta te je danas umorilo?|What tired you out today?|Was hat dich heute müde gemacht?|Mi fárasztott el ma?
 Skorije|Recent|Zuletzt|Legutóbbi
+30 dana|30 days|30 Tage|30 nap
+7 dana|7 days|7 Tage|7 nap
+Adrese i rezervacije|Addresses and bookings|Adressen und Buchungen|Címek és foglalások
+Ana: crveni šal 2000|Ana: red scarf 20|Ana: roter Schal 20|Anna: piros sál 5000
+Budžet treba da bude broj.|The budget has to be a number.|Das Budget muss eine Zahl sein.|A keret csak szám lehet.
+Budžet, ako hoćeš|Budget, if you like|Budget, wenn du magst|Keret, ha szeretnéd
+Ceo put na jednom mestu: šta se gleda kog dana, koliko je potrošeno i gde je rezervacija.|The whole trip in one place: what to see each day, what you spent and where the booking is.|Die ganze Reise an einem Ort: was an welchem Tag ansteht, was ausgegeben wurde und wo die Buchung ist.|Az egész út egy helyen: melyik nap mit nézel meg, mennyit költöttél és hol a foglalás.
+Dodaj rođendan u Datume|Add the birthday to Dates|Geburtstag zu Daten hinzufügen|Születésnap felvétele a Dátumokhoz
+Dodaj trošak puta|Add a trip expense|Reiseausgabe hinzufügen|Úti költség hozzáadása
+Dodaj u plan|Add to the plan|Zum Plan hinzufügen|Hozzáadás a tervhez
+Dodaj: u 10h muzej|Add: museum at 10 am|Neu: um 10 Uhr Museum|Új: 10 órakor múzeum
+Dodaj: večera 25 {0}|Add: dinner 25 {0}|Neu: Abendessen 25 {0}|Új: vacsora 25 {0}
+Dodirni „Ideja” kad kupiš poklon, pa još jednom kad ga daš. Podsetnik stiže deset dana ranije. Ostaje na telefonu.|Tap “Idea” once you buy the gift, and again once you give it. A reminder comes ten days before. It stays on your phone.|Tippe auf „Idee“, wenn du das Geschenk kaufst, und noch einmal, wenn du es gibst. Die Erinnerung kommt zehn Tage vorher. Alles bleibt auf dem Handy.|Koppints az „Ötlet” gombra, ha megvetted, és még egyszer, ha átadtad. Tíz nappal előtte emlékeztet. A telefonodon marad.
+Ideja|Idea|Idee|Ötlet
+Kupljen|Bought|Gekauft|Megvan
+Dat|Given|Geschenkt|Átadva
+Hotel, broj rezervacije, broj leta|Hotel, booking number, flight number|Hotel, Buchungsnummer, Flugnummer|Hotel, foglalási szám, járatszám
+Ideje pred rođendane|Ideas ahead of birthdays|Ideen vor Geburtstagen|Ötletek születésnapok előtt
+Izmeni put|Edit trip|Reise bearbeiten|Út szerkesztése
+Kad neko pomene šta bi voleo, upiši to ovde. Pred rođendan će te ideja sačekati.|When someone mentions something they would love, write it here. The idea will be waiting before the birthday.|Wenn jemand einen Wunsch erwähnt, schreib ihn hier auf. Vor dem Geburtstag wartet die Idee auf dich.|Ha valaki megemlít egy kívánságot, írd ide. A születésnap előtt itt vár majd az ötlet.
+Kuda ideš|Where to|Wohin geht es|Hová mész
+Merenja|Measurements|Messwerte|Mérések
+Merenja: {0}|Readings: {0}|Messungen: {0}|Mérések: {0}
+Na primer: Beč|For example: Vienna|Zum Beispiel: Wien|Például: Bécs
+Nova ideja za poklon|New gift idea|Neue Geschenkidee|Új ajándékötlet
+Novi put|New trip|Neue Reise|Új út
+Novo merenje|New reading|Neue Messung|Új mérés
+Obriši put|Delete trip|Reise löschen|Út törlése
+Obriši {0}|Delete {0}|{0} löschen|{0} törlése
+Ostaje {0} dnevno|{0} left per day|{0} pro Tag übrig|Naponta {0} marad
+Ovaj put se vodi u {0}. Upiši iznos u toj valuti.|This trip is kept in {0}. Enter the amount in that currency.|Diese Reise läuft in {0}. Gib den Betrag in dieser Währung ein.|Ez az út {0} pénznemben fut. Abban add meg az összeget.
+Ovo je beležnica, ne dijagnoza. Šta brojevi znače za tebe kaže lekar. Merenja ostaju na telefonu i ne idu ni AI-ju.|This is a notebook, not a diagnosis. Your doctor says what the numbers mean for you. Readings stay on your phone and never go to an AI.|Das ist ein Notizbuch, keine Diagnose. Was die Werte für dich bedeuten, sagt dein Arzt. Die Messungen bleiben auf dem Handy und gehen auch an keine KI.|Ez jegyzetfüzet, nem diagnózis. Hogy a számok mit jelentenek neked, az orvos mondja meg. A mérések a telefonodon maradnak, MI-hez sem kerülnek.
+Ovo je nizak šećer. Uzmi nešto slatko, na primer sok, i izmeri ponovo za petnaest minuta. Ako se stanje pogoršava, zovi hitnu pomoć.|This is low sugar. Have something sweet, such as juice, and measure again in fifteen minutes. If it gets worse, call an ambulance.|Das ist niedriger Zucker. Nimm etwas Süßes, zum Beispiel Saft, und miss in fünfzehn Minuten erneut. Wird es schlimmer, ruf den Notarzt.|Ez alacsony vércukor. Egyél vagy igyál valami édeset, például gyümölcslevet, és mérd újra tizenöt perc múlva. Ha rosszabbodik, hívj mentőt.
+Ovo je veoma niska temperatura. Izmeri ponovo, pa se javi lekaru ako ostane ovolika.|This is a very low temperature. Measure again and contact a doctor if it stays this low.|Das ist eine sehr niedrige Temperatur. Miss erneut und wende dich an einen Arzt, wenn sie so bleibt.|Ez nagyon alacsony testhő. Mérd újra, és ha ilyen marad, fordulj orvoshoz.
+Ovo je veoma visok pritisak. Odmori pet minuta i izmeri ponovo. Ako ostane ovoliki, ili uz njega boli u grudima, slabi vid, govor ili snaga, zovi hitnu pomoć.|This is very high blood pressure. Rest five minutes and measure again. If it stays this high, or comes with chest pain or trouble with sight, speech or strength, call an ambulance.|Das ist sehr hoher Blutdruck. Ruh dich fünf Minuten aus und miss erneut. Bleibt er so hoch oder kommen Brustschmerz, Seh-, Sprach- oder Kraftprobleme dazu, ruf den Notarzt.|Ez nagyon magas vérnyomás. Pihenj öt percet, és mérd újra. Ha ilyen marad, vagy mellkasi fájdalom, látás-, beszéd- vagy erőgyengülés is jár vele, hívj mentőt.
+Ovo je veoma visok šećer. Javi se lekaru danas. Ako ima povraćanja, pospanosti ili teškog disanja, zovi hitnu pomoć.|This is very high sugar. Contact a doctor today. With vomiting, drowsiness or trouble breathing, call an ambulance.|Das ist sehr hoher Zucker. Wende dich heute an einen Arzt. Bei Erbrechen, Schläfrigkeit oder Atemnot ruf den Notarzt.|Ez nagyon magas vércukor. Még ma fordulj orvoshoz. Hányás, aluszékonyság vagy nehéz légzés esetén hívj mentőt.
+Ovo je veoma visoka temperatura. Javi se lekaru odmah.|This is a very high temperature. Contact a doctor right away.|Das ist sehr hohes Fieber. Wende dich sofort an einen Arzt.|Ez nagyon magas láz. Azonnal fordulj orvoshoz.
+Plan po danima i trošak puta|A plan by day and the trip cost|Tagesplan und Reisekosten|Napi terv és úti költség
+Poklon: {0}|Gift: {0}|Geschenk: {0}|Ajándék: {0}
+Pokloni|Gifts|Geschenke|Ajándékok
+Polazak|Departure|Abreise|Indulás
+Polazak {0}|Leaving {0}|Abreise {0}|Indulás {0}
+Poslednjih {0} merenja|Last {0} readings|Letzte {0} Messungen|Utolsó {0} mérés
+Povratak|Return|Rückkehr|Visszatérés
+Pošalji lekaru|Send to my doctor|An den Arzt senden|Küldés az orvosnak
+Pošalji plan|Send the plan|Plan senden|Terv küldése
+Preko budžeta za {0}|Over budget by {0}|{0} über dem Budget|{0} a kereten felül
+Prikaži sve|Show all|Alle anzeigen|Összes mutatása
+Pritisak|Blood pressure|Blutdruck|Vérnyomás
+Šećer|Blood sugar|Blutzucker|Vércukor
+Pritisak, šećer i temperatura|Blood pressure, sugar and temperature|Blutdruck, Zucker und Temperatur|Vérnyomás, vércukor és testhő
+Prosek, {0}|Average, {0}|Schnitt, {0}|Átlag, {0}
+Prosek za 30 dana: {0}|30 day average: {0}|Schnitt über 30 Tage: {0}|30 napos átlag: {0}
+Proveri broj, ovo ne izgleda kao merenje.|Check the number, this does not look like a reading.|Prüf die Zahl, das sieht nicht wie eine Messung aus.|Ellenőrizd a számot, ez nem tűnik mérésnek.
+Proveri kofer, dokumenta i rezervacije.|Check your bag, documents and bookings.|Prüf Koffer, Dokumente und Buchungen.|Ellenőrizd a bőröndöt, az iratokat és a foglalásokat.
+Prošlo|Past|Vorbei|Elmúlt
+Prvo ime, pa dve tačke, pa poklon.|First the name, then a colon, then the gift.|Erst der Name, dann ein Doppelpunkt, dann das Geschenk.|Előbb a név, aztán kettőspont, aztán az ajándék.
+Puls {0}|Pulse {0}|Puls {0}|Pulzus {0}
+puls {0}|pulse {0}|Puls {0}|pulzus {0}
+Spakuj se|Pack|Koffer packen|Pakolás
+Stavke sa vremenom se vide i u tvom danu. Sve ostaje na telefonu.|Items with a time also show in your day. Everything stays on your phone.|Punkte mit Uhrzeit erscheinen auch in deinem Tag. Alles bleibt auf dem Handy.|Az időponttal rendelkező tételek a napodban is látszanak. Minden a telefonodon marad.
+Sva merenja|All readings|Alle Messungen|Összes mérés
+Troškovi puta|Trip expenses|Reisekosten|Úti költségek
+Upiši gornji i donji, na primer 128/82.|Enter the upper and lower value, such as 128/82.|Gib den oberen und unteren Wert ein, zum Beispiel 128/82.|Add meg a felső és alsó értéket, például 128/82.
+Upiši kuda ideš.|Enter where you are going.|Gib ein, wohin es geht.|Írd be, hová mész.
+Upiši na šta i koliko, na primer: večera 25.|Enter what and how much, such as: dinner 25.|Gib ein, wofür und wie viel, zum Beispiel: Abendessen 25.|Írd be, mire és mennyit, például: vacsora 25.
+Upiši prvo merenje. Posle nekoliko dana vidiš prosek i kretanje, a spisak možeš da pošalješ lekaru.|Enter your first reading. After a few days you see the average and the trend, and you can send the list to your doctor.|Trag die erste Messung ein. Nach ein paar Tagen siehst du Schnitt und Verlauf und kannst die Liste dem Arzt senden.|Írd be az első mérést. Pár nap múlva látod az átlagot és a változást, a listát pedig elküldheted az orvosnak.
+Upiši: 128/82 70|Enter: 128/82 70|Neu: 128/82 70|Írd be: 128/82 70
+Upiši: 5,6 pre jela|Enter: 5.6 before a meal|Neu: 5,6 vor dem Essen|Írd be: 5,6 étkezés előtt
+Upiši: 37,2|Enter: 37.2|Neu: 37,2|Írd be: 37,2
+Valuta se ne menja kad već ima troškova.|The currency cannot change once there are expenses.|Die Währung lässt sich nicht ändern, wenn es schon Ausgaben gibt.|A pénznem nem változtatható, ha már van költség.
+Za ovaj dan još nema plana.|No plan for this day yet.|Für diesen Tag gibt es noch keinen Plan.|Erre a napra még nincs terv.
+Za poklone ove godine|On gifts this year|Für Geschenke in diesem Jahr|Idén ajándékokra
+{0} je za {1}. Ideja: {2}.|{0} is in {1}. Idea: {2}.|{0} ist in {1}. Idee: {2}.|{0}: {1} múlva. Ötlet: {2}.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

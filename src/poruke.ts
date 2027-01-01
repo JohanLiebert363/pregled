@@ -9,6 +9,7 @@ import { low, setLang, tr } from './i18n';
 import type { Habit } from './navike';
 import { home, refreshOutside } from './outside';
 import { type Bill, billEvents } from './racuni';
+import { NO_TRIPS, PUTOVANJA, tripEvents, type Trips } from './putovanja';
 import { CASOVI, NO_SCHOOL, NO_SHIFTS, type School, type Shifts, SMENE, workEvents } from './smene';
 import { expand } from './repeat';
 import { change, DEFAULTS, loadStored, type Settings } from './store';
@@ -88,7 +89,7 @@ async function payments(s: Settings, list: Message[]): Promise<void> {
 /** Widgeti, traka i podsetnici, kad glavni ekran nije napravljen pa to ne radi on. */
 async function outside(s: Settings): Promise<void> {
   const now = new Date(), wx = await loadStored<{ id: string; v: Weather } | null>('weather', null), dates = await loadStored<Special[]>('datumi', []), bills = await loadStored<Bill[]>('racuni', []);
-  const events = [...await loadStored<CalEvent[]>('events', []), ...dateEvents(dates, now), ...billEvents(bills, now), ...workEvents(await loadStored<Shifts>(SMENE, NO_SHIFTS), await loadStored<School>(CASOVI, NO_SCHOOL), now)];
+  const events = [...await loadStored<CalEvent[]>('events', []), ...dateEvents(dates, now), ...billEvents(bills, now), ...workEvents(await loadStored<Shifts>(SMENE, NO_SHIFTS), await loadStored<School>(CASOVI, NO_SCHOOL), now), ...tripEvents(await loadStored<Trips>(PUTOVANJA, NO_TRIPS), now)];
   refreshOutside(s, wx?.id === `${s.place.lat},${s.place.lon}` ? wx.v : null, events, expand(await loadStored<Task[]>('tasks', []), now), dates, bills, await loadStored<Habit[]>('navike', []));
 }
 

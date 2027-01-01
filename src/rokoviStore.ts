@@ -8,6 +8,9 @@ import { type Letters, NO_LETTERS, PISMO } from './pismo';
 import { NO_THINGS, POSLEDNJI, type Things } from './poslednji';
 import type { Dues } from './rokovi';
 import { NO_ROUTINES, type Routines, RUTINE } from './rutine';
+import type { Special } from './dates';
+import { type Gifts, NO_GIFTS, POKLONI } from './pokloni';
+import { NO_TRIPS, PUTOVANJA, type Trips } from './putovanja';
 import { loadStored } from './store';
 
-export const loadDues = async (): Promise<Dues> => { const [things, car, warranties, pantry, grades, letters, habits, routines] = await Promise.all([loadStored<Things>(POSLEDNJI, NO_THINGS), loadStored<Car>(AUTO, NO_CAR), loadStored<Warranties>(GARANCIJE, NO_WARRANTIES), loadStored<Pantry>(OSTAVA, NO_PANTRY), loadStored<Grades>(OCENE, NO_GRADES), loadStored<Letters>(PISMO, NO_LETTERS), loadStored<Habit[]>('navike', []), loadStored<Routines>(RUTINE, NO_ROUTINES)]); return { things, car, warranties, pantry, grades, letters, habits, routines }; };
+export const loadDues = async (): Promise<Dues> => { const [things, car, warranties, pantry, grades, letters, habits, routines, gifts, dates, travels] = await Promise.all([loadStored<Things>(POSLEDNJI, NO_THINGS), loadStored<Car>(AUTO, NO_CAR), loadStored<Warranties>(GARANCIJE, NO_WARRANTIES), loadStored<Pantry>(OSTAVA, NO_PANTRY), loadStored<Grades>(OCENE, NO_GRADES), loadStored<Letters>(PISMO, NO_LETTERS), loadStored<Habit[]>('navike', []), loadStored<Routines>(RUTINE, NO_ROUTINES), loadStored<Gifts>(POKLONI, NO_GIFTS), loadStored<Special[]>('datumi', []), loadStored<Trips>(PUTOVANJA, NO_TRIPS)]); return { things, car, warranties, pantry, grades, letters, habits, routines, gifts, dates, travels }; };

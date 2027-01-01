@@ -96,6 +96,9 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Lista želja**: kupovina sačeka 7 do 60 dana, pa se vidi da li je stvarno potrebna i koliko nije potrošeno.
 - **Godina u brojevima**: sve što je stalo u jednu godinu, sa porukom za prijatelje u koju ne ulaze novac i raspoloženje.
 - **Značke**: bronza, srebro i zlato za 14 stvari koje aplikacija broji.
+- **Putovanja**: plan po danima, budžet i trošak puta, adrese i rezervacije. Stavke sa vremenom se vide i u danu, a podsetnik stiže veče pre polaska.
+- **Pokloni**: ideje po ljudima („Ana: šal 2000”), vezane za rođendane iz *Datuma*. Podsetnik stiže deset dana ranije, ako poklon još nije kupljen.
+- **Merenja**: pritisak, šećer i temperatura jednim redom („128/82 70”), proseci i spisak za lekara. Upozorava samo na vrednosti zbog kojih se ne čeka. Ne ide na server ni AI-ju.
 - **Plan nedelje**: u tri koraka prebaciš ono što je ostalo, vidiš koliko je koji dan pun i upišeš do tri cilja. Nedeljom posle podne podseti onoga ko ga je već pravio. Ciljevi ostaju na telefonu.
 - **Skorije** u *Alatima*: četiri poslednja otvorena alata. Dnevnik uz rečenicu nudi pitanje dana.
 - **Pretplate**: koliko računi koštaju godišnje, šta se ne koristi i podsetnik za otkazivanje.
