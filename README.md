@@ -96,6 +96,9 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Lista želja**: kupovina sačeka 7 do 60 dana, pa se vidi da li je stvarno potrebna i koliko nije potrošeno.
 - **Godina u brojevima**: sve što je stalo u jednu godinu, sa porukom za prijatelje u koju ne ulaze novac i raspoloženje.
 - **Značke**: bronza, srebro i zlato za 14 stvari koje aplikacija broji.
+- **Beba**: dojenje, flašica, san i pelene jednim dodirom, sa vremenom od poslednjeg obroka.
+- **Ljubimci**: vakcina, zaštita i težina za svakog posebno, sa podsetnikom.
+- **Gotov izbor omiljenih alata**: škola, posao, porodica, kuća i novac, sport, mir u glavi.
 - **Dokumenta**: kad ističu pasoš, dozvola i kartice, sa podsetnikom dva meseca ranije. Brojevi se ne upisuju.
 - **Za hitne slučajeve**: krvna grupa, alergije, lekovi i koga pozvati, krupno na jednom ekranu.
 - **Svet**: koliko je sati u 32 grada i kad su svi budni za poziv, bez interneta.

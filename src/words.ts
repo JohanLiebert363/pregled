@@ -3394,9 +3394,71 @@ Vankuver|Vancouver|Vancouver|Vancouver
 pasoš, lična karta, vozačka, viza|passport, ID card, license, visa|Pass, Ausweis, Führerschein, Visum|útlevél, személyi, jogosítvány, vízum
 hitna pomoć, krvna grupa, alergije, kontakt|ambulance, blood type, allergies, contact|Notarzt, Blutgruppe, Allergien, Kontakt|mentő, vércsoport, allergia, kapcsolat
 vremenska zona, sat, inostranstvo, poziv|time zone, clock, abroad, call|Zeitzone, Uhr, Ausland, Anruf|időzóna, óra, külföld, hívás
+Gotov izbor omiljenih|Ready-made favorites|Fertige Favoriten|Kész kedvencek
+Omiljeni su sada: {0}|Favorites are now: {0}|Favoriten sind jetzt: {0}|A kedvencek most: {0}
+10 min ranije|10 min earlier|10 Min. früher|10 perccel előbb
+Beba|Baby|Baby|Baba
+Budna je|Awake now|Aufgewacht|Felébredt
+Zaspala je|Fell asleep|Eingeschlafen|Elaludt
+Dodirni dugme i vreme se upiše samo.|Tap a button and the time is filled in.|Tippe auf eine Taste, die Zeit trägt sich selbst ein.|Koppints egy gombra, az idő magától bekerül.
+Flašica|Bottle|Fläschchen|Cumisüveg
+Leva|Left|Links|Bal
+Desna|Right|Rechts|Jobb
+Mokra pelena|Wet nappy|Nasse Windel|Pisis pelenka
+Puna pelena|Dirty nappy|Volle Windel|Kakis pelenka
+Od poslednjeg obroka|Since the last feed|Seit der letzten Mahlzeit|Az utolsó etetés óta
+Ovo je dnevnik, a ne savet. Ako te nešto brine, pozovi pedijatra. Ostaje na telefonu.|This is a log, not advice. If something worries you, call the pediatrician. It stays on your phone.|Das ist ein Tagebuch, kein Rat. Wenn dir etwas Sorgen macht, ruf die Kinderarztpraxis an. Bleibt auf dem Telefon.|Ez napló, nem tanács. Ha valami aggaszt, hívd a gyermekorvost. A telefonon marad.
+Po danima|Day by day|Tag für Tag|Naponként
+Poslednje|Latest|Zuletzt|Legutóbb
+Promeni ime|Change the name|Namen ändern|Név módosítása
+San#beba|Sleep|Schlaf|Alvás
+Spava od {0}|Asleep since {0}|Schläft seit {0}|Alszik {0} óta
+Upiši ime|Enter a name|Namen eingeben|Név beírása
+na redu|next|dran|következik
+obično na {0}|usually every {0}|meist alle {0}|általában {0} időközönként
+pelene {0}|nappies {0}|Windeln {0}|pelenka {0}
+san {0}|sleep {0}|Schlaf {0}|alvás {0}
+Godinu dana|One year|Ein Jahr|Egy év
+Još nije upisano|Not entered yet|Noch nicht eingetragen|Még nincs beírva
+Ko je|Who is it|Wer ist es|Ki ő
+Na primer: Maza|For example: Bella|Zum Beispiel: Bella|Például: Cirmi
+Ne prati ovo|Stop tracking this|Nicht mehr verfolgen|Ne kövesd ezt
+Novi ljubimac|New pet|Neues Haustier|Új kisállat
+Pas|Dog|Hund|Kutya
+Mačka|Cat|Katze|Macska
+Drugo#ljubimac|Other|Anderes|Egyéb
+Ponavlja se na|Repeats every|Wiederholt sich alle|Ismétlődik
+Razmaci su okvirni. Veterinar zna šta važi za tvog ljubimca.|The intervals are a rough guide. Your vet knows what is right for your pet.|Die Abstände sind Richtwerte. Die Tierarztpraxis weiß, was für dein Tier gilt.|Az időközök tájékoztató jellegűek. Az állatorvos tudja, mi való a kedvencednek.
+Težina u kilogramima|Weight in kilograms|Gewicht in Kilogramm|Súly kilogrammban
+Težina, {0}|Weight, {0}|Gewicht, {0}|Súly, {0}
+Težina: 4,2 kg|Weight: 4.2 kg|Gewicht: 4,2 kg|Súly: 4,2 kg
+Od prethodnog merenja: {0}|Since the last weighing: {0}|Seit dem letzten Wiegen: {0}|Az előző mérés óta: {0}
+Upiši broj, na primer 4,2.|Enter a number, such as 4.2.|Gib eine Zahl ein, zum Beispiel 4,2.|Írj be egy számot, például 4,2.
+Upiši ime ljubimca.|Enter the pet's name.|Gib den Namen des Tiers ein.|Írd be a kisállat nevét.
+Uskoro|Coming up|Demnächst|Hamarosan
+Vakcina, zaštita od krpelja i težina, za svakog ljubimca posebno. Podsetnik stiže na vreme.|Vaccines, tick protection and weight, for each pet separately. The reminder comes in time.|Impfung, Zeckenschutz und Gewicht, für jedes Tier einzeln. Die Erinnerung kommt rechtzeitig.|Oltás, kullancsvédelem és súly, minden kedvencnek külön. Az emlékeztető időben érkezik.
+Za {0}|In {0}|In {0}|{0} múlva
+{0}, poslednji put {1}|{0}, last time {1}|{0}, zuletzt {1}|{0}, utoljára {1}
+Kuća i novac|Home and money|Haushalt und Geld|Otthon és pénz
+Mir u glavi|Peace of mind|Ruhe im Kopf|Lelki béke
+Obroci, san i pelene|Feeds, sleep and nappies|Mahlzeiten, Schlaf und Windeln|Etetés, alvás és pelenka
+Porodica|Family|Familie|Család
+Vakcina, zaštita i težina|Vaccines, protection and weight|Impfung, Schutz und Gewicht|Oltás, védelem és súly
+Zdravlje i sport|Health and sport|Gesundheit und Sport|Egészség és sport
+Škola i fakultet|School and university|Schule und Uni|Iskola és egyetem
+Nokti|Nails|Krallen|Karmok
+Pregled kod veterinara|Vet check-up|Tierarztkontrolle|Állatorvosi vizsgálat
+Protiv buva i krpelja|Flea and tick protection|Floh- und Zeckenschutz|Bolha- és kullancsvédelem
+Protiv glista|Deworming|Entwurmung|Féreghajtás
+Vakcina|Vaccine|Impfung|Oltás
+Danas je na redu.|Due today.|Heute fällig.|Ma esedékes.
+Na redu je {0}, za {1}.|Due {0}, in {1}.|Fällig am {0}, in {1}.|Esedékes: {0}, {1} múlva.
+dojenje, pelene, flašica, spavanje|feeding, nappies, bottle, sleep|Stillen, Windeln, Fläschchen, Schlaf|szoptatás, pelenka, cumisüveg, alvás
+pas, mačka, veterinar, vakcina, krpelji|dog, cat, vet, vaccine, ticks|Hund, Katze, Tierarzt, Impfung, Zecken|kutya, macska, állatorvos, oltás, kullancs
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
+  obrok: [['meal', 'meals'], ['Mahlzeit', 'Mahlzeiten'], ['étkezés', 'étkezés']],
   kartica: [['flashcard', 'flashcards'], ['Karte', 'Karten'], ['kártya', 'kártya']],
   odgovor: [['answer', 'answers'], ['Antwort', 'Antworten'], ['válasz', 'válasz']],
   'završena obaveza': [['finished to-do', 'finished to-dos'], ['erledigte Aufgabe', 'erledigte Aufgaben'], ['elvégzett teendő', 'elvégzett teendő']],
