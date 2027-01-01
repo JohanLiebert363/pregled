@@ -1,4 +1,5 @@
 // „trening u 8, popio sam dve čaše vode, čučanj 60x8”: više stvari u jednom redu, svaka ide na svoje mesto.
+import { type Habit, saidHabit } from './navike.ts';
 import { saidWater } from './biljke.ts';
 import { type Income, saidIncome } from './bilans.ts';
 import { type Action, plain, understand } from './assistant.ts';
@@ -21,8 +22,8 @@ import { eaten, estimate, type Macro } from './hrana.ts';
 import { type Log, parseRun, parseSet } from './trening.ts';
 
 export type Entry = { kind: 'radnja'; a: Action } | { kind: 'serija'; id: string; sets: { kg: number; n: number }[] } | { kind: 'cilj'; id: string; v: number } | { kind: 'brojac'; id: string; n: number } | { kind: 'energija'; n: number } | { kind: 'trcanje'; km: number; min: number } | { kind: 'hrana'; title: string; m: Macro } | { kind: 'dug'; d: Omit<Debt, 'id' | 'd'> }
-  | { kind: 'tajmer'; t: { name: string; ms: number } } | { kind: 'ostava'; q: Omit<Food, 'id'> } | { kind: 'zelja'; w: Pick<Wish, 'title' | 'sum' | 'cur'> } | { kind: 'ocena'; id: string; n: number } | { kind: 'gorivo'; f: Omit<Fill, 'id' | 'd'> } | { kind: 'poslednji'; id: string } | { kind: 'merenje'; r: Omit<Reading, 'at'> } | { kind: 'poklon'; g: Omit<Gift, 'id'> } | { kind: 'telo'; k: Part; v: number } | { kind: 'jednom'; t: string } | { kind: 'biljke'; ids: string[] | 'sve' } | { kind: 'prihod'; i: Omit<Income, 'id'> } | Quick;
-export type Known = { goals: Goal[]; log: Log; counters: Counter[]; subjects?: { id: string; title: string }[]; things?: { id: string; title: string }[]; pets?: Pets; /** Ime bebe. */ baby?: string; chores?: { id: string; title: string }[]; boards?: { id: string; title: string }[]; parties?: { id: string; title: string }[]; /** Šta se meri u „Gde ide vreme”. */ timed?: { id: string; title: string }[]; plants?: { id: string; name: string }[] };
+  | { kind: 'tajmer'; t: { name: string; ms: number } } | { kind: 'ostava'; q: Omit<Food, 'id'> } | { kind: 'zelja'; w: Pick<Wish, 'title' | 'sum' | 'cur'> } | { kind: 'ocena'; id: string; n: number } | { kind: 'gorivo'; f: Omit<Fill, 'id' | 'd'> } | { kind: 'poslednji'; id: string } | { kind: 'merenje'; r: Omit<Reading, 'at'> } | { kind: 'poklon'; g: Omit<Gift, 'id'> } | { kind: 'telo'; k: Part; v: number } | { kind: 'jednom'; t: string } | { kind: 'navika'; id: string; n: number } | { kind: 'biljke'; ids: string[] | 'sve' } | { kind: 'prihod'; i: Omit<Income, 'id'> } | Quick;
+export type Known = { goals: Goal[]; log: Log; counters: Counter[]; subjects?: { id: string; title: string }[]; things?: { id: string; title: string }[]; pets?: Pets; /** Ime bebe. */ baby?: string; chores?: { id: string; title: string }[]; boards?: { id: string; title: string }[]; parties?: { id: string; title: string }[]; /** Šta se meri u „Gde ide vreme”. */ timed?: { id: string; title: string }[]; plants?: { id: string; name: string }[]; habits?: Habit[] };
 /** Jelo se upisuje samo kad je sve sa tanjira u tablici. */
 const meal = (text: string): Entry | null => { const t = eaten(text), m = t && estimate(t); return t && m ? { kind: 'hrana', title: t, m } : null; };
 /** „Matematike”, „matematici”: poslednji glasovi smeju da se promene. */
@@ -39,6 +40,7 @@ function tool(text: string, now: Date, known: Known): Entry | null {
   m = t.match(/^(?:želim|zelim|želja:|zelja:|lista želja:|wish:|i want|ich wünsche mir|ich möchte|szeretnék)\s+(?!da\s|to\s)(.+)$/i); if (m) { const w = parseWish(m[1], homeCur()); if (w?.sum) return { kind: 'zelja', w }; }
   m = t.match(/^(?:(?:dobi(?:o|la|h)? sam|ocena|imam|grade|got an?|note|jegy)\s+)?(\d{1,2})\s+(?:iz|in|aus)\s+(.+?)[.!]?$/i); if (m) { const s = subjects.find(q => sameSubject(m![2], q.title)); if (s && +m[1] >= 1 && +m[1] <= 10) return { kind: 'ocena', id: s.id, n: +m[1] }; }
   if (/\b(?:sipa|toci|tank|goriv|benzin|dizel|fuel|getankt|filled up)/.test(plain(t))) { const q = parseFill(t, homeCur()); if (q) return { kind: 'gorivo', f: q }; }
+  const hab = saidHabit(t, known.habits ?? []); if (hab) return { kind: 'navika', ...hab };
   const wet = saidWater(t, known.plants ?? []); if (wet) return { kind: 'biljke', ids: wet };
   const inn = saidIncome(t, now, homeCur()); if (inn) return { kind: 'prihod', i: inn };
   for (const [rx, k] of READ) if (rx.test(t)) { const r = parseReading(t.replace(rx, ''), k); if (r) return { kind: 'merenje', r }; }

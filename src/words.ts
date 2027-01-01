@@ -4186,6 +4186,11 @@ rok je prošao pre {0}|overdue by {0}|Frist vor {0} abgelaufen|a határidő {0} 
 rok je za {0}|due in {0}|Frist in {0}|határidő: {0} múlva
 rok je {0}|due {0}|Frist am {0}|határidő: {0}
 zakazano {0}|planned for {0}|geplant am {0}|tervezve: {0}
+danas nije na redu|not due today|heute nicht dran|ma nem soros
+Ili samo ovih dana|Or only on these days|Oder nur an diesen Tagen|Vagy csak ezeken a napokon
+Koliko dnevno|How much a day|Wie viel pro Tag|Mennyi naponta
+Na primer: 20 strana|For example: 20 pages|Zum Beispiel: 20 Seiten|Például: 20 oldal
+{0}, dodaj {1}|{0}, add {1}|{0}, {1} hinzufügen|{0}, {1} hozzáadása
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

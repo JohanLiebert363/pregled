@@ -103,6 +103,7 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Godišnji odmor**: koliko je dana ostalo, praznici za šest zemalja i gde se sa jednim danom dobija četiri ili više. Praznik i odmor se vide i u rasporedu.
 - **Kupovina po policama**: spisak od pet i više stavki se složi redom kao u prodavnici, a ono što se često kupuje predloži se samo.
 - **Do plate**: koliko danas može da se potroši, kad se odvoje računi i štednja.
+- **Navike sa brojem**: 20 strana ili 8 čaša dnevno, i samo izabranih dana.
 - **Krajnji rok**: dan do kog obaveza mora, odvojen od dana kad se radi.
 - **Biljke**: ko je žedan, leti češće, zimi ređe, sa jutarnjim podsetnikom.
 - **Bez toga**: dani bez cigareta, slatkiša i sličnog, i ušteda.

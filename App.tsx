@@ -237,7 +237,7 @@ import { glasses } from './src/voda';
 import { person } from './src/osoba';
 import { alarmSupported, hush, say, setAlarm, setVoice, showAlarms } from './src/phone';
 import { spoken } from './src/jutro';
-import type { Habit } from './src/navike';
+import { doneOn, dueOn, type Habit } from './src/navike';
 import { type Bill, billEvents, dueSoon, pay } from './src/racuni';
 import { BillSheet } from './src/BillSheet';
 import type { Ping } from './src/dogovor';
@@ -537,13 +537,13 @@ function Home() {
   /** „umoran sam, čučanj 60x8, zubar u 10”: svaka stvar ide na svoje mesto, a Vrati vraća sve odjednom. */
   const spread = (text: string): boolean => {
     const list = entries(text, new Date(), tab === 'obaveze' ? today : key, { goals: aims, log: gym, counters, subjects: grades.list, things: things.list, pets, baby: baby.name, chores: house.list, boards: boards.list, parties: parties.list, timed: times.list.map(p => ({ id: p.id, title: p.name })) }); if (!list) return false;
-    const was = stored, back = () => { setTasks(ts => undo(ts, was, ts)); setWater(water); setSpends(spends); setGym(gym); setAims(aims); setCounters(counters); setEnergy(energy); setFood(food); setDebts(debts); setPantry(pantry); setWishes(wishes); setGrades(grades); setCar(car); setThings(things); setGifts(gifts); setReadings(readings); setBaby(baby); setPets(pets); setHouse(house); setHours(hours); setTimes(times); setBoards(boards); setParties(parties); setBody(body); setSomeday(someday); setIncomes(incomes); setPlants(plants); if (list.some(e => e.kind === 'tajmer')) { setTimers(timers); for (let i = 0; i < 5; i++) if (!timers.list.some(t => t.slot === i)) void timerEnd(i, null); } };
+    const was = stored, back = () => { setTasks(ts => undo(ts, was, ts)); setWater(water); setSpends(spends); setGym(gym); setAims(aims); setCounters(counters); setEnergy(energy); setFood(food); setDebts(debts); setPantry(pantry); setWishes(wishes); setGrades(grades); setCar(car); setThings(things); setGifts(gifts); setReadings(readings); setBaby(baby); setPets(pets); setHouse(house); setHours(hours); setTimes(times); setBoards(boards); setParties(parties); setBody(body); setSomeday(someday); setIncomes(incomes); setPlants(plants); setHabits(habits); if (list.some(e => e.kind === 'tajmer')) { setTimers(timers); for (let i = 0; i < 5; i++) if (!timers.list.some(t => t.slot === i)) void timerEnd(i, null); } };
     void recordAll(list).then(t => { toastUndo(t, back); if (list.some(e => e.kind === 'energija' && e.n < 50)) setWin('energija'); }, () => toast(tr('Nije uspelo. Pokušaj ponovo.'))); return true;
   };
   const add = (text: string) => { if (spread(text)) return true; if (isSpecial(text)) { const d = parseSpecial(text, new Date()); if (d) { addDate(d); return true; } } const t = parseTask(text, new Date(), tab === 'obaveze' ? today : key); if (t) { const id = `${Date.now()}`; setTasks(ts => [...ts, { ...t, id }]); const at = t.time ? +t.time.slice(0, 2) * 60 + +t.time.slice(3) : 0, hit = t.time ? clashes({ id: '', from: at, to: at + lengthOf(t) }, blocksOf(allEvents, tasks, t.date))[0] : undefined; toastUndo(`${noted(t, new Date())}${hit ? ` ${tr`Preklapa se sa: ${hit.title}.`}` : ''}`, () => drop(id)); } return !!t; };
   const addDate = (d: Omit<Special, 'id'>) => { setDates(l => [...l, { ...d, id: `${Date.now()}` }]); toast(tr`Dodato u datume: ${d.title}`); };
   const paid = (b: Bill) => { const cost = billSpend(spends, b, new Date(), `${Date.now()}`); setBills(l => pay(l, b.id)); if (cost) setSpends(l => addSpend(l, cost)); toastUndo(tr`Plaćeno: ${b.title}`, () => { if (cost) setSpends(l => l.filter(q => q.id !== cost.id)); setBills(l => (l.some(q => q.id === b.id) ? l.map(q => (q.id === b.id ? b : q)) : [...l, b])); }); };
-  const due = dueSoon(bills, now), todayHabits = settings.cards.navike ? habits : [];
+  const due = dueSoon(bills, now), todayHabits = settings.cards.navike ? habits.filter(h => dueOn(h, today) || doneOn(h, today)) : [];
   const callBack = (p: Ping) => { const at = new Date(Date.now() + 3600e3); push({ title: tr`Uzvrati poziv: ${p.from}`, date: dayKey(at), time: hhmm(at.getTime()), done: false }); setPings(l => l.filter(q => q.id !== p.id)); toast(tr`Podsetiću te u ${hhmm(at.getTime())}.`); };
   const bare = settings.cards.slozi && (plus || planned.used < TRIES) ? worth(stored, now) : 0, ago = reportDue(now), sum = ago === null || !settings.cards.izvestaj ? null : weekOf(past, habits, now, ago);
   const offer = (title: string, text: string, label: string, w: ProWin) => <Card key={w}><Text style={ui.title}>{title}</Text><Text style={ui.text}>{text}</Text><View style={{ flexDirection: 'row', marginTop: 12 }}><Lime label={label} onPress={() => setWin(w)} /></View></Card>;

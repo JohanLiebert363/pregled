@@ -1,7 +1,7 @@
 // Moj dan: tri najvažnije stvari, krugovi i biljka koja raste od svake kvačice. Ostaje na telefonu.
 import { addDays, dayKey, type Task } from './brief.ts';
 import { tr } from './i18n.ts';
-import type { Habit } from './navike.ts';
+import { dueOn, type Habit } from './navike.ts';
 
 export const DANAS = 'danas', BASTA = 'basta', MOST_TOP = 3;
 /** `top` su obaveze izabrane za taj dan. `easy` je dan kad su ciljevi upola manji. */
@@ -48,5 +48,5 @@ export const stageText = (p: Plant) => tr(STAGE[p.stage]);
 /** Medalja za dan kad su sve navike obeležene. Od ponedeljka. Navike sa ciljem nedeljno se ne traže svaki dan. */
 export function medals(habits: Habit[], now: Date): { key: string; on: boolean; ahead: boolean }[] {
   const daily = habits.filter(h => !h.goal || h.goal > 6), today = dayKey(now);
-  return Array.from({ length: 7 }, (_, i) => { const key = dayKey(addDays(now, i - ((now.getDay() + 6) % 7))); return { key, on: daily.length > 0 && daily.every(h => h.days.includes(key)), ahead: key > today }; });
+  return Array.from({ length: 7 }, (_, i) => { const key = dayKey(addDays(now, i - ((now.getDay() + 6) % 7))); return { key, on: daily.length > 0 && daily.every(h => h.days.includes(key) || !dueOn(h, key)) && daily.some(h => h.days.includes(key)), ahead: key > today }; });
 }
