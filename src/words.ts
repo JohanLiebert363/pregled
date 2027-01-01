@@ -3595,6 +3595,101 @@ Badnje veče|Christmas Eve|Heiligabend|Szenteste
 Spasovdan|Ascension Day|Christi Himmelfahrt|Mennybemenetel
 Dan nemačkog jedinstva|German Unity Day|Tag der Deutschen Einheit|A német egység napja
 Bezgrešno začeće|Immaculate Conception|Mariä Empfängnis|Szeplőtelen fogantatás
+Broj uz ime je koliko ih dolazi.|The number next to a name is how many are coming.|Die Zahl neben dem Namen sagt, wie viele kommen.|A név melletti szám azt jelenti, hányan jönnek.
+Dan: {0}|Day: {0}|Tag: {0}|Nap: {0}
+Dodaj: Petrovići 4, Ana, Marko|Add: The Smiths 4, Anna, Mark|Neu: Familie Müller 4, Anna, Mark|Új: Kovács család 4, Anna, Márk
+Dodaj: pozajmi stolice|Add: borrow chairs|Neu: Stühle ausleihen|Új: székeket kölcsönkérni
+Dodaj: torta 5000|Add: cake 50|Neu: Torte 50|Új: torta 15000
+Dodirni ime kad neko odgovori.|Tap a name when someone replies.|Tippe auf einen Namen, wenn jemand antwortet.|Koppints a névre, ha valaki válaszol.
+Dolazi {0}|{0} coming|Zusagen: {0}|Jön: {0}
+Gruba mera za ceo obrok odraslih. Ako ima više jela ili dece, treba manje.|A rough guide for a full adult meal. With more dishes or children you need less.|Grobe Menge für ein ganzes Essen für Erwachsene. Bei mehr Gerichten oder Kindern reicht weniger.|Durva becslés egy teljes felnőtt étkezéshez. Több fogásnál vagy gyerekeknél kevesebb is elég.
+Kad neko potvrdi da dolazi, ovde piše koliko hrane treba.|Once someone says they're coming, you'll see how much food you need.|Sobald jemand zusagt, steht hier, wie viel Essen du brauchst.|Ha valaki visszaigazol, itt látod, mennyi étel kell.
+Menja odgovor gosta|Changes the guest's reply|Ändert die Antwort des Gastes|Módosítja a vendég válaszát
+Napiši šta i koliko, na primer: torta 5000.|Write what and how much, for example: cake 50.|Schreibe was und wie viel, zum Beispiel: Torte 50.|Írd be, mi és mennyi, például: torta 15000.
+Nova proslava|New party|Neue Feier|Új ünnepség
+Novi gosti|New guests|Neue Gäste|Új vendégek
+Pozivam te: {0}, {1}. Javi mi da li dolaziš i koliko vas je.|You're invited: {0}, {1}. Let me know if you're coming and how many of you.|Du bist eingeladen: {0}, {1}. Sag mir Bescheid, ob du kommst und wie viele ihr seid.|Meghívlak: {0}, {1}. Írd meg, hogy jössz-e, és hányan lesztek.
+Pošalji pozivnicu|Send an invitation|Einladung senden|Meghívó küldése
+Pošalji pozivnice|Send invitations|Einladungen verschicken|Meghívók elküldése
+Proslava|Party|Feier|Ünnepség
+Rođendan, slava ili svadba: ko dolazi, šta kad treba da se uradi i koliko košta. Spisak poslova se sastavi sam.|A birthday, party or wedding: who's coming, what to do when, and what it costs. The to-do list writes itself.|Geburtstag, Feier oder Hochzeit: wer kommt, was wann zu tun ist und was es kostet. Die Aufgabenliste entsteht von selbst.|Születésnap, buli vagy esküvő: ki jön, mit mikor kell megcsinálni és mennyibe kerül. A teendőlista magától elkészül.
+Trošak: {0}|Cost: {0}|Kosten: {0}|Költség: {0}
+Upiši u obaveze|Add to to-dos|Zu Aufgaben hinzufügen|Hozzáadás a teendőkhöz
+Već je vreme|It's already time|Es ist schon Zeit|Már itt az ideje
+dolazi {0}|{0} coming|Zusagen: {0}|jön: {0}
+nije plaćeno|not paid|nicht bezahlt|nincs kifizetve
+ostalo poslova: {0}|to-dos left: {0}|offene Aufgaben: {0}|hátralévő teendő: {0}
+plaćeno|paid|bezahlt|kifizetve
+po osobi {0}|{0} per person|{0} pro Person|fejenként {0}
+Čeka se: {0}|Waiting: {0}|Offen: {0}|Válaszra vár: {0}
+Šta slaviš|What are you celebrating|Was feierst du|Mit ünnepelsz
+Dodaj: izaberi pločice|Add: choose the tiles|Neu: Fliesen aussuchen|Új: csempét választani
+Dodaj: renoviranje kupatila|Add: bathroom renovation|Neu: Bad renovieren|Új: fürdőszoba-felújítás
+Mnogo toga je započeto. Lakše je kad se prvo nešto završi.|A lot has been started. It's easier to finish something first.|Vieles ist angefangen. Es ist leichter, erst etwas abzuschließen.|Sok minden elkezdődött. Könnyebb, ha előbb befejezel valamit.
+Napiši naziv table, na primer: renoviranje kupatila.|Write a name for the board, for example: bathroom renovation.|Gib der Tafel einen Namen, zum Beispiel: Bad renovieren.|Adj nevet a táblának, például: fürdőszoba-felújítás.
+Nova kartica|New card|Neue Karte|Új kártya
+Nova tabla|New board|Neue Tafel|Új tábla
+Obriši tablu|Delete board|Tafel löschen|Tábla törlése
+Skloni gotovo|Clear done|Fertige entfernen|Készek eltüntetése
+Sklonjeno: {0}|Cleared: {0}|Entfernt: {0}|Eltüntetve: {0}
+Sve table|All boards|Alle Tafeln|Minden tábla
+Tabla|Board|Tafel|Tábla
+U obaveze|To to-dos|Zu Aufgaben|Teendőkhöz
+Za veći posao sa mnogo sitnih stvari. Svaka prelazi iz kolone Čeka u Radi se, pa u Gotovo.|For bigger work with many small parts. Each one moves from Waiting to Doing, then to Done.|Für größere Vorhaben mit vielen kleinen Teilen. Jedes wandert von Offen zu In Arbeit und dann zu Fertig.|Nagyobb munkához, sok apró résszel. Mindegyik a Várból a Folyamatba, majd a Készbe kerül.
+Gosti, troškovi i šta kad treba|Guests, costs and what to do when|Gäste, Kosten und was wann zu tun ist|Vendégek, költségek és teendők
+Čeka, radi se, gotovo|Waiting, doing, done|Offen, in Arbeit, fertig|Vár, folyamatban, kész
+Čeka|Waiting|Offen|Vár
+Radi se|Doing|In Arbeit|Folyamatban
+Gotovo#kolona|Done|Fertig|Kész
+{0}, radi se {1}|{0}, doing {1}|{0}, in Arbeit: {1}|{0}, folyamatban: {1}
+Čeka se|Waiting|Noch offen|Válaszra vár
+Dolazi|Coming|Kommt|Jön
+Ne dolazi|Not coming|Kommt nicht|Nem jön
+Gosti|Guests|Gäste|Vendégek
+Koliko hrane|How much food|Wie viel Essen|Mennyi étel
+Rođendan|Birthday|Geburtstag|Születésnap
+Dečiji rođendan|Child's birthday|Kindergeburtstag|Gyerekszülinap
+Slava|Slava|Slava|Szláva
+Svadba|Wedding|Hochzeit|Esküvő
+Krštenje|Christening|Taufe|Keresztelő
+Žurka|House party|Party|Házibuli
+Naruči tortu|Order the cake|Torte bestellen|Tortát rendelni
+Kupi piće|Buy drinks|Getränke kaufen|Italt venni
+Kupi hranu|Buy food|Essen kaufen|Ételt venni
+Napuni telefon za slike|Charge your phone for photos|Handy für Fotos laden|Telefont feltölteni a fotókhoz
+Izaberi mesto|Choose a place|Ort aussuchen|Helyszínt választani
+Pozovi goste|Invite the guests|Gäste einladen|Vendégeket meghívni
+Pitaj ko dolazi|Ask who's coming|Fragen, wer kommt|Megkérdezni, ki jön
+Rezerviši igraonicu|Book the play area|Spielhalle reservieren|Játszóházat foglalni
+Pitaj za alergije|Ask about allergies|Nach Allergien fragen|Allergiákról kérdezni
+Kupi balone i svećice|Buy balloons and candles|Ballons und Kerzen kaufen|Lufit és gyertyát venni
+Spremi pakete za decu|Prepare party bags|Tütchen für die Kinder packen|Ajándékcsomagokat készíteni
+Kupi grickalice i sokove|Buy snacks and juice|Snacks und Saft kaufen|Rágcsát és üdítőt venni
+Naruči kolač i žito|Order the slava bread and wheat|Slava-Brot und Weizen bestellen|Szlávakalácsot és búzát rendelni
+Dogovori se sa sveštenikom|Arrange it with the priest|Mit dem Priester absprechen|Egyeztetni a pappal
+Kupi sveću i vino|Buy the candle and wine|Kerze und Wein kaufen|Gyertyát és bort venni
+Napravi kolače|Bake the cookies|Kuchen backen|Süteményt sütni
+Spremi sto|Set the table|Tisch decken|Megteríteni
+Rezerviši salu|Book the venue|Saal reservieren|Termet foglalni
+Nađi muziku|Find the music|Musik finden|Zenét keresni
+Nađi fotografa|Find a photographer|Fotografen finden|Fotóst keresni
+Izaberi odeću|Choose the outfits|Kleidung aussuchen|Ruhát választani
+Zakaži venčanje|Book the ceremony|Trauung anmelden|Szertartást foglalni
+Napravi raspored sedenja|Make the seating plan|Sitzplan machen|Ülésrendet készíteni
+Potvrdi sve dogovore|Confirm all bookings|Alle Absprachen bestätigen|Minden foglalást megerősíteni
+Zakaži u crkvi|Book the church|Termin in der Kirche machen|Időpontot kérni a templomban
+Dogovori se sa kumom|Talk to the godparent|Mit dem Paten absprechen|Egyeztetni a keresztszülővel
+Kupi odeću za krštenje|Buy the christening outfit|Taufkleidung kaufen|Keresztelőruhát venni
+Pozovi društvo|Invite your friends|Freunde einladen|Barátokat meghívni
+Napravi listu pesama|Make a playlist|Playlist erstellen|Lejátszási listát készíteni
+Kupi grickalice|Buy snacks|Snacks kaufen|Rágcsát venni
+Javi komšijama|Tell the neighbors|Nachbarn Bescheid sagen|Szólni a szomszédoknak
+Spremi led|Get ice ready|Eis bereitstellen|Jeget készíteni
+Meso|Meat|Fleisch|Hús
+Salata|Salad|Salat|Saláta
+Hleb|Bread|Brot|Kenyér
+Torta i kolači|Cake and sweets|Torte und Kuchen|Torta és sütemény
+Voda i sokovi|Water and soft drinks|Wasser und Säfte|Víz és üdítő
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
@@ -3602,6 +3697,7 @@ export const COUNTS: Record<string, [string, string][]> = {
   'radni dan': [['work day', 'work days'], ['Arbeitstag', 'Arbeitstage'], ['munkanap', 'munkanap']],
   namirnica: [['item', 'items'], ['Lebensmittel', 'Lebensmittel'], ['élelmiszer', 'élelmiszer']],
   beleška: [['note', 'notes'], ['Notiz', 'Notizen'], ['jegyzet', 'jegyzet']],
+  osoba: [['person', 'people'], ['Person', 'Personen'], ['fő', 'fő']],
   kartica: [['flashcard', 'flashcards'], ['Karte', 'Karten'], ['kártya', 'kártya']],
   odgovor: [['answer', 'answers'], ['Antwort', 'Antworten'], ['válasz', 'válasz']],
   'završena obaveza': [['finished to-do', 'finished to-dos'], ['erledigte Aufgabe', 'erledigte Aufgaben'], ['elvégzett teendő', 'elvégzett teendő']],

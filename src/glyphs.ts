@@ -94,6 +94,8 @@ export const UI = {
   isprava: '<rect x="3.500" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10.500" r="2.200" fill="C"/><path d="M6 15.500c.6-1.300 1.700-2 3-2s2.400.7 3 2M14.500 10h3M14.500 14h3"/>',
   globus: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>',
   odmor: '<path d="M12 20V9M4.500 12a7.500 7.500 0 0 1 15 0zM7 20h10"/>',
+  tabla: '<path d="M4 5h4.500v14H4zM9.750 5h4.500v9h-4.500zM15.500 5H20v6h-4.500z"/>',
+  proslava: '<path d="M4 20l4-11 7 7zM13 4v3M17 11h3M16 7l3-3"/><circle cx="9" cy="5" r="1" fill="C"/><circle cx="19" cy="15" r="1" fill="C"/>',
   selidba: '<path d="M4 9.500V19h16V9.500M3 5h18v4.500H3z"/><path d="M12 10v6M9.500 13.500L12 16l2.500-2.500"/>',
   krst: '<path d="M9.500 4h5v5.500H20v5h-5.500V20h-5v-5.500H4v-5h5.500z" fill="C"/>',
   beba: '<circle cx="12" cy="12.500" r="8"/><path d="M12 4.500c-1.500 1.500.500 3 1.500 2M9 15c1.600 1.800 4.400 1.800 6 0"/><circle cx="9.200" cy="11.500" r=".900" fill="C"/><circle cx="14.800" cy="11.500" r=".900" fill="C"/>',
