@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { MONTHS } from './dates';
-import { tr } from './i18n';
+import { lang, tr } from './i18n';
 import { lastMonth, type Loan, type Loans, monthly, MOST, owed, paid, readRate, run } from './kredit';
 import { Fill } from './motion';
 import { Btn, f, Field, Page } from './Page';
@@ -12,7 +12,7 @@ import { C, F, sheet } from './theme';
 import { toast, toastUndo } from './toast';
 import { Card, Chip, Lime, s } from './ui';
 
-const when = (key: string) => `${tr(MONTHS[+key.slice(5) - 1])} ${key.slice(0, 4)}.`, keyOf = (now: Date, k: number) => { const d = new Date(now.getFullYear(), now.getMonth() + k, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+const when = (key: string) => `${tr(MONTHS[+key.slice(5) - 1])} ${key.slice(0, 4)}${lang().startsWith('sr') ? '.' : ''}`, keyOf = (now: Date, k: number) => { const d = new Date(now.getFullYear(), now.getMonth() + k, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 /** „1 godina i 3 meseca” bez padeža koje je teško prevesti. */
 const long = (n: number) => [n >= 12 && tr`${Math.floor(n / 12)} god`, n % 12 > 0 && tr`${n % 12} mes`].filter(Boolean).join(' ') || tr`${0} mes`;
 type Form = { id?: string; title: string; sum: string; rate: string; years: string; cur: Currency; ago: number };

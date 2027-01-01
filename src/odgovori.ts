@@ -16,18 +16,16 @@ import { since, type Things } from './poslednji.ts';
 import { look, NO_SUBS } from './pretplate.ts';
 import { sorted, stopsOn, type Trips, whenOf } from './putovanja.ts';
 import { type Bill, money } from './racuni.ts';
+import { best, type More, moreAnswer } from './recenice.ts';
 
-export type Tools = { warranties: Warranties; car: Car; gifts: Gifts; dates: Special[]; travels: Trips; pantry: Pantry; readings: Readings; grades: Grades; debts: Debts; things: Things; bills: Bill[]; titles: Titles; menu: Menu };
+export type Tools = { warranties: Warranties; car: Car; gifts: Gifts; dates: Special[]; travels: Trips; pantry: Pantry; readings: Readings; grades: Grades; debts: Debts; things: Things; bills: Bill[]; titles: Titles; menu: Menu; more?: More };
 const ASKS = /\?\s*$|^(?:ko|kome|koj[aei]|kolik[oi]|kakav|kako|sta|kada?|do kada?|gde|ima|imam li|ideje|daj|reci|who|how|what|when|where|do i|until|which|wer|wem|wie|was|wann|wo|bis|habe ich|welche[rs]?|ki|kinek|mi|mit|mikor|mennyi|mekkora|hol|meddig|van)\b/;
-const words = (t: string) => plain(t).split(/[^a-z0-9]+/).filter(w => w.length > 2);
-/** Koliko se reči naziva čuje u pitanju, i kad je padež drugačiji: „Ani” je „Ana”, a „frižideru” je „frižider”. */
-export const heard = (q: string, name: string) => { const said = words(q); return words(name).filter(w => { const stem = w.replace(/[aeiou]$/, ''); return said.some(s => s.startsWith(stem) && Math.abs(s.length - w.length) <= 2); }).length; };
-const best = <T>(q: string, l: T[], name: (t: T) => string): T | undefined => l.map(t => ({ t, n: heard(q, name(t)) })).filter(x => x.n).sort((a, b) => b.n - a.n)[0]?.t;
 const CAR: [Due, RegExp][] = [['registracija', /registr|zulassung|forgalmi/], ['osiguranje', /osigur|insurance|versicherung|biztosit/], ['tehnicki', /tehnick|inspection|hauptuntersuchung|tuv|muszaki/], ['gume', /\bgum[aei]|tires?\b|tyres?\b|reifen|gumi/], ['vinjeta', /vinjet|vignett|matrica/]];
 
 /** null znači da pitanje nije za alate, ili da u njima nema ničega, pa odgovara neko drugi. */
 export function toolAnswer(text: string, v: Tools, now: Date): string | null {
   const q = plain(text).trim(), today = dayKey(now); if (!ASKS.test(q)) return null;
+  const newer = v.more && moreAnswer(q, v.more, now); if (newer) return newer;
   if (/garanc|warrant|garantie/.test(q)) {
     const l = v.warranties.list, w = best(q.replace(/garanc\w*/, ''), l, x => x.title) ?? (l.length === 1 ? l[0] : undefined); if (!w) return null;
     return `${daysLeft(w, now) < 0 ? tr`${w.title}: garancija je istekla ${dayMonth(until(w))} ${until(w).slice(0, 4)}.` : tr`${w.title}: garancija važi do ${dayMonth(until(w))} ${until(w).slice(0, 4)}.`}${w.note ? ` ${tr`Račun: ${w.note}.`}` : ''}`;
