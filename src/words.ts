@@ -4049,6 +4049,56 @@ traje|now on|läuft|most tart
 Čisti ponedeljak|Clean Monday|Reiner Montag|Tiszta hétfő
 Đurđevdan|Saint George|Georgstag|Szent György napja
 Đurđic|Saint George (Đurđic)|Georg (Đurđic)|Szent György (Đurđic)
+Bilans|Balance|Bilanz|Mérleg
+Dodaj i iznos, na primer: plata 90000.|Add the amount too, for example: salary 90000.|Gib auch den Betrag an, zum Beispiel: Gehalt 2000.|Add meg az összeget is, például: fizetés 400000.
+Dodaj: plata 90000|Add: salary 90000|Neu: Gehalt 2000|Új: fizetés 400000
+Izmena iznosa menja i ranije mesece. Kad se plata promeni, prekini ovu i dodaj novu.|Changing the amount also changes earlier months. When your salary changes, end this one and add a new one.|Ein neuer Betrag ändert auch frühere Monate. Wenn sich dein Gehalt ändert, beende diesen Eintrag und füge einen neuen hinzu.|Az összeg módosítása a korábbi hónapokat is megváltoztatja. Ha változik a fizetésed, zárd le ezt, és adj hozzá újat.
+Izmeni prihod|Edit income|Einnahme bearbeiten|Bevétel szerkesztése
+Kilogram, litar i komad ne mogu da se porede, pa su odvojeni.|Kilograms, litres and pieces cannot be compared, so they are separate.|Kilogramm, Liter und Stück lassen sich nicht vergleichen, deshalb stehen sie getrennt.|A kilogramm, a liter és a darab nem hasonlítható össze, ezért külön vannak.
+Koje pakovanje je jeftinije|Which pack is cheaper|Welche Packung günstiger ist|Melyik csomag olcsóbb
+Količina i cena|Amount and price|Menge und Preis|Mennyiség és ár
+Najviše dvanaest pakovanja odjednom.|Twelve packs at most.|Höchstens zwölf Packungen auf einmal.|Egyszerre legfeljebb tizenkét csomag.
+Novi prihod|New income|Neue Einnahme|Új bevétel
+Obično ode {0} više nego što stigne ({1}).|Usually {0} more goes out than comes in ({1}).|Meist geht {0} mehr raus als reinkommt ({1}).|Általában {0} összeggel több megy ki, mint amennyi bejön ({1}).
+Obično ostane {0} mesečno ({1}).|Usually {0} is left each month ({1}).|Meist bleiben {0} im Monat ({1}).|Általában {0} marad havonta ({1}).
+Ostalo je#mesec|Left over|Übrig geblieben|Megmaradt
+Otišlo|Out|Ausgaben|Kiadás
+Otišlo je više za|Overspent by|Zu viel ausgegeben|Túlköltés
+Ovog meseca još stiže {0}.|{0} more is coming this month.|Diesen Monat kommen noch {0}.|Ebben a hónapban még érkezik: {0}.
+Plata svakog meseca, {0}|Salary every month, {0}|Gehalt jeden Monat, {0}|Fizetés havonta, {0}
+Po kilogramu|Per kilogram|Pro Kilogramm|Kilogrammonként
+Po komadu|Per piece|Pro Stück|Darabonként
+Po litru|Per litre|Pro Liter|Literenként
+Podela po grupama, uz Pro|Split by group, with Pro|Aufteilung nach Gruppen, mit Pro|Csoportok szerinti bontás, Próval
+Poslednji put stiglo: {0}|Last time it came: {0}|Zuletzt gekommen: {0}|Utoljára érkezett: {0}
+Poslednjih šest meseci|Last six months|Die letzten sechs Monate|Az utolsó hat hónap
+Prihod|Income|Einnahme|Bevétel
+Prihodi|Income|Einnahmen|Bevételek
+Prihodi i troškovi ostaju na telefonu. Ne idu na server ni AI-ju.|Income and expenses stay on your phone. They go to neither the server nor AI.|Einnahmen und Ausgaben bleiben auf dem Handy. Sie gehen weder an den Server noch an eine KI.|A bevételek és kiadások a telefonon maradnak. Nem kerülnek sem szerverre, sem AI-hoz.
+Prikaži sve ({0})|Show all ({0})|Alle anzeigen ({0})|Összes megjelenítése ({0})
+Prvi put stiglo|First time it came|Zum ersten Mal gekommen|Először érkezett
+Stiglo|In|Einnahmen|Bevétel
+Stiže svakog meseca|Comes every month|Kommt jeden Monat|Minden hónapban érkezik
+U drugim valutama: {0}|In other currencies: {0}|In anderen Währungen: {0}|Más pénznemben: {0}
+Upisan prihod: {0}, {1}.|Income added: {0}, {1}.|Einnahme eingetragen: {0}, {1}.|Bevétel rögzítve: {0}, {1}.
+Upiši bar dva pakovanja, jedno po jedno. Može i „6x0,33 l 420” ili „10 kom 320”.|Enter at least two packs, one at a time. “6x0.33 l 420” or “10 pcs 320” works too.|Gib mindestens zwei Packungen ein, eine nach der anderen. Auch „6x0,33 l 4,20“ oder „10 Stk 3,20“ geht.|Írj be legalább két csomagot, egyenként. A „6x0,33 l 420” vagy a „10 db 320” is jó.
+Upiši količinu i cenu, na primer: 500 g 250.|Enter the amount and the price, for example: 500 g 250.|Gib Menge und Preis ein, zum Beispiel: 500 g 2,50.|Írd be a mennyiséget és az árat, például: 500 g 250.
+Upiši: 500 g 250|Enter: 500 g 250|Eingeben: 500 g 2,50|Írd be: 500 g 250
+Uporedi cene|Compare prices|Preise vergleichen|Árak összehasonlítása
+Više ne stiže: {0}|No longer coming: {0}|Kommt nicht mehr: {0}|Már nem érkezik: {0}
+Za sada ostaje|Left so far|Bisher übrig|Eddig maradt
+dodaj još jedno|add one more|noch eine hinzufügen|adj hozzá még egyet
+doplata {0}|{0} extra|{0} Aufpreis|{0} felár
+najjeftinije|cheapest|am günstigsten|legolcsóbb
+stiže {0}|comes {0}|kommt am {0}|érkezik: {0}
+svakog meseca|every month|jeden Monat|minden hónapban
+{0}% od onoga što je stiglo.|{0}% of what came in.|{0} % der Einnahmen.|A bevétel {0}%-a.
+{0}% skuplje|{0}% more|{0} % teurer|{0}%-kal drágább
+Šta je stiglo, otišlo i ostalo|What came in, went out and is left|Was reinkam, rausging und übrig blieb|Mi jött be, ment ki és maradt
+ostaje {0}|{0} left|{0} übrig|{0} marad
+otišlo više za {0}|overspent by {0}|{0} zu viel ausgegeben|túlköltés: {0}
+stiglo {0}, otišlo {1}|{0} in, {1} out|{0} Einnahmen, {1} Ausgaben|{0} bevétel, {1} kiadás
+a otišlo je više za {0}|overspent by {0}|{0} zu viel ausgegeben|túlköltés: {0}
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

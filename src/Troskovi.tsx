@@ -23,13 +23,13 @@ type SetSpends = (f: (l: Spend[]) => Spend[]) => void;
 const catName = (c: Spend['cat']) => tr(CATS.find(([k]) => k === c)![1]), monthName = (key: string) => tr(MONTHS[+key.slice(5) - 1]);
 const when = (key: string, now: Date) => (key === dayKey(now) ? tr('Danas') : key === dayKey(addDays(now, -1)) ? tr('Juče') : dayMonth(key));
 
-export function Spends({ list, set, now, limit, groups, plus, plans, edit, setup }: { list: Spend[]; set: SetSpends; now: Date; limit: Limit; groups: Groups; plus: boolean; plans: () => void; edit: (s: Spend) => void; setup: () => void }) {
+export function Spends({ list, set, now, limit, groups, plus, plans, edit, setup, older }: { older: () => void; list: Spend[]; set: SetSpends; now: Date; limit: Limit; groups: Groups; plus: boolean; plans: () => void; edit: (s: Spend) => void; setup: () => void }) {
   const [ago, setAgo] = useState(0), grouped = plus && Object.values(groups).some(n => n > 0), cur = limit.amount > 0 || grouped ? limit.cur : undefined, m = monthOf(list, now, ago, cur), left = plus && !ago ? leftOf(m, limit, now) : null, diff = Math.round(m.total - m.before), cats = groupsOf(m, plus ? groups : {}, limit.cur);
   const pdf = () => { const title = `${tr('Troškovi')}, ${monthName(m.key)} ${m.key.slice(0, 4)}`; sharePdf(reportHtml(list, m, title, catName), title).catch(e => { console.warn('PDF', e instanceof Error ? e.message : e); toast(tr('PDF nije napravljen. Probaj ponovo.')); }); };
   return (
     <View>
       <AddBar label={tr('Novi trošak')} hint={tr('Dodaj: kafa 250')} tip={tr('Dodaj i iznos, na primer: kafa 250.')} onAdd={t => { const p = parseSpend(t, now, list.at(-1)?.cur); if (!p) return false; setAgo(0); set(l => addSpend(l, { ...p, id: `${Date.now()}` })); return true; }} />
-      {list.length > 0 && <View style={x.months} accessibilityRole="tablist">{[0, 1].map(n => <Chip key={n} label={n ? tr('Prošli mesec') : tr('Ovaj mesec')} on={ago === n} onPress={() => (n && !plus ? plans() : setAgo(n))} />)}</View>}
+      {list.length > 0 && <View style={x.months} accessibilityRole="tablist">{[0, 1].map(n => <Chip key={n} label={n ? tr('Prošli mesec') : tr('Ovaj mesec')} on={ago === n} onPress={() => (n && !plus ? plans() : setAgo(n))} />)}<Chip label={tr('Bilans')} on={false} onPress={older} /></View>}
       <Card><Text style={s.sub}>{tr`Potrošeno, ${monthName(m.key)}`}</Text><Count style={x.sum} n={m.total} say={n => money(n === m.total ? n : Math.round(n), m.cur)} />
         {m.others.length > 0 && <Text style={s.sub}>{tr`i još ${m.others.join(' + ')}`}</Text>}
         {left && <><View style={x.track}><Fill style={[x.fill, left.left <= 0 && { backgroundColor: C.red }]} part={left.part} /></View><Text style={s.text}>{leftText(left, m.cur)}</Text></>}
@@ -98,7 +98,7 @@ export function SpendCard({ list, limit, now, open }: { list: Spend[]; limit: Li
     <View style={x.track}><Fill style={[x.fill, l.left <= 0 && { backgroundColor: C.red }]} part={l.part} /></View><Text style={s.text}>{leftText(l, m.cur)}</Text></Card></View>;
 }
 const x = sheet(() => ({
-  group: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 }, per: { width: 140, textAlign: 'right' }, months: { flexDirection: 'row', gap: 8, marginTop: 14 }, sum: { color: C.text, fontFamily: F.head, fontSize: 38, lineHeight: 46, marginTop: 2 }, line: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  group: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 }, per: { width: 140, textAlign: 'right' }, months: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }, sum: { color: C.text, fontFamily: F.head, fontSize: 38, lineHeight: 46, marginTop: 2 }, line: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   track: { height: 8, borderRadius: 4, backgroundColor: C.line, marginTop: 10, marginBottom: 6, overflow: 'hidden' }, fill: { height: 8, borderRadius: 4, backgroundColor: C.accent }, cat: { paddingVertical: 8 },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 60, gap: 12 }, amount: { color: C.text, fontFamily: F.head, fontSize: 16 }, wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, step: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 }));

@@ -234,6 +234,12 @@ def noc30():
     otvori('izvoz'); shot('n3_izvoz'); tap('^Sačuvaj: Obaveze$|^Sačuvaj$'); time.sleep(4); shot('n4_fajl'); tap('^Save$|^SAVE$|^Sačuvaj$', last=True); time.sleep(4); shot('n5_sacuvan')
     f = shell('ls /sdcard/Download /sdcard/Documents').split(); print('Fajlovi:', f, flush=True); any(re.match(r'pregled-obaveze-[\d-]+\.csv$', n) for n in f) or propust('Naziv fajla')
 
+# Bilans sa prihodom i poređenje cena.
+def noc32():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('bilans'); upisi('^Novi prihod$|^Dodaj: plata', 'plata%s90000'); ima('Prihod', '^Plata$'); ima('Ostaje', '^90[.]000 RSD$'); shot('p1_bilans'); tap('^Plata$'); time.sleep(1); nadji('^Stiže svakog meseca$'); time.sleep(1); shot('p2_izmena'); nadji('^Sačuvaj$'); time.sleep(1); ima('Mesečni prihod', 'svakog meseca$'); tap('^Prethodni mesec$', tries=2); time.sleep(1); shot('p3_mesec')
+    otvori('uporedi'); upisi('^Količina i cena$|^Upiši: 500', '500%sg%s250'); upisi('^Količina i cena$|^Upiši: 500', '1%skg%s400'); ima('Najjeftinije', '^najjeftinije$'); ima('Skuplje', '^25% skuplje'); shot('p4_cene')
+
 # Crkveni kalendar i rođendani iz fajla sa kontaktima.
 def noc31():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -492,8 +498,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc32': # kratka proba bilansa i cena
+    noc32(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc31': # kratka proba crkvenog kalendara i kontakata
     noc31(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc30': # kratka proba detalja i izvoza

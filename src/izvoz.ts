@@ -1,4 +1,5 @@
 // Izvoz: podaci iz aplikacije kao tabela, kalendar ili običan tekst, da mogu i u drugu aplikaciju. Čista logika.
+import type { Incomes } from './bilans.ts';
 import { dayKey, type Task } from './brief.ts';
 import { MOODS, type Journal } from './dnevnik.ts';
 import { lang, tr } from './i18n.ts';
@@ -40,7 +41,7 @@ export function toIcs(tasks: Task[], now: Date): string {
   return `${[...rows, 'END:VCALENDAR'].map(fold).join('\r\n')}\r\n`;
 }
 export type Out = { key: string; title: string; n: number; file: string; make: () => string };
-export type All = { tasks: Task[]; spends: Spend[]; bills: Bill[]; habits: { title: string; days: string[] }[]; notes: Zapis[]; journal: Journal; work: Work; times: Times; body: Body };
+export type All = { tasks: Task[]; spends: Spend[]; bills: Bill[]; habits: { title: string; days: string[] }[]; notes: Zapis[]; journal: Journal; work: Work; times: Times; body: Body; incomes?: Incomes };
 /** Sve što može da se izveze, samo ono u čemu nečega ima. */
 export function outs(v: All, now: Date): Out[] {
   const day = dayKey(now), name = (q: string, ext: string) => `pregled-${q}-${day}.${ext}`, open = v.tasks.filter(t => !t.done).length, ended = v.times.spans.filter(s => s.to !== undefined), shifts = v.work.list.filter(t => t.to !== undefined), diary = Object.entries(v.journal).sort(([a], [b]) => a.localeCompare(b));
@@ -48,6 +49,7 @@ export function outs(v: All, now: Date): Out[] {
   return ([
     { key: 'obaveze', title: tr('Obaveze#izvoz'), n: v.tasks.length, file: name('obaveze', 'csv'), make: () => toCsv([title, date, tr('Vreme#sat'), tr('Gotovo'), tr('Liste'), tr('Ponavljanje'), tr('Mesto'), tr('Koraci#obaveza'), tr('Detalji')], [...v.tasks].sort((a, b) => a.date.localeCompare(b.date)).map(t => [t.title, t.date, t.time, t.done, tagsOf(t.title).join(' '), repeating(t) ? repeatLabel(t) : undefined, t.place, t.steps?.map(q => q.t).join('\n'), t.info])) },
     { key: 'kalendar', title: tr('Obaveze za kalendar'), n: open, file: name('kalendar', 'ics'), make: () => toIcs(v.tasks, now) },
+    { key: 'prihodi', title: tr('Prihodi'), n: v.incomes?.list.length ?? 0, file: name('prihodi', 'csv'), make: () => toCsv([date, title, tr('Iznos'), tr('Valuta'), tr('Svakog meseca')], [...(v.incomes?.list ?? [])].sort((a, b) => a.date.localeCompare(b.date)).map(q => [q.date, q.title, q.amount, q.cur, q.every ? (q.until ? tr`do ${q.until}` : tr('Da')) : ''])) },
     { key: 'troskovi', title: tr('Troškovi'), n: v.spends.length, file: name('troskovi', 'csv'), make: () => toCsv([date, title, tr('Iznos'), tr('Valuta'), tr('Grupa')], [...v.spends].sort((a, b) => a.date.localeCompare(b.date)).map(q => [q.date, q.title, q.amount, q.cur, tr(CATS.find(c => c[0] === q.cat)?.[1] ?? 'Ostalo')])) },
     { key: 'racuni', title: tr('Računi'), n: v.bills.length, file: name('racuni', 'csv'), make: () => toCsv([title, tr('Iznos'), tr('Valuta'), tr('Sledeći rok')], v.bills.map(b => [b.title, b.amount, b.cur, b.due])) },
     { key: 'navike', title: tr('Navike'), n: v.habits.length, file: name('navike', 'csv'), make: () => toCsv([date, title], v.habits.flatMap(h => h.days.map(d => [d, h.title])).sort((a, b) => a[0].localeCompare(b[0]))) },
