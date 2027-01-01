@@ -86,6 +86,7 @@ Dugme **Svi alati** na početku tog reda otvara sve na jednom mestu:
 - **Raspored časova**: `pon 8:00-8:45 matematika, 12`, sa A i B nedeljom i raspustom. Smene i časovi se vide i među obavezama.
 - **Meni i recepti**: jela po danima, a sastojci za celu nedelju odu na spisak za kupovinu, sabrani.
 - **Poslednji put**: kad je zamenjen filter ili bio zubar, i kad je opet vreme.
+- **Alati na dohvat ruke**: omiljeni stoje gore i među prečicama, pretraga ih nađe i po opisu, a asistent razume „otvori smene”. Kartica „Čeka te” kaže šta je danas na redu.
 - **Post**: broji sate bez jela, najviše 18, i javi kad je gotovo.
 - **Horoskop**: za zabavu, uz prave mesečeve mene.
 - **Igre za glavu**: brzi račun i pamćenje broja. **Mapa beleški** (Pro) pokazuje kako su povezane.

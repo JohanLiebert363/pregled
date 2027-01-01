@@ -28,7 +28,7 @@ import { type Health, healthAnswer } from './zdravlje';
 
 type Deps = {
   settings: Settings; lines: Line[]; weather: Weather | null; allEvents: CalEvent[]; tasks: Task[]; shop: Buy[]; dates: Special[]; health: Health | null; /** Poslednji odgovor sadrži podatke o zdravlju. */ own: { current: boolean };
-  push: (t: Omit<Task, 'id'>) => void; addDate: (d: Omit<Special, 'id'>) => void; setShop: (f: (l: Buy[]) => Buy[]) => void; ring: (at: number) => Promise<string>; /** Rečeno je „alarm" bez vremena. */ pickAlarm: () => string; news: () => void;
+  push: (t: Omit<Task, 'id'>) => void; addDate: (d: Omit<Special, 'id'>) => void; setShop: (f: (l: Buy[]) => Buy[]) => void; ring: (at: number) => Promise<string>; /** Rečeno je „alarm" bez vremena. */ pickAlarm: () => string; news: () => void; /** „Otvori smene”. */ tool: (win: string) => void;
 };
 
 const CAN = 'Mogu, na primer: „kakvo je vreme sutra”, „zubar u petak u 10”, „kupi hleb i jaja”, „šta imam danas” ili „probudi me u 7”.';
@@ -96,6 +96,7 @@ export function commands(d: Deps) {
       case 'zdravlje': d.own.current = true; return healthAnswer(d.health, d.settings.steps, a.what);
       case 'vesti': d.news(); return tr('Otvaram vesti.');
       case 'kalkulator': if (!alarmSupported) return tr('iPhone ne dozvoljava aplikacijama da otvore kalkulator.'); await openCalculator(); return tr('Otvaram kalkulator.');
+      case 'alat': d.tool(a.win); return tr`Otvaram ${a.name}.`;
       case 'otvori': await Linking.openURL(a.url); return tr`Otvaram ${a.name}.`;
     }
   };

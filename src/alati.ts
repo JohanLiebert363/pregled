@@ -1,0 +1,63 @@
+// Spisak svih alata, pretraga, omiljeni i „otvori …” iz asistenta. Čista logika.
+import type { UI } from './glyphs.ts';
+import { plain } from './assistant.ts';
+import { dayKey } from './brief.ts';
+import { plural, tr } from './i18n.ts';
+import { type Decks, dueOf } from './kartice.ts';
+import { mealsFor, type Menu } from './meni.ts';
+import { dueThings, type Things } from './poslednji.ts';
+import { clockOf, type Fasts } from './post.ts';
+
+export type ProWin = 'slozi' | 'cilj' | 'izvestaj' | 'fokus' | 'dnevnik' | 'niz' | 'voda' | 'kraj' | 'sabloni' | 'alati' | 'danas' | 'raspored' | 'energija' | 'trening' | 'kofein' | 'lekovi' | 'brojaci' | 'ciljevi' | 'pomeri' | 'igre' | 'mapa' | 'horoskop' | 'ciklus' | 'hrana' | 'trka' | 'spremnost' | 'matrica' | 'dugovi' | 'kartice' | 'post' | 'smene' | 'casovi' | 'meni' | 'poslednji';
+export type Tool = [ProWin, string, keyof typeof UI, string, boolean?];
+export const GROUPS: [string, Tool[]][] = [
+  ['Dan', [['danas', 'Moj dan', 'biljka', 'Krugovi, tri najvažnije i bašta'], ['raspored', 'Raspored#dan', 'raspored', 'Dan po satima, prevlačenjem'], ['energija', 'Energija', 'baterija', 'Lakši dan kad nemaš snage'], ['matrica', 'Matrica', 'matrica', 'Hitno, važno i ono što može da čeka'], ['slozi', 'Složi mi dan', 'sat', 'Obaveze u slobodno vreme', true], ['kraj', 'Završi dan', 'san', 'Šta ostaje za sutra'], ['sabloni', 'Šabloni', 'kopiraj', 'Spiskovi koje ponavljaš'], ['smene', 'Smene', 'smena', 'Obrazac, zamene i sati'], ['casovi', 'Raspored časova', 'skola', 'Škola i fakultet, A i B nedelja'], ['meni', 'Meni i recepti', 'lonac', 'Jela za nedelju i spisak'], ['poslednji', 'Poslednji put', 'vraceno', 'Filter, zubar, posteljina']]],
+  ['Telo', [['spremnost', 'Spremnost', 'srce', 'Koliko si danas za napor'], ['trka', 'Trčanje', 'ruta', 'GPS put, tempo i kilometri'], ['trening', 'Trening', 'teg', 'Serije, mišići i rekordi'], ['hrana', 'Hrana', 'hrana', 'Kalorije, proteini i trener'], ['post', 'Post', 'pesak', 'Koliko sati bez jela'], ['voda', 'Voda', 'kap', 'Čaše za danas'], ['kofein', 'Kofein', 'solja', 'Koliko ga ostaje pred san'], ['lekovi', 'Vitamini i lekovi', 'pilula', 'Uzeto, i u koliko sati'], ['ciklus', 'Ciklus', 'ciklus', 'Kalendar, procena i simptomi'], ['brojaci', 'Brojači', 'zbir', 'Strane, proteini, šetnja']]],
+  ['Napredak', [['ciljevi', 'Ciljevi', 'cilj', 'Zarada, štednja, težina'], ['dugovi', 'Ko kome duguje', 'dug', 'I deljenje računa'], ['niz', 'Niz i poeni', 'vatra', 'Dani zaredom i godina'], ['cilj', 'Cilj u plan', 'iskra', 'AI ga podeli na korake', true], ['izvestaj', 'Tvoja nedelja', 'kvaka', 'Šta je urađeno', true], ['pomeri', 'Po meri', 'podesi', 'Tri pitanja, pa predlog']]],
+  ['Glava', [['fokus', 'Fokus', 'meta', 'Odbrojavanje za jednu stvar'], ['dnevnik', 'Dnevnik', 'knjiga', 'Kakav je bio dan'], ['kartice', 'Kartice', 'spil', 'Učenje reči i ispita'], ['igre', 'Igre za glavu', 'igra', 'Račun i pamćenje'], ['mapa', 'Mapa beleški', 'mreza', 'Kako su povezane', true], ['horoskop', 'Horoskop', 'zvezda', 'Tvoj znak i mesečeve mene']]],
+];
+export const TOOLS: Tool[] = GROUPS.flatMap(g => g[1]);
+export const PINS = 'alati', NO_PINS: { l: ProWin[] } = { l: [] }, MOST_PINS = 6;
+export const pin = (l: ProWin[], k: ProWin): ProWin[] => (l.includes(k) ? l.filter(q => q !== k) : [...l, k].slice(-MOST_PINS));
+/** Omiljeni redom kojim su dodati. Nepoznati iz stare kopije se preskaču. */
+export const pinned = (l: ProWin[]): Tool[] => l.flatMap(k => TOOLS.filter(t => t[0] === k));
+const flat = (s: string) => plain(s).replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim();
+/** Reči po kojima se alat traži, pored naziva i opisa. */
+const ALSO: Partial<Record<ProWin, string>> = { dugovi: 'dugovi, pozajmice', trening: 'teretana, vežbe', hrana: 'kalorije, dijeta', kofein: 'kafa', lekovi: 'lekovi, vitamini', igre: 'igre', ciklus: 'menstruacija, period', voda: 'čaše', meni: 'recepti, kuvanje, ručak', casovi: 'škola, časovi, fakultet', smene: 'posao, noćna', kartice: 'učenje, flashcards', fokus: 'pomodoro', poslednji: 'održavanje', niz: 'niz, poeni' };
+/** Svaka reč mora da se nađe u nazivu, opisu ili dodatnim rečima, na izabranom jeziku ili na srpskom. */
+export function findTools(q: string): Tool[] {
+  const w = flat(q).split(' ').filter(Boolean); if (!w.length) return [];
+  const hit = (s: string) => w.every(p => flat(s).split(' ').some(x => x.startsWith(p)));
+  const names = TOOLS.filter(([, l]) => hit(tr(l)) || hit(l)), rest = TOOLS.filter(t => !names.includes(t) && hit([tr(t[1]), tr(t[3]), t[1], t[3], ALSO[t[0]] ?? ''].join(' ')));
+  return [...names, ...rest];
+}
+
+const LISTS: [string, string][] = [['kupovina', 'Kupovina'], ['beleske', 'Beleške'], ['navike', 'Navike'], ['troskovi', 'Troškovi'], ['racuni', 'Računi'], ['datumi', 'Datumi']];
+/** Samo alati na koje se stiže bez Pro plana i bez dodatnih pitanja. */
+const ASIDE: ProWin[] = ['slozi', 'cilj', 'izvestaj', 'mapa', 'kraj'];
+/** „Smenu”, „smene”: poslednji samoglasnik sme da se promeni. Reči na suglasnik moraju da budu iste. */
+const same = (said: string, name: string) => said === name || (/[aeiou]$/.test(name) && name.length > 3 && new RegExp(`^${name.slice(0, -1)}[aeiou]{1,2}$`).test(said));
+/** „Otvori smene”, „open flashcards”. Naziv alata bez glagola radi samo kad je tačan. */
+export function toolCommand(text: string): { win: string; name: string } | null {
+  const t = flat(text); if (!t) return null;
+  const m = t.match(/^(?:otvori|pokreni|open|start|launch|offne|oeffne|starte|nyisd meg)(?: mi| the| my| die| den| das| a| az)? (.+)$/), said = m?.[1] ?? t;
+  const all: [string, string][] = [...LISTS, ...TOOLS.filter(q => !ASIDE.includes(q[0])).map(q => [q[0], q[1]] as [string, string])];
+  for (const [win, name] of all) {
+    const names = [tr(name), name.replace(/#.*$/, '')].map(flat);
+    if (m ? names.some(n => same(said, n)) : win !== 'raspored' && !LISTS.some(l => l[0] === win) && names.includes(said)) return { win, name: tr(name) };
+  }
+  if (!m) return null;
+  for (const [win] of all) if ((ALSO[win as ProWin] ?? '').split(', ').some(a => a && same(said, flat(a)))) return { win, name: tr(all.find(q => q[0] === win)![1]) };
+  return null;
+}
+
+export type Wait = { win: ProWin; icon: keyof typeof UI; title: string; sub: string };
+/** Šta danas čeka u alatima, da ne mora da se otvara jedan po jedan. Ciklus i dugovi namerno nisu ovde. */
+export function waiting(v: { decks: Decks; things: Things; fasts: Fasts; menu: Menu }, now: Date): Wait[] {
+  const today = dayKey(now), out: Wait[] = [], n = v.decks.decks.reduce((a, d) => a + dueOf(d, today).length, 0), meals = mealsFor(v.menu, today), f = v.fasts.now;
+  if (f) out.push({ win: 'post', icon: 'pesak', title: tr`Post traje ${clockOf(now.getTime() - f.from)}`, sub: tr`Cilj je ${f.goal} h` });
+  if (meals.length) out.push({ win: 'meni', icon: 'lonac', title: meals.map(r => r.name).join(', '), sub: tr('Danas na meniju') });
+  for (const { t, s } of dueThings(v.things, now).slice(0, 2)) out.push({ win: 'poslednji', icon: 'vraceno', title: t.title, sub: s.left ? tr`Kasni ${plural(-s.left, 'dan', 'dana', 'dana')}` : tr('Danas je vreme') });
+  if (n) out.push({ win: 'kartice', icon: 'spil', title: plural(n, 'kartica', 'kartice', 'kartica'), sub: tr('Za ponavljanje danas') });
+  return out;
+}

@@ -74,7 +74,7 @@ function Window({ nacin, upit }: Props) {
   const { command, doIt } = commands({ settings, lines, weather, allEvents, tasks, shop, dates, health: health.data, own, setShop,
     push: t => setTasks(l => [...l, { ...t, id: `${Date.now()}` }]), addDate: d => setDates(l => [...l, { ...d, id: `${Date.now()}` }]),
     ring: async at => { try { await setAlarm(at, tr('Pregled')); setAlarmAt(at); return tr`Alarm za ${new Date(at).toLocaleTimeString('sr', { hour: '2-digit', minute: '2-digit', hour12: false })} je poslat aplikaciji Sat.`; } catch { return tr('Aplikacija Sat nije primila alarm. Navij ga u njoj ručno.'); } },
-    pickAlarm: () => tr('Reci i u koliko, na primer: probudi me sutra u 7.'), news: () => open('pregled://vesti') });
+    pickAlarm: () => tr('Reci i u koliko, na primer: probudi me sutra u 7.'), news: () => open('pregled://vesti'), tool: w => open(`pregled://${w}`) });
   const next = agenda(allEvents, tasks, today, true).find(r => !r.task?.done && r.time && r.at > now.getTime()), app = () => open('pregled://asistent');
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'flex-end', paddingTop: inset.top + 24 }}>
