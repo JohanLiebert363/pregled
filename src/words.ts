@@ -3800,6 +3800,20 @@ Danas je otišlo {0} više od današnjeg dela.|Today you spent {0} more than tod
 Danas još možeš {0}.|You can still spend {0} today.|Heute kannst du noch {0} ausgeben.|Ma még {0} elkölthető.
 Do plate, {0}, ostaje {1}.|Until payday, {0}, you have {1} left.|Bis zum Gehalt am {0} bleiben {1}.|Fizetésig, {0}, marad {1}.
 
+Obično kupuješ|You usually buy|Das kaufst du oft|Ezt szoktad venni
+Po policama|By aisle|Nach Regalen|Polcok szerint
+Pekara|Bakery|Backwaren|Pékáru
+Meso i riba|Meat and fish|Fleisch und Fisch|Hús és hal
+Mleko i jaja|Dairy and eggs|Milch und Eier|Tejtermék és tojás
+Ostava#polica|Pantry|Vorrat|Kamra
+Slatko i grickalice|Sweets and snacks|Süßes und Snacks|Édesség és nasi
+Piće|Drinks|Getränke|Italok
+Zamrznuto|Frozen|Tiefkühl|Fagyasztott
+Kućna hemija|Household|Haushalt|Háztartás
+Nega|Personal care|Pflege|Ápolás
+Beba i ljubimci|Baby and pets|Baby und Haustiere|Baba és kisállat
+Ostalo#polica|Other|Sonstiges|Egyéb
+Probaj danas|Try today|Heute ausprobieren|Próbáld ki ma
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

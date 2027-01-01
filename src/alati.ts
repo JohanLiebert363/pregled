@@ -32,6 +32,11 @@ export const GROUPS: [string, Tool[]][] = [
   ['Glava', [['fokus', 'Fokus', 'meta', 'Odbrojavanje za jednu stvar'], ['dnevnik', 'Dnevnik', 'knjiga', 'Kakav je bio dan'], ['pismo', 'Pismo sebi', 'koverta', 'Otvara se tek za mesec ili godinu'], ['mere', 'Pretvarač mera', 'lenjir', 'Milje, unce, šolje i stepeni'], ['odluka', 'Odluka', 'tocak', 'Točak koji bira umesto tebe'], ['disanje', 'Disanje', 'vetar', 'Par minuta da se smiriš'], ['kartice', 'Kartice', 'spil', 'Učenje reči i ispita'], ['gledam', 'Čitam i gledam', 'polica', 'Knjige, serije i filmovi'], ['igre', 'Igre za glavu', 'igra', 'Račun i pamćenje'], ['mapa', 'Mapa beleški', 'mreza', 'Kako su povezane', true], ['horoskop', 'Horoskop', 'zvezda', 'Tvoj znak i mesečeve mene']]],
 ];
 export const TOOLS: Tool[] = GROUPS.flatMap(g => g[1]);
+export const PROBANO = 'probano', NO_TRIED: { l: ProWin[] } = { l: [] };
+/** Jedan alat dnevno koji još nije otvoren. Zdravlje i dugovi se ne nude sami, a ni ono što traži Pro. */
+export function tryToday(tried: ProWin[], now: Date, plus: boolean): Tool | undefined {
+  const skip = new Set<ProWin>([...tried, ...QUIET, 'hitno', 'hrana', 'post', 'selidba']), l = TOOLS.filter(t => !skip.has(t[0]) && (plus || !t[4])), day = Math.floor((now.getTime() - now.getTimezoneOffset() * 6e4) / 864e5); return l.length ? l[(day * 7) % l.length] : undefined;
+}
 /** Gotovi izbori omiljenih, da se ne bira među svima odjednom. */
 export const PACKS: { name: string; icon: Tool[2]; tools: ProWin[] }[] = [
   { name: 'Škola i fakultet', icon: 'skola', tools: ['casovi', 'ocene', 'kartice', 'fokus', 'gledam', 'raspored'] },

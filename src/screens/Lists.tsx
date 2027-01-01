@@ -12,20 +12,24 @@ import { Icon } from '../icons';
 import { askNotify } from '../notify';
 import { Clock } from '../TaskSheet';
 import { doneOn, type Habit, lastSeven, mark, progress } from '../navike';
+import { bought, type Bought, byShelf, KUPLJENO, NO_BOUGHT, suggest, unbought } from '../police';
+import { useStored } from '../store';
 import { type Bill, billFault, billSub, dueText, monthly, parseBill, sortBills } from '../racuni';
 
-export function Shop({ list, set }: { list: Buy[]; set: (f: (l: Buy[]) => Buy[]) => void }) {
-  const left = list.filter(b => !b.done), done = list.filter(b => b.done);
+export function Shop({ list, set, cards }: { list: Buy[]; set: (f: (l: Buy[]) => Buy[]) => void; /** Klub kartice za kasu, kad postoje. */ cards?: () => void }) {
+  const [log, setLog] = useStored<Bought>(KUPLJENO, NO_BOUGHT), now = new Date(), ideas = suggest(log, list, now);
+  const left = list.filter(b => !b.done), done = list.filter(b => b.done), groups = byShelf(left), many = left.length >= 5 && groups.length > 1;
   const row = (b: Buy) => (
     <View key={b.id} style={s.item}><Text style={[s.itemText, { flex: 1 }, b.done && { color: C.soft, textDecorationLine: 'line-through' }]}>{b.title}</Text>
       <Pressable onPress={() => { set(l => l.filter(q => q.id !== b.id)); toastUndo(tr`Obrisano: ${b.title}`, () => set(l => [...l, b])); }} style={s.hit} accessibilityRole="button" accessibilityLabel={tr`Obriši: ${b.title}`}><Text style={s.sub}>{tr('Obriši')}</Text></Pressable>
-      <Pressable onPress={() => set(l => l.map(q => (q.id === b.id ? { ...q, done: !q.done } : q)))} style={s.hit} accessibilityRole="checkbox" accessibilityState={{ checked: b.done }} accessibilityLabel={b.title}>
+      <Pressable onPress={() => { set(l => l.map(q => (q.id === b.id ? { ...q, done: !q.done } : q))); setLog(v => (b.done ? unbought : bought)(v, b.title, new Date())); }} style={s.hit} accessibilityRole="checkbox" accessibilityState={{ checked: b.done }} accessibilityLabel={b.title}>
         <Check on={b.done} /></Pressable></View>);
   return (
     <View>
       <AddBar label={tr('Nova stavka')} hint={tr('Dodaj: mleko, hleb i jaja')} onAdd={t => { const items = splitItems(t); if (items.length) set(l => addItems(l, items, Date.now())); return items.length > 0; }} />
-      <Card>{left.map(row)}{!left.length && <Text style={s.note}>{done.length ? tr('Sve je kupljeno.') : tr('Spisak je prazan.')}</Text>}</Card>
-      {left.length > 0 && <View style={x.row}><Lime label={tr('Pošalji spisak')} onPress={() => { Share.share({ message: left.map(b => `• ${b.title}`).join('\n') }).catch(() => {}); }} /></View>}
+      {ideas.length > 0 && <View style={x.ideas}><Text style={[s.sub, { width: '100%' }]}>{tr('Obično kupuješ')}</Text>{ideas.map(t => <Chip key={t} label={t} on={false} icon={<Icon name="plus" size={16} color={C.accent} />} onPress={() => set(l => addItems(l, [t], Date.now()))} />)}</View>}
+      <Card>{many && !log.flat ? groups.map((g, i) => <View key={g.name}><Text style={[s.sub, i > 0 && { marginTop: 12 }]} accessibilityRole="header">{tr(g.name)}</Text>{g.items.map(row)}</View>) : left.map(row)}{!left.length && <Text style={s.note}>{done.length ? tr('Sve je kupljeno.') : tr('Spisak je prazan.')}</Text>}</Card>
+      {(left.length > 0 || cards) && <View style={x.ideas}>{left.length > 0 && <Lime label={tr('Pošalji spisak')} onPress={() => { Share.share({ message: (many && !log.flat ? groups.flatMap(g => g.items) : left).map(b => `• ${b.title}`).join('\n') }).catch(() => {}); }} />}{many && <Chip label={tr('Po policama')} on={!log.flat} onPress={() => setLog(v => ({ ...v, flat: !v.flat }))} />}{cards && <Chip label={tr('Klub kartice')} on={false} icon={<Icon name="barkod" size={18} color={C.accent} />} onPress={cards} />}</View>}
       {done.length > 0 && <><Card>{done.map(row)}</Card>
         <Pressable onPress={() => { set(l => l.filter(b => !b.done)); toastUndo(tr('Kupljeno je obrisano.'), () => set(l => [...l, ...done])); }} accessibilityRole="button"><Text style={s.warn}>{tr('Obriši kupljeno')}</Text></Pressable></>}
     </View>);
@@ -87,5 +91,5 @@ export function Bills({ list, now, set, edit, paid }: { list: Bill[]; now: Date;
         {!rows.length && <Text style={s.note}>{tr('Dodaj račun ili pretplatu sa iznosom i danom u mesecu, pa stiže podsetnik pred rok.')}</Text>}</Card>
     </View>);
 }
-const x = sheet(() => ({ when: { flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: 220, marginTop: 8 }, under: { flexDirection: 'row', gap: 20 }, habit: { flexDirection: 'row', alignItems: 'center', minHeight: 68, gap: 4 }, week: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 5 }, dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: C.line }, big: { width: 18, height: 18, borderRadius: 9 }, past: { minWidth: 30, height: 46, alignItems: 'center', justifyContent: 'center', gap: 3 }, letter: { color: C.soft, fontFamily: F.body, fontSize: 12 }, goals: { flexDirection: 'row', gap: 6, marginTop: 8 }, goal: { flex: 1, maxWidth: 40, height: 40, borderRadius: 20, backgroundColor: C.high, alignItems: 'center', justifyContent: 'center' }, paid: { height: 40, borderRadius: 20, paddingHorizontal: 13, backgroundColor: C.high, justifyContent: 'center' }, paidText: { color: C.text, fontFamily: F.strong, fontSize: 14 }, sum: { color: C.accent, fontFamily: F.head, fontSize: 26, marginTop: 2 },
+const x = sheet(() => ({ ideas: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 14 }, when: { flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: 220, marginTop: 8 }, under: { flexDirection: 'row', gap: 20 }, habit: { flexDirection: 'row', alignItems: 'center', minHeight: 68, gap: 4 }, week: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 5 }, dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: C.line }, big: { width: 18, height: 18, borderRadius: 9 }, past: { minWidth: 30, height: 46, alignItems: 'center', justifyContent: 'center', gap: 3 }, letter: { color: C.soft, fontFamily: F.body, fontSize: 12 }, goals: { flexDirection: 'row', gap: 6, marginTop: 8 }, goal: { flex: 1, maxWidth: 40, height: 40, borderRadius: 20, backgroundColor: C.high, alignItems: 'center', justifyContent: 'center' }, paid: { height: 40, borderRadius: 20, paddingHorizontal: 13, backgroundColor: C.high, justifyContent: 'center' }, paidText: { color: C.text, fontFamily: F.strong, fontSize: 14 }, sum: { color: C.accent, fontFamily: F.head, fontSize: 26, marginTop: 2 },
   row: { flexDirection: 'row', marginTop: 12 }, date: { flexDirection: 'row', alignItems: 'center', minHeight: 60, gap: 12 }, days: { color: C.accent, fontFamily: F.head, fontSize: 16 } }));
