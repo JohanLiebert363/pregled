@@ -133,6 +133,14 @@ import { PoMeriSheet } from './src/PoMeriSheet';
 import { AlatiSheet } from './src/AlatiSheet';
 import { NO_PINS, PINS, waiting } from './src/alati';
 import { CekaCard } from './src/CekaCard';
+import { AUTO, type Car, NO_CAR } from './src/auto';
+import { AutoSheet } from './src/AutoSheet';
+import { type Breaths, DISANJE, NO_BREATHS } from './src/disanje';
+import { DisanjeSheet } from './src/DisanjeSheet';
+import { GARANCIJE, NO_WARRANTIES, type Warranties } from './src/garancije';
+import { GarancijeSheet } from './src/GarancijeSheet';
+import { NO_TRIPS, PAKOVANJE, type Trips } from './src/pak';
+import { PakSheet } from './src/PakSheet';
 import { entries } from './src/upis';
 import { lengthOf } from './src/slozi';
 import { todayFocus } from './src/fokus';
@@ -215,6 +223,7 @@ function Home() {
   const ready = r18 && r19 && r20 && r21 && r22 && r23 && r24 && r16 && r17 && r15 && r12 && r13 && r14 && r10 && r11 && r1 && r2 && r3 && r4 && r5 && r6 && r7 && r8 && r9;
   const [shifts, setShifts] = useStored<Shifts>(SMENE, NO_SHIFTS), [school, setSchool] = useStored<School>(CASOVI, NO_SCHOOL), [menu, setMenu] = useStored<Menu>(MENI, NO_MENU), [things, setThings] = useStored<Things>(POSLEDNJI, NO_THINGS);
   const [{ l: pins }, setPinned] = useStored<{ l: ProWin[] }>(PINS, NO_PINS);
+  const [trips, setTrips] = useStored<Trips>(PAKOVANJE, NO_TRIPS), [car, setCar] = useStored<Car>(AUTO, NO_CAR), [warranties, setWarranties] = useStored<Warranties>(GARANCIJE, NO_WARRANTIES), [breaths, setBreaths] = useStored<Breaths>(DISANJE, NO_BREATHS);
   const [matrix, setMatrix] = useStored<Matrix>(MATRICA, NO_MATRIX), [debts, setDebts] = useStored<Debts>(DUGOVI, NO_DEBTS), [decks, setDecks] = useStored<Decks>(KARTICE, NO_DECKS), [fasts, setFasts] = useStored<Fasts>(POST, NO_FASTS);
   const [star, setStar] = useStored<typeof NO_SIGN>(HOROSKOP, NO_SIGN), [cycle, setCycle] = useStored<Cycle>(CIKLUS, NO_CYCLE), [food, setFood] = useStored<Food>(HRANA, NO_FOOD);
   const [alarmOpen, setAlarmOpen] = useState(false);
@@ -355,7 +364,7 @@ function Home() {
     return () => { clearInterval(t); sub.remove(); };
   }, [ready, load]);
   useEffect(() => { // widget sa vremenom otvara pregled://vreme
-    const route = (u?: string | null) => { if (process.env.EXPO_PUBLIC_PROBA && u?.startsWith('pregled://proba-greska')) { setBoom(true); return; } if (u?.startsWith(BACK)) { setLinkNote(''); setWin('nalog'); openLink(u).catch(e => setLinkNote(explain(e))); } else if (u?.startsWith('pregled://privatnost')) setWin('privatnost'); else if (/^pregled:\/\/(fokus|dnevnik|voda|trazi|kraj|sabloni|alati|danas|raspored|energija|trening|kofein|lekovi|brojaci|ciljevi|pomeri|igre|horoskop|ciklus|hrana|trka|spremnost|matrica|dugovi|kartice|post|smene|casovi|meni|poslednji|niz)(?![a-z])/.test(u ?? '')) { go('pregled'); setWin(u!.slice(10).match(/^[a-z]+/)![0] as 'fokus'); } else if (u?.startsWith('pregled://posta')) { go('pregled'); setWin('posta'); } else if (u?.startsWith('pregled://deljeno')) { const k = /[?&]k=([\w-]{36})/.exec(u)?.[1], got = k ? takeShared(k) : null; if (k && !got) return; setSource(q => ({ n: (q?.n ?? 0) + 1, ...got, failed: !got })); setWin('uvoz'); } else if (u?.startsWith('pregled://jutro')) { go('pregled'); void AsyncStorage.setItem('jutro-glas', dayKey(new Date())); setWantTalk(true); } else if (/^pregled:\/\/(kupovina|beleske|navike|racuni|datumi|troskovi)/.test(u ?? '')) { setWin(null); setList(u!.slice(10).match(/^[a-z]+/)![0] as ListView); go('obaveze'); } else if (u?.startsWith('pregled://asistent?')) { const q = (k: string) => { try { return decodeURIComponent(new RegExp(`[?&]${k}=([^&#]*)`).exec(u)?.[1] ?? '').slice(0, 200); } catch { return ''; } }; talkTo({ text: cleanText(q('upit')) }); } else if (u?.startsWith('pregled:')) { setWin(null); go(([...TABS.map(([k]) => k), 'etcode'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); } };
+    const route = (u?: string | null) => { if (process.env.EXPO_PUBLIC_PROBA && u?.startsWith('pregled://proba-greska')) { setBoom(true); return; } if (u?.startsWith(BACK)) { setLinkNote(''); setWin('nalog'); openLink(u).catch(e => setLinkNote(explain(e))); } else if (u?.startsWith('pregled://privatnost')) setWin('privatnost'); else if (/^pregled:\/\/(fokus|dnevnik|voda|trazi|kraj|sabloni|alati|danas|raspored|energija|trening|kofein|lekovi|brojaci|ciljevi|pomeri|igre|horoskop|ciklus|hrana|trka|spremnost|matrica|dugovi|kartice|post|smene|casovi|meni|poslednji|niz|pakovanje|auto|garancije|disanje)(?![a-z])/.test(u ?? '')) { go('pregled'); setWin(u!.slice(10).match(/^[a-z]+/)![0] as 'fokus'); } else if (u?.startsWith('pregled://posta')) { go('pregled'); setWin('posta'); } else if (u?.startsWith('pregled://deljeno')) { const k = /[?&]k=([\w-]{36})/.exec(u)?.[1], got = k ? takeShared(k) : null; if (k && !got) return; setSource(q => ({ n: (q?.n ?? 0) + 1, ...got, failed: !got })); setWin('uvoz'); } else if (u?.startsWith('pregled://jutro')) { go('pregled'); void AsyncStorage.setItem('jutro-glas', dayKey(new Date())); setWantTalk(true); } else if (/^pregled:\/\/(kupovina|beleske|navike|racuni|datumi|troskovi)/.test(u ?? '')) { setWin(null); setList(u!.slice(10).match(/^[a-z]+/)![0] as ListView); go('obaveze'); } else if (u?.startsWith('pregled://asistent?')) { const q = (k: string) => { try { return decodeURIComponent(new RegExp(`[?&]${k}=([^&#]*)`).exec(u)?.[1] ?? '').slice(0, 200); } catch { return ''; } }; talkTo({ text: cleanText(q('upit')) }); } else if (u?.startsWith('pregled:')) { setWin(null); go(([...TABS.map(([k]) => k), 'etcode'] as Tab[]).find(k => u.includes(`//${k}`)) ?? 'pregled'); } };
     if (!opened) { opened = true; Linking.getInitialURL().then(route).catch(() => {}); }
     const sub = Linking.addEventListener('url', e => route(e.url));
     if (Platform.OS === 'web') return () => sub.remove();
@@ -391,7 +400,7 @@ function Home() {
       refreshOutside(settings, weather, allEvents, tasks, dates, bills, habits);
     }, 800);
     return () => clearTimeout(id);
-  }, [ready, settings, wx, allEvents, tasks, dates, bills, habits, redo, me.uid, score, things]);
+  }, [ready, settings, wx, allEvents, tasks, dates, bills, habits, redo, me.uid, score, things, car, warranties]);
   useNewNotes(ready && !DEMO && me.ready, settings.poruke, settings.banka && plus);
   const [people] = useStored<Person[]>(PEOPLE, []);
   useSinhro(calm && me.ready, me.stage === 'prijavljen' ? me.uid : '', [stored, dates, shop, habits, bills, people]);
@@ -567,6 +576,10 @@ function Home() {
       <Lazy open={win === 'poslednji'}>{() => <PoslednjiSheet open={win === 'poslednji'} close={() => setWin(null)} now={now} value={things} set={setThings} task={(title, date) => push({ title, date, done: false })} />}</Lazy>
       <Lazy open={win === 'matrica'}>{() => <MatricaSheet open={win === 'matrica'} close={() => setWin(null)} now={now} tasks={tasks} top={topOf(mine3, tasks, today).map(t => t.id.split('@')[0])} value={matrix} set={setMatrix} finish={t => { const was = stored; setTasks(ts => toggleTask(ts, t, today)); toastUndo(tr('Završeno'), () => setTasks(ts => undo(ts, was, ts))); }} />}</Lazy>
       <Lazy open={win === 'dugovi'}>{() => <DugoviSheet open={win === 'dugovi'} close={() => setWin(null)} value={debts} set={setDebts} cur={spends.at(-1)?.cur ?? homeCur()} />}</Lazy>
+      <Lazy open={win === 'pakovanje'}>{() => <PakSheet open={win === 'pakovanje'} close={() => setWin(null)} value={trips} set={setTrips} />}</Lazy>
+      <Lazy open={win === 'auto'}>{() => <AutoSheet open={win === 'auto'} close={() => setWin(null)} now={now} value={car} set={setCar} cur={settings.limit.cur} task={(title, date) => push({ title, date, done: false })} />}</Lazy>
+      <Lazy open={win === 'garancije'}>{() => <GarancijeSheet open={win === 'garancije'} close={() => setWin(null)} now={now} value={warranties} set={setWarranties} />}</Lazy>
+      <Lazy open={win === 'disanje'}>{() => <DisanjeSheet open={win === 'disanje'} close={() => setWin(null)} now={now} value={breaths} set={setBreaths} />}</Lazy>
       <Lazy open={win === 'kartice'}>{() => <KarticeSheet open={win === 'kartice'} close={() => setWin(null)} now={now} value={decks} set={setDecks} plus={plus} plans={() => setWin('planovi')} />}</Lazy>
       <Lazy open={win === 'post'}>{() => <PostSheet open={win === 'post'} close={() => setWin(null)} now={now} value={fasts} set={setFasts} />}</Lazy>
       <Lazy open={win === 'horoskop'}>{() => <HoroskopSheet open={win === 'horoskop'} close={() => setWin(null)} now={now} value={star} set={setStar} />}</Lazy>

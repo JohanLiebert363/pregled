@@ -2479,6 +2479,152 @@ Danas je vreme|Due today|Heute fällig|Ma esedékes
 Za ponavljanje danas|To review today|Heute zu wiederholen|Mai ismétlés
 Prošlo je {0} od poslednjeg puta.|It has been {0} since the last time.|Seit dem letzten Mal: {0}.|A legutóbbi óta eltelt: {0}.
 Traži kroz sve što je upisano, i kroz alate. Sve ostaje na telefonu.|Searches everything you entered, and the tools. It all stays on the phone.|Durchsucht alles, was du eingetragen hast, und die Werkzeuge. Alles bleibt auf dem Handy.|Mindenben keres, amit beírtál, és az eszközökben is. Minden a telefonon marad.
+Auto|Car|Auto|Autó
+Auto: {0}|Car: {0}|Auto: {0}|Autó: {0}
+Dodaj: 45 l 8500 din 123450 km|Add: 45 l 8500 din 123450 km|Neu: 45 l 8500 din 123450 km|Új: 45 l 8500 din 123450 km
+Dodirni i izaberi dan|Tap and choose a day|Tippe und wähle einen Tag|Koppints, és válassz napot
+Gorivo ovog meseca|Fuel this month|Kraftstoff diesen Monat|Üzemanyag ebben a hónapban
+Kad sipaš do punog, upiši litre i kilometražu. Od drugog sipanja vidiš koliko auto troši.|When you fill the tank, enter the liters and the odometer. From the second fill-up you see how much the car uses.|Wenn du volltankst, trag Liter und Kilometerstand ein. Ab der zweiten Tankfüllung siehst du den Verbrauch.|Teletankoláskor írd be a litereket és a kilométerállást. A második tankolástól látod a fogyasztást.
+Kilometraža je manja od prethodne, {0}.|The odometer is lower than last time, {0}.|Der Kilometerstand ist niedriger als zuletzt, {0}.|A kilométerállás kisebb az előzőnél, {0}.
+Na koliko kilometara ide servis?|How often is the car serviced?|Nach wie vielen Kilometern ist Service?|Hány kilométerenként van szerviz?
+Napiši litre i kilometražu, na primer: 45 l 8500 din 123450 km.|Write the liters and the odometer, for example: 45 l 8500 din 123450 km.|Schreib Liter und Kilometerstand, zum Beispiel: 45 l 8500 din 123450 km.|Írd be a litereket és a kilométerállást, például: 45 l 8500 din 123450 km.
+Novo sipanje|New fill-up|Neue Tankfüllung|Új tankolás
+Potrošnja je tačna ako svaki put sipaš do punog. Podsetnik stiže dve nedelje i dva dana pre roka. Ostaje na telefonu.|The consumption is right if you fill the tank each time. Reminders come two weeks and two days before a date. It stays on the phone.|Der Verbrauch stimmt, wenn du immer volltankst. Erinnerungen kommen zwei Wochen und zwei Tage vor dem Termin. Alles bleibt auf dem Handy.|A fogyasztás akkor pontos, ha mindig teletankolsz. Az emlékeztető két héttel és két nappal a határidő előtt érkezik. A telefonon marad.
+Prosečna potrošnja|Average consumption|Durchschnittsverbrauch|Átlagfogyasztás
+Rokovi|Dates to remember|Fristen|Határidők
+Servis|Service|Service|Szerviz
+Servis je urađen|Service is done|Service ist erledigt|A szerviz kész
+Servis kasni {0}|Service is overdue by {0}|Service überfällig seit {0}|A szerviz késik: {0}
+Servis na {0}|Service at {0}|Service bei {0}|Szerviz ennyinél: {0}
+Sipanja|Fill-ups|Tankfüllungen|Tankolások
+Sledeći za {0}|Next in {0}|Nächster in {0}|Következő: {0} múlva
+Ukloni rok|Remove date|Frist entfernen|Határidő törlése
+Upiši i sledeće sipanje, pa se vidi potrošnja.|Enter the next fill-up too, and the consumption will show.|Trag auch die nächste Tankfüllung ein, dann siehst du den Verbrauch.|Írd be a következő tankolást is, és látszik a fogyasztás.
+isteklo pre {0}|expired {0} ago|seit {0} abgelaufen|{0} óta lejárt
+ističe danas|expires today|läuft heute ab|ma jár le
+{0} l na 100 km|{0} l per 100 km|{0} l auf 100 km|{0} l / 100 km
+{0} na 100 km|{0} per 100 km|{0} auf 100 km|{0} / 100 km
+Ako ti se zavrti u glavi, stani i diši normalno. Ovo je opuštanje, a ne lečenje.|If you feel dizzy, stop and breathe normally. This is relaxation, not treatment.|Wenn dir schwindlig wird, hör auf und atme normal. Das ist Entspannung, keine Behandlung.|Ha szédülsz, hagyd abba, és lélegezz normálisan. Ez ellazulás, nem kezelés.
+Danas {0}|Today {0}|Heute {0}|Ma {0}
+Disanje|Breathing|Atmen|Légzés
+Gotovo. Kako si sada?|Done. How do you feel now?|Fertig. Wie geht es dir jetzt?|Kész. Hogy érzed magad?
+Kako|How|Wie|Hogyan
+Garancije|Warranties|Garantien|Garanciák
+Gde je račun, ako hoćeš|Where the receipt is, if you like|Wo der Beleg liegt, wenn du magst|Hol a számla, ha szeretnéd
+Isteklo|Expired|Abgelaufen|Lejárt
+Ističe danas|Expires today|Läuft heute ab|Ma jár le
+Kad se nešto pokvari, ovde vidiš da li je još pod garancijom i gde je račun.|When something breaks, you see here if it is still under warranty and where the receipt is.|Wenn etwas kaputtgeht, siehst du hier, ob noch Garantie besteht und wo der Beleg liegt.|Ha valami elromlik, itt látod, hogy garanciális-e még, és hol a számla.
+Koliko važi|How long it lasts|Wie lange sie gilt|Meddig érvényes
+Na primer: fioka u hodniku|For example: drawer in the hallway|Zum Beispiel: Schublade im Flur|Például: fiók az előszobában
+Na primer: frižider|For example: fridge|Zum Beispiel: Kühlschrank|Például: hűtő
+Nova garancija|New warranty|Neue Garantie|Új garancia
+Podsetnik stiže mesec dana pre kraja. Ostaje na telefonu.|A reminder comes a month before the end. It stays on the phone.|Eine Erinnerung kommt einen Monat vor Ende. Alles bleibt auf dem Handy.|Egy hónappal a vége előtt emlékeztető érkezik. A telefonon marad.
+Upiši šta je kupljeno.|Enter what was bought.|Trag ein, was gekauft wurde.|Írd be, mit vettél.
+Važi do {0}|Valid until {0}|Gültig bis {0}|Érvényes eddig: {0}
+Šta je kupljeno|What was bought|Was gekauft wurde|Mit vettél
+Dodaj: 2 knjige|Add: 2 books|Neu: 2 Bücher|Új: 2 könyv
+Gde ideš|Where you are going|Wohin du fährst|Hová mész
+Još nešto za put|Something else for the trip|Noch etwas für die Reise|Még valami az útra
+Kakav je put|What kind of trip|Art der Reise|Milyen út
+Koliko dana|How many days|Wie viele Tage|Hány nap
+Manje|Less|Weniger|Kevesebb
+Više|More|Mehr|Több
+Na primer: Zlatibor|For example: Zlatibor|Zum Beispiel: Zlatibor|Például: Zlatibor
+Napravi spisak|Make the list|Liste erstellen|Lista készítése
+Nov put|New trip|Neue Reise|Új út
+Obriši spisak|Delete the list|Liste löschen|Lista törlése
+Pakovanje|Packing|Packen|Csomagolás
+Ponovo za sledeći put|Reuse for the next trip|Für die nächste Reise nutzen|Újra a következő útra
+Reci gde ideš i na koliko dana, a spisak se sastavi sam. Posle ga samo štikliraš.|Say where you are going and for how many days, and the list makes itself. Then you just tick it off.|Sag, wohin und für wie viele Tage, und die Liste entsteht von selbst. Danach hakst du nur noch ab.|Mondd meg, hová mész és hány napra, és a lista magától elkészül. Utána csak kipipálod.
+Spakovano {0} od {1}|Packed {0} of {1}|{0} von {1} gepackt|Becsomagolva: {0} / {1}
+Spisak je ponovo prazan.|The list is unticked again.|Die Liste ist wieder offen.|A lista újra kipipálatlan.
+Sve je spakovano|Everything is packed|Alles ist gepackt|Minden be van csomagolva
+Do kada važe i gde je račun|Until when and where the receipt is|Wie lange und wo der Beleg liegt|Meddig érvényes, és hol a számla
+Gorivo, servis i registracija|Fuel, service and registration|Tanken, Service und Zulassung|Tankolás, szerviz, forgalmi
+Kuća i put|Home and travel|Haushalt und Reisen|Otthon és utazás
+Par minuta da se smiriš|A few minutes to calm down|Ein paar Minuten zur Ruhe|Pár perc megnyugvás
+Spisak za put koji se sam sastavi|A trip list that makes itself|Eine Packliste, die von selbst entsteht|Útlista, ami magától elkészül
+Osiguranje|Insurance|Versicherung|Biztosítás
+Registracija|Registration|Zulassung|Forgalmi engedély
+Tehnički pregled|Technical inspection|Hauptuntersuchung|Műszaki vizsga
+Vinjeta|Vignette|Vignette|Autópálya-matrica
+Zamena guma|Tire change|Reifenwechsel|Gumicsere
+Kvadrat|Box|Quadrat|Négyzet
+Pred san|Before sleep|Vor dem Schlafen|Alvás előtt
+Smiri se|Calm down|Beruhige dich|Nyugodj meg
+Udah 4, izdah 6|In 4, out 6|Ein 4, aus 6|Be 4, ki 6
+Udah 4, zadrži 7, izdah 8|In 4, hold 7, out 8|Ein 4, halten 7, aus 8|Be 4, tartsd 7, ki 8
+Zadrži|Hold|Halten|Tartsd
+Četiri puta po 4|Four times 4|Viermal 4|Négyszer 4
+Adapter za struju|Power adapter|Reiseadapter|Hálózati adapter
+Balzam za usne|Lip balm|Lippenbalsam|Ajakbalzsam
+Baterijska lampa|Flashlight|Taschenlampe|Zseblámpa
+Debele čarape|Thick socks|Dicke Socken|Vastag zokni
+Dezodorans|Deodorant|Deo|Dezodor
+Dečja presvlaka|Child's change of clothes|Wechselkleidung fürs Kind|Gyerek váltóruha
+Dečja zdravstvena knjižica|Child's health card|Gesundheitskarte des Kindes|Gyerek egészségügyi kártyája
+Dokumenta i novac|Documents and money|Dokumente und Geld|Iratok és pénz
+Donji veš|Underwear|Unterwäsche|Alsónemű
+Duks|Sweatshirt|Pullover|Pulóver
+Eksterna baterija|Power bank|Powerbank|Külső akkumulátor
+Grickalice i voda|Snacks and water|Snacks und Wasser|Nasi és víz
+Higijena|Toiletries|Hygiene|Tisztálkodás
+Hrana za ljubimca|Pet food|Tierfutter|Állateledel
+Igračke i knjiga|Toys and a book|Spielzeug und ein Buch|Játékok és könyv
+Inostranstvo|Abroad|Ausland|Külföld
+Kabanica|Raincoat|Regenjacke|Esőkabát
+Kampovanje|Camping|Camping|Kempingezés
+Kapa za sunce|Sun hat|Sonnenhut|Napsapka
+Kapa, šal i rukavice|Hat, scarf and gloves|Mütze, Schal und Handschuhe|Sapka, sál és kesztyű
+Karte i rezervacije|Tickets and bookings|Tickets und Buchungen|Jegyek és foglalások
+Kiša|Rain|Regen|Eső
+Kišobran|Umbrella|Regenschirm|Esernyő
+Ključevi|Keys|Schlüssel|Kulcsok
+Košulje|Shirts|Hemden|Ingek
+Kratke pantalone|Shorts|Kurze Hosen|Rövidnadrág
+Krema za sunce|Sunscreen|Sonnencreme|Naptej
+Kupaći kostim|Swimsuit|Badesachen|Fürdőruha
+Laptop i punjač|Laptop and charger|Laptop und Ladegerät|Laptop és töltő
+Lekovi koje koristiš|Medicines you take|Deine Medikamente|A gyógyszereid
+Lična karta|ID card|Ausweis|Személyi igazolvány
+Majice|T-shirts|T-Shirts|Pólók
+More|Seaside|Meer|Tenger
+Naočare za sunce|Sunglasses|Sonnenbrille|Napszemüveg
+Nepromočive cipele|Waterproof shoes|Wasserdichte Schuhe|Vízálló cipő
+Novac i kartice|Money and cards|Geld und Karten|Pénz és kártyák
+Pantalone|Trousers|Hosen|Nadrágok
+Papuče|Flip-flops|Badeschuhe|Papucs
+Pasoš|Passport|Reisepass|Útlevél
+Pasoš za ljubimca|Pet passport|Heimtierausweis|Kisállat-útlevél
+Peškir za plažu|Beach towel|Strandtuch|Strandtörölköző
+Pidžama|Pajamas|Schlafanzug|Pizsama
+Povodac|Leash|Leine|Póráz
+Punjač za telefon|Phone charger|Handyladegerät|Telefontöltő
+Put|Trip|Reise|Út
+Putno osiguranje|Travel insurance|Reiseversicherung|Utasbiztosítás
+Sa detetom|With a child|Mit Kind|Gyerekkel
+Sa ljubimcem|With a pet|Mit Haustier|Kisállattal
+Slušalice|Headphones|Kopfhörer|Fülhallgató
+Sprej protiv komaraca|Mosquito spray|Mückenspray|Szúnyogriasztó
+Strana valuta|Foreign currency|Fremdwährung|Külföldi valuta
+Svečane cipele|Dress shoes|Elegante Schuhe|Alkalmi cipő
+Tehnika|Electronics|Technik|Elektronika
+Udobne cipele|Comfortable shoes|Bequeme Schuhe|Kényelmes cipő
+Vizitke|Business cards|Visitenkarten|Névjegykártyák
+Vlažne maramice|Wet wipes|Feuchttücher|Nedves törlőkendő
+Vreća za spavanje|Sleeping bag|Schlafsack|Hálózsák
+Zima|Winter|Winter|Tél
+Zimska jakna|Winter jacket|Winterjacke|Télikabát
+Zimske cipele|Winter shoes|Winterschuhe|Téli cipő
+Čarape|Socks|Socken|Zoknik
+Četkica i pasta za zube|Toothbrush and toothpaste|Zahnbürste und Zahnpasta|Fogkefe és fogkrém
+Činija za vodu|Water bowl|Wassernapf|Itatótál
+Šampon|Shampoo|Shampoo|Sampon
+Šator|Tent|Zelt|Sátor
+Šibice ili upaljač|Matches or a lighter|Streichhölzer oder Feuerzeug|Gyufa vagy öngyújtó
+Garancija: {0}|Warranty: {0}|Garantie: {0}|Garancia: {0}
+Ističe {0}, za {1}.|Expires {0}, in {1}.|Läuft am {0} ab, in {1}.|Lejár: {0}, {1} múlva.
+Ističe {0}. Ako nešto nije u redu, sad je vreme za servis.|Expires {0}. If something is wrong, now is the time for repair.|Läuft am {0} ab. Wenn etwas nicht stimmt, ist jetzt Zeit für die Reparatur.|Lejár: {0}. Ha valami nincs rendben, most vidd szervizbe.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
