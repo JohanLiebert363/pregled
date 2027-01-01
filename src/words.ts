@@ -3207,9 +3207,57 @@ za danas|for today|für heute|mára
 Đubrenje|Fertilizing|Düngen|Tápoldatozás
 Šta sad?|What now?|Was jetzt?|Mi legyen most?
 „Kreni” pokreće tajmer. Predlozi su iz tvojih obaveza, kuće, navika, kartica i knjiga.|“Start” starts a timer. Ideas come from your to-dos, chores, habits, flashcards and books.|„Los“ startet einen Timer. Die Vorschläge kommen aus deinen Aufgaben, Haushalt, Gewohnheiten, Karten und Büchern.|A „Kezdés” időzítőt indít. Az ötletek a teendőidből, a házimunkából, a szokásaidból, kártyáidból és könyveidből jönnek.
+52, po jedna nedeljno|52, one a week|52, eine pro Woche|52, hetente egy
+Broj koverti|Number of envelopes|Anzahl der Umschläge|Borítékok száma
+Broj {0}: odvoji {1}.|Number {0}: set aside {1}.|Nummer {0}: leg {1} zurück.|{0}. szám: tegyél félre ennyit: {1}.
+Da li je odlazak zaboravljen?|Forgot to clock out?|Ausstempeln vergessen?|Elfelejtetted a távozást?
+Dodirni broj kad odvojiš toliko, a još jednom da vratiš. Novac ostaje kod tebe, ovde je samo evidencija.|Tap a number once you set that much aside, and again to take it back. The money stays with you, this is only a record.|Tippe auf eine Zahl, wenn du so viel zurücklegst, und noch einmal zum Zurücknehmen. Das Geld bleibt bei dir, hier wird nur mitgeschrieben.|Koppints egy számra, ha félretettél ennyit, és még egyszer a visszavonáshoz. A pénz nálad marad, ez csak nyilvántartás.
+Dolazak na posao|Clock in|Arbeitsbeginn|Munka kezdése
+Dolazak, pauza, sati i satnica|Clock in, breaks, hours and pay|Beginn, Pause, Stunden und Lohn|Érkezés, szünet, órák és órabér
+Druga|Another|Eine andere|Másik
+Iznosi|Amounts|Beträge|Összegek
+Izvuci kovertu|Draw an envelope|Umschlag ziehen|Boríték húzása
+Koliko želiš da skupiš|How much do you want to save|Wie viel willst du sparen|Mennyit szeretnél összegyűjteni
+Koverte idu od {0} do {1}, ukupno {2}.|Envelopes go from {0} to {1}, {2} in total.|Die Umschläge gehen von {0} bis {1}, zusammen {2}.|A borítékok {0} és {1} között vannak, összesen {2}.
+Koverte koje popunjavaš polako|Envelopes you fill step by step|Umschläge, die du nach und nach füllst|Borítékok, amiket lassan megtöltesz
+Koverte: {0} od {1}|Envelopes: {0} of {1}|Umschläge: {0} von {1}|Borítékok: {1}-ből {0}
+Kraj posla|Clock out|Feierabend|Munka vége
+Manje od norme: {0}|Under the norm: {0}|Unter dem Soll: {0}|Norma alatt: {0}
+Na poslu od {0}|At work since {0}|Bei der Arbeit seit {0}|Munkában {0} óta
+Na primer: more|For example: seaside|Zum Beispiel: Urlaub|Például: nyaralás
+Napravi koverte|Make the envelopes|Umschläge anlegen|Borítékok készítése
+Nazad na posao|Back to work|Zurück an die Arbeit|Vissza a munkához
+Ne znaš koju? Neka odluči slučaj.|Not sure which one? Let chance decide.|Unsicher, welchen? Lass den Zufall entscheiden.|Nem tudod, melyiket? Döntsön a véletlen.
+Nisi na poslu|Not at work|Nicht bei der Arbeit|Nem dolgozol
+Norma na dan|Hours per day|Soll pro Tag|Napi norma
+Nova štednja|New savings|Neues Sparziel|Új megtakarítás
+Obriši štednju|Delete savings|Sparziel löschen|Megtakarítás törlése
+Od malih do velikih|From small to large|Von klein bis groß|Kicsitől a nagyig
+Odvojeno|Set aside|Zurückgelegt|Félretettem
+Ostaje na telefonu. Zarada je bruto računica: sati puta satnica.|It stays on your phone. Pay is a gross estimate: hours times the hourly rate.|Bleibt auf dem Handy. Der Lohn ist brutto gerechnet: Stunden mal Stundenlohn.|A telefonodon marad. A bér bruttó számítás: óra szorozva az órabérrel.
+Ovog meseca još nema ničega.|Nothing this month yet.|Diesen Monat noch nichts.|Ebben a hónapban még nincs semmi.
+Pauza od {0}|On a break since {0}|Pause seit {0}|Szünet {0} óta
+Pošalji izveštaj|Send the report|Bericht senden|Jelentés küldése
+Preko norme: {0}|Over the norm: {0}|Über dem Soll: {0}|Norma felett: {0}
+Radno vreme|Work hours|Arbeitszeit|Munkaidő
+Satnica, ako hoćeš|Hourly rate, if you like|Stundenlohn, wenn du magst|Órabér, ha szeretnéd
+Svaka koverta je {0}, ukupno {1}.|Each envelope is {0}, {1} in total.|Jeder Umschlag ist {0}, zusammen {1}.|Minden boríték {0}, összesen {1}.
+Sve koverte su pune. Svaka čast!|All envelopes are full. Well done!|Alle Umschläge sind voll. Respekt!|Minden boríték tele van. Szép munka!
+Svi isti|All the same|Alle gleich|Mind egyforma
+To vreme se preklapa sa onim što je već upisano.|That time overlaps with something already entered.|Diese Zeit überschneidet sich mit einem Eintrag.|Ez az idő átfed egy meglévő bejegyzéssel.
+Upiši dan|Enter a day|Tag eintragen|Nap beírása
+Upiši koliko želiš da skupiš.|Enter how much you want to save.|Gib ein, wie viel du sparen willst.|Írd be, mennyit gyűjtenél.
+Upiši od kad do kad, na primer: juče 8-16 pauza 30.|Enter from when to when, such as: yesterday 8-16 break 30.|Gib von wann bis wann ein, zum Beispiel: gestern 8-16 Pause 30.|Írd be, mettől meddig, például: tegnap 8-16 szünet 30.
+Upiši za šta štediš.|Enter what you are saving for.|Gib ein, wofür du sparst.|Írd be, mire gyűjtesz.
+Veliki iznos se podeli na koverte sa malim brojevima. Svaki put popuniš onu koju možeš, i na kraju je sve tu.|A large amount is split into envelopes with small numbers. Each time you fill the one you can, and in the end it is all there.|Ein großer Betrag wird auf Umschläge mit kleinen Zahlen verteilt. Du füllst jedes Mal, was geht, und am Ende ist alles da.|A nagy összeg kis borítékokra oszlik. Mindig azt töltöd meg, amelyiket tudod, és a végén minden együtt van.
+Za šta štediš|What are you saving for|Wofür sparst du|Mire gyűjtesz
+juče 8-16 pauza 30|yesterday 8-16 break 30|gestern 8-16 Pause 30|tegnap 8-16 szünet 30
+pauza {0} min|break {0} min|Pause {0} min|szünet {0} perc
+Ukupno: {0}|Total: {0}|Gesamt: {0}|Összesen: {0}
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
+  kartica: [['flashcard', 'flashcards'], ['Karte', 'Karten'], ['kártya', 'kártya']],
   odgovor: [['answer', 'answers'], ['Antwort', 'Antworten'], ['válasz', 'válasz']],
   'završena obaveza': [['finished to-do', 'finished to-dos'], ['erledigte Aufgabe', 'erledigte Aufgaben'], ['elvégzett teendő', 'elvégzett teendő']],
   ocena: [['grade', 'grades'], ['Note', 'Noten'], ['jegy', 'jegy']],
