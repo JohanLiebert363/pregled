@@ -6,6 +6,7 @@ import type { Special } from './dates';
 import { accentOf, widgetLook } from './look';
 import { plan, reschedule } from './notify';
 import { type Habit, habitsWidget } from './navike';
+import { refreshTools } from './alatiWidgetStore';
 import { updateDayWidget } from './rezimeWidget';
 import type { Bill } from './racuni';
 import { award, EMPTY, POENI, type Score, streakNow } from './poeni';
@@ -24,6 +25,6 @@ export function refreshOutside(s: Settings, w: Weather | null, events: CalEvent[
   const now = new Date(), entries = widgetEntries(s, w, events, tasks, now), look = widgetLook(s);
   updateBar(s.bar && s.started ? barEntries(entries, accentOf(s.look.accent).fill) : null);
   updateAssistantWidget(s, w); void updateDayWidget({ s, w, entries });
-  updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look), habitsWidget(habits, look));
+  updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look), habitsWidget(habits, look)); void refreshTools(look).catch(() => {});
   void Promise.all([streakFor(tasks, now), loadDues().catch(() => undefined)]).then(([n, dues]) => reschedule(s.notify ? plan(s, w, events, tasks, now, dates, bills, n, dues) : []));
 }

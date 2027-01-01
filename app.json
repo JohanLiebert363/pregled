@@ -2,7 +2,7 @@
   "expo": {
     "name": "Pregled",
     "slug": "pregled",
-    "version": "2.51.0",
+    "version": "2.52.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -22,7 +22,7 @@
         "POST_NOTIFICATIONS",
         "com.android.alarm.permission.SET_ALARM"
       ],
-      "versionCode": 88,
+      "versionCode": 89,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -126,6 +126,40 @@
                 "minWidth": 110,
                 "minHeight": 110,
                 "initialLayout": "./src/NavikeWidget.tsx"
+              }
+            },
+            {
+              "name": "KupovinaWidget",
+              "displayName": "Kupovina",
+              "description": "Šta još treba kupiti",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "minWidth": 110,
+                "minHeight": 110,
+                "initialLayout": "./src/KupovinaWidget.tsx"
+              }
+            },
+            {
+              "name": "PlataWidget",
+              "displayName": "Do plate",
+              "description": "Koliko danas još može da se potroši",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 1,
+                "minWidth": 110,
+                "minHeight": 40,
+                "initialLayout": "./src/PlataWidget.tsx"
               }
             },
             {

@@ -1,5 +1,6 @@
 import { isRunningInExpoGo } from 'expo';
 import type { WidgetProps } from './widgetData';
+import type { PayWidget, ShopWidget } from './alatiWidget';
 import type { HabitsWidget } from './navike';
 import type { WeatherWidgetProps } from './widgetWeather';
 export const widgetSupported: boolean = !isRunningInExpoGo();
@@ -12,4 +13,9 @@ export function updateWidgets(brief: WidgetProps, weather: WeatherWidgetProps, h
   safely(() => (require('./VremeMini') as typeof import('./VremeMini')).default.updateSnapshot(weather));
   safely(() => (require('./VremeSati') as typeof import('./VremeSati')).default.updateSnapshot(weather));
   safely(() => (require('./VremeDani') as typeof import('./VremeDani')).default.updateSnapshot(weather));
+}
+export function updateToolWidgets(shop: ShopWidget, pay: PayWidget) {
+  if (!widgetSupported) return;
+  safely(() => (require('./KupovinaWidget') as typeof import('./KupovinaWidget')).default.updateSnapshot(shop));
+  safely(() => (require('./PlataWidget') as typeof import('./PlataWidget')).default.updateSnapshot(pay));
 }

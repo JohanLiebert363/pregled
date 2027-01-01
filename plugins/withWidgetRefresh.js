@@ -6,7 +6,7 @@ const { withFinalizedMod } = require('expo/config-plugins');
 const fs = require('fs'), path = require('path');
 const must = (s, a, b, what) => { const o = s.replace(a, b); if (o === s) throw new Error(`withWidgetRefresh: nije pronađeno: ${what}`); return o; };
 
-const SMALLEST = { pregled_widget: [110, 40], vreme_sada: [40, 40], vreme_mini: [40, 40], vreme_sati: [110, 40], vreme_dani: [110, 40] };
+const SMALLEST = { navike_widget: [110, 40], kupovina_widget: [110, 40], plata_widget: [110, 40], pregled_widget: [110, 40], vreme_sada: [40, 40], vreme_mini: [40, 40], vreme_sati: [110, 40], vreme_dani: [110, 40] };
 
 module.exports = config => withFinalizedMod(config, ['android', async c => {
   const root = c.modRequest.projectRoot, res = path.join(c.modRequest.platformProjectRoot, 'app/src/main/res');

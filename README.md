@@ -1,6 +1,6 @@
 # Pregled
 
-Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz osam widgeta, alarm, glasovne komande i lični AI asistent. Uz plan Pro AI čita i tvoj mejl, a tu je i Etcode za kod. Uz Business ide vođenje klijenata i poslovne pošte.
+Dnevni pregled za Android, po uzoru na Samsung Now Brief: vreme, obaveze, kalendar i vesti u jednoj aplikaciji, uz deset widgeta, alarm, glasovne komande i lični AI asistent. Uz plan Pro AI čita i tvoj mejl, a tu je i Etcode za kod. Uz Business ide vođenje klijenata i poslovne pošte.
 
 ![Pregled, vreme, asistent i obaveze](docs/ekrani.jpg)
 
@@ -279,6 +279,8 @@ U podešavanjima (dugme gore desno) menjaš ime, mesto, izvor vesti, vreme obave
 | Pregled | 4×2 | temperaturu preko fotografije, rečenicu o danu i obaveze, uveče za sutra. Kad ga razvučeš u visinu, dobija do tri dugmeta, koja biraš u podešavanjima. |
 | Rezime dana | 4×2 | bez slika: prvo vreme, obaveze i koliko ih je završeno, a posle pet sekundi rezime dana i najvažniji mejl, uz isti pokretni sjaj kao pri dnu aplikacije. Rezime piše AI, a bez njega ga telefon sam složi. Uveče govori o sutrašnjem danu. |
 | Navike | 2×2 | današnje navike i koliko dana zaredom ih držiš |
+| Kupovina | 2×2 | šta još treba kupiti, po policama |
+| Do plate | 2×1 | koliko danas još može da se potroši |
 | Vreme sada | 2×2 | trenutnu temperaturu preko fotografije i kad počinju padavine |
 | Vreme malo | 2×1 | temperaturu, sličicu i padavine u jednom redu |
 | Vreme po satima | 4×2 | naredne sate kao krivu temperature, sa šansom za padavine |
