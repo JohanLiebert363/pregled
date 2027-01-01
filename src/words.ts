@@ -2462,6 +2462,23 @@ Prva, druga, treća, po nedelju|First, second, third, a week each|Früh, spät, 
 Treća smena|Third shift|Nachtschicht|Harmadik műszak
 Tri smene|Three shifts|Drei Schichten|Három műszak
 Uvek ista|Always the same|Immer gleich|Mindig ugyanaz
+Nađi alat|Find a tool|Werkzeug finden|Eszköz keresése
+Na primer: trčanje|For example: running|Zum Beispiel: Laufen|Például: futás
+Omiljeni|Favorites|Favoriten|Kedvencek
+Izmeni omiljene|Edit favorites|Favoriten ändern|Kedvencek módosítása
+Izaberi omiljene|Choose favorites|Favoriten wählen|Kedvencek kiválasztása
+Dodirni do {0} alata. Stoje na vrhu i među prečicama u Obavezama.|Tap up to {0} tools. They stay at the top and among the shortcuts in To-dos.|Tippe auf bis zu {0} Werkzeuge. Sie stehen oben und bei den Kurzwahlen unter Aufgaben.|Koppints legfeljebb {0} eszközre. Felül és a Teendők gyorsgombjai között jelennek meg.
+Čeka te|Waiting for you|Wartet auf dich|Rád vár
+Kartice, jela, post i ono što je opet vreme da se uradi|Flashcards, meals, fasting and things that are due again|Karteikarten, Gerichte, Fasten und was wieder fällig ist|Kártyák, ételek, böjt és ami újra esedékes
+Pojavi se kad u Alatima nešto bude na redu.|Appears when something in Tools is due.|Erscheint, wenn unter Werkzeuge etwas ansteht.|Akkor jelenik meg, ha az Eszközökben valami esedékes.
+Post traje {0}|Fasting for {0}|Fasten seit {0}|Böjt: {0}
+Cilj je {0} h|The goal is {0} h|Das Ziel sind {0} Std.|A cél {0} óra
+Danas na meniju|On today's menu|Heute auf dem Speiseplan|A mai menün
+Kasni {0}|{0} overdue|{0} überfällig|Késés: {0}
+Danas je vreme|Due today|Heute fällig|Ma esedékes
+Za ponavljanje danas|To review today|Heute zu wiederholen|Mai ismétlés
+Prošlo je {0} od poslednjeg puta.|It has been {0} since the last time.|Seit dem letzten Mal: {0}.|A legutóbbi óta eltelt: {0}.
+Traži kroz sve što je upisano, i kroz alate. Sve ostaje na telefonu.|Searches everything you entered, and the tools. It all stays on the phone.|Durchsucht alles, was du eingetragen hast, und die Werkzeuge. Alles bleibt auf dem Handy.|Mindenben keres, amit beírtál, és az eszközökben is. Minden a telefonon marad.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

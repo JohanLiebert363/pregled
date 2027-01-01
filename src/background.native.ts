@@ -25,6 +25,7 @@ import { load as loadAI, setPerson } from './etcode/state/store';
 import { drain } from './poruke';
 import { updateBar } from './telefon';
 import { updateWidgets } from './widget';
+import { NO_THINGS, POSLEDNJI, type Things } from './poslednji';
 import { widgetEntries } from './widgetData';
 import { weatherWidget } from './widgetWeather';
 
@@ -56,7 +57,7 @@ TaskManager.defineTask(TASK, async () => {
     updateBar(s.bar ? barEntries(entries, accentOf(s.look.accent).fill) : null);
     const look = widgetLook(s);
     updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look), habitsWidget(await loadStored<Habit[]>('navike', []), look));
-    await reschedule(s.notify ? plan(s, w, ev, tasks, now, dates, bills, await streakFor(tasks, now)) : []);
+    await reschedule(s.notify ? plan(s, w, ev, tasks, now, dates, bills, await streakFor(tasks, now), await loadStored<Things>(POSLEDNJI, NO_THINGS)) : []);
     await mail;
     if (paid()) await loadAI().then(() => { setPerson(person(s.name, s.place.name, w, ev, tasks, now)); return makeSummary(s); }).catch(e => console.warn('Rezime', e instanceof Error ? e.message : e));
     await updateDayWidget({ s, w, entries });

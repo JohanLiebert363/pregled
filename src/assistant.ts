@@ -1,5 +1,6 @@
 // Razume komande, isto kao naš glasovni agent za računar (agent.py): prvo po ključnim rečima, a tek onda pita model.
 // Čista logika bez mreže i React-a, pa se lako testira.
+import { toolCommand } from './alati.ts';
 import { shopCommand, splitItems } from './shop.ts';
 import { toSerbian } from './govor.ts';
 import { inLanguage } from './i18n.ts';
@@ -17,7 +18,7 @@ export type Action =
   | { id: 'beleska'; text: string } | { id: 'voda'; n: number }
   /** `day` je dan u nedelji ili prekosutra, `rain` pitanje „hoće li kiša", a `where` pomenuto mesto. */
   | { id: 'sat' } | { id: 'vreme'; tomorrow: boolean; day?: string; rain?: true; where?: string } | { id: 'obaveze'; tomorrow: boolean; day?: string } | { id: 'pomoc' } | { id: 'hvala' } | { id: 'dan' } | { id: 'brisanje' } | { id: 'racun'; n: number } | { id: 'vesti' } | { id: 'zdravlje'; what: 'koraci' | 'san' }
-  | { id: 'otvori'; name: string; url: string } | { id: 'kalkulator' };
+  | { id: 'otvori'; name: string; url: string } | { id: 'kalkulator' } | { id: 'alat'; win: string; name: string };
 
 const CYR: Record<string, string> = Object.fromEntries([...'абвгдђежзијклљмнњопрстћуфхцчџш'].map((c, i) => [c, 'a b v g d đ e ž z i j k l lj m n nj o p r s t ć u f h c č dž š'.split(' ')[i]]));
 export const latin = (s: string) => [...s].map(c => { const l = CYR[c.toLowerCase()]; return l ? (c === c.toLowerCase() ? l : l[0].toUpperCase() + l.slice(1)) : c; }).join('');
@@ -111,6 +112,7 @@ export function understand(input: string, now: Date, today: string): Action | nu
   if (HELLO.test(bare)) return { id: 'pomoc' };
   if (/^(?:hvala|thanks|thank you|danke|koszonom|koszi)\b/.test(bare) && bare.length < 32) return { id: 'hvala' };
   if (/\bkoji (?:je |smo )?(?:danas )?(?:je )?(?:dan|datum)\b|\bwhat(?:'s| is)? (?:the |today's )?(?:date|day)\b(?! after)|\bwelche[rs] (?:tag|datum)\b|\bmilyen nap\b|\bhanyadika\b/.test(raw)) return { id: 'dan' };
+  const tool = toolCommand(input); if (tool) return { id: 'alat', ...tool };
   const n = count(input); if (n !== null) return { id: 'racun', n };
   if (/^(?:obrisi|izbrisi|ukloni|delete|remove|losch|torold)/.test(raw)) return { id: 'brisanje' };
   if (/\b(?:koliko|sta)\b.*\bpotrosi(?:o|la)\b|\bmoji troskovi\b|\bhow much\b.*\b(?:spen[dt])\b|\bwie ?viel\b.*\bausgegeben\b|\bmennyit\b.*\bkoltottem\b/.test(raw)) return { id: 'troskovi', today: /\b(?:danas|today|heute|ma)\b/.test(raw) };

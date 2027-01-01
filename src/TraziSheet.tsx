@@ -19,7 +19,7 @@ export function TraziSheet({ open, close, pile, pick }: { open: boolean; close: 
       <View>{found.map(g => <View key={g.kind}><Heading title={tr(NAMES[g.kind])} /><Card>{g.hits.map(h => (
         <Pressable key={h.id} style={x.row} onPress={() => pick(h)} accessibilityRole="button"><View style={{ flex: 1 }}><Text style={x.title} numberOfLines={2}>{h.title}</Text>{!!h.sub && <Text style={s.sub} numberOfLines={1}>{h.sub}</Text>}</View><Icon name="strelica" size={18} color={C.soft} /></Pressable>))}
         {g.more > 0 && <Text style={s.note}>{tr`Još ${g.more}. Dopiši reč da suziš pretragu.`}</Text>}</Card></View>)}</View>
-      <Text style={f.note} accessibilityLiveRegion="polite">{q.trim().length < 2 ? tr('Traži kroz obaveze, kalendar, beleške, datume, kupovinu, račune, troškove, navike i dnevnik. Sve ostaje na telefonu.') : found.length ? '' : tr('Ništa nije nađeno. Probaj kraću reč.')}</Text>
+      <Text style={f.note} accessibilityLiveRegion="polite">{q.trim().length < 2 ? tr('Traži kroz sve što je upisano, i kroz alate. Sve ostaje na telefonu.') : found.length ? '' : tr('Ništa nije nađeno. Probaj kraću reč.')}</Text>
     </Page>);
 }
 const x = sheet(() => ({ row: { flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: 12, paddingVertical: 6 }, title: { color: C.text, fontFamily: F.body, fontSize: 17, lineHeight: 23 } }));

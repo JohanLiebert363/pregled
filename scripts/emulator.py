@@ -208,6 +208,15 @@ def rilsovi():
     ugasi(); otvori('lekovi'); ima('Vitamin posle gašenja', '^Uzeto u '); otvori('danas'); ima('Moj dan', '^Tri najvažnije$'); shot('r15_danas')
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
+# Omiljeni alati, pretraga alata, kartica „Čeka te” i „otvori …” asistentu.
+def noc3():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('poslednji'); tap('Zamena filtera$'); time.sleep(1)
+    otvori('post'); shot('o1_post'); tap('^Počni'); time.sleep(1)
+    otvori('alati'); tap('^Izaberi omiljene$'); time.sleep(1); tap('^Matrica'); time.sleep(1); shot('o2_biranje'); tap('^Sačuvaj$'); time.sleep(1); ima('Omiljeni', '^Omiljeni$'); shot('o3_omiljeni')
+    upisi('^Nađi alat$|^Na primer: tr', 'kafa'); ima('Pretraga alata', '^Kofein'); shot('o4_pretraga')
+    otvori('asistent'); pitaj('otvori%ssmene'); time.sleep(3); ima('Otvori smene', 'Dve smene'); shot('o5_smene')
+
 # Smene, časovi, meni i „Poslednji put”.
 def noc2():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -281,6 +290,8 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
     greska(); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc3': # kratka proba omiljenih alata i kartice „Čeka te”
+    noc3(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc2': # kratka proba smena, časova, menija i „Poslednji put”
     noc2(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc': # kratka proba lista, matrice, dugova, kartica i posta
