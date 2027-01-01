@@ -37,6 +37,8 @@ export type Settings = {
   predah?: string;
   /** Na koliko minuta se odlaže dugmetom na podsetniku. Bez ovoga deset. */
   odlozi?: number;
+  /** Kad večernji podsetnik pita kakav je bio dan, „21:00”. Bez ovoga ne pita. */
+  dnevnikAt?: string;
   /** Vesti sa ovim rečima u naslovu se ne prikazuju. */
   bez: string[];
   /** Šta nov korisnik još nije pitan. Kod onih koji su aplikaciju podesili ranije sve je netačno. */

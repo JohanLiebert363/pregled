@@ -1,7 +1,7 @@
 // Izvoz: podaci iz aplikacije kao tabela, kalendar ili običan tekst, da mogu i u drugu aplikaciju. Čista logika.
 import type { Incomes } from './bilans.ts';
 import { dayKey, type Task } from './brief.ts';
-import { MOODS, type Journal } from './dnevnik.ts';
+import { actName, MOODS, type Journal } from './dnevnik.ts';
 import { lang, tr } from './i18n.ts';
 import { tagsOf } from './liste.ts';
 import type { Times } from './projekti.ts';
@@ -56,7 +56,7 @@ export function outs(v: All, now: Date): Out[] {
     { key: 'racuni', title: tr('Računi'), n: v.bills.length, file: name('racuni', 'csv'), make: () => toCsv([title, tr('Iznos'), tr('Valuta'), tr('Sledeći rok')], v.bills.map(b => [b.title, b.amount, b.cur, b.due])) },
     { key: 'navike', title: tr('Navike'), n: v.habits.length, file: name('navike', 'csv'), make: () => toCsv([date, title], v.habits.flatMap(h => h.days.map(d => [d, h.title])).sort((a, b) => a[0].localeCompare(b[0]))) },
     { key: 'beleske', title: tr('Beleške'), n: v.notes.length, file: name('beleske', 'txt'), make: () => v.notes.map(z => z.text.trim()).join('\n\n----------\n\n') },
-    { key: 'dnevnik', title: tr('Dnevnik'), n: diary.length, file: name('dnevnik', 'csv'), make: () => toCsv([date, tr('Raspoloženje'), tr('Tekst')], diary.map(([d, e]) => [d, tr(MOODS[e.m - 1][2]), e.t])) },
+    { key: 'dnevnik', title: tr('Dnevnik'), n: diary.length, file: name('dnevnik', 'csv'), make: () => toCsv([date, tr('Raspoloženje'), tr('Tekst'), tr('Šta je bilo tog dana')], diary.map(([d, e]) => [d, tr(MOODS[e.m - 1][2]), e.t, (e.a ?? []).map(actName).join(', ')])) },
     { key: 'radno', title: tr('Radno vreme'), n: shifts.length, file: name('radno-vreme', 'csv'), make: () => toCsv([tr('Od'), tr('Do'), tr('Pauza, minuti'), tr('Sati')], shifts.map(t => [stamp(t.from), stamp(t.to!), t.pause, Math.round((minutes(t, 0) / 60) * 100) / 100])) },
     { key: 'projekti', title: tr('Gde ide vreme'), n: ended.length, file: name('vreme', 'csv'), make: () => toCsv([title, tr('Od'), tr('Do'), tr('Sati')], ended.map(s => [v.times.list.find(p => p.id === s.p)?.name, stamp(s.from), stamp(s.to!), Math.round(((s.to! - s.from) / 36e5) * 100) / 100])) },
     { key: 'telo', title: tr('Težina i obimi'), n: v.body.list.length, file: name('telo', 'csv'), make: () => toCsv([date, title, tr('Vrednost'), tr('Jedinica')], v.body.list.map(r => [r.d, tr(partOf(r.k)[1]), r.v, partOf(r.k)[2]])) },
