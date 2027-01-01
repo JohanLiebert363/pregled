@@ -256,6 +256,16 @@ def noc41():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('obaveze'); tap('^Obaveze$', tries=2); shell('input swipe 540 700 540 1900 200'); time.sleep(1); upisi('^Nova obaveza$|^Dodaj: sutra', 'platiti%sstruju%sdanas'); time.sleep(5); otvori('pametne'); tap('^[+] Danas bez vremena$'); time.sleep(1); ima('Broj', '^Otvori Danas bez vremena'); tap('^Danas bez vremena$'); time.sleep(1); shot('pa1_pravila'); tap('^Otvori Danas bez vremena'); time.sleep(2); ima('U listi', '^Platiti struju$'); ima('Slanje', '^Pošalji spisak$'); shot('pa2_lista')
 
+# Widgeti Voda i Odbrojavanje.
+def noc49():
+    otvori('datumi'); upisi('^Novi datum$|^Dodaj: ', 'odbrojavaj%sdo%s15.%sjula%smore'); time.sleep(4); dodaj(0, 'Voda') or propust('Widget Voda'); dodaj(1, 'Odbrojavanje') or propust('Widget Odbrojavanje'); shell('input keyevent HOME'); time.sleep(5)
+    for _ in range(4):
+        if find('^0/8$', tries=1) is not None: break
+        shell('input swipe 900 1100 150 1100 200'); time.sleep(2)
+    shot('ag1_widgeti'); find('^More$', tries=2) is not None or print('Odbrojavanje nije na istoj strani', flush=True); shell(f'am kill {PKG}'); time.sleep(2)
+    for _ in range(2): tap('^[+]$', tries=3) or propust('Dugme na widgetu'); time.sleep(4)
+    shot('ag2_dve'); find('^2/8$', tries=3) is not None or propust('Čaše na widgetu'); otvori('voda'); time.sleep(4); shot('ag3_voda'); find('^2$|^2 (od|čaše)|2/8', tries=3) is not None or propust('Čaše u aplikaciji')
+
 # Trening po planu sa odmorom između serija.
 def noc48():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -286,7 +296,7 @@ def noc44():
 
 # Redosled kartica na pregledu.
 def noc43():
-    otvori('obaveze'); upisi('^Nova obaveza$|^Dodaj: sutra', 'platiti%sstruju%sdanas'); time.sleep(1); tap('^Pregled$', last=True); time.sleep(2); shot('aa1_pregled'); find('^Platiti struju', tries=3) is not None or propust('Obaveze na pregledu')
+    otvori('obaveze'); upisi('^Nova obaveza$|^Dodaj: sutra', 'platiti%sstruju%sdanas'); time.sleep(1); tap('^Pregled$', last=True); time.sleep(2); shot('aa1_pregled'); shell('input swipe 540 1500 540 700 300'); time.sleep(1); find('^Platiti struju', tries=3) is not None or propust('Obaveze na pregledu')
     shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); nadji('^Sadržaj pregleda$'); time.sleep(2); tap('^Redosled$') or propust('Redosled'); time.sleep(1); shot('aa2_redosled')
     nadji('^Vesti, mesto') or propust('Vesti u redosledu'); time.sleep(1); shell('input swipe 540 700 540 1900 200'); time.sleep(1); find('^Vesti, mesto 1', tries=3) is not None or propust('Vesti na vrhu'); shot('aa3_vesti')
     nadji('^Vrati redosled aplikacije$') or propust('Vraćanje redosleda'); time.sleep(1); shot('aa4_vraceno')
@@ -629,8 +639,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, noc38, noc39, noc40, noc41, noc42, noc43, noc44, noc45, noc46, noc47, noc48, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, noc26, noc27, noc28, noc29, noc30, noc31, noc32, noc33, noc34, noc35, noc36, noc37, noc38, noc39, noc40, noc41, noc42, noc43, noc44, noc45, noc46, noc47, noc48, noc49, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc49': # kratka proba widgeta Voda i Odbrojavanje
+    noc49(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc48': # kratka proba treninga po planu
     noc48(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc47': # kratka proba dnevnika

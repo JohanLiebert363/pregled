@@ -4450,6 +4450,9 @@ Na šipku sa svake strane: {0}|On the bar, each side: {0}|Auf die Stange, je Sei
 Najviše za jedno ponavljanje, procena: {0} kg|Estimated one-rep max: {0} kg|Geschätztes Maximum für eine Wiederholung: {0} kg|Becsült maximum egy ismétlésre: {0} kg
 U redu|OK|OK|Rendben
 Skloni {0}|Remove {0}|{0} entfernen|{0} eltávolítása
+Dodaj datum koji čekaš.|Add a date you look forward to.|Füge ein Datum hinzu, auf das du wartest.|Adj hozzá egy dátumot, amit vársz.
+Widgeti Voda i Odbrojavanje|Water and Countdown widgets|Widgets Wasser und Countdown|Víz és Visszaszámláló widget
+Dodaj čašu jednim dodirom sa početnog ekrana i vidi koliko je dana do onoga što čekaš.|Add a glass with one tap from the home screen and see how many days are left until what you look forward to.|Füge ein Glas mit einem Tippen vom Startbildschirm hinzu und sieh, wie viele Tage es noch bis zu deinem Ereignis sind.|Adj hozzá egy pohárral egy koppintással a kezdőképernyőről, és lásd, hány nap van hátra addig, amit vársz.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {

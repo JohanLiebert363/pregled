@@ -515,7 +515,7 @@ function Home() {
     }, 800);
     return () => clearTimeout(id);
   }, [ready, settings, wx, allEvents, tasks, dates, bills, habits, redo, me.uid, score, things, car, warranties, pantry, grades, letters, routines, plants, lents, circle, snoozed, !!journal[dayKey(now)]]);
-  useEffect(() => { if (!ready || DEMO) return; const id = setTimeout(() => { void refreshTools(widgetLook(settings)).catch(() => {}); }, 900); return () => clearTimeout(id); }, [ready, shop, wage, spends, habits, stored, today]);
+  useEffect(() => { if (!ready || DEMO) return; const id = setTimeout(() => { void refreshTools(widgetLook(settings)).catch(() => {}); }, 900); return () => clearTimeout(id); }, [ready, shop, wage, spends, habits, stored, water, dates, today]);
   useEffect(() => (ready && !DEMO ? onWidgetTap(() => { void takeTaps(); }) : undefined), [ready]); // kvačica sa widgeta se odmah vidi i u aplikaciji // spisak i „Do plate” na početnom ekranu
   useNewNotes(ready && !DEMO && me.ready, settings.poruke, settings.banka && plus);
   const [people] = useStored<Person[]>(PEOPLE, []);

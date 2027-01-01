@@ -5,6 +5,7 @@ import { tr } from './i18n.ts';
 /** `n` je redni broj verzije: 2.70 je 70. `to` je prozor koji se otvara dodirom. */
 export type News = { n: number; icon: Tool[2]; title: string; text: string; to?: ProWin | 'sadrzaj' | 'podsetnici' };
 export const NEWS: News[] = [
+  { n: 74, icon: 'kap', title: 'Widgeti Voda i Odbrojavanje', text: 'Dodaj čašu jednim dodirom sa početnog ekrana i vidi koliko je dana do onoga što čekaš.' },
   { n: 73, icon: 'teg', title: 'Trening po planu', text: 'Vežbe i serije redom, odmor koji se sam odbrojava i predlog težine.', to: 'trening' },
   { n: 72, icon: 'knjiga', title: 'Dnevnik zna šta je bilo', text: 'Označi šetnju, prijatelje ili gužvu, pa vidi uz šta su ti dani bolji.', to: 'dnevnik' },
   { n: 70, icon: 'kalendar', title: 'Istorija navike', text: 'Ispravi bilo koji dan unazad godinu dana i zapiši zašto ti je navika važna.' },
