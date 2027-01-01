@@ -216,6 +216,12 @@ def rilsovi():
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
 # Godina, značke, pretplate i pretvarač mera.
+# Do plate i brojila.
+def noc25():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('plata'); popuni('^Plata ili drugi prihod$', '60000'); popuni('^Dan u mesecu kad stiže$', '10'); shot('i1_upis'); nadji('^Sačuvaj$'); time.sleep(2); ima('Koliko danas', '^Danas još možeš$'); shot('i2_plata'); nadji('^Koliko sada imaš$'); time.sleep(1); kucaj('20000'); shell('input keyevent ENTER'); time.sleep(2); spusti(); shot('i3_stanje')
+    otvori('brojila'); tap('^Struja$'); time.sleep(1); upisi('^Novo stanje$|^Upiši brojke', '12345'); ima('Stanje', '^12[.]345$'); shot('i4_brojilo'); nadji('^Podseti svakog meseca$'); time.sleep(1); shot('i5_podsetnik')
+
 # Klub kartice, QR kod i jedna rečenica za tablu i goste.
 def noc24():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -242,7 +248,7 @@ def noc21():
     c = f'{PKG}/rs.mrrobot.telefon.NovaObavezaPlocica'; shell('input keyevent HOME'); shell(f'cmd statusbar add-tile {c}'); time.sleep(3); shell('cmd statusbar expand-settings'); time.sleep(3); shot('q1_brza'); shell('cmd statusbar collapse'); time.sleep(1); shell(f'cmd statusbar click-tile {c}'); time.sleep(6); shot('q2_upis')
     shell("input text 'kupi%skarte%ssutra'"); time.sleep(1); shell('input keyevent ENTER'); time.sleep(2); ima('Upis sa pločice', '^Kupi karte$'); shot('q3_upisano')
     shell(f"am start -a android.intent.action.PROCESS_TEXT -t text/plain --es android.intent.extra.PROCESS_TEXT 'sastanak sutra u 10' -n {PKG}/rs.mrrobot.telefon.PodeliActivity"); time.sleep(6); ima('Označen tekst', '(?i)^sastanak$'); shot('q4_tekst'); shell('input keyevent BACK')
-    tap('^Gotovo$', tries=1); otvori('pregled'); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2); [shell('input swipe 540 1800 540 700 250') for _ in range(4)]; time.sleep(1); nadji('^Dodaj pločicu$'); time.sleep(3); shot('q5_pitanje'); shell('input keyevent BACK')
+    tap('^Gotovo$', tries=1); otvori('pregled'); shell('input swipe 540 700 540 1900 200'); time.sleep(1); tap('^Podešavanja$'); time.sleep(2); [shell('input swipe 540 1800 540 700 250') for _ in range(4)]; time.sleep(1); [shell('input swipe 540 1700 540 800 300') for _ in range(12) if find('^Dodaj pločicu$', tries=1) is None]; nadji('^Dodaj pločicu$'); time.sleep(3); shot('q5_pitanje'); shell('input keyevent BACK')
 
 # Fajl iz druge aplikacije: bira se u sistemskom prozoru, pa se prenosi.
 def noc20():
@@ -440,8 +446,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, noc21, noc22, noc23, noc24, noc25, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc25': # kratka proba plate i brojila
+    noc25(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc24': # kratka proba kartica i kodova
     noc24(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc23': # kratka proba table i proslave

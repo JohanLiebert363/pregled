@@ -10,7 +10,9 @@ import { plural, tr } from './i18n.ts';
 import { type Loans, monthly, owed } from './kredit.ts';
 import { due, type Home } from './kucni.ts';
 import { CARE, type Care, type Pets, readKg, upcoming } from './ljubimci.ts';
-import { type Currency, money } from './racuni.ts';
+import { left as toPayday, type Pay, round } from './plata.ts';
+import type { Spend } from './troskovi.ts';
+import { type Bill, type Currency, money } from './racuni.ts';
 import { long, minutes, monthOf, running, type Work } from './radno.ts';
 import { nextParty, parseGuests, type Parties, sum as countOf } from './proslava.ts';
 import { goalOf, savedOf, type Savers } from './stednja.ts';
@@ -22,7 +24,7 @@ const words = (t: string) => plain(t).split(/[^a-z0-9]+/).filter(w => w.length >
 export const heard = (q: string, name: string) => { const said = words(q); return words(name).filter(w => { const stem = w.replace(/[aeiou]$/, ''); return said.some(s => s.startsWith(stem) && Math.abs(s.length - w.length) <= 2); }).length; };
 export const best = <T>(q: string, l: T[], name: (t: T) => string): T | undefined => l.map(t => ({ t, n: heard(q, name(t)) })).filter(x => x.n).sort((a, b) => b.n - a.n)[0]?.t;
 
-export type More = { papers: Papers; pets: Pets; baby: Baby; work: Work; loans: Loans; savers: Savers; home: Home; urgent: Urgent; leave: Leave; parties: Parties; boards: Boards; /** Valuta u kojoj se vode troškovi. */ cur: Currency };
+export type More = { papers: Papers; pets: Pets; baby: Baby; work: Work; loans: Loans; savers: Savers; home: Home; urgent: Urgent; leave: Leave; parties: Parties; boards: Boards; /** Valuta u kojoj se vode troškovi. */ cur: Currency; pay?: Pay; spends?: Spend[]; bills?: Bill[] };
 export type Quick = { kind: 'beba'; k: 'leva' | 'desna' | 'flasica' | 'mokra' | 'puna' | 'san' | 'budna'; ml?: number } | { kind: 'ljubimac'; id: string; kg?: number; care?: Care } | { kind: 'smena'; what: 'dolazak' | 'odlazak' | 'pauza' } | { kind: 'kuca'; id: string } | { kind: 'tabla'; id: string; t: string } | { kind: 'gost'; id: string; l: { name: string; n: number }[]; s: 'dolazi' | 'ne' };
 const BABY: [RegExp, Exclude<Quick & { kind: 'beba' }, never>['k']][] = [[/\b(?:probudi\w*|budna|budan|woke|awake|wach|aufgewacht|felebredt)\b/, 'budna'], [/\b(?:zaspa\w*|spava|asleep|sleeping|eingeschlafen|schlaft|elaludt|alszik)\b/, 'san'], [/\b(?:puna|kaki\w*|dirty|poop\w*|volle)\b/, 'puna'], [/\b(?:mokra|pisk\w*|wet|nasse?|pisis)\b/, 'mokra'], [/\b(?:leva|levu|left|links|linke|bal)\b/, 'leva'], [/\b(?:desna|desnu|right|rechts|rechte|jobb)\b/, 'desna']];
 const NEED: [RegExp, Care][] = [[/vakcin|vaccin|impf|oltas/, 'vakcina'], [/buv|krpelj|flea|tick|floh|zeck|bolha|kullancs/, 'buve'], [/glist|worm|wurm|fereg/, 'gliste'], [/veterinar|\bvet\b|tierarzt|allatorvos/, 'veterinar'], [/nokt|nail|krall|karom/, 'nokti'], [/kupan|okupan|\bbath|gebadet|furd/, 'kupanje']];
@@ -58,6 +60,10 @@ export function moreAnswer(q: string, v: More, now: Date): string | null {
   if (/\bodmor\w*|godisnj\w*|neradn\w*|praznik\w*|praznic\w*|vacation|holiday|time off|urlaub|feiertag|szabadsag|unnepnap/.test(q) && !/put|hotel|trip|reise|utaz/.test(q) && v.leave.land !== null) {
     if (/neradn|prazni|holiday|feiertag|unnepnap/.test(q)) { const l = ahead(v.leave, now, 3); return l.length ? `${l.map(h => `${h.name}, ${dayMonth(h.date)}`).join('; ')}.` : null; }
     const a = nextAway(v.leave, now), n = left(v.leave, now.getFullYear()); return [tr`Odmora ostalo: ${plural(n, 'dan', 'dana', 'dana')}.`, a ? (a.from <= today ? tr`Odmor traje do ${dayMonth(a.to)}.` : tr`Sledeći odmor je ${dayMonth(a.from)}.`) : ''].filter(Boolean).join(' ');
+  }
+  if (v.pay && /(?:smem|mogu|mozemo|ostalo|ostaje|imam jos).*(?:potros|trosim|do plate)|do plate|safe to spend|(?:can|may) i spend|left .*payday|until payday|darf ich .*ausgeben|kann ich .*ausgeben|bis zum gehalt|elkolthetek|fizetesig/.test(q)) {
+    const p = toPayday(v.pay, v.spends ?? [], v.bills ?? [], now), m = (n: number) => money(round(n, v.pay!.cur), v.pay!.cur);
+    if (p) return p.left < 0 ? tr`Do plate nedostaje ${m(-p.left)}.` : `${p.today < 0 ? tr`Danas je otišlo ${m(-p.today)} više od današnjeg dela.` : tr`Danas još možeš ${m(p.today)}.`} ${tr`Do plate, ${dayMonth(p.next)}, ostaje ${m(p.left)}.`}`;
   }
   const party = (best(q, v.parties.list.filter(p => p.date >= today), p => p.title) ?? (/\bgost|\bguests?\b|\bgaste?n?\b|vendeg|proslav|party|feier\b|zabav/.test(q) ? nextParty(v.parties, now) : undefined));
   if (party) {

@@ -28,7 +28,7 @@ export function takeMoney(s: string, cur: Currency): { amount: number; cur: Curr
   const n = t.match(new RegExp(`\\s${NUM}(?=\\s)`)), amount = n && readAmount(n[1]); return n && amount ? { amount, cur, rest: t.replace(n[0], ' ') } : null;
 }
 /** Isti dan u mesecu, a u kraćem mesecu njegov poslednji dan. */
-const inMonth = (y: number, m: number, day: number) => { const d = new Date(y, m, 1), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(Math.min(day, last))}`; };
+export const inMonth = (y: number, m: number, day: number) => { const d = new Date(y, m, 1), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(Math.min(day, last))}`; };
 export const nextDue = (day: number, now: Date) => { const k = inMonth(now.getFullYear(), now.getMonth(), day); return k >= dayKey(now) ? k : inMonth(now.getFullYear(), now.getMonth() + 1, day); };
 
 /** Minus odmah ispred cifre. Crtica sa razmakom, kao u „Struja - 4500”, samo odvaja reči. */

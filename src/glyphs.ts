@@ -95,6 +95,8 @@ export const UI = {
   globus: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>',
   odmor: '<path d="M12 20V9M4.500 12a7.500 7.500 0 0 1 15 0zM7 20h10"/>',
   tabla: '<path d="M4 5h4.500v14H4zM9.750 5h4.500v9h-4.500zM15.500 5H20v6h-4.500z"/>',
+  novcanik: '<path d="M4 7.500h14a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 7.500L15.500 4v3.500M20 12h-4a1.750 1.750 0 0 0 0 3.500h4"/>',
+  brojilo: '<path d="M5 17a8 8 0 1 1 14 0zM12 14l3.500-4M8 20.500h8"/>',
   barkod: '<path d="M4 6v12M7 6v12M10.500 6v9M13 6v9M16.500 6v12M20 6v12M10 18h3.500"/>',
   qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500M20 14v3M14 20h2.500M20 20h-1.500"/>',
   proslava: '<path d="M4 20l4-11 7 7zM13 4v3M17 11h3M16 7l3-3"/><circle cx="9" cy="5" r="1" fill="C"/><circle cx="19" cy="15" r="1" fill="C"/>',
