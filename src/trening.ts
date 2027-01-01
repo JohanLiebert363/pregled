@@ -9,9 +9,9 @@ export type Muscle = keyof typeof MUSCLES;
 export type Move = { id: string; name: string; m: Muscle[]; /** Radi se svojom težinom, pa kilogrami nisu obavezni. */ body?: boolean };
 export type Set = { kg: number; n: number };
 export type Log = { /** Po danu, pa po vežbi. */ days: Record<string, Record<string, Set[]>>; own: Move[]; /** Trčanja, najnovije na kraju. */ runs?: Run[] };
-export type Run = { id: string; d: string; km: number; min: number };
+export type Run = { id: string; d: string; km: number; min: number; /** Put sa GPS-a, zapis iz ruta.ts. */ path?: string; /** Sekunde po kilometru. */ parts?: number[] };
 export const TRENING = 'trening', NO_LOG: Log = { days: {}, own: [] }, MOST_SETS = 12, MOST_OWN = 30;
-const KEEP = 400;
+const KEEP = 400, /** Put se čuva za ovoliko poslednjih trčanja. */ PATHS = 60;
 export const MOVES: Move[] = [
   { id: 'cucanj', name: 'Čučanj', m: ['butine', 'zadnjica'] }, { id: 'benc', name: 'Potisak sa klupe', m: ['grudi', 'triceps', 'ramena'] }, { id: 'mrtvo', name: 'Mrtvo dizanje', m: ['krsta', 'loza', 'zadnjica', 'ledja'] },
   { id: 'zgib', name: 'Zgibovi', m: ['ledja', 'biceps'], body: true }, { id: 'sklek', name: 'Sklekovi', m: ['grudi', 'triceps'], body: true }, { id: 'veslanje', name: 'Veslanje', m: ['ledja', 'biceps'] },
@@ -61,7 +61,7 @@ export function parseSet(text: string, l: Log): { move: Move; sets: Set[] } | nu
 /** Tempo u sekundama po kilometru. */
 export const tempo = (r: Pick<Run, 'km' | 'min'>) => Math.round((r.min * 60) / r.km);
 export const sayTempo = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} /km`;
-export const addRun = (l: Log, r: Run): Log => ({ ...l, runs: [...(l.runs ?? []).filter(q => q.id !== r.id), r].sort((a, b) => a.d.localeCompare(b.d)).slice(-KEEP) });
+export const addRun = (l: Log, r: Run): Log => ({ ...l, runs: [...(l.runs ?? []).filter(q => q.id !== r.id), r].sort((a, b) => a.d.localeCompare(b.d)).slice(-KEEP).map((q, i, l) => (q.path && i < l.length - PATHS ? { ...q, path: undefined } : q)) });
 export const dropRun = (l: Log, id: string): Log => ({ ...l, runs: (l.runs ?? []).filter(q => q.id !== id) });
 /** Najbrže trčanje od bar jednog kilometra i najduže. */
 export function bestRuns(l: Log): { fast: Run; far: Run } | null { const all = l.runs ?? [], long = all.filter(r => r.km >= 1); if (!long.length) return null; return { fast: long.reduce((a, b) => (tempo(b) < tempo(a) ? b : a)), far: long.reduce((a, b) => (b.km > a.km ? b : a)) }; }
