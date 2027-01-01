@@ -74,7 +74,7 @@ export function gather(items: Planned[]): Planned[] {
 export const MOST = { android: 400, ios: 60 };
 export const nearest = (items: Planned[], most: number): Planned[] => [...items].sort((a, b) => a.at - b.at).slice(0, most);
 let queue = Promise.resolve();
-const TEST = 'proba', FOCUS_END = 'fokus', KEPT: string[] = [TEST, FOCUS_END];
+const TEST = 'proba', FOCUS_END = 'fokus', FAST_END = 'post', KEPT: string[] = [TEST, FOCUS_END, FAST_END];
 export function reschedule(items: Planned[]): Promise<void> {
   if (web()) return queue;
   queue = queue.then(async () => {
@@ -101,13 +101,17 @@ export async function pending(): Promise<Pending> {
   return { count: list.length, next: list[0] };
 }
 /** Zvuk na kraju fokusa ili pauze, i kad je aplikacija zatvorena. `null` ga otkazuje. */
-export function focusEnd(p: { at: number; title: string; body: string } | null): Promise<void> {
+export const focusEnd = (p: End): Promise<void> => ends(FOCUS_END, p);
+/** Kad je post gotov. */
+export const fastEnd = (p: End): Promise<void> => ends(FAST_END, p);
+type End = { at: number; title: string; body: string } | null;
+function ends(id: string, p: End): Promise<void> {
   if (web()) return queue;
   queue = queue.then(async () => {
-    const N = lib(); await N.cancelScheduledNotificationAsync(FOCUS_END); if (!p) return;
+    const N = lib(); await N.cancelScheduledNotificationAsync(id); if (!p) return;
     await N.setNotificationChannelAsync('pregled', { name: tr('Pregledi i podsetnici'), importance: N.AndroidImportance.HIGH });
-    await N.scheduleNotificationAsync({ identifier: FOCUS_END, content: { title: p.title, body: p.body, data: { url: 'pregled://fokus' } }, trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: new Date(p.at), channelId: 'pregled' } });
-  }).catch(e => console.warn('Kraj fokusa nije zakazan', e));
+    await N.scheduleNotificationAsync({ identifier: id, content: { title: p.title, body: p.body, data: { url: `pregled://${id}` } }, trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: new Date(p.at), channelId: 'pregled' } });
+  }).catch(e => console.warn('Kraj nije zakazan', e));
   return queue;
 }
 export const notifyAllowed = async (): Promise<boolean> => !web() && (await lib().getPermissionsAsync()).granted;

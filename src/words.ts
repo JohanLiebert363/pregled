@@ -2097,7 +2097,7 @@ RSD|RSD|RSD|RSD
 Moj dan, raspored po satima, energija, trening, kofein i vitamini|My day, schedule by the hour, energy, workouts, caffeine and vitamins|Mein Tag, Plan nach Stunden, Energie, Training, Koffein und Vitamine|Napom, óránkénti beosztás, energia, edzés, koffein és vitaminok
 Dva cilja, tri brojača i igre za glavu|Two goals, three counters and brain games|Zwei Ziele, drei Zähler und Denkspiele|Két cél, három számláló és agyjátékok
 Raspored za celu nedelju, mapa mišića i mapa beleški|Schedule for the whole week, muscle map and map of notes|Plan für die ganze Woche, Muskelkarte und Notizkarte|Beosztás egész hétre, izomtérkép és jegyzettérkép
-Više ciljeva i brojača|More goals and counters|Mehr Ziele und Zähler|Több cél és számláló
+Više ciljeva, brojača i špilova kartica|More goals, counters and flashcard decks|Mehr Ziele, Zähler und Kartenstapel|Több cél, számláló és kártyapakli
 Ciklus|Cycle|Zyklus|Ciklus
 GPS put, tempo i kilometri|GPS route, pace and kilometers|GPS-Strecke, Tempo und Kilometer|GPS-útvonal, tempó és kilométerek
 Horoskop|Horoscope|Horoskop|Horoszkóp
@@ -2276,9 +2276,97 @@ Uobičajen dan. Drži svoj tempo.|A usual day. Keep your pace.|Ein normaler Tag.
 Mesec#nebo|Moon|Mond|Hold
 Pauza#dugme|Pause|Pause|Szünet
 Spremnost kroz poslednjih 14 dana|Readiness over the last 14 days|Bereitschaft der letzten 14 Tage|Készenlét az utolsó 14 napban
+Hitno, važno i ono što može da čeka|Urgent, important and what can wait|Dringend, wichtig und was warten kann|Sürgős, fontos és ami várhat
+I deljenje računa|And splitting a bill|Und Rechnungen teilen|És számlafelezés
+Kartice|Flashcards|Lernkarten|Tanulókártyák
+Ko kome duguje|Who owes whom|Wer schuldet wem|Ki kinek tartozik
+Koliko sati bez jela|How many hours without food|Wie viele Stunden ohne Essen|Hány óra étkezés nélkül
+Matrica|Matrix|Matrix|Mátrix
+Post|Fasting|Fasten|Böjt
+Učenje reči i ispita|Learn words and exam material|Vokabeln und Prüfungen lernen|Szavak és vizsgák tanulása
+Dodaj: Ana mi duguje 500 din|Add: Ana owes me 500 din|Neu: Ana schuldet mir 500 din|Új: Ana tartozik nekem 500 din
+Duguje mi|Owes me|Schuldet mir|Tartozik nekem
+Duguje ti|Owes you|Schuldet dir|Tartozik neked
+duguje ti|owes you|schuldet dir|tartozik neked
+Dugujem|I owe|Ich schulde|Tartozom
+Duguješ|You owe|Du schuldest|Tartozol
+duguješ|you owe|du schuldest|tartozol
+Izmireno|Settled|Beglichen|Rendezve
+izmireno|settled|beglichen|rendezve
+Kad nekom pozajmiš ili neko plati za tebe, upiši ovde.|When you lend someone money or someone pays for you, write it here.|Wenn du jemandem Geld leihst oder jemand für dich zahlt, schreib es hier auf.|Ha kölcsönadsz valakinek, vagy valaki fizet helyetted, írd ide.
+Ko, na primer Ana, Marko|Who, for example Ana, Marko|Wer, zum Beispiel Ana, Marko|Ki, például Ana, Marko
+Napiši, na primer: Ana mi duguje 500 din, ili dugujem Marku 20 eur.|Type, for example: Ana owes me 500 din, or I owe Marko 20 eur.|Schreib zum Beispiel: Ana schuldet mir 500 din, oder ich schulde Marko 20 eur.|Írd például: Ana tartozik nekem 500 din, vagy tartozom Marko 20 eur.
+Nov dug|New debt|Neue Schuld|Új tartozás
+Ostaje samo na ovom telefonu. Druga osoba ne dobija ništa dok joj sam ne pošalješ poruku. Valute se ne mešaju.|It stays on this phone only. The other person gets nothing until you send a message yourself. Currencies are not mixed.|Es bleibt nur auf diesem Handy. Die andere Person bekommt nichts, bis du selbst eine Nachricht sendest. Währungen werden nicht vermischt.|Csak ezen a telefonon marad. A másik ember semmit sem kap, amíg te nem küldesz üzenetet. A pénznemek nem keverednek.
+Podeli račun|Split the bill|Rechnung teilen|Számla elosztása
+Podeli račun ili upiši iznos|Split a bill or enter an amount|Rechnung teilen oder Betrag eingeben|Számla elosztása vagy összeg beírása
+Podeljeno na {0}: po {1}|Split {0} ways: {1} each|Durch {0} geteilt: je {1}|{0} felé osztva: fejenként {1}
+Podseti|Remind|Erinnern|Emlékeztető
+Upiši ime i iznos.|Enter a name and an amount.|Gib einen Namen und einen Betrag ein.|Írj be egy nevet és egy összeget.
+Za šta, ako hoćeš|What for, optional|Wofür, optional|Mire, ha szeretnéd
+Zdravo! Da te podsetim na {0}. Hvala!|Hi! A quick reminder about {0}. Thanks!|Hallo! Kurze Erinnerung an {0}. Danke!|Szia! Csak emlékeztetlek: {0}. Köszi!
+Besplatno je {0} špila, a uz Pro koliko hoćeš.|{0} decks are free, and as many as you like with Pro.|{0} Stapel sind kostenlos, mit Pro so viele du willst.|{0} pakli ingyenes, Próval annyi, amennyit szeretnél.
+Bez odgovora: {0}. Popravi ih ispod.|Without an answer: {0}. Fix them below.|Ohne Antwort: {0}. Korrigiere sie unten.|Válasz nélkül: {0}. Javítsd ki lent.
+Danas: {0}.|Today: {0}.|Heute: {0}.|Ma: {0}.
+Dodaj kartice|Add cards|Karten hinzufügen|Kártyák hozzáadása
+Dodirni da vidiš odgovor|Tap to see the answer|Tippe für die Antwort|Koppints a válaszért
+Dodirni još jednom da obrišeš|Tap again to delete|Noch einmal tippen zum Löschen|Koppints újra a törléshez
+Gotovo za danas|Done for today|Fertig für heute|Mára kész
+Kartice ostaju na telefonu.|The cards stay on your phone.|Die Karten bleiben auf dem Handy.|A kártyák a telefonon maradnak.
+Kartice se vraćaju kad im dođe vreme.|Cards come back when it is time.|Die Karten kommen wieder, wenn es Zeit ist.|A kártyák akkor térnek vissza, amikor itt az idejük.
+Lako|Easy|Leicht|Könnyű
+Napravi špil, pa dodaj pitanja i odgovore. Ono što ne znaš vraća se češće.|Make a deck, then add questions and answers. What you don't know comes back more often.|Erstelle einen Stapel und füge Fragen und Antworten hinzu. Was du nicht weißt, kommt öfter.|Készíts egy paklit, majd adj hozzá kérdéseket és válaszokat. Amit nem tudsz, gyakrabban jön vissza.
+Naučeno {0} od {1}|{0} of {1} learned|{0} von {1} gelernt|{0} / {1} megtanulva
+Nazad na špil|Back to the deck|Zurück zum Stapel|Vissza a paklihoz
+Ne znam|Don't know|Weiß nicht|Nem tudom
+Nov špil|New deck|Neuer Stapel|Új pakli
+Nov špil: nemački, ispit iz prava|New deck: German, law exam|Neuer Stapel: Englisch, Juraprüfung|Új pakli: német, jogi vizsga
+Obriši špil|Delete deck|Stapel löschen|Pakli törlése
+Ostalo: {0}|Left: {0}|Übrig: {0}|Hátravan: {0}
+Pokaži odgovor|Show the answer|Antwort zeigen|Válasz mutatása
+Prazan špil|Empty deck|Leerer Stapel|Üres pakli
+Svaki red: pitanje - odgovor|Each line: question - answer|Jede Zeile: Frage - Antwort|Minden sor: kérdés - válasz
+Svaki red: pitanje - odgovor.|Each line: question - answer.|Jede Zeile: Frage - Antwort.|Minden sor: kérdés - válasz.
+Uči|Study|Lernen|Tanulás
+Znam|I know|Weiß ich|Tudom
+na redu danas|due today|heute dran|ma esedékes
+opet danas|again today|heute noch mal|ma újra
+Dodirni obavezu da je premestiš.|Tap a to-do to move it.|Tippe auf eine Aufgabe, um sie zu verschieben.|Koppints egy teendőre az áthelyezéshez.
+Dok ne premestiš sam, hitno je ono do sutra, a važno su tri najvažnije i obaveze sa više poena.|Until you move them yourself, urgent means due by tomorrow, and important means your top three and to-dos with more points.|Bis du sie selbst verschiebst, gilt als dringend, was bis morgen fällig ist, und als wichtig deine Top 3 und Aufgaben mit mehr Punkten.|Amíg te nem helyezed át, sürgős az, ami holnapig esedékes, fontos pedig a három legfontosabb és a több pontot érő teendő.
+Kad upišeš obaveze, ovde se same rasporede.|Once you add to-dos, they sort themselves here.|Sobald du Aufgaben einträgst, ordnen sie sich hier selbst.|Ha teendőket írsz be, itt maguktól elrendeződnek.
+Prazno|Empty|Leer|Üres
+Premesti u: {0}|Move to: {0}|Verschieben nach: {0}|Áthelyezés ide: {0}
+Rasporedi ponovo samo|Sort automatically again|Wieder automatisch ordnen|Automatikus rendezés újra
+Bez jela: {0}|Without food: {0}|Ohne Essen: {0}|Étkezés nélkül: {0}
+Cilj je ispunjen. Jedi kad hoćeš.|Goal reached. Eat whenever you like.|Ziel erreicht. Iss, wann du willst.|A cél teljesült. Egyél, amikor szeretnél.
+Cilj: {0} h|Goal: {0} h|Ziel: {0} Std.|Cél: {0} óra
+Koliko sati|How many hours|Wie viele Stunden|Hány óra
+Kreni posle poslednjeg obroka.|Start after your last meal.|Starte nach deiner letzten Mahlzeit.|Indítsd az utolsó étkezésed után.
+Od {0}, do {1}|From {0} to {1}|Von {0} bis {1}|{0} és {1} között
+Ovo samo broji vreme i nije medicinski savet. Nije za trudnice, dojilje, mlađe od 18, osobe sa dijabetesom ni one koji imaju ili su imali poremećaj ishrane. Voda je uvek u redu. Ako ti je loše, jedi i javi se lekaru.|This only counts time and is not medical advice. It is not for anyone who is pregnant, breastfeeding, under 18, has diabetes, or has or had an eating disorder. Water is always fine. If you feel unwell, eat and see a doctor.|Das zählt nur die Zeit und ist kein medizinischer Rat. Es ist nichts für Schwangere, Stillende, unter 18-Jährige, Menschen mit Diabetes oder mit einer jetzigen oder früheren Essstörung. Wasser ist immer in Ordnung. Wenn dir schlecht ist, iss und geh zum Arzt.|Ez csak az időt számolja, nem orvosi tanács. Nem való várandósoknak, szoptatóknak, 18 év alattiaknak, cukorbetegeknek, sem azoknak, akiknek étkezési zavaruk van vagy volt. Vizet mindig ihatsz. Ha rosszul vagy, egyél és fordulj orvoshoz.
+Pola sata kasnije|Half an hour later|Halbe Stunde später|Fél órával később
+Post je gotov|The fast is over|Das Fasten ist vorbei|A böjt véget ért
+Počelo je sat ranije|It started an hour earlier|Begann eine Stunde früher|Egy órával korábban kezdődött
+Prošlo je {0} sati.|{0} hours have passed.|{0} Stunden sind vergangen.|{0} óra telt el.
+Završi post|End the fast|Fasten beenden|Böjt befejezése
+cilj|goal|Ziel|cél
+od {0} h|of {0} h|von {0} Std.|/ {0} óra
+Duguješ: {0}, {1}.|You owe {0} {1}.|Du schuldest {0} {1}.|Tartozol: {0}, {1}.
+{0} ti duguje {1}.|{0} owes you {1}.|{0} schuldet dir {1}.|{0} tartozik neked: {1}.
+Hitno i važno|Urgent and important|Dringend und wichtig|Sürgős és fontos
+Hitno, nije važno|Urgent, not important|Dringend, nicht wichtig|Sürgős, nem fontos
+Nije ni hitno ni važno|Neither urgent nor important|Weder dringend noch wichtig|Se nem sürgős, se nem fontos
+Pusti|Let go|Loslassen|Engedd el
+Skrati ili predaj|Shorten or delegate|Kürzen oder abgeben|Rövidítsd vagy add át
+Uradi odmah|Do now|Sofort erledigen|Csináld most
+Važno, nije hitno|Important, not urgent|Wichtig, nicht dringend|Fontos, nem sürgős
+Sve#liste|All|Alle|Mind
+Ništa na ovoj listi.|Nothing on this list.|Nichts auf dieser Liste.|Semmi ezen a listán.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
+  odgovor: [['answer', 'answers'], ['Antwort', 'Antworten'], ['válasz', 'válasz']],
+  red: [['line', 'lines'], ['Zeile', 'Zeilen'], ['sor', 'sor']],
   šablon: [['template', 'templates'], ['Vorlage', 'Vorlagen'], ['sablon', 'sablon']],
   kvačica: [['tick', 'ticks'], ['Haken', 'Haken'], ['pipa', 'pipa']], cvet: [['flower', 'flowers'], ['Blume', 'Blumen'], ['virág', 'virág']], medalja: [['medal', 'medals'], ['Medaille', 'Medaillen'], ['érem', 'érem']], cifra: [['digit', 'digits'], ['Ziffer', 'Ziffern'], ['számjegy', 'számjegy']], posao: [['job', 'jobs'], ['Auftrag', 'Aufträge'], ['munka', 'munka']],
   čaša: [['glass', 'glasses'], ['Glas', 'Gläser'], ['pohár', 'pohár']],
