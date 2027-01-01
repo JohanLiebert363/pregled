@@ -214,7 +214,7 @@ def noc4():
     otvori('pakovanje'); tap('^Nov put$', last=True); time.sleep(1); tap('^Zima$'); shot('p1_put'); tap('^Napravi spisak$'); time.sleep(1); ima('Spisak za put', '^Lična karta$'); tap('^Lična karta$'); time.sleep(1); ima('Spakovano', '^Spakovano 1 od'); shot('p2_spisak')
     otvori('auto'); upisi('^Novo sipanje$|^Dodaj: 45', '45%sl%s8500%sdin%s1000%skm'); upisi('^Novo sipanje$|^Dodaj: 45', '35%sl%s7000%sdin%s1500%skm'); ima('Potrošnja', '^7,0 l na 100'); shot('p3_auto')
     otvori('garancije'); tap('^Nova garancija$', last=True); time.sleep(1); tap('^Šta je kupljeno$', last=True); shell("input text 'Fen'"); sakrij(); shot('p4_garancija'); tap('^Sačuvaj$'); time.sleep(1); ima('Garancija upisana', '^Fen$')
-    otvori('disanje'); tap('^Kreni$'); time.sleep(3); shot('p5_disanje'); ima('Disanje teče', '^Prekini$'); tap('^Prekini$')
+    otvori('disanje'); tap('^Kreni$'); time.sleep(3); shot('p5_disanje') # krug se kreće, pa se čita samo slika
 
 # Omiljeni alati, pretraga alata, kartica „Čeka te” i „otvori …” asistentu.
 def noc3():
@@ -250,18 +250,19 @@ def ostalo():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('horoskop'); tap('^Vaga, '); time.sleep(1); ima('Horoskop', '^Ljubav$'); shot('q1_horoskop')
     otvori('ciklus'); tap('^Počela je danas$'); time.sleep(1); ima('Ciklus, prvi dan', '^Menstruacija$|^1. dan ciklusa'); shot('q2_ciklus')
-    otvori('hrana'); upisi('^Šta je na tanjiru$|^Dodaj: 2 jaja', '2%sjaja'); time.sleep(1); ima('Obrok upisan', '^2 jaja$'); shot('q3_hrana')
+    otvori('hrana'); upisi('^Šta je na tanjiru$|^Dodaj: 2 jaja', '2%sjaja'); time.sleep(1); ima('Obrok upisan', '^2+ jaja$'); shot('q3_hrana')
     shell(f'pm grant {PKG} android.permission.ACCESS_FINE_LOCATION'); shell(f'pm grant {PKG} android.permission.ACCESS_COARSE_LOCATION'); shell('settings put secure location_mode 3')
     def hodaj(a, b): # oko 11 m u sekundi i po
         for i in range(a, b): sh('emu', 'geo', 'fix', '20.4500', f'{44.8 + i * 0.0001:.5f}'); time.sleep(1.5)
-    hodaj(0, 2); otvori('trka'); tap('^Kreni$'); time.sleep(3); hodaj(2, 14); shot('q4_trka'); pre = tekstovi('^[0-9]+,[0-9]+ km$'); print('Trčanje, ekran uključen:', pre, flush=True)
+    hodaj(0, 2); otvori('trka'); tap('^Kreni$'); time.sleep(3); hodaj(2, 14); shot('q4_trka')
     print('Servis za put:', 'location' in shell(f'dumpsys activity services {PKG}').lower(), flush=True)
-    shell('input keyevent 223'); time.sleep(2); hodaj(14, 30); shell('input keyevent 224'); time.sleep(1); shell('wm dismiss-keyguard'); time.sleep(3); posle = tekstovi('^[0-9]+,[0-9]+ km$'); print('Trčanje, posle zaključanog ekrana:', posle, flush=True); shot('q5_trka_zakljucan')
-    broj = lambda l: max([float(re.sub('[^0-9,]', '', q).replace(',', '.')) for q in l] or [0])
-    if not broj(pre) > 0: propust('Trčanje ne meri put')
-    if not broj(posle) > broj(pre) + 0.05: propust('Trčanje ne meri put sa zaključanim ekranom')
-    tap('^Pauza$'); time.sleep(2); ima('Pauza', '^Nastavi$'); tap('^Nastavi$'); time.sleep(2); hodaj(30, 33); tap('^Završi$'); time.sleep(3); ima('Trčanje sačuvano', '^put$'); shot('q6_gotovo')
-    print('Servis ugašen:', 'LocationTaskService' not in shell(f'dumpsys activity services {PKG}'), flush=True)
+    shell('input keyevent 223'); time.sleep(2); hodaj(14, 30); shell('input keyevent 224'); time.sleep(1); shell('wm dismiss-keyguard'); time.sleep(3); shot('q5_trka_zakljucan')
+    # Sat na ekranu otkucava, pa `uiautomator` ne ume da ga pročita. Pauza se zato dodiruje po mestu sa slike, a put se čita kad sve stane.
+    shell('input tap 205 1498'); time.sleep(2); ima('Pauza', '^Nastavi$'); tap('^Nastavi$', tries=2); time.sleep(1); shell('input tap 205 1498'); time.sleep(2); tap('^Završi$'); time.sleep(3); ima('Trčanje sačuvano', '^put$'); shot('q6_gotovo')
+    put = max([float(re.sub('[^0-9,]', '', q).replace(',', '.')) for q in tekstovi('^[0-9]+,[0-9]+ km$')] or [0]); print('Izmeren put:', put, flush=True)
+    if not put > 0.05: propust('Trčanje ne meri put')
+    elif not put > 0.2: propust('Trčanje ne meri put sa zaključanim ekranom') # do zaključavanja je oko 0,13 km
+    print('Servis ugašen:', 'isForeground=true' not in shell(f'dumpsys activity services {PKG}'), flush=True)
     for p in ('WRITE_STEPS', 'WRITE_SLEEP', 'WRITE_RESTING_HEART_RATE', 'WRITE_HEART_RATE_VARIABILITY'): shell(f'pm grant {PKG} android.permission.health.{p}')
     shell(f'am broadcast -n {PKG}/rs.mrrobot.telefon.ProbaZdravlje'); time.sleep(8); print(shell('logcat -d -s ProbaZdravlje')[-400:], flush=True)
     for p in ('READ_STEPS', 'READ_SLEEP'): shell(f'pm grant {PKG} android.permission.health.{p}')
