@@ -57,7 +57,7 @@ async function draw(net: boolean, mail?: Promise<unknown>, more?: (s: Settings, 
   updateBar(s.bar ? barEntries(entries, accentOf(s.look.accent).fill) : null);
   const look = widgetLook(s);
   updateWidgets({ entries, look }, weatherWidget(w, s.place.name, now, look)); await refreshTools(look).catch(() => {});
-  await reschedule(s.notify ? plan(s, w, ev, tasks, now, dates, bills, await streakFor(tasks, now), await loadDues()) : [], s.odlozi);
+  const n = await streakFor(tasks, now), dues = await loadDues(), list = (at: Date) => plan(s, w, ev, tasks, at, dates, bills, n, dues); await reschedule(s.notify ? list(now) : [], s.odlozi, s.notify ? list : undefined);
   await mail; await more?.(s, w, ev, tasks, now);
   await updateDayWidget({ s, w, entries });
   return ok;

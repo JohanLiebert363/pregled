@@ -8,6 +8,7 @@ import { Icon } from './icons';
 import type { UI } from './glyphs';
 import { Btn, f, Field, Page } from './Page';
 import { Pressable } from './press';
+import { type BlockId, full, shift } from './redosled';
 import { type Channel, type Person, quiet, silence, type Why, why } from './sadrzaj';
 import { type Settings, useStored } from './store';
 import { deviceSupported, notesInfo, notesSupported, usageAllowed, usageSettings } from './telefon';
@@ -31,10 +32,11 @@ const GROUPS: [string, Part[]][] = [
 const NATIVE: CardId[] = ['ekran', 'baterije'];
 
 export function SadrzajSheet({ open, close, value, set, health, show, facts }: { facts: Omit<Why, 'places' | 'people' | 'silent' | 'channels'>; open: boolean; close: () => void; value: Settings; set: (f: (s: Settings) => Settings) => void; health: boolean; show: (w: 'poruke' | 'zdravlje') => void }) {
-  const [asked, setAsked] = useState(false), want = useRef(false), [note, setNote] = useState<Partial<Record<CardId, string>>>({});
+  const [sort, setSort] = useState(false), [asked, setAsked] = useState(false), want = useRef(false), [note, setNote] = useState<Partial<Record<CardId, string>>>({});
   const [people] = useStored<Person[]>(PEOPLE, []), [channels] = useStored<Channel[]>(CHANNELS, []), [places] = useStored<Places>(PLACES, NONE);
   const all: Why = { ...facts, people: people.length, silent: quiet(people, new Date()).length, channels: channels.length, places: !!(places.kuca.trim() || places.posao.trim()) }, reason = (k: CardId) => (value.cards[k] ? why(k, all) : '');
   const put = (k: CardId, on: boolean) => set(v => ({ ...v, cards: { ...v.cards, [k]: on } }));
+  useEffect(() => { if (open) setSort(false); }, [open]);
   useEffect(() => { if (!open) return; const look = () => { if (want.current && usageAllowed()) { want.current = false; setAsked(false); put('ekran', true); } }; const sub = AppState.addEventListener('change', st => { if (st === 'active') look(); }); return () => sub.remove(); }, [open]);
   const ask = async (k: CardId, permission: string, since: number): Promise<boolean> => {
     if (+Platform.Version < since) return true;
@@ -53,8 +55,11 @@ export function SadrzajSheet({ open, close, value, set, health, show, facts }: {
     saobracaj: value.cards.saobracaj && <Adrese />, parking: value.cards.parking && <View style={f.row}><Btn label={tr('Ovde sam parkirao')} onPress={() => { void park(); }} /></View>,
     ljudi: value.cards.ljudi && <Ljudi messages={value.poruke} />, video: value.cards.video && <Kanali />,
   };
+  const tabs = <View key="deo" style={x.tabs} accessibilityRole="tablist"><Chip label={tr('Šta se vidi')} on={!sort} onPress={() => setSort(false)} /><Chip label={tr('Redosled')} on={sort} onPress={() => setSort(true)} /></View>;
+  if (sort) return <Page open={open} close={close} title={tr('Sadržaj pregleda')}>{tabs}<Redosled key="red" value={value} set={set} usable={usable} /></Page>;
   return (
     <Page open={open} close={close} title={tr('Sadržaj pregleda')}>
+      {tabs}
       <Text style={f.note}>{tr('Kartica se pojavi samo kada ima šta da kaže. Ispod uključene piše zašto je sada nema.')}</Text>
       {notesSupported && <Pressable style={f.between} accessibilityRole="button" onPress={() => show('poruke')}><View style={x.icon}><Icon name="mejl" color={C.ink} size={20} /></View><View style={{ flex: 1 }}><Text style={f.text}>{tr('Dogovori iz poruka')}</Text><Text style={x.sub}>{value.poruke ? tr('Uključeno') : tr('Poruke, mejlovi, propušteni pozivi i pošiljke')}</Text></View><Icon name="strelica" size={18} /></Pressable>}
       {GROUPS.map(([title, parts]) => { const list = parts.filter(([k]) => usable(k)); return !!list.length && <View key={title}><Text style={f.h}>{tr(title)}</Text>
@@ -63,6 +68,16 @@ export function SadrzajSheet({ open, close, value, set, health, show, facts }: {
       <Text style={[f.note, { marginTop: 28 }]}>{tr('Analiza vožnje i živa gužva u saobraćaju nisu dostupne drugim aplikacijama, pa za gužvu otvaramo Google mape.')}</Text>
     </Page>);
 }
+/** Samo uključene kartice. Strelica pomera za jedno mesto, a dodir na naziv vodi na vrh. */
+function Redosled({ value, set, usable }: { value: Settings; set: (f: (s: Settings) => Settings) => void; usable: (k: CardId) => boolean }) {
+  const parts = new Map(GROUPS.flatMap(g => g[1]).map(q => [q[0] as BlockId, q])), seen = full(value.red).filter(k => (k === 'ostalo' ? OTHER.some(q => value.cards[q]) : value.cards[k as CardId] && usable(k as CardId)));
+  const move = (k: BlockId, by: -1 | 1 | 'vrh') => set(v => ({ ...v, red: shift(v.red, k, by, seen) }));
+  return <View><Text style={f.note}>{tr('Strelice pomeraju karticu za jedno mesto, a dodir na naziv je vodi na vrh. Upozorenja i ono što upravo traje uvek stoje iznad svega.')}</Text>
+    {seen.map((k, i) => { const q = parts.get(k), name = q ? tr(q[2]) : tr('Put, ljudi, muzika i video'); return <View key={k} style={[f.between, { minHeight: 60 }]}><Pressable onPress={() => move(k, 'vrh')} style={x.name} accessibilityRole="button" accessibilityLabel={tr`${name}, mesto ${i + 1}`} accessibilityHint={tr('Vodi karticu na vrh')}><View style={x.icon}><Icon name={q ? q[1] : 'muzika'} color={C.ink} size={20} /></View><Text style={[f.text, { flex: 1 }]}>{name}</Text></Pressable>
+      <Pressable onPress={() => move(k, -1)} disabled={!i} style={[x.move, !i && { opacity: 0.25 }]} accessibilityRole="button" accessibilityLabel={tr`Gore: ${name}`}><Icon name="gore" color={C.accent} /></Pressable><Pressable onPress={() => move(k, 1)} disabled={i === seen.length - 1} style={[x.move, i === seen.length - 1 && { opacity: 0.25 }]} accessibilityRole="button" accessibilityLabel={tr`Dole: ${name}`}><Icon name="dole" color={C.accent} /></Pressable></View>; })}
+    {!!value.red && <View style={f.row}><Btn label={tr('Vrati redosled aplikacije')} onPress={() => set(({ red, ...v }) => v)} /></View>}</View>;
+}
+const OTHER: CardId[] = ['saobracaj', 'ljudi', 'ekran', 'baterije', 'kuca', 'muzika', 'video', 'ideja'];
 function Adrese() {
   const [v, set] = useStored<Places>(PLACES, NONE);
   return <><Field label={tr('Adresa kuće')} value={v.kuca} onChangeText={kuca => set(o => ({ ...o, kuca }))} maxLength={120} /><Field label={tr('Adresa posla ili škole')} value={v.posao} onChangeText={posao => set(o => ({ ...o, posao }))} maxLength={120} /><Text style={f.note}>{tr('Ujutru radnim danom vidiš put do posla, a uveče do kuće. Adrese ostaju na telefonu.')}</Text></>;
@@ -83,6 +98,7 @@ function Kanali() {
     <Field label={tr('Link ili @ime kanala')} value={text} onChangeText={setText} maxLength={200} autoCapitalize="none" autoCorrect={false} returnKeyType="done" onSubmitEditing={() => { void add(); }} /><View style={f.row}><Btn label={busy ? tr('Sačekaj') : tr('Dodaj')} onPress={() => { void add(); }} /></View></>;
 }
 const x = sheet(() => ({
+  tabs: { flexDirection: 'row', gap: 8, marginBottom: 14 }, name: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 }, move: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }, sub: { fontFamily: F.body, fontSize: 14, lineHeight: 19, color: C.soft },
   why: { fontFamily: F.strong, fontSize: 14, lineHeight: 19, color: C.accent, marginTop: 2 }, more: { paddingLeft: 52, paddingBottom: 14 }, item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 },
 }));

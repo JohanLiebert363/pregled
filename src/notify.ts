@@ -82,12 +82,20 @@ export const MOST = { android: 400, ios: 60 };
 export const nearest = (items: Planned[], most: number): Planned[] => [...items].sort((a, b) => a.at - b.at).slice(0, most);
 let queue = Promise.resolve();
 const TEST = 'proba', FOCUS_END = 'fokus', FAST_END = 'post', TIMER = 'tajmeri', STEP_END = 'rutina', KEPT: string[] = [TEST, FOCUS_END, FAST_END, STEP_END, ...[0, 1, 2, 3, 4].map(i => `${TIMER}-${i}`)];
-export function reschedule(items: Planned[], later: number = SNOOZE.kasnije): Promise<void> {
+type Old = { id: string; title: string; at: number };
+const oldOf = (r: { identifier: string; content: { title?: string | null }; trigger: unknown }): Old => { const t = r.trigger as { value?: number; date?: number | Date } | null; return { id: r.identifier, title: r.content.title ?? '', at: Number(t?.value ?? t?.date) }; };
+/** Koliko Android sme da kasni sa buđenjem bez posebne dozvole. */
+export const LATE = 15 * 60e3;
+/** Podsetnik kome je vreme prošlo, a telefon ga još nije prikazao, ostaje zakazan dok god plan i dalje traži baš njega. Inače bi ga otvaranje aplikacije u tom minutu progutalo. */
+export const overdue = (old: Old[], wanted: Planned[], now: number): string[] => { const ok = new Set(wanted.map(p => `${Math.floor(p.at / 60e3)} ${p.title}`)); return old.filter(o => o.at <= now && o.at > now - LATE && ok.has(`${Math.floor(o.at / 60e3)} ${o.title}`)).map(o => o.id); };
+/** `since` daje isti plan gledan iz nešto ranijeg trenutka, za podsetnike koji kasne. */
+export function reschedule(items: Planned[], later: number = SNOOZE.kasnije, since?: (then: Date) => Planned[]): Promise<void> {
   if (web()) return queue;
   queue = queue.then(async () => {
     const N = lib();
     const old = await N.getAllScheduledNotificationsAsync(); // proba i kraj fokusa ostaju, da ih izmena podešavanja ne otkaže
-    if (old.some(r => KEPT.includes(r.identifier))) await Promise.all(old.filter(r => !KEPT.includes(r.identifier)).map(r => N.cancelScheduledNotificationAsync(r.identifier))); else await N.cancelAllScheduledNotificationsAsync();
+    const now = Date.now(), all = old.map(oldOf), late = since && all.some(o => o.at <= now && o.at > now - LATE) ? overdue(all, since(new Date(now - LATE)), now) : [], stay = [...KEPT, ...late];
+    if (old.some(r => stay.includes(r.identifier))) await Promise.all(old.filter(r => !stay.includes(r.identifier)).map(r => N.cancelScheduledNotificationAsync(r.identifier))); else await N.cancelAllScheduledNotificationsAsync();
     // Na Androidu dugmad rade u pozadini, bez otvaranja aplikacije. Nazivi prate izabrani jezik.
     if (items.some(p => p.task)) { const b = (identifier: string, buttonTitle: string) => ({ identifier, buttonTitle, options: { opensAppToForeground: ios() } }), two = [b('zavrseno', tr('Završeno')), b('kasnije', later === 60 ? tr('Za 1 h') : tr`Za ${later} min`)]; await N.setNotificationCategoryAsync('obaveza', [...two, b('sutra', tr('Sutra'))]); await N.setNotificationCategoryAsync('ponavlja', [...two, ...(later === 60 ? [] : [b('sat', tr('Za 1 h'))])]); }
     let failed = 0; // jedno odbijeno obaveštenje ne sme da odnese i sva posle njega
@@ -105,7 +113,7 @@ export type Pending = { count: number; next?: { title: string; at: number } };
 export async function pending(): Promise<Pending> {
   if (web()) return { count: 0 };
   await queue;
-  const list = (await lib().getAllScheduledNotificationsAsync()).filter(r => r.identifier !== TEST).flatMap(r => { const t = r.trigger as { value?: number; date?: number | Date } | null, at = Number(t?.value ?? t?.date); return at > Date.now() ? [{ title: r.content.title ?? '', at }] : []; }).sort((a, b) => a.at - b.at);
+  const list = (await lib().getAllScheduledNotificationsAsync()).filter(r => r.identifier !== TEST).flatMap(r => { const { at } = oldOf(r); return at > Date.now() ? [{ title: r.content.title ?? '', at }] : []; }).sort((a, b) => a.at - b.at);
   return { count: list.length, next: list[0] };
 }
 /** Zvuk na kraju fokusa ili pauze, i kad je aplikacija zatvorena. `null` ga otkazuje. */
