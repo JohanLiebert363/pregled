@@ -3144,6 +3144,69 @@ Ima: {0}.|Yes: {0}.|Ja: {0}.|Van: {0}.
 Na tvom spisku: {0}.|On your list: {0}.|Auf deiner Liste: {0}.|A listádon: {0}.
 Danas na meniju: {0}.|On the menu today: {0}.|Heute auf dem Speiseplan: {0}.|Ma az étlapon: {0}.
 do {0} {1}.|until {0} {1}|bis {0} {1}|eddig: {0} {1}
+Ana, Marko|Anna, Mark|Anna, Mark|Anna, Márk
+Biljke|Plants|Pflanzen|Növények
+Brisanje prašine|Dusting|Staub wischen|Portörlés
+Brisanje šporeta|Wiping the stove|Herd abwischen|Tűzhely letörlése
+Dnevna soba|Living room|Wohnzimmer|Nappali
+Dodaj poslove po sobama. Vidiš koja soba čeka, a kad imaš malo vremena, dobiješ ono što u njega staje.|Add chores room by room. You see which room is waiting, and when you have a little time you get what fits into it.|Füge Aufgaben nach Räumen hinzu. Du siehst, welcher Raum wartet, und bekommst bei wenig Zeit das, was hineinpasst.|Adj hozzá teendőket szobánként. Látod, melyik szoba vár, és ha van egy kis időd, azt kapod, ami belefér.
+Gde|Where|Wo|Hol
+Gotovo: {0}, {1}.|Done: {0}, {1}.|Erledigt: {0}, {1}.|Kész: {0}, {1}.
+Imam {0} min|I have {0} min|Ich habe {0} min|Van {0} percem
+Imaš 15 minuta? Evo šta staje|Have 15 minutes? See what fits|15 Minuten Zeit? Das passt hinein|Van 15 perced? Ez belefér
+Iznošenje smeća|Taking out the trash|Müll rausbringen|Szemét kivitele
+Jednom mesečno|Once a month|Einmal im Monat|Havonta egyszer
+Jednom nedeljno|Once a week|Einmal pro Woche|Hetente egyszer
+Kad upišeš dvoje ili više, poslovi idu u krug.|With two or more people, chores take turns.|Ab zwei Personen wechseln sich alle ab.|Két vagy több embernél a teendők körbejárnak.
+Ko živi u kući|Who lives at home|Wer wohnt im Haushalt|Kik laknak otthon
+Koliko imaš vremena?|How much time do you have?|Wie viel Zeit hast du?|Mennyi időd van?
+Koliko često|How often|Wie oft|Milyen gyakran
+Kupanje|Bath|Baden|Fürdetés
+Kuća je sređena|Your home is tidy|Dein Zuhause ist ordentlich|Az otthonod rendben
+Kuća, na redu: {0}|Home, due now: {0}|Haushalt, fällig: {0}|Otthon, esedékes: {0}
+Kućni poslovi|Chores|Haushalt|Házimunka
+Ljubimci|Pets|Haustiere|Háziállatok
+Na primer: usisavanje|For example: vacuuming|Zum Beispiel: Staubsaugen|Például: porszívózás
+Navika|Habit|Gewohnheit|Szokás
+Ne sad: {0}|Not now: {0}|Nicht jetzt: {0}|Most ne: {0}
+Ništa ne staje u to vreme. Probaj duže.|Nothing fits into that time. Try longer.|In diese Zeit passt nichts. Probier es länger.|Ennyi időbe semmi sem fér bele. Próbálj többet.
+Ništa ne čeka. Ovo vreme je tvoje.|Nothing is waiting. This time is yours.|Nichts wartet. Diese Zeit gehört dir.|Semmi sem vár. Ez az idő a tiéd.
+Nov peškir|Fresh towel|Frisches Handtuch|Tiszta törölköző
+Nov posao|New chore|Neue Aufgabe im Haushalt|Új házimunka
+Nova posteljina|Fresh bed linen|Frische Bettwäsche|Tiszta ágynemű
+Od koje sobe krećeš?|Which room first?|Mit welchem Raum beginnst du?|Melyik szobával kezded?
+Par mirnih udaha|A few calm breaths|Ein paar ruhige Atemzüge|Pár nyugodt lélegzet
+Ponovi kartice|Review flashcards|Karten wiederholen|Kártyák ismétlése
+Pošalji šta je na redu|Send what is due|Fälliges senden|Esedékesek küldése
+Pranje WC šolje|Cleaning the toilet|Toilette putzen|WC takarítása
+Pranje poda|Mopping|Boden wischen|Felmosás
+Pranje prozora|Washing windows|Fenster putzen|Ablakmosás
+Pranje sudova|Washing dishes|Abwasch|Mosogatás
+Pranje veša|Laundry|Wäsche waschen|Mosás
+Presađivanje|Repotting|Umtopfen|Átültetés
+Prikaži opet|Show again|Wieder anzeigen|Mutasd újra
+Ranije: {0}|Before: {0}|Früher: {0}|Korábban: {0}
+Sat vremena|An hour|Eine Stunde|Egy óra
+Soba po soba, i ko je na redu|Room by room, and whose turn it is|Raum für Raum, und wer dran ist|Szobáról szobára, és ki következik
+Spavaća soba|Bedroom|Schlafzimmer|Hálószoba
+Sređivanje ormara|Tidying the wardrobe|Schrank aufräumen|Szekrény rendezése
+Sve je sređeno. Odmori.|Everything is tidy. Take a rest.|Alles ist ordentlich. Ruh dich aus.|Minden rendben. Pihenj.
+To je sve za ovoliko vremena. Odmor se isto računa.|That is all for this much time. Rest counts too.|Das ist alles für diese Zeit. Ausruhen zählt auch.|Ennyi időre ez minden. A pihenés is számít.
+Uradi|Do it|Erledigen|Megcsinálom
+Usisavanje|Vacuuming|Staubsaugen|Porszívózás
+Već je gotovo|Already done|Schon erledigt|Már kész
+Zalivanje|Watering|Gießen|Öntözés
+još nije rađeno|not done yet|noch nicht gemacht|még nem volt
+strana {0}|page {0}|Seite {0}|{0}. oldal
+za danas|for today|für heute|mára
+Čišćenje lavaboa|Cleaning the sink|Waschbecken putzen|Mosdó takarítása
+Čišćenje posipa|Cleaning the litter box|Katzenklo reinigen|Alom takarítása
+Čišćenje posude za hranu|Washing the food bowl|Futternapf reinigen|Etetőtál mosása
+Čišćenje tuša|Cleaning the shower|Dusche putzen|Zuhany takarítása
+čeka od ranije|waiting from before|wartet schon länger|korábbról vár
+Đubrenje|Fertilizing|Düngen|Tápoldatozás
+Šta sad?|What now?|Was jetzt?|Mi legyen most?
+„Kreni” pokreće tajmer. Predlozi su iz tvojih obaveza, kuće, navika, kartica i knjiga.|“Start” starts a timer. Ideas come from your to-dos, chores, habits, flashcards and books.|„Los“ startet einen Timer. Die Vorschläge kommen aus deinen Aufgaben, Haushalt, Gewohnheiten, Karten und Büchern.|A „Kezdés” időzítőt indít. Az ötletek a teendőidből, a házimunkából, a szokásaidból, kártyáidból és könyveidből jönnek.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
