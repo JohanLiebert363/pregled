@@ -3474,11 +3474,28 @@ Na poslu: {0}, dana {1}.|At work: {0}, days {1}.|Bei der Arbeit: {0}, Tage {1}.|
 Zarada: {0}.|Pay: {0}.|Verdienst: {0}.|Kereset: {0}.
 {0}: rata {1}, još {2}.|{0}: payment {1}, {2} left.|{0}: Rate {1}, noch {2}.|{0}: részlet {1}, még {2}.
 Na redu u kući: {0}.|Due at home: {0}.|Zu Hause fällig: {0}.|Otthon esedékes: {0}.
+Moji alati|My tools|Meine Werkzeuge|Eszközeim
+Omiljeni alati i šta je u njima novo|Favorite tools and what is new in them|Lieblingswerkzeuge und was es Neues gibt|Kedvenc eszközök és ami bennük új
+Danas slobodno|Off today|Heute frei|Ma szabad
+Današnji dan je upisan|Today is written down|Heute ist eingetragen|A mai nap be van írva
+Nema više časova danas|No more classes today|Heute kein Unterricht mehr|Ma nincs több óra
+Sve je ponovljeno|All reviewed|Alles wiederholt|Minden átismételve
+Sve je sređeno|All done|Alles erledigt|Minden rendben
+Pojavi se kad u Alatima izabereš omiljene.|Appears once you choose favorites in Tools.|Erscheint, sobald du unter Werkzeuge Favoriten wählst.|Akkor jelenik meg, ha az Eszközökben kedvenceket választasz.
+Obrok pre {0}|Fed {0} ago|Mahlzeit vor {0}|Etetés: {0}
+Na poslu {0}|At work {0}|Bei der Arbeit {0}|Munkában {0}
+Na redu: {0}|Due: {0}|Fällig: {0}|Esedékes: {0}
+kasni|overdue|überfällig|késik
+isteklo|expired|abgelaufen|lejárt
+Prosek {0}|Average {0}|Schnitt {0}|Átlag {0}
+{0}, dan {1}|{0}, day {1}|{0}, Tag {1}|{0}, {1}. nap
+Za ponavljanje: {0}|To review: {0}|Zu wiederholen: {0}|Ismétlésre vár: {0}
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
   obrok: [['meal', 'meals'], ['Mahlzeit', 'Mahlzeiten'], ['étkezés', 'étkezés']],
   'radni dan': [['work day', 'work days'], ['Arbeitstag', 'Arbeitstage'], ['munkanap', 'munkanap']],
+  namirnica: [['item', 'items'], ['Lebensmittel', 'Lebensmittel'], ['élelmiszer', 'élelmiszer']],
   kartica: [['flashcard', 'flashcards'], ['Karte', 'Karten'], ['kártya', 'kártya']],
   odgovor: [['answer', 'answers'], ['Antwort', 'Antworten'], ['válasz', 'válasz']],
   'završena obaveza': [['finished to-do', 'finished to-dos'], ['erledigte Aufgabe', 'erledigte Aufgaben'], ['elvégzett teendő', 'elvégzett teendő']],

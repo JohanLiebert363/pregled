@@ -216,6 +216,10 @@ def rilsovi():
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
 # Godina, značke, pretplate i pretvarač mera.
+def noc19():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('beba'); tap('^Leva$'); time.sleep(1); otvori('alati'); nadji('^Porodica$'); time.sleep(2); tap('^Gotovo$'); time.sleep(2); nadji('^Moji alati$'); time.sleep(1); shot('y1_moji'); ima('Stanje alata', '^Beba[.] Obrok pre|^Obrok pre')
+
 def noc18():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('asistent'); pitaj('beba%s120%sml'); time.sleep(3); ima('Upis bebe', '^Upisano: Fla.ica, 120 ml'); pitaj('kad%sje%sbeba%sjela'); time.sleep(3); ima('Odgovor o bebi', '^Poslednji obrok'); pitaj('koliko%sje%ssati%su%sTokiju'); time.sleep(3); ima('Sat u gradu', '^Tokio: '); shot('x1_recenice'); pitaj('stigla%ssam%sna%sposao'); time.sleep(3); ima('Dolazak', '^Na poslu od'); shot('x2_posao')
@@ -398,8 +402,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc19': # kratka proba omiljenih alata na početnom ekranu
+    noc19(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc18': # kratka proba upisa i pitanja za novije alate
     noc18(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc17': # kratka proba bebe, ljubimaca i gotovog izbora
