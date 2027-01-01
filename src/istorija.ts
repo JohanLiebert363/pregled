@@ -6,7 +6,7 @@ import { type Habit } from './navike.ts';
 /** `id`, naziv i sat u kom je štiklirano. */
 export type Done = { id: string; t: string; h: number };
 export type History = Record<string, { d: Done[]; /** Koliko je bilo na spisku. */ p: number }>;
-const KEEP = 70, MAX = 60;
+const KEEP = 400, MAX = 60;
 const row = (v: unknown): { d: Done[]; p: number } | null => { const r = v as { d?: unknown; p?: unknown } | null; return r && typeof r === 'object' && Array.isArray(r.d) && typeof r.p === 'number' ? { d: r.d.filter(x => x && typeof x.id === 'string' && typeof x.t === 'string' && typeof x.h === 'number'), p: r.p } : null; };
 
 /** Zapiše današnje stanje. Vraća isti objekat kad se ništa nije promenilo. */

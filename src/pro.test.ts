@@ -53,7 +53,7 @@ test('istorija: beleži završeno, pamti obrisano, zaboravlja vraćeno', () => {
   assert.equal(record(h, [task('a'), task('b', { done: true })], new Date(2026, 11, 30, 18)), h); // ništa novo
   h = record(h, [task('a', { done: true })], new Date(2026, 11, 30, 18)); assert.deepEqual(h[D].d.map(x => [x.id, x.h]), [['b', 9], ['a', 18]]);
   h = record(h, [task('a')], now); assert.deepEqual([h[D].d.length, h[D].p], [1, 2]);
-  assert.deepEqual(record({}, [], now), {}); assert.deepEqual(Object.keys(record({ '2026-01-01': { d: [], p: 1 } }, [task('a')], now)), [D]); // staro se briše
+  assert.deepEqual(record({}, [], now), {}); assert.deepEqual(Object.keys(record({ '2025-01-01': { d: [], p: 1 } }, [task('a')], now)), [D]); // staro se briše
 });
 test('nedelja: zbir, poređenje sa istim brojem dana i najbolji dan', () => {
   const day = (n: number, p = n, hour = 9) => ({ d: Array.from({ length: n }, (_, i) => ({ id: `${i}`, t: 't', h: hour })), p });

@@ -90,7 +90,7 @@ export const fetchNews = async (id: SourceId) => {
 
 // Expo Go nema modul za kalendar, zato radi samo u instaliranoj aplikaciji (APK).
 export const calendarSupported = Platform.OS !== 'web' && !isRunningInExpoGo();
-export async function fetchEvents(ask: boolean): Promise<CalEvent[] | null> {
+export async function fetchEvents(ask: boolean, span?: { from: Date; to: Date }): Promise<CalEvent[] | null> {
   if (!calendarSupported) return null;
   const Cal = require('expo-calendar') as typeof import('expo-calendar');
   let p = await Cal.getCalendarPermissions();
@@ -99,7 +99,7 @@ export async function fetchEvents(ask: boolean): Promise<CalEvent[] | null> {
   const cals = (await Cal.getCalendars(Cal.EntityTypes.EVENT)).filter(c => c.isVisible !== false);
   if (!cals.length) return [];
   const n = new Date(), from = new Date(n.getFullYear(), n.getMonth(), n.getDate());
-  const evs = await Cal.listEvents(cals.map(c => c.id), from, addDays(from, 8));
+  const evs = await Cal.listEvents(cals.map(c => c.id), span?.from ?? from, span?.to ?? addDays(from, 8));
   return evs.map(e => {
     let start = new Date(e.startDate).getTime(), end = new Date(e.endDate).getTime();
     if (e.allDay) { // celodnevni događaji su zapisani u UTC ponoć

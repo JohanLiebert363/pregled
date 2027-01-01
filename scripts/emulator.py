@@ -208,6 +208,13 @@ def rilsovi():
     ugasi(); otvori('lekovi'); ima('Vitamin posle gašenja', '^Uzeto u '); otvori('danas'); ima('Moj dan', '^Tri najvažnije$'); shot('r15_danas')
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
+# Mesec i istorija urađenog.
+def noc6():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    otvori('mesec'); shot('s1_mesec'); upisi('^Nova obaveza za taj dan$|^Dodaj: u 18', 'Kupi%shleb'); ima('Obaveza u danu', '^Kupi hleb$'); shot('s2_dan')
+    tap('^Kupi hleb$', last=True); time.sleep(2); shot('s3_izmena'); otvori('mesec'); tap('^Sledeći mesec$'); time.sleep(1); shot('s4_sledeci'); tap('^Navike$', last=True); time.sleep(1); shot('s5_navike')
+    otvori('uradjeno'); ima('Urađeno', '^Nađi urađeno$|^Na primer: zubar'); shot('s6_uradjeno')
+
 # Izazovi, tajmeri, lista želja, knjige i serije.
 def noc5():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
@@ -310,8 +317,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc6': # kratka proba meseca i istorije
+    noc6(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc5': # kratka proba izazova, tajmera, želja i knjiga
     noc5(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc4': # kratka proba pakovanja, auta, garancija i disanja
