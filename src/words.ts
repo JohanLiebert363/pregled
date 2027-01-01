@@ -3490,12 +3490,42 @@ isteklo|expired|abgelaufen|lejárt
 Prosek {0}|Average {0}|Schnitt {0}|Átlag {0}
 {0}, dan {1}|{0}, day {1}|{0}, Tag {1}|{0}, {1}. nap
 Za ponavljanje: {0}|To review: {0}|Zu wiederholen: {0}|Ismétlésre vár: {0}
+Preseli se|Move in|Umziehen|Költözz át
+Obaveze iz druge aplikacije|To-dos from another app|Aufgaben aus einer anderen App|Teendők másik alkalmazásból
+Preneto: {0}|Moved: {0}|Übernommen: {0}|Áthozva: {0}
+To je ZIP. Raspakuj ga u aplikaciji za fajlove, pa izaberi fajl iz njega.|This is a ZIP. Unpack it in your files app, then choose a file from it.|Das ist eine ZIP-Datei. Entpacke sie in der Dateien-App und wähle dann eine Datei daraus.|Ez egy ZIP. Csomagold ki a fájlkezelőben, majd válassz belőle egy fájlt.
+Taj fajl ne prepoznajem. Pogledaj ispod kako se izvozi.|I don't recognize this file. See below how to export.|Diese Datei erkenne ich nicht. Unten steht, wie man exportiert.|Ezt a fájlt nem ismerem fel. Lent látod, hogyan kell exportálni.
+Završeno, ne prenosi se|Done, not moved|Erledigt, wird nicht übernommen|Kész, nem kerül át
+Kasni, ide na danas|Overdue, goes to today|Überfällig, kommt auf heute|Késésben, a mai napra kerül
+Već imaš|You already have it|Hast du schon|Már megvan
+Prošli događaji|Past events|Vergangene Termine|Elmúlt események
+Ponavljanje ili datum koji ne umem da pročitam|A repeat or date I can't read|Wiederholung oder Datum, das ich nicht lesen kann|Olyan ismétlés vagy dátum, amit nem tudok elolvasni
+Preko granice od 500|Over the limit of 500|Über der Grenze von 500|Az 500-as határ felett
+Izvezi obaveze iz stare aplikacije u fajl, pa ga izaberi ovde. Fajl ostaje na telefonu.|Export your to-dos from the old app to a file, then choose it here. The file stays on your phone.|Exportiere deine Aufgaben aus der alten App in eine Datei und wähle sie hier aus. Die Datei bleibt auf deinem Handy.|Exportáld a teendőidet a régi alkalmazásból egy fájlba, majd válaszd ki itt. A fájl a telefonon marad.
+Izaberi drugi fajl|Choose another file|Andere Datei wählen|Másik fájl választása
+Izaberi fajl|Choose a file|Datei wählen|Fájl választása
+Nalepi sadržaj fajla|Paste the file's contents|Inhalt der Datei einfügen|Illeszd be a fájl tartalmát
+Pročitaj|Read it|Lesen|Beolvasás
+Obaveze bez datuma idu u beleške kao spisak.|To-dos without a date go to notes as a checklist.|Aufgaben ohne Datum kommen als Liste in die Notizen.|A dátum nélküli teendők listaként a jegyzetekbe kerülnek.
+U ovom fajlu nema ničega novog.|There is nothing new in this file.|In dieser Datei ist nichts Neues.|Ebben a fájlban nincs semmi új.
+Dodaj naziv liste kao oznaku|Add the list name as a tag|Listennamen als Tag anfügen|A lista neve legyen címke
+Prenesi ({0})|Move ({0})|Übernehmen ({0})|Áthozás ({0})
+Kako se izvozi|How to export|So exportierst du|Így exportálj
+Tabela|Spreadsheet|Tabelle|Táblázat
+Na računaru otvori projekat, pa u meniju sa tri tačke izaberi izvoz u CSV. Svaki projekat je poseban fajl.|On a computer, open a project, then choose export to CSV in the three dots menu. Each project is its own file.|Öffne am Computer ein Projekt und wähle im Menü mit den drei Punkten den Export als CSV. Jedes Projekt ist eine eigene Datei.|Számítógépen nyiss meg egy projektet, majd a hárompontos menüben válaszd a CSV exportot. Minden projekt külön fájl.
+Na računaru otvori podešavanja, pa nalog, i napravi rezervnu kopiju. Dobija se jedan CSV fajl.|On a computer, open settings, then account, and make a backup. You get one CSV file.|Öffne am Computer die Einstellungen, dann das Konto, und erstelle ein Backup. Du bekommst eine CSV-Datei.|Számítógépen nyisd meg a beállításokat, azon belül a fiókot, és készíts biztonsági mentést. Egy CSV fájlt kapsz.
+Na takeout.google.com izaberi samo Tasks. Raspakuj preuzeti fajl i izaberi Tasks.json.|On takeout.google.com choose only Tasks. Unpack the downloaded file and choose Tasks.json.|Wähle auf takeout.google.com nur Tasks. Entpacke die Datei und wähle Tasks.json.|A takeout.google.com oldalon csak a Tasks elemet válaszd. Csomagold ki a letöltött fájlt, és válaszd a Tasks.json fájlt.
+Na takeout.google.com izaberi samo Keep. Svaka beleška je poseban JSON fajl.|On takeout.google.com choose only Keep. Each note is its own JSON file.|Wähle auf takeout.google.com nur Keep (Notizen). Jede Notiz ist eine eigene JSON-Datei.|A takeout.google.com oldalon csak a Keep elemet válaszd. Minden jegyzet külön JSON fájl.
+U meniju table izaberi štampanje i izvoz, pa JSON.|In the board menu choose print and export, then JSON.|Wähle im Board-Menü Drucken und Exportieren, dann JSON.|A tábla menüjében válaszd a nyomtatás és exportálás pontot, majd a JSON-t.
+Google, Apple i Outlook kalendar izvoze ICS fajl. Prošli događaji se ne prenose.|Google, Apple and Outlook calendars export an ICS file. Past events are not moved.|Google, Apple und Outlook Kalender exportieren eine ICS-Datei. Vergangene Termine werden nicht übernommen.|A Google, az Apple és az Outlook naptár ICS fájlt exportál. Az elmúlt események nem kerülnek át.
+CSV sa kolonom Naziv ili Title. Kolone za datum, vreme i listu nisu obavezne.|A CSV with a Title column. Date, time and list columns are optional.|Eine CSV mit einer Spalte Titel. Spalten für Datum, Zeit und Liste sind freiwillig.|CSV egy Cím vagy Title oszloppal. A dátum, az idő és a lista oszlopa nem kötelező.
 `;
 /** Oblici uz broj: jednina i množina. Prazno znači da ostaje samo broj. */
 export const COUNTS: Record<string, [string, string][]> = {
   obrok: [['meal', 'meals'], ['Mahlzeit', 'Mahlzeiten'], ['étkezés', 'étkezés']],
   'radni dan': [['work day', 'work days'], ['Arbeitstag', 'Arbeitstage'], ['munkanap', 'munkanap']],
   namirnica: [['item', 'items'], ['Lebensmittel', 'Lebensmittel'], ['élelmiszer', 'élelmiszer']],
+  beleška: [['note', 'notes'], ['Notiz', 'Notizen'], ['jegyzet', 'jegyzet']],
   kartica: [['flashcard', 'flashcards'], ['Karte', 'Karten'], ['kártya', 'kártya']],
   odgovor: [['answer', 'answers'], ['Antwort', 'Antworten'], ['válasz', 'válasz']],
   'završena obaveza': [['finished to-do', 'finished to-dos'], ['erledigte Aufgabe', 'erledigte Aufgaben'], ['elvégzett teendő', 'elvégzett teendő']],

@@ -216,6 +216,14 @@ def rilsovi():
     otvori('pregled'); shell('input swipe 540 1500 540 700 400'); time.sleep(1); shot('r16_pregled')
 
 # Godina, značke, pretplate i pretvarač mera.
+# Fajl iz druge aplikacije: bira se u sistemskom prozoru, pa se prenosi.
+def noc20():
+    def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
+    import datetime; dan = (datetime.date.today() + datetime.timedelta(days=3)).isoformat()
+    open('proba/todoist.csv', 'w').write(f'TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,DATE\ntask,Plati porez,,1,1,{dan}\ntask,Ponesi licnu kartu,,4,2,\ntask,Zalij cvece,,4,1,every day\ntask,Jednog dana,,4,1,\n')
+    subprocess.run(['adb', 'push', 'proba/todoist.csv', '/sdcard/Download/todoist.csv']); otvori('selidba'); ima('Selidba', '^Izvezi obaveze iz stare'); shot('z1_selidba')
+    tap('^Izaberi fajl$'); time.sleep(5); shot('z2_izbor'); tap('^todoist.*csv'); time.sleep(4); shot('z3_nadjeno'); ima('Pročitan Todoist', '^Todoist$'); ima('Korak uz obavezu', 'korak$'); nadji('^Prenesi .3.$'); time.sleep(2); shot('z4_preneto'); ima('Preneto', '^Preneto: 3')
+
 def noc19():
     def ima(sta, rx, **k): n = find(rx, tries=3, **k) is not None; print(sta + ':', n, flush=True); n or propust(sta)
     otvori('beba'); tap('^Leva$'); time.sleep(1); otvori('alati'); nadji('^Porodica$'); time.sleep(2); tap('^Gotovo$'); time.sleep(2); nadji('^Moji alati$'); time.sleep(1); shot('y1_moji'); ima('Stanje alata', '^Beba[.] Obrok pre|^Obrok pre')
@@ -402,8 +410,10 @@ if os.environ.get('SAMO') == 'greska': # kratka proba ekrana za greške
 if os.environ.get('SAMO') == 'rilsovi': # kratka proba novih alata
     rilsovi(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc-sve': # sve kratke probe alata iz 2.25 do 2.30, jedna za drugom
-    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, ostalo): print('PROBA', proba.__name__, flush=True); proba()
+    for proba in (noc, noc2, noc3, noc4, noc5, noc6, noc7, noc8, noc9, noc10, noc11, noc12, noc13, noc14, noc15, noc16, noc17, noc18, noc19, noc20, ostalo): print('PROBA', proba.__name__, flush=True); proba()
     open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
+if os.environ.get('SAMO') == 'noc20': # kratka proba prelaska iz druge aplikacije
+    noc20(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc19': # kratka proba omiljenih alata na početnom ekranu
     noc19(); open('proba/log.txt', 'w').write(shell('logcat -d')); zavrsi(); sys.exit()
 if os.environ.get('SAMO') == 'noc18': # kratka proba upisa i pitanja za novije alate
