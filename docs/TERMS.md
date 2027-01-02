@@ -6,7 +6,7 @@ Contact / kontakt: https://github.com/JohanLiebert363/pregled/issues
 
 ## English
 
-Last changed: 31 December 2026
+Last changed: 2 January 2027
 
 ### In short
 
@@ -18,7 +18,7 @@ Nothing here reduces the rights you have as a consumer under the law of your cou
 
 ### Who provides the service
 
-Pregled is made by an independent author. The name and address will be added here before publishing.
+Pregled is made by an independent author Edin Tahiri, legal rights Adis Tahiri.
 
 For questions, open an issue on the app’s GitHub page. Issues are public, so do not put personal data in them.
 
@@ -112,7 +112,7 @@ Ništa ovde ne umanjuje prava koja kao potrošač imaš po zakonu svoje zemlje.
 
 ### Ko pruža uslugu
 
-Pregled pravi nezavisni autor. Ime i adresa biće upisani ovde pre objavljivanja.
+Pregled pravi nezavisni autor pod imenom Edin Tahiri. Legalna prava su pod Adis Tahiri.
 
 Za pitanja otvori prijavu na GitHub stranici aplikacije. Prijave su javne, pa u njih ne upisuj lične podatke.
 
