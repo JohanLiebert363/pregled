@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ImageView android:id="@+id/rezime_podloga" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/asistent_podloga" android:tint="#0F0F10" android:scaleType="fitXY" android:importantForAccessibility="no" />
+  <ViewFlipper android:id="@+id/rezime_strane" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="5000" android:inAnimation="@anim/rezime_udji" android:outAnimation="@anim/rezime_izadji">
+    <include layout="@layout/rezime_dan" />
+  </ViewFlipper>
+</FrameLayout>

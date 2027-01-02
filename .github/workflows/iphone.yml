@@ -1,0 +1,30 @@
+# Otvara Pregled u Expo Go na iPhone simulatoru i slika ekrane. Slike su u izdanju proba-iphone-N.
+name: iPhone
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['App.tsx', 'app.json', 'src/**', 'scripts/iphone/**', '.github/workflows/iphone.yml']
+permissions:
+  contents: write
+jobs:
+  proba:
+    # GitHub ume da nema slobodan Mac, pa se traže dve vrste. Dovoljno je da jedna prođe.
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-latest, macos-15] }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: curl -fsSL https://get.maestro.mobile.dev | bash && echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - run: bash scripts/iphone/pokreni.sh
+      - name: Sačuvaj slike
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}", MAC: "${{ matrix.mac }}" }
+        run: tar czf slike.tgz slike && gh release create "proba-iphone-$GITHUB_RUN_NUMBER-$MAC" slike.tgz --prerelease --title "Proba na iPhone-u $GITHUB_RUN_NUMBER" --notes "Slike ekrana iz Expo Go."

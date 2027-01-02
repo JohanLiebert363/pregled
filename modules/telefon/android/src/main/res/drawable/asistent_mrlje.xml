@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mrlje sjaja. Pomera ih asistent_sjaj.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="360dp" android:height="180dp" android:viewportWidth="360" android:viewportHeight="180">
+  <group android:translateX="30" android:translateY="196">
+    <group android:name="plava" android:translateX="-34" android:scaleY="1.0">
+      <path android:pathData="M-150,0a150,150 0 1,0 300,0a150,150 0 1,0 -300,0z">
+        <aapt:attr name="android:fillColor">
+          <gradient android:type="radial" android:centerX="0" android:centerY="0" android:gradientRadius="150">
+            <item android:offset="0" android:color="#F23F7DF5" />
+            <item android:offset="0.2" android:color="#CC3F7DF5" />
+            <item android:offset="0.4" android:color="#853F7DF5" />
+            <item android:offset="0.6" android:color="#423F7DF5" />
+            <item android:offset="0.8" android:color="#123F7DF5" />
+            <item android:offset="1" android:color="#003F7DF5" />
+          </gradient>
+        </aapt:attr>
+      </path>
+    </group>
+  </group>
+  <group android:translateX="150" android:translateY="196">
+    <group android:name="nebo" android:translateX="40" android:scaleY="0.8">
+      <path android:pathData="M-135,0a135,135 0 1,0 270,0a135,135 0 1,0 -270,0z">
+        <aapt:attr name="android:fillColor">
+          <gradient android:type="radial" android:centerX="0" android:centerY="0" android:gradientRadius="135">
+            <item android:offset="0" android:color="#F24FB3F7" />
+            <item android:offset="0.2" android:color="#CC4FB3F7" />
+            <item android:offset="0.4" android:color="#854FB3F7" />
+            <item android:offset="0.6" android:color="#424FB3F7" />
+            <item android:offset="0.8" android:color="#124FB3F7" />
+            <item android:offset="1" android:color="#004FB3F7" />
+          </gradient>
+        </aapt:attr>
+      </path>
+    </group>
+  </group>
+  <group android:translateX="250" android:translateY="196">
+    <group android:name="indigo" android:translateX="-36" android:scaleY="0.85">
+      <path android:pathData="M-130,0a130,130 0 1,0 260,0a130,130 0 1,0 -260,0z">
+        <aapt:attr name="android:fillColor">
+          <gradient android:type="radial" android:centerX="0" android:centerY="0" android:gradientRadius="130">
+            <item android:offset="0" android:color="#F27F7BF4" />
+            <item android:offset="0.2" android:color="#CC7F7BF4" />
+            <item android:offset="0.4" android:color="#857F7BF4" />
+            <item android:offset="0.6" android:color="#427F7BF4" />
+            <item android:offset="0.8" android:color="#127F7BF4" />
+            <item android:offset="1" android:color="#007F7BF4" />
+          </gradient>
+        </aapt:attr>
+      </path>
+    </group>
+  </group>
+  <group android:translateX="345" android:translateY="196">
+    <group android:name="ljubicasta" android:translateX="30" android:scaleY="0.95">
+      <path android:pathData="M-145,0a145,145 0 1,0 290,0a145,145 0 1,0 -290,0z">
+        <aapt:attr name="android:fillColor">
+          <gradient android:type="radial" android:centerX="0" android:centerY="0" android:gradientRadius="145">
+            <item android:offset="0" android:color="#F2B78AF9" />
+            <item android:offset="0.2" android:color="#CCB78AF9" />
+            <item android:offset="0.4" android:color="#85B78AF9" />
+            <item android:offset="0.6" android:color="#42B78AF9" />
+            <item android:offset="0.8" android:color="#12B78AF9" />
+            <item android:offset="1" android:color="#00B78AF9" />
+          </gradient>
+        </aapt:attr>
+      </path>
+    </group>
+  </group>
+</vector>

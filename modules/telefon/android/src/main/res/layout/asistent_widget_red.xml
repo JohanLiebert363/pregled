@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Jedan red, za nizak widget. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent">
+  <ImageView android:id="@+id/asistent_podloga" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/asistent_podloga" android:scaleType="fitXY" android:importantForAccessibility="no" />
+  <ProgressBar android:id="@+id/asistent_sjaj" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="match_parent" android:indeterminate="true" android:indeterminateOnly="false" android:indeterminateDrawable="@drawable/asistent_sjaj" android:importantForAccessibility="no" />
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="18dp" android:paddingEnd="8dp">
+    <LinearLayout android:id="@+id/asistent_pitaj" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="8dp" android:orientation="vertical">
+    <ViewFlipper android:id="@+id/asistent_reci" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:autoStart="true" android:flipInterval="5000" android:inAnimation="@anim/asistent_udji" android:outAnimation="@anim/asistent_izadji">
+      <TextView android:id="@+id/asistent_rec1" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical|start" android:text="Šta ti treba?" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+      <TextView android:id="@+id/asistent_rec2" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical|start" android:text="Šta imam danas" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+      <TextView android:id="@+id/asistent_rec3" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical|start" android:text="Kakvo je vreme sutra" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+      <TextView android:id="@+id/asistent_rec4" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical|start" android:text="Dodaj sutra u 18h trening" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+    </ViewFlipper>
+    </LinearLayout>
+      <FrameLayout android:id="@+id/asistent_govori" android:layout_width="44dp" android:layout_height="44dp">
+        <ImageView android:id="@+id/asistent_krug" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/asistent_krug" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/asistent_mikrofon" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:src="@drawable/asistent_mikrofon" android:importantForAccessibility="no" />
+      </FrameLayout>
+  </LinearLayout>
+</FrameLayout>

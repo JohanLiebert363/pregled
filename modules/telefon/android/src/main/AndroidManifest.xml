@@ -1,0 +1,94 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <!-- Bez ovoga Android sme da pomeri podsetnik i za više minuta. -->
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+  <!-- Zdravlje se samo čita, i to tek kad korisnik dozvoli svaku vrstu podataka posebno. -->
+  <uses-permission android:name="android.permission.health.READ_STEPS" />
+  <uses-permission android:name="android.permission.health.READ_SLEEP" />
+  <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+  <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
+  <uses-permission android:name="android.permission.health.READ_HEART_RATE_VARIABILITY" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <!-- Delovi pregleda koje korisnik sam uključuje: vreme uz ekran, baterije slušalica i sata i tačno mesto gde je parkirao. -->
+  <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+  <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+  <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+  <queries>
+    <!-- Nazivi aplikacija u kartici „Vreme uz ekran”. -->
+    <intent>
+      <action android:name="android.intent.action.MAIN" />
+      <category android:name="android.intent.category.LAUNCHER" />
+    </intent>
+    <package android:name="com.google.android.apps.healthdata" />
+    <!-- Glas kojim asistent čita. -->
+    <intent>
+      <action android:name="android.intent.action.TTS_SERVICE" />
+    </intent>
+  </queries>
+  <application>
+    <!-- Health Connect odavde otvara politiku privatnosti: prva stavka do Androida 13, druga od Androida 14. Bez njih dozvola ne može da se traži. -->
+    <activity android:name=".ZdravljeRazlogActivity" android:exported="true" android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true">
+      <intent-filter>
+        <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+      </intent-filter>
+    </activity>
+    <activity-alias android:name=".ZdravljeDozvoleActivity" android:exported="true" android:targetActivity=".ZdravljeRazlogActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+        <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+      </intent-filter>
+    </activity-alias>
+    <!-- Čita poruke i mejlove iz obaveštenja, tek kad ga korisnik uključi u podešavanjima Androida. Vezuje ga samo sistem. -->
+    <service android:name=".PorukeSlusalac" android:exported="true" android:label="@string/poruke_slusalac" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+      <intent-filter>
+        <action android:name="android.service.notification.NotificationListenerService" />
+      </intent-filter>
+    </service>
+    <!-- Meni Podeli: tekst ili slika iz druge aplikacije. -->
+    <activity android:name=".PodeliActivity" android:exported="true" android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity="">
+      <intent-filter android:label="Pregled">
+        <action android:name="android.intent.action.SEND" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="text/plain" />
+        <data android:mimeType="image/*" />
+      </intent-filter>
+      <!-- Označen tekst u bilo kojoj aplikaciji, u istom meniju gde je Kopiraj. -->
+      <intent-filter android:label="@string/dodaj_u_pregled">
+        <action android:name="android.intent.action.PROCESS_TEXT" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="text/plain" />
+      </intent-filter>
+    </activity>
+    <!-- Pločica u brzim podešavanjima. Vezuje je samo sistem. -->
+    <service android:name=".NovaObavezaPlocica" android:exported="true" android:icon="@drawable/plocica_plus" android:label="@string/nova_obaveza" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE" />
+      </intent-filter>
+    </service>
+    <receiver android:name=".TrakaReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        <action android:name="android.intent.action.TIME_SET" />
+        <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+      </intent-filter>
+    </receiver>
+    <receiver android:name=".AsistentWidget" android:exported="false" android:label="@string/asistent_widget">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/asistent_widget_info" />
+    </receiver>
+    <!-- Ime i paket su ostali isti kao dok ga je pravio expo-widgets, da postavljen widget preživi nadogradnju. -->
+    <receiver android:name="rs.mrrobot.pregled.RezimeDanaProvider" android:exported="false" android:label="@string/rezime_widget">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/rezime_widget_info" />
+    </receiver>
+  </application>
+</manifest>

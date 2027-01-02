@@ -1,1 +1,1 @@
-export async function startBackground() {}
+export async function startBackground(_often = false) {}

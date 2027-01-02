@@ -2,15 +2,16 @@
   "expo": {
     "name": "Pregled",
     "slug": "pregled",
-    "version": "1.1.0",
+    "version": "2.75.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#1B1310",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0C0C0D",
     "android": {
       "package": "rs.mrrobot.pregled",
+      "allowBackup": false,
       "adaptiveIcon": {
-        "backgroundColor": "#C96A1B",
+        "backgroundColor": "#0C0C0D",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -18,9 +19,22 @@
         "ACCESS_COARSE_LOCATION",
         "READ_CALENDAR",
         "WRITE_CALENDAR",
-        "POST_NOTIFICATIONS"
+        "POST_NOTIFICATIONS",
+        "com.android.alarm.permission.SET_ALARM"
       ],
-      "versionCode": 2
+      "versionCode": 112,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.ACCESS_MEDIA_LOCATION",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "rs.mrrobot.pregled"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -31,7 +45,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
-          "backgroundColor": "#1B1310"
+          "backgroundColor": "#0C0C0D"
         }
       ],
       [
@@ -43,18 +57,38 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Pregled koristi lokaciju za vremensku prognozu."
+          "locationWhenInUsePermission": "Pregled koristi lokaciju za vremensku prognozu i za put dok trčiš.",
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       [
         "expo-notifications",
         {
           "icon": "./assets/android-icon-monochrome.png",
-          "color": "#F47B20"
+          "color": "#E4F91C"
         }
       ],
-      "expo-font",
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              "./assets/fonts/Urbanist_500Medium.ttf",
+              "./assets/fonts/Urbanist_700Bold.ttf",
+              "./node_modules/@expo-google-fonts/funnel-sans/600SemiBold/FunnelSans_600SemiBold.ttf"
+            ]
+          }
+        }
+      ],
       "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pregled čita listu ili račun sa slike koju izabereš.",
+          "cameraPermission": "Pregled čita listu ili račun koji slikaš.",
+          "microphonePermission": "Pregled sluša komandu kada dodirneš mikrofon."
+        }
+      ],
       [
         "expo-widgets",
         {
@@ -76,16 +110,213 @@
                 "minHeight": 110,
                 "initialLayout": "./src/PregledWidget.tsx"
               }
+            },
+            {
+              "name": "NavikeWidget",
+              "displayName": "Navike",
+              "description": "Koliko dana zaredom držiš svaku naviku",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "minWidth": 110,
+                "minHeight": 110,
+                "initialLayout": "./src/NavikeWidget.tsx"
+              }
+            },
+            {
+              "name": "ObavezeWidget",
+              "displayName": "Obaveze",
+              "description": "Današnji spisak, sa kvačicom na dodir",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 3,
+                "targetCellHeight": 2,
+                "minWidth": 110,
+                "minHeight": 110,
+                "initialLayout": "./src/ObavezeWidget.tsx"
+              }
+            },
+            {
+              "name": "KupovinaWidget",
+              "displayName": "Kupovina",
+              "description": "Šta još treba kupiti",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "minWidth": 110,
+                "minHeight": 110,
+                "initialLayout": "./src/KupovinaWidget.tsx"
+              }
+            },
+            {
+              "name": "PlataWidget",
+              "displayName": "Do plate",
+              "description": "Koliko danas još može da se potroši",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 1,
+                "minWidth": 110,
+                "minHeight": 40,
+                "initialLayout": "./src/PlataWidget.tsx"
+              }
+            },
+            {
+              "name": "VodaWidget",
+              "displayName": "Voda",
+              "description": "Čaše za danas, sa dugmetom za još jednu",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 1,
+                "minWidth": 110,
+                "minHeight": 40,
+                "initialLayout": "./src/VodaWidget.tsx"
+              }
+            },
+            {
+              "name": "DatumiWidget",
+              "displayName": "Odbrojavanje",
+              "description": "Koliko je dana do onoga što čekaš",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "minWidth": 110,
+                "minHeight": 110,
+                "initialLayout": "./src/DatumiWidget.tsx"
+              }
+            },
+            {
+              "name": "VremeSada",
+              "displayName": "Vreme sada",
+              "description": "Trenutna temperatura preko fotografije",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "minWidth": 110,
+                "minHeight": 110,
+                "initialLayout": "./src/VremeSada.tsx"
+              }
+            },
+            {
+              "name": "VremeMini",
+              "displayName": "Vreme malo",
+              "description": "Temperatura i padavine u jednom redu",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 2,
+                "targetCellHeight": 1,
+                "minWidth": 110,
+                "minHeight": 40,
+                "initialLayout": "./src/VremeMini.tsx"
+              }
+            },
+            {
+              "name": "VremeSati",
+              "displayName": "Vreme po satima",
+              "description": "Narednih sati, sa šansom za padavine",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "minWidth": 250,
+                "minHeight": 110,
+                "initialLayout": "./src/VremeSati.tsx"
+              }
+            },
+            {
+              "name": "VremeDani",
+              "displayName": "Vreme po danima",
+              "description": "Danas i naredni dani",
+              "ios": {
+                "supportedFamilies": [
+                  "systemMedium"
+                ]
+              },
+              "android": {
+                "targetCellWidth": 4,
+                "targetCellHeight": 3,
+                "minWidth": 250,
+                "minHeight": 180,
+                "initialLayout": "./src/VremeDani.tsx"
+              }
             }
           ]
         }
       ],
       "expo-background-task",
-      "./plugins/withWidgetRefresh"
+      "expo-secure-store",
+      "expo-sqlite",
+      "./plugins/withWidgetRefresh",
+      "./plugins/withPanel",
+      "./plugins/withNewIntent",
+      "./plugins/withStorageSize",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Pregled sluša komandu kada dodirneš mikrofon.",
+          "speechRecognitionPermission": "Pregled pretvara govor u komandu.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.tts"
+          ]
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true,
+            "minSdkVersion": 26,
+            "useLegacyPackaging": true
+          }
+        }
+      ]
     ],
     "scheme": "pregled",
     "platforms": [
       "android",
+      "ios",
       "web"
     ]
   }

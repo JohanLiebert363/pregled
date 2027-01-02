@@ -1,7 +1,7 @@
 name: APK
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -10,10 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22, cache: npm }
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci
       - run: npm test
@@ -22,6 +22,42 @@ jobs:
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
       - run: cp android/app/build/outputs/apk/release/app-release.apk Pregled.apk
+      # Prijava greške kaže samo mesto u spakovanom kodu. Ova mapa od njega pravi fajl i red: npx metro-symbolicate Pregled.map < trag.txt
+      - run: cp android/app/build/generated/sourcemaps/react/release/index.android.bundle.map Pregled.map
+      # Bez tajni APK ostaje potpisan javnim probnim ključem. Uputstvo: README, deo Potpis.
+      - name: Potpiši privatnim ključem
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          SIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf %s "$KEYSTORE_B64" | base64 -di > "$RUNNER_TEMP/kljuc.pfx"
+            "$SIGNER" sign --ks "$RUNNER_TEMP/kljuc.pfx" --ks-type PKCS12 --ks-pass env:KEYSTORE_PASSWORD Pregled.apk
+            rm -f "$RUNNER_TEMP/kljuc.pfx" Pregled.apk.idsig
+            echo "POTPIS=Potpisano privatnim ključem." >> "$GITHUB_ENV"
+          else
+            echo "::warning::APK je potpisan javnim probnim ključem. Vidi deo Potpis u README."
+            echo "POTPIS=Potpisano javnim probnim ključem, vidi deo Potpis u README." >> "$GITHUB_ENV"
+          fi
+          "$SIGNER" verify --print-certs Pregled.apk | grep SHA-256
+      # Google Play prima AAB, a ne APK. Pravi se tek kad postoji privatni ključ, jer probni ne prihvata.
+      - name: Napravi fajl za Google Play
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$KEYSTORE_B64" ] || exit 0
+          (cd android && ./gradlew bundleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a)
+          cp android/app/build/outputs/bundle/release/app-release.aab Pregled.aab
+          zip -qd Pregled.aab 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.DSA' 'META-INF/*.EC' 'META-INF/MANIFEST.MF' || true
+          printf %s "$KEYSTORE_B64" | base64 -di > "$RUNNER_TEMP/kljuc.pfx"
+          IME="$(keytool -list -rfc -keystore "$RUNNER_TEMP/kljuc.pfx" -storetype PKCS12 -storepass:env KEYSTORE_PASSWORD | sed -n 's/^Alias name: //p' | head -1)"
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/kljuc.pfx" -storetype PKCS12 -storepass:env KEYSTORE_PASSWORD Pregled.aab "$IME" > /dev/null
+          rm -f "$RUNNER_TEMP/kljuc.pfx"
+          jarsigner -verify Pregled.aab | grep -x 'jar verified.'
+      # Oznaka ide na glavnu granu: GitHub ne dozvoljava workflow-u da označi commit koji menja workflow fajlove.
       - name: Objavi za preuzimanje
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "apk-${{ github.run_number }}" Pregled.apk --title "Pregled ${{ github.run_number }}" --notes "Otvori Pregled.apk na telefonu i instaliraj."
+        run: |
+          gh release create "apk-${{ github.run_number }}" Pregled.apk Pregled.map $(ls Pregled.aab 2>/dev/null || true) --target "${{ github.event.repository.default_branch }}" --title "Pregled ${{ github.run_number }}" --notes "Otvori Pregled.apk na telefonu i instaliraj. $POTPIS Kod: $GITHUB_SHA"

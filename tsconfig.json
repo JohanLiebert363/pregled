@@ -1,10 +1,15 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "strict": true
+    "strict": true,
+    "paths": { "@/*": ["./src/etcode/*"] },
+    "allowImportingTsExtensions": true,
+    "noEmit": true
   },
   "exclude": [
     "**/*.test.ts",
+    "src/etcode/tests",
+    "supabase",
     "node_modules",
     "dist"
   ]

@@ -39,3 +39,8 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# signing key
+*.pfx
+*.keystore
+__pycache__/

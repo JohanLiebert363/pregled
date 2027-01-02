@@ -1,0 +1,51 @@
+# Prolaz kroz aplikaciju u Expo Go na iPhone simulatoru (Maestro). Koraci su po izboru, da jedan promašaj ne prekine slike.
+# U ispisu tok.txt korak koji nije uspeo ima WARNED.
+appId: host.exp.Exponent
+---
+# Na sporoj mašini se prvi dodir ume izgubiti dok se aplikacija tek diže. U ispisu se vidi koliko ih je trebalo.
+- repeat:
+    times: 5
+    while: { visible: "Kreni" }
+    commands:
+      - tapOn: { text: "Kreni", optional: true, waitToSettleTimeoutMs: 500 }
+      - extendedWaitUntil: { notVisible: "Kreni", timeout: 6000, optional: true }
+# Posle „Kreni” se ništa ne pita: ni nalog, ni dozvole.
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: slike/01_prvi_dan
+- assertVisible: { text: "Lociraj me", optional: true }
+- tapOn: { text: "Tu sam", optional: true, waitToSettleTimeoutMs: 500 }
+- takeScreenshot: slike/02_bez_pitanja
+- tapOn: { text: "Podešavanja", optional: true, waitToSettleTimeoutMs: 500 }
+- assertVisible: { text: "Kako da te oslovljavam", optional: true }
+- takeScreenshot: slike/05_podesavanja
+- tapOn: { text: "Nalog.*", optional: true, waitToSettleTimeoutMs: 500 }
+- assertVisible: { text: "Već imam nalog", optional: true }
+- takeScreenshot: slike/06_nalog_iz_podesavanja
+- tapOn: { text: "Već imam nalog", optional: true, waitToSettleTimeoutMs: 500 }
+- inputText: "ana@example.com"
+- tapOn: { text: "Continue", optional: true, waitToSettleTimeoutMs: 500 }
+- tapOn: { text: "Dalje", optional: true, waitToSettleTimeoutMs: 500 }
+- takeScreenshot: slike/06b_lozinka
+- tapOn: { text: "Zatvori", optional: true, waitToSettleTimeoutMs: 500 }
+- tapOn: { text: "Podešavanja", optional: true, waitToSettleTimeoutMs: 500 }
+- assertVisible: { text: "Kako da te oslovljavam", optional: true }
+- takeScreenshot: slike/07_podesavanja_opet
+- tapOn: { text: "Gotovo", optional: true, waitToSettleTimeoutMs: 500 }
+- tapOn: { text: "Asistent", optional: true, waitToSettleTimeoutMs: 500 }
+# Polje od više redova Maestro ne nalazi po imenu, pa se dodiruje mesto.
+- tapOn: { point: "40%,78%", waitToSettleTimeoutMs: 500 }
+- inputText: "sta imam danas"
+- takeScreenshot: slike/08a_tastatura
+- tapOn: { text: "Pošalji", optional: true, waitToSettleTimeoutMs: 500 }
+- takeScreenshot: slike/08_odgovor
+- tapOn: { point: "11%,85%", waitToSettleTimeoutMs: 500 }
+- takeScreenshot: slike/08b_alati
+- tapOn: { text: "Obaveze", optional: true, waitToSettleTimeoutMs: 500 }
+- takeScreenshot: slike/09_obaveze
+- tapOn: { text: "Vesti", optional: true, waitToSettleTimeoutMs: 500 }
+- takeScreenshot: slike/10_vesti
+- tapOn: { text: "Vreme", optional: true, waitToSettleTimeoutMs: 500 }
+- takeScreenshot: slike/11_vreme
+- tapOn: { text: "Pregled", optional: true, waitToSettleTimeoutMs: 500 }
+- swipe: { start: "50%,70%", end: "50%,25%" }
+- takeScreenshot: slike/12_pregled_dole
